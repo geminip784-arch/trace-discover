@@ -45,7 +45,8 @@ test('two tiles in Match, one per level; the draw-a-line sets are unchanged', ()
   for (const id of COUNT_GAMES) {
     assert.equal(kindOf(id), 'match');
     assert.ok(isInlineSvg(MENU[id]), id);
-    assert.equal(gameTile(id, [], {}, {}).locked, false, `${id}: both levels are open`);
+    // Slice 5R: level 2 opens after 2 finished plays of level 1 (tests/unlocks.test.js).
+    assert.equal(gameTile(id, [], {}, {}).locked, id === 'count-2', `${id}: only level 1 is open at first`);
     assert.equal(gameTile(id, [id], {}, {}).star, true, `${id}: its own star`);
   }
   assert.deepEqual(COUNT_GAMES.map(countLevel), [1, 2]);

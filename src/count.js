@@ -10,7 +10,8 @@
 // thing is counted, three big number tiles rise below; the counting numbers stay
 // on the things. She taps the tile that says how many: it glows gold with a
 // chime. A wrong tile wiggles, with no sound; after 3 wrong tiles in a row the
-// right one wiggles. 3 groups make a play; finishing one earns the level's star.
+// right one wiggles. 3 groups make a play; finishing one earns the level's star
+// and counts toward opening level 2 (Slice 5R: 2 finished plays of level 1).
 // Everything is in board units (1280 x 640), so a resize only rescales the
 // board. Every number tile she taps goes into the attempt log as a "game" entry.
 // Show me: while she counts, the things still to count breathe (or the full
@@ -27,7 +28,7 @@ import { startCount, tapCount, startCountOn, tapTens, nextFrame, countStep } fro
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { trackSinglePointer } from './input.js';
 import { tileColorOf } from './session.js';
-import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
+import { logAttempt, readLastPlay, saveLastPlay, addCountPlay } from './storage.js';
 import { chime, letterChime, countTone, goldTone } from './audio.js';
 
 const NEXT_MS = 1800;      // the right tile glows, then the next group
@@ -117,6 +118,7 @@ export function playCount(view, { game, onDone = () => {}, rand = Math.random })
     dots[roundNo - 1].classList.add('on');
     chime();
     if (roundNo >= COUNT.groupsPerPlay) {
+      addCountPlay(level); // Slice 5R: finished plays open level 2 (td.count)
       later(() => { board.el.classList.add('gm-glow'); letterChime(); }, 400);
       later(onDone, DONE_MS);
     } else {

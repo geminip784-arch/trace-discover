@@ -15,6 +15,7 @@ import {
 import {
   readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readFinds,
   readGameStars, saveGameStar, readDrawStars, saveDrawStar, readMissingRounds, readMemoryBoards, readDetectivePlays,
+  readCountPlays, readUnlockAll,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
   finishOldPractices, readChildren, chooseChild, currentChild, readWelcomed,
 } from './storage.js';
@@ -31,12 +32,12 @@ import { startNameGame } from './name-game.js';
 import { startPractice } from './practice-game.js';
 import { startNamePractice } from './name-practice-game.js';
 import { NAME_ID, nameOf, slotNameWidth, nameFits } from './name.js';
-import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, bookCover, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt } from './art.js';
+import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, bookCover, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt } from './art.js';
 import { isUpright } from './render.js';
 import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { TOYBOX } from '../data/finds.js';
-import { GAME_KINDS, kindStars, gameTile, kindOf, menuRows, COUNT_GAMES } from './games.js';
+import { GAME_KINDS, kindStars, gameTile, gameGlow, kindOf, menuRows, COUNT_GAMES } from './games.js';
 import { setNote, nameNote } from './notes.js';
 import { MENU, KIND_MENU } from '../data/games.js';
 import { playMatch } from './match.js';
@@ -47,10 +48,10 @@ import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
 import { playCount } from './count.js';
 import { playDetective } from './detective-game.js';
-import { detectiveLevelOpen, isDetective, detectiveLevel } from './detective.js';
+import { isDetective, detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
 import { playDots } from './dots.js';
 import { playPaper } from './paper.js';
-import { LEVELS, levelPictures, levelOpen, pictureId } from './drawing.js';
+import { LEVELS, levelPictures, levelLockOf, levelGlow, pictureId } from './drawing.js';
 import { pictureSVG, previewSVG, LEVEL_MARK, PAPER_TILE } from '../data/drawings.js';
 
 // The games menu's tiles: each game's frame color.
@@ -411,6 +412,16 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     el.classList.add(cls);
   }
 
+  // Slice 5R: a tap on a locked level tile is never a dead tap: its pips hop
+  // and the open level before it (one tile, or a Drawing row's tiles) glows
+  // gold for a moment, so she sees where to play to get closer. No text.
+  function lockedTap(el, glowEls) {
+    const pips = el.querySelector('.pips');
+    if (pips) wiggle(pips, 'hop');
+    else wiggle(el, 'wig');
+    for (const g of [glowEls].flat()) if (g) wiggle(g, 'hint-glow');
+  }
+
   // ---- a letter board ----
   function drawBoard(view, newStar) {
     const board = BOARDS[state.book];
@@ -635,8 +646,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   // a tiny gold star for each of its sets she has finished. Step 2: that kind's
   // sets, one tile each, with a gold star on each she has finished. Missing
   // piece has a tile per level: a level opens after 3 finished rounds of the
-  // one before; Memory (Slice 5N) too, after 3 finished boards; a locked tile
-  // is faint and wiggles. Back goes up one step.
+  // one before; Memory (Slice 5N) too, after 2 finished boards, and Count's
+  // level 2 after 2 finished plays (Slice 5R). A locked tile is faint and wears
+  // progress pips (Slice 5R): tapped, its pips hop and the open level before it
+  // glows. The parent's "Unlock all levels" switch opens them all. Back goes up one step.
   function drawGames(view, newGameStar) {
     view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}<div class="gm-menu"></div>`;
     const menu = view.querySelector('.gm-menu');
@@ -645,13 +658,14 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (kind) {
       const rounds = readMissingRounds();
       const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
+      const levelOpts = { counts: readCountPlays(), all: readUnlockAll() }; // Slice 5R
       // Slice 5N: Match shows two rows (the draw-a-line sets, then Count's two levels).
       const rows = menuRows(kind);
       menu.style.setProperty('--n', Math.max(...rows.map((r) => r.length)));
       menu.classList.toggle('rows-2', rows.length > 1);
       rows.forEach((ids, i) => {
         if (i > 0) menu.appendChild(Object.assign(document.createElement('div'), { className: 'gm-break' }));
-        for (const id of ids) addSet(gameTile(id, stars, rounds, boards));
+        for (const id of ids) addSet(gameTile(id, stars, rounds, boards, levelOpts), () => gameGlow(id, rounds, boards, levelOpts));
       });
     } else {
       menu.style.setProperty('--n', GAME_KINDS.length);
@@ -691,10 +705,13 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       }
       el.addEventListener('click', () => pick(el, { type: 'openKind', kind: k }));
     }
-    function addSet({ id, locked, star }) {
+    function addSet({ id, locked, star, pips }, glow) {
       const el = tile(GAME_COLORS[id], MENU[id], id);
       el.dataset.game = id;
-      if (locked) el.classList.add('locked');
+      if (locked) {
+        el.classList.add('locked');
+        el.insertAdjacentHTML('beforeend', pipsArt(pips));
+      }
       if (star) {
         const s = document.createElement('span');
         s.className = `star${id === newGameStar ? ' new' : ''}`;
@@ -702,7 +719,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
         el.appendChild(s);
       }
       el.addEventListener('click', () => {
-        if (locked) return busy || wiggle(el, 'wig');
+        if (locked) return busy || lockedTap(el, menu.querySelector(`[data-game="${glow()}"]`));
         pick(el, { type: 'openGame', game: id });
       });
     }
@@ -718,16 +735,18 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     menu.style.setProperty('--n', DETECTIVE_LEVELS.length);
     const stars = readGameStars();
     const plays = readDetectivePlays();
+    const all = readUnlockAll(); // Slice 5R: the parent's switch
     for (const id of DETECTIVE_LEVELS) {
       const level = detectiveLevel(id);
-      const open = detectiveLevelOpen(level, plays);
+      const lock = detectiveLock(level, plays, all);
+      const open = lock === null;
       const el = document.createElement('div');
       el.className = `gm-tile${open ? '' : ' locked'}`;
       el.style.setProperty('--c', '#43A047');
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', id);
       el.dataset.game = id;
-      el.innerHTML = detectiveLevelArt(level);
+      el.innerHTML = detectiveLevelArt(level) + (open ? '' : pipsArt(lock));
       if (stars.includes(id)) {
         const st = document.createElement('span');
         st.className = `star${id === newGameStar ? ' new' : ''}`;
@@ -736,7 +755,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       }
       el.addEventListener('click', () => {
         if (busy) return;
-        if (!open) return wiggle(el, 'wig');
+        if (!open) return lockedTap(el, menu.querySelector(`[data-game="detective-${detectiveGlow(level, plays, all)}"]`));
         busy = true;
         popSound();
         el.classList.add('picked');
@@ -770,10 +789,13 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const free = view.querySelector('.dw-free');
     free.addEventListener('click', () => pick(free, { type: 'openPaper' }));
     const levels = view.querySelector('.dw-levels');
+    const all = readUnlockAll(); // Slice 5R: the parent's switch
     for (const level of LEVELS) {
-      const open = levelOpen(level, stars);
+      const lock = levelLockOf(level, stars, all);
+      const open = lock === null;
       const row = document.createElement('div');
       row.className = `dw-level${open ? '' : ' locked'}`;
+      row.dataset.level = level;
       row.innerHTML = `<span class="dw-mark">${LEVEL_MARK(level)}</span><div class="dw-row"></div>`;
       for (const p of levelPictures(level)) {
         const id = pictureId(level, p.id);
@@ -789,8 +811,9 @@ export function startShell(els, { manifest, params, now = new Date() }) {
           star.innerHTML = STAR;
           el.appendChild(star);
         }
+        if (!open) el.insertAdjacentHTML('beforeend', pipsArt(lock));
         el.addEventListener('click', () => {
-          if (!open) return wiggle(el, 'wig');
+          if (!open) return busy || lockedTap(el, [...levels.querySelectorAll(`.dw-level[data-level="${levelGlow(level, stars, all)}"] .dw-tile`)]);
           pick(el, { type: 'openPicture', level, picture: p.id });
         });
         row.querySelector('.dw-row').appendChild(el);

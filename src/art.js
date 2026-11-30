@@ -6,6 +6,7 @@ const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
 // The house front, 1280 x 640. The doorway is at x 580, y 360, 120 x 204:
 // the door (DOOR, below) sits exactly over it and swings open to show a warm light.
+import { pipStates } from './unlocks.js';
 export const HOUSE = `<svg ${NS} viewBox="0 0 1280 640" preserveAspectRatio="none" aria-hidden="true">
   <defs>
     <radialGradient id="house-lamp"><stop offset="0" stop-color="#FFF3A8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFE066" stop-opacity=".45"/><stop offset="1" stop-color="#FFE066" stop-opacity="0"/></radialGradient>
@@ -299,3 +300,7 @@ export const ANIMAL_ART = {
 // The gear on the front door (Slice 8A part 2), for a grown-up, 64 x 64.
 const TEETH = Array.from({ length: 8 }, (_, i) => `<rect x="27" y="4" width="10" height="14" rx="2" transform="rotate(${i * 45} 32 32)"/>`).join('');
 export const GEAR = icon(`<g fill="#5C6384">${TEETH}<circle cx="32" cy="32" r="19"/></g><circle cx="32" cy="32" r="8" fill="#fff"/>`);
+
+// Slice 5R: the progress pips on a locked level tile (src/unlocks.js): one per
+// finished board the level needs, gold once she has finished it. No text.
+export const pipsArt = (lock) => `<span class="pips" aria-hidden="true">${pipStates(lock).map((on) => `<i class="pip${on ? ' on' : ''}"></i>`).join('')}</span>`;

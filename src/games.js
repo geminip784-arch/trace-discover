@@ -16,6 +16,7 @@ import {
   COLORS, ROAD_LAYOUTS, LANES, LETTER_WORDS, SHADOW_THINGS, SHADOW_LOOKALIKES, SHAPES, ANIMALS, FURNITURE, SORT_SETS,
   ODD_THINGS, PAINTS,
 } from '../data/games.js';
+import { levelLock, glowLevel } from './unlocks.js';
 import { shuffle, groupWord, looksAlike, inScenes, makeGroup, makeTenFrames, frameCell, FRAME, CELL } from './finds.js';
 
 // The menu: one row of picture tiles per kind of game, one tile per set. Each
@@ -45,13 +46,47 @@ export const kindStars = (kind, stars) => gamesOf(kind).filter((id) => stars.inc
 
 // Step 2: one set's tile. A Missing piece level is locked until she earns it
 // (missingLevelOpen, below), and so is a Memory level (Slice 5N,
-// memoryLevelOpen); a locked tile wiggles when tapped.
-// rounds: Missing piece's finished rounds per level; boards: Memory's finished boards per level.
-export function gameTile(id, stars, rounds, boards = {}) {
+// memoryLevelOpen) and Count's level 2 (Slice 5R, countLevelOpen).
+// rounds: Missing piece's finished rounds per level; boards: Memory's finished
+// boards per level; counts: Count's td.count ({ plays, kept }); all: the
+// parent's "Unlock all levels" switch for this child (Slice 5R).
+// Returns { id, locked, star, pips }: pips is src/unlocks.js levelLock's
+// { need, have } on a locked tile, else null. A locked tile's pips hop when
+// tapped and the open level before it glows (gameGlow).
+function levelOf(id, rounds, boards, counts) {
   const kind = kindOf(id);
-  const locked = (kind === 'missing' && !missingLevelOpen(missingLevel(id), rounds))
-    || (kind === 'memory' && !memoryLevelOpen(memoryLevel(id), boards));
-  return { id, locked, star: stars.includes(id) };
+  if (kind === 'missing') {
+    const level = missingLevel(id);
+    return { level, open: missingLevelOpen(level, rounds), have: rounds[level - 1], need: MISSING.unlockAfter };
+  }
+  if (kind === 'memory') {
+    const level = memoryLevel(id);
+    return { level, open: memoryLevelOpen(level, boards), have: boards[level - 1], need: MEMORY.unlockAfter };
+  }
+  if (COUNT_GAMES.includes(id)) {
+    const level = countLevel(id);
+    return { level, open: countLevelOpen(level, counts), have: counts.plays?.[level - 1], need: COUNT.unlockAfter };
+  }
+  return null;
+}
+
+export function gameTile(id, stars, rounds = {}, boards = {}, { counts = {}, all = false } = {}) {
+  const lv = levelOf(id, rounds, boards, counts);
+  const pips = lv ? levelLock({ ...lv, all }) : null;
+  return { id, locked: pips !== null, star: stars.includes(id), pips };
+}
+
+// Slice 5R: the tile to glow when she taps locked tile `id`: the nearest open
+// level of the same game before it (same arguments as gameTile). null if none.
+export function gameGlow(id, rounds = {}, boards = {}, { counts = {}, all = false } = {}) {
+  const lv = levelOf(id, rounds, boards, counts);
+  if (!lv) return null;
+  const prefix = id.slice(0, id.lastIndexOf('-') + 1);
+  const ids = gamesOf(kindOf(id)).filter((g) => g.startsWith(prefix));
+  const levels = ids.map((g) => Number(g.slice(prefix.length)));
+  const open = (l) => !gameTile(`${prefix}${l}`, [], rounds, boards, { counts, all }).locked;
+  const l = glowLevel(levels, open, lv.level);
+  return l === null ? null : `${prefix}${l}`;
 }
 
 // A menu tile's side in CSS px, for n tiles in one row on a w x h screen. The
@@ -1021,8 +1056,8 @@ export const pieceLabel = (p) => `${p.paint}-${p.shape}-${p.part}`;
 // Memory (Slice 5N): cards face down; she turns two. A pair that matches glows
 // with a chime and stays face up; two that do not turn back after about 1.2
 // seconds, with no sound, and taps wait until they have. One board makes a
-// play and earns the level's star; a level opens after 3 finished boards of
-// the one before (td.memory), like Missing piece.
+// play and earns the level's star; a level opens after 2 finished boards of
+// the one before (td.memory; Slice 5R, was 3), like Missing piece.
 //
 // The pictures come from the find library (the pictures find scenes use, so
 // not ice cream or eraser), never two from one look-alike group (data/finds.js
@@ -1036,7 +1071,7 @@ export const MEMORY = {
     2: { pairs: 6, rows: 3, cols: 4 },
     3: { pairs: 8, rows: 4, cols: 4 },
   },
-  unlockAfter: 3,            // finished boards of a level that open the next one
+  unlockAfter: 2,            // finished boards of a level that open the next one (Slice 5R: was 3)
   mismatchMs: 1200,          // two that do not match stay face up this long
   peekMs: 1500,              // show me: every face-down card peeks this long
   area: { y0: 28, y1: 624 }, // where the cards go, top to bottom, in units (below the instruction line)
@@ -1146,9 +1181,12 @@ export function showMeMemory(board, state) {
 // ten-frames, counting on as in the count scenes (src/finds.js tapTens): one
 // tap counts the full frame as ten. 3 groups make a play; a star per level.
 // The counting numbers stay on the things while she picks.
+// Slice 5R: level 2 opens after 2 finished plays of level 1 (td.count), except
+// for a child who had already played level 2 before Slice 5R: it stays open.
 
 export const COUNT = {
   levels: [1, 2],
+  unlockAfter: 2,                             // finished plays of a level that open the next one (Slice 5R)
   ranges: { 1: [1, 10], 2: [11, 20] },
   groupsPerPlay: 3,
   apart: 2,                                   // the three numbers, at least this far apart
@@ -1160,6 +1198,34 @@ export const COUNT = {
   minThingPx: 88,                             // every thing she taps, at least this on her tablet
 };
 export const countLevel = (game) => Number(game.split('-')[1]);
+
+// Slice 5R: a Count level is open after COUNT.unlockAfter finished plays of the
+// one before, or when it is kept open (she had played it before Slice 5R).
+// counts: { plays: { [level]: finished plays }, kept: [levels] } (td.count).
+export function countLevelOpen(level, { plays = {}, kept = [] } = {}) {
+  if (level <= 1 || kept.includes(level)) return true;
+  return (plays[level - 1] ?? 0) >= COUNT.unlockAfter && countLevelOpen(level - 1, { plays, kept });
+}
+
+// Slice 5R: td.count from her play before Slice 5R, the first time it is read.
+// A finished play is a right number tile on the last group (the attempt log's
+// "game" entry with set = COUNT.groupsPerPlay and ok); a level's star means at
+// least one. A level she had played at all (a log entry, its star, or its last
+// play saved) is kept open. attempts: td.attempts; stars: td.games;
+// lastPlays: { [game]: td.lastPlay's keys for it }.
+export function countPlaysFrom({ attempts = [], stars = [], lastPlays = {} } = {}) {
+  const plays = {};
+  const kept = [];
+  for (const level of COUNT.levels) {
+    const game = `count-${level}`;
+    const mine = attempts.filter((e) => e && e.type === 'game' && e.game === game);
+    const done = mine.filter((e) => e.set === COUNT.groupsPerPlay && e.ok === true).length;
+    const n = Math.max(done, stars.includes(game) ? 1 : 0);
+    if (n) plays[level] = n;
+    if (level > 1 && (mine.length || stars.includes(game) || (lastPlays[game] ?? []).length)) kept.push(level);
+  }
+  return { plays, kept };
+}
 
 // The group's picture for a level: rows of five (level 1, 10 included), or
 // ten-frames (level 2). { svg, W, H } in its own units.

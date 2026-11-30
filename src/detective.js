@@ -24,6 +24,7 @@ import {
   URDU_FAMILIES, URDU_DOTS, familyOf, expectedMarks, readMarks, compareMarks, tapCanBeMark, extent, middleOf,
 } from './urdu-dots.js';
 import { gameLogEntry } from './games.js';
+import { levelLock, glowLevel } from './unlocks.js';
 
 export const DETECTIVE = {
   lettersPerPlay: 4,
@@ -52,6 +53,14 @@ export const lettersFor = (level) => (level === 1 ? DETECTIVE_LETTERS : DETECTIV
 // Whether a level is open: 1 always; the next after DETECTIVE.opensAfter finished plays of the one before.
 // plays: { [level]: finished plays } (td.detective).
 export const detectiveLevelOpen = (level, plays = {}) => level === 1 || (plays[level - 1] ?? 0) >= DETECTIVE.opensAfter;
+
+// Slice 5R: a level tile's lock (src/unlocks.js levelLock): null when open, or
+// when every level is open for this child (all); else its pips { need, have }.
+export const detectiveLock = (level, plays = {}, all = false) => levelLock({
+  open: detectiveLevelOpen(level, plays), have: plays[level - 1], need: DETECTIVE.opensAfter, all,
+});
+// Slice 5R: the level to glow when she taps a locked one: the nearest open level before it.
+export const detectiveGlow = (level, plays = {}, all = false) => glowLevel(DETECTIVE_GAMES.map(detectiveLevel), (l) => !detectiveLock(l, plays, all), level);
 
 // ---- dot patterns ----
 

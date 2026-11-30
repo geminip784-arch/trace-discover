@@ -495,7 +495,22 @@
       position: absolute; left: 136px; right: 24px; top: 0; bottom: 0;
       display: flex; align-items: center; justify-content: center; gap: 28px;
     }
-    .gm-tile.locked { opacity: 0.35; box-shadow: none; }
+    /* Slice 5R: a locked tile's picture and border are faint, but its progress
+       pips stay bright (so the faint look is on the parts, not the whole tile). */
+    .gm-tile.locked { box-shadow: none; background: rgba(255, 255, 255, 0.55); border-color: color-mix(in srgb, var(--c) 35%, #fff); }
+    .gm-tile.locked > :not(.pips) { opacity: 0.35; }
+    /* Slice 5R: progress pips, straddling a locked tile's bottom edge: one per
+       finished board the level needs, gold once done. A tap makes them hop. */
+    .pips { position: absolute; left: 0; right: 0; bottom: -15px; display: flex; justify-content: center; gap: 10px; pointer-events: none; z-index: 2; }
+    .pip { display: block; box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 5px solid #E0B84A; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12); }
+    .pip.on { background: #FFC21A; border-color: #E0A400; box-shadow: 0 0 10px rgba(255, 194, 26, 0.9), 0 3px 0 rgba(0, 0, 0, 0.12); }
+    .pips.hop .pip { animation: pip-hop 0.6s ease; }
+    .pips.hop .pip:nth-child(2) { animation-delay: 0.08s; }
+    .pips.hop .pip:nth-child(3) { animation-delay: 0.16s; }
+    @keyframes pip-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-14px) scale(1.12); } 65% { transform: translateY(2px); } }
+    /* Slice 5R: the open level before a tapped locked one glows gold for a moment. */
+    .hint-glow { animation: hint-glow 1.4s ease; }
+    @keyframes hint-glow { 0%, 100% { box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12); } 30%, 60% { box-shadow: 0 0 0 10px rgba(255, 212, 59, 0.85), 0 0 34px 12px rgba(255, 194, 26, 0.7); transform: scale(1.05); } }
     /* Slice 5N: Match's sets in two rows (src/games.js menuRowsTileSize): the
        draw-a-line sets, then Count's two levels; the tiles stay as big as with five. */
     .gm-menu.rows-2 { flex-wrap: wrap; align-content: center; row-gap: 28px; }
@@ -714,7 +729,10 @@
     .dw-tile.wide { width: calc(var(--t) * 1.5 + 7px); }
     .dw-tile > span:not(.star) { flex: 1; display: flex; pointer-events: none; }
     .dw-tile > span:not(.star) svg { width: 100%; height: auto; display: block; overflow: visible; }
-    .dw-level.locked .dw-tile { opacity: 0.35; box-shadow: none; }
+    .dw-level.locked .dw-tile { box-shadow: none; background: rgba(255, 255, 255, 0.55); border-color: #E3F3F0; }
+    .dw-level.locked .dw-tile > :not(.pips) { opacity: 0.35; }
+    .dw-tile .pips { gap: 6px; bottom: -13px; }
+    .dw-tile .pip { width: 26px; height: 26px; border-width: 4px; }
     .dw-level.locked .dw-mark { opacity: 0.35; }
     .dw-free.picked, .dw-tile.picked { animation: pick 0.22s ease-out; }
 
