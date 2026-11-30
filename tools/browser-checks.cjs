@@ -468,7 +468,10 @@ async function pictureWordChecks(browser, base) {
     }
     // A review: the picture comes after a copy that counts, under the model card's letter.
     {
-      const { page, errors } = await openApp(browser, base, '?char=ur-be&review=1', screen);
+      const { page, errors } = await openApp(browser, base, '?debug=1&char=ur-be&review=1', screen);
+      // Her real saved data (every key but the test copies), to compare after the review.
+      const realKeys = () => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => !k.startsWith('test.')).sort().map((k) => [k, localStorage.getItem(k)])));
+      const realBefore = await realKeys();
       await page.waitForTimeout(10000); // Jugnu first draws it on the model card; touches wait
       const before = await pictureBox(page);
       const strokes = await geometry(page, { kind: 'copy', id: 'ur-be' });
@@ -478,6 +481,20 @@ async function pictureWordChecks(browser, base) {
       const after = await pictureBox(page);
       if (screen[1] === 800) await page.screenshot({ path: path.join(SHOTS_10E, 'picture-be-review.png') });
       check(`ur-be review ${screen.join('x')}: no picture before; after a copy that counts, under the model card`, !before && got && after?.side === 'below' && apart(after, inkBox(strokes)) && errors.length === 0, `${JSON.stringify(after)} ${errors.join('; ')}`);
+      // ?review=1 is test-only: once the review has finished and moved on, her real data is unchanged.
+      await until(page, () => areaHidden(page), 15000);
+      await page.waitForTimeout(500);
+      const realAfter = await realKeys();
+      const testKeys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('test.')));
+      check(`ur-be review ${screen.join('x')}: ?debug=1&review=1 saves only to test keys; her real data is unchanged`, JSON.stringify(realAfter) === JSON.stringify(realBefore) && testKeys.length > 0, `test keys: ${testKeys.join(', ')}`);
+      await page.close();
+    }
+    // Without ?debug=1, ?review=1 does nothing: a normal practice (two round lights, no model card).
+    {
+      const { page, errors } = await openApp(browser, base, '?char=ur-be&review=1', screen);
+      await page.waitForTimeout(2500);
+      const lights = await page.evaluate(() => document.querySelectorAll('#rounds .rl').length);
+      check(`ur-be ${screen.join('x')}: ?review=1 without ?debug=1 opens a normal practice`, lights === 2 && errors.length === 0, `round lights ${lights}`);
       await page.close();
     }
   }

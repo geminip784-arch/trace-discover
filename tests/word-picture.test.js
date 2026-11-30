@@ -106,3 +106,16 @@ test('the game shows it once she finishes the letter, keeps it, and in a review 
   assert.match(page, /#wordpic \{\n      position: absolute;\n      pointer-events: none;/);
   assert.doesNotMatch(game.match(/function showPicture[\s\S]*?\n  }\n/)[0], /textContent|\.word\b/);
 });
+
+test('?review=1 is test-only, like ?today=: honoured only with ?debug=1, and then everything saves to the test keys', () => {
+  const screens = read('src/screens.js');
+  assert.match(screens, /const debugReview = debugOn && params\.get\('review'\) === '1';/);
+  assert.match(screens, /if \(debugToday \|\| debugReview\) useStore\(testStore\(globalThis\.localStorage\)\);/);
+  assert.match(screens, /review: debugReview,/);
+  // No other reading of the review parameter anywhere in the app.
+  for (const f of readdirSync(new URL('../src/', import.meta.url))) {
+    const text = read(`src/${f}`);
+    const uses = text.match(/params\.get\('review'\)/g) ?? [];
+    assert.equal(uses.length, f === 'screens.js' ? 1 : 0, f);
+  }
+});

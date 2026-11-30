@@ -264,7 +264,8 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 
 // The first screen. ?char=X goes straight to writing X; ?door=1 always shows the door.
 // ?practice=X (for checks, Slice 5L) goes straight to X's practice page.
-// ?char=X&review=1 (for checks, Slice 10E part 2) opens X as a review (the copy-it round).
+// ?debug=1&char=X&review=1 (for checks, Slice 10E part 2) opens X as a review (the copy-it round);
+// src/screens.js passes review only with ?debug=1, and then saves to the test keys.
 // Slice 8A: setup (no child, or a child with no name yet: src/children.js
 // needsSetup) opens the children page as the first run; welcomed false (the
 // parent has not seen the children page since the update) opens it once;
