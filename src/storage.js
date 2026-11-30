@@ -4,6 +4,7 @@
 import { addFind, cleanFinds, addNameCard, isNameCard, isPageSticker, addPageSticker, cleanPages, addPage } from './finds.js';
 import { cleanReviews, cleanPracticeMore, recordPractice } from './review.js';
 import { finishedEarlier } from './progress.js';
+import { cleanRescues, addRescue } from './rescue.js';
 import {
   CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, isChildsKey,
   cleanChildren, childById, currentOf, addChild, updateChild, removeChild, firstChild, migratedValue,
@@ -91,6 +92,28 @@ export function logAttempt(entry, store = activeStore()) {
     store.setItem(ATTEMPTS_KEY, JSON.stringify(appendAttempt(readAttempts(store), stamped)));
   } catch {
     // Storage full or blocked: carry on without logging.
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Slice 5P: the stuck-screen safety net's log (src/rescue.js), a device key
+// (children.js SHARED_KEYS): each time the app had to move her on by itself.
+export const RESCUES_KEY = 'td.rescues';
+
+export function readRescues(store = activeStore()) {
+  try {
+    return cleanRescues(JSON.parse(store.getItem(RESCUES_KEY) ?? '[]'));
+  } catch {
+    return [];
+  }
+}
+
+export function logRescue(entry, store = activeStore()) {
+  try {
+    const stamped = store.child ? { ...entry, child: store.child } : entry;
+    store.setItem(RESCUES_KEY, JSON.stringify(addRescue(readRescues(store), stamped)));
+  } catch {
+    // Storage full or blocked: the rescue still happens.
   }
 }
 

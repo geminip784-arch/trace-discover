@@ -34,6 +34,7 @@ export const SHARED_KEYS = [
   'td.lastVisit', // the day the door was last opened (the daily door rule)
   'td.profile',   // the setup page's name before Slice 8A, kept as a backup
   'td.welcomed',  // 'yes' once a parent has seen the children page (Slice 8A part 2)
+  'td.rescues',   // Slice 5P: the stuck-screen safety net's log (src/rescue.js), shown on the children page
 ];
 
 export const WELCOMED_KEY = 'td.welcomed';

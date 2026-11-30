@@ -268,3 +268,9 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Level 2 and 3 clues are the find pictures, so ث ح ذ ڑ ژ ض ظ (no picture word yet) appear only in level 1. A word for them (10E's list) would bring them in.
 - **[6B]** With the voice pack, levels 2 and 3 could also say the letter's name with its picture (a clue she hears, not only sees).
 - **[8]** The parent zone could show Dot Detective's log entries (`letter`, what she gave and what was right): which dot patterns she still mixes up.
+
+## Slice 5P: blocking bugs from tablet testing
+
+- **[later]** ء (hamza) in its 2-stroke plan: her first half-stroke already passes as the whole default 1-stroke ء, so the letter finishes after one stroke. It moves on (never stuck), just early. A rule that a short stroke cannot complete a longer plan's whole stroke would need a scoring change, so it is left as is.
+- **[later]** Single-letter M (bug 1b) never stalled in the tracing rounds, in Chrome on a computer, in any plan or with shaky strokes; the practice page and the name practice page were the likely place (now fixed and tested). If "Rescued" ever shows on the children page, its list says which screen, character and plan.
+- **[later]** `tools/browser-checks.cjs` drives the real app in Chrome. It needs Playwright on the computer that runs it; it is not part of `npm test`.

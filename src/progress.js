@@ -2,6 +2,8 @@
 // Stroke and fail-streak logic for one character, and its practice rounds. Each function takes a
 // state and returns a new one; game.js wires it to the screen.
 
+import { startPlans, advancePlans, pickCandidate, planChar } from './variants.js';
+
 // Every number the game's pacing uses. Tune them by watching her.
 export const CONFIG = {
   firstStage: 1,          // a character starts here
@@ -92,6 +94,54 @@ export function applyPlanPass(state, done) {
   if (isLetterDone(state)) return nothing(state);
   const next = { ...state, strokeCount: done.length, done: [...done], current: firstUnfinished(done), streak: 0 };
   return { state: next, letterDone: isLetterDone(next), demo: false, assist: false };
+}
+
+// ---------------------------------------------------------------------------
+// One character's tracing, as every tracing screen runs it (Slice 5P)
+//
+// The single-letter rounds, her name's rounds, the practice page's space 1 and
+// her name's practice screen 1 all trace the same way. A trace is
+// { id, index, progress, following }: the character it belongs to (`index`:
+// its place in her name, else null), its strokes so far (initialState) and the
+// stroke plans she may still be following ([{ plan, done }], the first shown).
+// Before Slice 5P each screen kept these itself, and the name screens kept the
+// last letter's plans for the next letter: M finished in its one-stroke plan
+// (plan 2) left "plan 2" for the i, which has none, and drawing the name failed.
+
+export function startTrace(char, stage, cfg = CONFIG) {
+  return { id: char.id, index: char.index ?? null, progress: { ...initialState(char.strokes.length, cfg), stage }, following: startPlans(char) };
+}
+
+// Does `trace` belong to `char` (the same character at the same place)?
+export const traceIsFor = (trace, char) => Boolean(trace && char) && trace.id === char.id && (trace.index ?? null) === (char.index ?? null);
+
+// The plan of `char` the screen shows: the trace's, when the trace is this
+// character's; otherwise its default plan. Never fails.
+export const shownTraceChar = (trace, char) => planChar(char, traceIsFor(trace, char) ? trace.following[0]?.plan ?? 0 : 0);
+
+// One lift while tracing. points: her stroke (letter units); candidates: what
+// planCandidates gave at touch-down; startOk: the touch-down check (startsOk).
+// Returns { trace, pick, result, counted, lift }. A passed stroke keeps the
+// plans it fits (advancePlans); after 5 misses Jugnu draws the shown plan's
+// stroke, so from then on she follows that plan.
+export function traceLift(trace, char, { points, candidates, startOk = true, score, cfg }) {
+  const stage = trace.progress.stage;
+  const pick = pickCandidate(points, candidates, stage, score, cfg);
+  let result = pick.result;
+  // Too short to be a real try (a tap): logged, but never added to the fail streak.
+  const counted = result.reason !== 'too-short';
+  if (counted && !startOk) result = { ...result, ok: false, reason: 'wrong-start', startOk: false };
+  let { following } = trace;
+  let lift;
+  if (result.ok) {
+    following = advancePlans(points, char, following, stage, score);
+    if (following.length === 0) following = [{ plan: pick.variant.plan, done: trace.progress.done }]; // cannot happen: the pick passed
+    lift = applyPlanPass(trace.progress, following[0].done);
+  } else {
+    lift = applyLift(trace.progress, { ok: false, counted });
+    if (lift.assist) following = [{ plan: following[0].plan, done: lift.state.done }];
+  }
+  return { trace: { ...trace, progress: lift.state, following }, pick, result, counted, lift };
 }
 
 // One attempt-log entry for a stroke in the tracing rounds. `pick` is

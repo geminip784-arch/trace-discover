@@ -217,7 +217,8 @@ test('a long name is not stricter than a single letter: a stroke 40 px off the t
 test('the name game scores with the floored tolerances, and game.js keeps the defaults', () => {
   const src = readFileSync(new URL('../src/name-game.js', import.meta.url), 'utf8');
   assert.match(src, /withMinLeeway\(DEFAULTS, layout\.unit\)/);
-  assert.match(src, /createLiveTracker\(v\.points, progress\.stage, cfg\)/);
+  assert.match(src, /createLiveTracker\(trackRef\(v\), progress\.stage, cfg\)/); // Slice 5P: dots and marks at their place
+  assert.match(src, /startsOk\(q, candidates, progress\.stage, cfg\)/);
   assert.match(src, /scoreMark\(child, ref, st, cfg\)/);
   assert.doesNotMatch(readFileSync(new URL('../src/game.js', import.meta.url), 'utf8'), /withMinLeeway/);
 });

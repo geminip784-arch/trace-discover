@@ -10,7 +10,7 @@ import {
   MARK, markRef, isMarkRef, markCentre, markReach, spotOf,
 } from '../src/variants.js';
 import { perchFor, restingSpot, PERCH } from '../src/jugnu.js';
-import { practiceLayout, toSpace } from '../src/practice.js';
+import { practiceLayout, toSpace, inkSpan } from '../src/practice.js';
 import { cardMarkers, writingLayout, computeLayout, letterOffset, modelCard } from '../src/render.js';
 import { traceNote } from '../src/notes.js';
 import { charFile, URDU, boardTileCount } from '../src/session.js';
@@ -42,11 +42,14 @@ test('every Urdu letter is on the board and in the manifest, in qaida order', ()
   assert.equal(boardTileCount('urdu'), 41); // and the pencil tile, and (Slice 10F) the magnifying glass
 });
 
-test('rounds 1 and 2: every letter traced in every plan, dots tapped and marks tapped, completes the letter', () => {
+// Slice 5P: from round 2 the little ṭ is drawn (its own shape), never a lone tap.
+const drawnFrom = (s, stage) => stage >= 2 && s.part === 'small ṭ';
+
+test('rounds 1 and 2: every letter traced in every plan, dots tapped and marks tapped (the ṭ drawn in round 2), completes the letter', () => {
   for (const char of Object.values(C)) {
     for (let p = 0; p < planCount(char); p++) {
       for (const stage of [1, 2]) {
-        const r = trace(char, planStrokes(char, p).map((s) => herStroke(s)), stage);
+        const r = trace(char, planStrokes(char, p).map((s) => herStroke(s, drawnFrom(s, stage))), stage);
         assert.ok(r.ok, `${char.id} plan ${p + 1} stage ${stage}: ${r.reason}`);
       }
     }
@@ -128,7 +131,7 @@ test('game.js and practice-game.js tell Jugnu the letter\'s direction', () => {
     assert.match(s, /const rtl = char\.direction === 'rtl';/, file);
     assert.match(s, /createJugnu\(els\.jugnu, \(p\) => \(layout \? toPx\(p\) : \[0, 0\]\), \{ rtl \}\)/, file);
   }
-  assert.match(read('src/practice-game.js'), /practiceLayout\(w, h, char\.width, undefined, \{ rtl \}\)/);
+  assert.match(read('src/practice-game.js'), /practiceLayout\(w, h, char, undefined, \{ rtl \}\)/);
 });
 
 // ---- the practice page ----
@@ -137,12 +140,13 @@ test('an Urdu practice page runs right to left: space 1 on the right, then 2 and
   for (const [w, h] of [[1280, 626], [1280, 800]]) {
     for (const id of ['ur-be', 'ur-suad', 'ur-alif']) {
       const char = C[id];
-      const rtl = practiceLayout(w, h, char.width, undefined, { rtl: true });
+      const rtl = practiceLayout(w, h, char, undefined, { rtl: true });
       assert.ok(rtl.step < 0, id);
       assert.ok(rtl.spaces[0].x0 > rtl.spaces[1].x0 && rtl.spaces[1].x0 > rtl.spaces[2].x0, id);
-      // Each space's letter sits inside its space.
+      // Each space's letter (its ink) sits inside its space.
+      const ink = inkSpan(char);
       for (let k = 0; k < 3; k++) {
-        const px = toSpace([[0, 0], [char.width, 0]], k, rtl.step).map(([x]) => rtl.originX + (rtl.offset + x) * rtl.unit);
+        const px = toSpace([[ink[0], 0], [ink[1], 0]], k, rtl.step).map(([x]) => rtl.originX + (rtl.offset + x) * rtl.unit);
         assert.ok(px[0] >= rtl.spaces[k].x0 - 1e-6 && px[1] <= rtl.spaces[k].x1 + 1e-6, `${id} space ${k + 1}`);
       }
       // The tolerance floor still applies: a line unit is never smaller than this.
