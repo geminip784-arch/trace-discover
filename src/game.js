@@ -77,7 +77,7 @@ import { URDU_OBJECTS } from '../data/finds.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker } from './geometry.js';
 import {
-  variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk,
+  variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk, markRings,
 } from './variants.js';
 import {
   CONFIG, ROUNDS, COPY_STAGE, initialState, roundCount, stageForRound,
@@ -154,7 +154,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   let layout = null;
   let offset = 0;
   const toPx = (p) => letterToPx(layout, offset)(p);
-  const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl });
+  const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl, avoid: markRings(char) }); // Slice 10G: clear of آ's madd
   const debug = debugOn ? createDebugPanel(strokes.length) : null;
   // Slice 10E part 2: an Urdu letter's picture word (data/finds.js), or null.
   const wordPicture = URDU_OBJECTS.find((o) => o.letter === char.id) ?? null;

@@ -733,8 +733,13 @@ function scoreUrdu(strokes, char, { stage, size, cfg, others, match, position })
     const own = ranked.find((t) => sameBody(t.id, char.id));
     const otherChar = charOf(best.id);
     const dips = Math.max(...inkSamples(used).map((p) => p[1])) >= 1 + position.urduDipBelow;
+    // Slice 10G: shapes alike whose dots differ (the short ل and ن): her dots
+    // decide the same way, when they are right for the target and not for the other.
+    const dotsFit = (c) => compareMarks(hers, expectedMarks(c)) === null;
     if (own && otherChar && own.distance <= match.maxDistance
       && urduDips(char, position) !== urduDips(otherChar, position) && dips === urduDips(char, position)) best = own;
+    else if (own && otherChar && own.distance <= match.maxDistance && own.distance - best.distance <= match.closeCall
+      && dotsFit(char) && !dotsFit(otherChar)) best = own;
     else if (own && otherChar && own.distance - best.distance <= match.closeCall) {
       if (chamfer(used, shapeOf(own), cfg, match) <= match.closeKind * chamfer(used, shapeOf(best) ?? otherChar, cfg, match)) best = own;
     }
@@ -769,10 +774,17 @@ function scoreUrdu(strokes, char, { stage, size, cfg, others, match, position })
     }
     return { ...out, reason: problem.reason, need: problem.need ?? null, side: problem.side ?? null, missing: marksToShow(problem, want) };
   }
-  if (!fit.sizeOk) return { ...out, reason: fit.size < size.min ? 'too-small' : 'too-big' };
+  if (!fit.sizeOk && !legacySizeOk(used, char, size, cfg)) return { ...out, reason: fit.size < size.min ? 'too-small' : 'too-big' };
   const placed = checkPosition(used, char, position);
   if (placed) return { ...out, reason: placed };
   return { ...out, ok: true };
+}
+
+// Slice 10G: a copy the size of a letter's old tall shape (data/child-shapes.js,
+// `legacy`: ا ل ط ظ آ before they followed her workbook) is not too big.
+function legacySizeOk(used, char, size, cfg) {
+  return childShapes(char).some((shape) => shape.legacy
+    && fitLetter(used, { ...char, strokes: shape.strokes.map((st) => ({ kind: 'line', part: st.part, points: st.points })) }, size, cfg).sizeOk);
 }
 
 // ---- numbers 10 to 20 (Slice 9B part 2) ----

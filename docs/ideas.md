@@ -274,3 +274,10 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** ء (hamza) in its 2-stroke plan: her first half-stroke already passes as the whole default 1-stroke ء, so the letter finishes after one stroke. It moves on (never stuck), just early. A rule that a short stroke cannot complete a longer plan's whole stroke would need a scoring change, so it is left as is.
 - **[later]** Single-letter M (bug 1b) never stalled in the tracing rounds, in Chrome on a computer, in any plan or with shaky strokes; the practice page and the name practice page were the likely place (now fixed and tested). If "Rescued" ever shows on the children page, its list says which screen, character and plan.
 - **[later]** `tools/browser-checks.cjs` drives the real app in Chrome. It needs Playwright on the computer that runs it; it is not part of `npm test`.
+
+## Slice 10G: the Urdu writing band
+
+- **[later]** س: in her workbook the bowl's left tip rises to about the middle of the band; ours stops at the bottom line. A small shape change, left for now (approved to note only).
+- **[later]** A gentle "reaches up" check for tall letters in a copy (ا ل ط ظ to the top line, ک گ's slants above it), like the tail check. Left out on purpose.
+- **[later]** ج's head in the workbook starts with a tiny tick up into the bar. Ours starts on the bar itself; the tick is too small to trace, so it is left out.
+- **[later]** ب's bowl sits a hair above the bottom line (0.94); the workbook's rests on it. Not visible at tablet size.

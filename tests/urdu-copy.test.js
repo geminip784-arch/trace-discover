@@ -50,7 +50,7 @@ test('the Urdu limits live in one place each: dot and mark sizes, and the below-
 test('the families are exactly the letters that share one body', () => {
   const key = (id) => JSON.stringify(body(id).map((pts) => pts.map(([x, y]) => [(x - box(body(id)).x0).toFixed(3), y])));
   for (const family of URDU_FAMILIES) {
-    // ا and آ: the same straight line down, آ's a little shorter to leave room for its madd (shape is judged at any size).
+    // ا and آ: the same straight line down, آ's shorter (Slice 10G: a short alif under the madd) (shape is judged at any size).
     if (family.includes('ur-alif')) {
       for (const id of family) assert.ok(body(id).length === 1 && box(body(id)).x1 - box(body(id)).x0 < 1e-9, id);
       continue;
@@ -78,7 +78,9 @@ test('every letter in every plan, copied as the model with taps for dots, passes
       const strokes = planStrokes(c, p).map((s) => (s.kind === 'dot' ? [s.points[0]] : s.points));
       const r = judge(c.id, strokes);
       assert.ok(r.ok, `${c.id} plan ${p + 1}: ${r.reason} ${lineOf(r)}`);
-      assert.equal(r.habits.usual, p === 0, `${c.id} plan ${p + 1}: the usual way only in the default plan`);
+      // Slice 10G: ط and ظ with the stem and body in one go are the default plan joined: the usual way too.
+      const joined = ['ur-toe', 'ur-zoe'].includes(c.id) && p === 1;
+      assert.equal(r.habits.usual, p === 0 || joined, `${c.id} plan ${p + 1}: the usual way only in the default plan`);
     }
   }
 });

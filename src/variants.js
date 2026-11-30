@@ -82,6 +82,10 @@ export const markCentre = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.leng
 export const spotOf = (ref) => (isMarkRef(ref) ? markCentre(ref) : ref.length === 1 ? ref[0] : null);
 // The reach round a mark's middle at this stage.
 export const markReach = (stage = 1, cfg = DEFAULTS) => cfg.stages[stage].dotRadius + MARK.reach;
+// Slice 10G: the rings round a letter's marks at their widest (round 1), for
+// Jugnu to keep clear of when he perches (src/jugnu.js perchFor): [{ at, r }].
+export const markRings = (char, cfg = DEFAULTS) => char.strokes
+  .filter((s) => s.kind === 'mark').map((s) => ({ at: markCentre(s.points), r: markReach(1, cfg) }));
 const extentOf = (pts) => {
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);

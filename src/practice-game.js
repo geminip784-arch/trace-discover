@@ -33,7 +33,7 @@ import {
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import {
-  variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk,
+  variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk, markRings,
 } from './variants.js';
 import { CONFIG, copyWaitFor, initialState, strokeLogEntry, traceLift, shownTraceChar } from './progress.js';
 import { createRescue } from './rescue.js';
@@ -69,7 +69,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
   let layout = null;
   let cfg = DEFAULTS; // the stage tolerances with the 45 px floor, for this screen
   const toPx = (p) => letterToPx(layout, layout.offset)(p);
-  const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl });
+  const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl, avoid: markRings(char) }); // Slice 10G: clear of آ's madd
   setProfile(readProfile());
 
   let page = startPage();

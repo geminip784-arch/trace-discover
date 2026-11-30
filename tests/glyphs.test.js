@@ -469,7 +469,9 @@ test('join gaps: where she may draw two strokes in one go', (t) => {
   // or K's arm and leg meeting at the stem (Slice 5J).
   // Lowercase: k's arm and leg, and u's cup running into its stick.
   // Numbers (Slice 9B): only their digits' own joins; the two digits never join.
+  // Urdu (Slice 10G): ط and ظ, the stem running into the body at its foot.
   assert.deepEqual(joined, {
+    'ur-toe': ['1-2'], 'ur-zoe': ['1-2'],
     G: ['1-2'], K: ['2-3'], L: ['1-2'], 1: ['1-2'], 4: ['2-3'], 7: ['1-2'], k: ['2-3'], u: ['1-2'],
     10: ['1-2'], 11: ['1-2', '3-4'], 12: ['1-2'], 13: ['1-2'], 14: ['1-2', '4-5'], 15: ['1-2'],
     16: ['1-2'], 17: ['1-2', '3-4'], 18: ['1-2'], 19: ['1-2'],

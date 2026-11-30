@@ -10,6 +10,9 @@
 //   node tools/browser-checks.cjs --picture-words  only Slice 10E part 2's checks (an
 //                                            Urdu letter's picture beside it); its
 //                                            screenshots go to docs/screenshots/slice-10e/
+//   node tools/browser-checks.cjs --urdu-band  only Slice 10G's checks (the Urdu
+//                                            writing band, Jugnu clear of آ's madd); its
+//                                            screenshots go to docs/screenshots/slice-10g/
 //
 // It serves the app from this folder on a local port, plays a made-up child
 // ("Mina"), and draws with touch pointer events. Every check fails if the
@@ -140,6 +143,12 @@ async function main() {
   const browser = await chromium.launch();
   const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
 
+  if (process.argv.includes('--urdu-band')) {
+    await urduBandChecks(browser, base);
+    await browser.close();
+    server.close();
+    return report();
+  }
   if (process.argv.includes('--picture-words')) {
     await pictureWordChecks(browser, base);
     await browser.close();
@@ -424,6 +433,65 @@ main().catch((e) => { console.error(e); process.exitCode = 1; });
 // letter's ink box and of the button column, on the side away from the start
 // dot; still there in round 2. A review: it comes after a copy that counts.
 const SHOTS_10E = path.join(ROOT, 'docs', 'screenshots', 'slice-10e');
+const SHOTS_10G = path.join(ROOT, 'docs', 'screenshots', 'slice-10g');
+
+// Slice 10G: the Urdu writing band. Each letter in tracing at 1280 x 800 (two
+// lines only, no sky or tail line), a practice page, Jugnu clear of آ's madd
+// ring, and the before/after sheet of ا ب ل ط آ (before-*.png were taken on the
+// band with the letters as they were, before they were reshaped).
+async function urduBandChecks(browser, base) {
+  fs.mkdirSync(SHOTS_10G, { recursive: true });
+  const screen = [1280, 800];
+  const lineYs = (page) => page.evaluate(() => [...document.querySelectorAll('#lines > line')].map((l) => l.getAttribute('stroke')));
+  const letters = [['ur-be', 'be'], ['ur-alif-madd', 'alif-madd'], ['ur-jeem', 'jeem'], ['ur-seen', 'seen'], ['ur-toe', 'toe'], ['ur-gaf', 'gaf'], ['ur-lam', 'lam'], ['ur-noon', 'noon'], ['ur-alif', 'alif']];
+  for (const [id, name] of letters) {
+    const { page, errors } = await openApp(browser, base, `?char=${id}`, screen);
+    await page.waitForTimeout(2500);
+    const lines = await lineYs(page);
+    check(`${id}: two guide lines, blue on top and green below`, JSON.stringify(lines) === JSON.stringify(['#5bb8ff', '#4cc25a']) && errors.length === 0, `${JSON.stringify(lines)} ${errors.join('; ')}`);
+    await page.screenshot({ path: path.join(SHOTS_10G, `tracing-${name}.png`) });
+    if (id === 'ur-alif-madd') {
+      // Jugnu's picture is clear of the madd's dashed ring.
+      const clear = await page.evaluate(() => {
+        const j = document.getElementById('jugnu').getBoundingClientRect();
+        const ring = [...document.querySelectorAll('#lines circle')].find((c) => c.getAttribute('stroke-dasharray'));
+        if (!ring) return { ok: false, why: 'no ring' };
+        const r = ring.getBoundingClientRect();
+        const cx = r.left + r.width / 2; const cy = r.top + r.height / 2; const rad = r.width / 2;
+        const nx = Math.min(Math.max(cx, j.left), j.right); const ny = Math.min(Math.max(cy, j.top), j.bottom);
+        return { ok: Math.hypot(cx - nx, cy - ny) >= rad, j: [j.left, j.top, j.right, j.bottom].map(Math.round), ring: [cx, cy, rad].map(Math.round) };
+      });
+      check('آ: Jugnu sits clear of the madd ring', clear.ok, JSON.stringify(clear));
+    }
+    await page.close();
+  }
+  {
+    const { page, errors } = await openApp(browser, base, '?practice=ur-be', screen);
+    await page.waitForTimeout(6000);
+    const lines = await lineYs(page);
+    check('ur-be practice page: the band\'s two lines', JSON.stringify(lines) === JSON.stringify(['#5bb8ff', '#4cc25a']) && errors.length === 0, JSON.stringify(lines));
+    await page.screenshot({ path: path.join(SHOTS_10G, 'practice-be.png') });
+    await page.close();
+  }
+  {
+    // English is unchanged: four lines.
+    const { page } = await openApp(browser, base, '?char=L', screen);
+    await page.waitForTimeout(2500);
+    const lines = await lineYs(page);
+    check('L (English): still the four lines', lines.length === 4, JSON.stringify(lines));
+    await page.close();
+  }
+  // The before/after sheet.
+  const pairs = [['ا', 'alif'], ['ب', 'be'], ['ل', 'lam'], ['ط', 'toe'], ['آ', 'alif-madd']];
+  if (pairs.every(([, n]) => fs.existsSync(path.join(SHOTS_10G, `before-ur-${n}.png`)))) {
+    const img = (f) => `data:image/png;base64,${fs.readFileSync(path.join(SHOTS_10G, f)).toString('base64')}`;
+    const rows = pairs.map(([l, n]) => `<tr><td>${l}</td><td><img src="${img(`before-ur-${n}.png`)}"></td><td><img src="${img(`tracing-${n}.png`)}"></td></tr>`).join('');
+    const page = await browser.newPage({ viewport: { width: 1360, height: 800 }, deviceScaleFactor: 1 });
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;font:600 26px sans-serif;background:#fff}table{border-collapse:collapse}td{padding:8px;text-align:center}img{width:620px;border:1px solid #ccc}th{font-size:28px;padding:10px}</style><table><tr><th></th><th>Before (tall letters)</th><th>After (Slice 10G, as in the workbook)</th></tr>${rows}</table>`);
+    await page.screenshot({ path: path.join(SHOTS_10G, 'before-after-tall-letters.png'), fullPage: true });
+    await page.close();
+  }
+}
 const pictureBox = (page) => page.evaluate(() => {
   const el = document.getElementById('wordpic');
   if (el.hidden || !el.querySelector('svg')) return null;
