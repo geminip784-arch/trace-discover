@@ -73,20 +73,20 @@ import {
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
-import { DEFAULTS, dist, createLiveTracker } from './geometry.js';
+import { DEFAULTS, createLiveTracker } from './geometry.js';
 import {
-  variantLabel, pickCandidate, planCandidates, advancePlans, startPlans, planStrokes, planChar, scoreMark,
-  spotOf, isMarkRef, markReach,
+  variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk,
 } from './variants.js';
 import {
-  CONFIG, ROUNDS, COPY_STAGE, initialState, applyLift, applyPlanPass, roundCount, stageForRound,
+  CONFIG, ROUNDS, COPY_STAGE, initialState, roundCount, stageForRound,
   startRounds, startReview, markHelp, isHelp, finishRound, starEarned, roundLights, finishCopy,
-  startHelper, applyHelperCopy, strokeLogEntry, copyWaitFor,
+  startHelper, applyHelperCopy, strokeLogEntry, copyWaitFor, traceLift,
 } from './progress.js';
+import { createRescue } from './rescue.js';
 import { scoreCopy, copyStatus, copyLogEntry, copyShow, compareIds, boxOf, refBox, POSITION_LINES } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
-  logAttempt, readAttempts, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper,
+  logAttempt, readAttempts, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper, logRescue,
 } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
@@ -190,6 +190,17 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   // Slice 5O: her strokes she may take back (src/undo.js), last on top.
   let undoList = EMPTY_UNDO;
   const isCopy = () => review;
+  // Slice 5P: the stuck-screen safety net (src/rescue.js). Armed when a round or
+  // the letter has finished; the next start dot (beginStroke) disarms it.
+  const rescue = createRescue({
+    about: () => ({ screen: 'trace', char: char.id, plan: following[0]?.plan ?? 0 }),
+    record: logRescue,
+    onRescue: (e) => debug?.message?.(`Rescued: ${e.step}${e.error ? ` (${e.error})` : ''}`),
+  });
+  // Run an async step; if it throws, the safety net moves her on at once.
+  const guard = (step, fn, recover) => Promise.resolve().then(fn).catch((e) => {
+    if (alive) rescue.fail(step, e, recover);
+  });
 
   const stageCfg = () => DEFAULTS.stages[progress.stage];
   // The stroke Jugnu demonstrates: the first unfinished one of the shown plan.
@@ -296,6 +307,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   // Stage 1: Jugnu flies it once, then perches at its start dot. Stage 2: Jugnu just
   // perches. Stage 3: Jugnu waits at home, out of the way.
   function beginStroke() {
+    rescue.disarm(); // the next start dot is showing
     if (card) return beginCopy();
     redraw();
     updateDebug();
@@ -308,7 +320,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   // What happens after a stroke that did not count. The reward waits; she tries again.
   // `tried` is the stroke she was scored against (with anyOrder, maybe not the current one).
   function react(reason, demo, tried) {
-    showNote(traceNote(demo ? 'wrong-direction' : reason));
+    // Slice 5P: the line says what happened (a demonstration after misses is not always about direction).
+    showNote(traceNote(reason));
     if (reason === 'wrong-start') {
       const starts = new Map();
       for (const v of planCandidates(char, following)) starts.set(v.points[0].join(','), v.points[0]);
@@ -335,6 +348,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   async function assist(k, letterDone) {
     phase = 'held';
     undoList = EMPTY_UNDO; // a stroke Jugnu drew is never undone, nor anything before it
+    // The letter is finished once Jugnu has drawn this stroke: the round must then move on.
+    if (letterDone) rescue.arm('assist', () => nextRound(finishRound(rp, { assisted: true }, rounds)));
     speak('assist');
     const pts = markPath(planNow()[k].points);
     const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * layout.unit);
@@ -344,7 +359,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     redraw();
     await wait(CONFIG.trailFadeMs);
     if (!alive) return;
-    if (letterDone) return endRound();
+    if (letterDone) return guard('round-end', endRound, () => nextRound(finishRound(rp, { assisted: true }, rounds)));
     phase = 'trace';
     beginStroke();
   }
@@ -353,6 +368,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
 
   // The round starts: Jugnu draws the whole letter on the model card, then she writes.
   async function beginCopy() {
+    rescue.disarm(); // the next step is showing
     copy = { strokes: [], ids: [], fails: 0, hinted: false };
     helperRead = { plan: 0, done: null };
     undoList = EMPTY_UNDO;
@@ -378,6 +394,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       trails.push(trail);
       const flown = await jugnu.demo(pts, ms, CONFIG.hopMs, (f) => trail.set(f));
       if (!alive || !flown) return false;
+      rescue.kick(); // a long showing is still moving on
     }
     for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
     jugnu.hopTo(home(), CONFIG.hopMs);
@@ -499,6 +516,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     debug?.copy(result);
     showNote(copyNote(result));
     if (result.ok) {
+      // The copy passed: the round is finished and must move on.
+      rescue.arm('copy-passed', () => nextRound(r, copy.strokes));
       chime();
       for (const pts of copy.strokes) fx.sparkle(pts.map(toPx), CONFIG.sparkleMs);
       await wait(CONFIG.sparkleMs);
@@ -520,7 +539,10 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     copy.hinted = false;
     helperRead = { plan: 0, done: null };
     redraw(); // the helper may have dropped a level: her next try has more help at once
-    if (r.helpedOut) return afterRound(r, null);
+    if (r.helpedOut) {
+      rescue.arm('copy-helped-out', () => nextRound(r, null));
+      return afterRound(r, null);
+    }
     phase = 'trace';
   }
 
@@ -530,6 +552,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   async function endRound() {
     phase = 'held';
     undoList = EMPTY_UNDO;
+    const r = finishRound(rp, { assisted: progress.assisted }, rounds);
+    rescue.arm('round-end', () => nextRound(r));
     redraw();
     // Direction coaches, never blocks: each stroke she traced the other way,
     // Jugnu now flies the usual way once.
@@ -542,12 +566,50 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       for (const pts of paths) {
         const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
         if (!alive || !flown) return;
+        rescue.kick();
       }
       jugnu.hopTo(home(), CONFIG.hopMs);
       await wait(CONFIG.hopMs);
       if (!alive) return;
     }
-    return afterRound(finishRound(rp, { assisted: progress.assisted }, rounds));
+    return afterRound(r);
+  }
+
+  // Slice 5P: the safety net's way on after round result `r`: the next round
+  // straight away, or the end of the letter. Safe to call more than once.
+  function nextRound(r, herLetter = null) {
+    if (!alive || phase === 'done') return;
+    cancelLater();
+    jugnu.stop();
+    rp = r.state;
+    if (r.allDone) {
+      keepRounds(() => clearRounds(char.id));
+      return finishNow();
+    }
+    keepRounds(() => saveRounds(char.id, rp));
+    drawLights();
+    freshRoundStart();
+  }
+
+  // The letter is finished: the shell takes over (once).
+  function finishNow() {
+    if (phase === 'done') return;
+    rescue.disarm();
+    phase = 'done';
+    onDone({ id: char.id, star: starEarned(rp), helped: rp.helped, ...sitting, review });
+  }
+
+  // A new round from its first stroke.
+  function freshRoundStart() {
+    ink.clear();
+    fx.clear();
+    progress = freshRound();
+    following = startPlans(char);
+    reversedStrokes = [];
+    undoList = EMPTY_UNDO;
+    applyLayout();
+    phase = 'trace';
+    beginStroke();
   }
 
   // A round ended with `r` (finishRound or finishCopy). herLetter: her copied
@@ -567,15 +629,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     updateDebug();
     await wait(CONFIG.roundPauseMs);
     if (!alive) return;
-    ink.clear();
-    fx.clear();
-    progress = freshRound();
-    following = startPlans(char);
-    reversedStrokes = [];
-    undoList = EMPTY_UNDO;
-    applyLayout();
-    phase = 'trace';
-    beginStroke();
+    freshRoundStart();
   }
 
   // The last round is done: the whole letter glows and a chime plays, then the
@@ -583,6 +637,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   // In the copy round her own letter glows; if Jugnu helped her out, the model does.
   async function finishLetter(herLetter = null) {
     phase = 'held';
+    rescue.arm('letter-glow', finishNow);
     redraw();
     updateDebug();
     speak('letterDone');
@@ -598,8 +653,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     fx.letterGlow(lines, width, CONFIG.letterGlowMs);
     await wait(CONFIG.letterGlowMs);
     if (!alive) return;
-    phase = 'done';
-    onDone({ id: char.id, star: starEarned(rp), helped: rp.helped, ...sitting, review });
+    finishNow();
   }
 
   // Ink style for her next point, from the live trackers. She is on the path when
@@ -623,11 +677,13 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     ink.settle();
     jugnu.pause();
     pauseLater();
+    rescue.pause(); // she is holding things up: never a rescue while her finger is down
     const playAnimations = pauseAnimations();
     holding = () => {
       playAnimations();
       jugnu.resume();
       resumeLater();
+      rescue.resume();
     };
   }
 
@@ -648,15 +704,14 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     }
     const candidates = planCandidates(char, following);
     // A dot or an Urdu mark (Slice 10D) is judged at one point: her ink is tracked
-    // and her start checked against it (a mark's middle, within its reach), never along its shape.
-    const refOf = (v) => (spotOf(v.points) ? [spotOf(v.points)] : v.points);
-    const reach = (v) => (isMarkRef(v.points) ? markReach(progress.stage) : stageCfg().startRadius);
+    // and her start checked against it (a mark's middle, within its reach), never
+    // along its shape (variants.js trackRef, startsOk: the same on every tracing screen).
     attempt = {
       candidates,
       // Each track both ways: going the other way along it counts too (Slice 5J part 2), so the glow stays.
-      trackers: candidates.flatMap((v) => [createLiveTracker(refOf(v), progress.stage), createLiveTracker([...refOf(v)].reverse(), progress.stage)]),
+      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), progress.stage), createLiveTracker([...trackRef(v)].reverse(), progress.stage)]),
       // Touch-down check: too far from every start dot she may use (or the far end of its stroke) and this stroke will not count.
-      startOk: candidates.some((v) => dist(q, refOf(v)[0]) <= reach(v) || dist(q, refOf(v)[refOf(v).length - 1]) <= reach(v)),
+      startOk: startsOk(q, candidates, progress.stage),
       wrongWay: false,
       points: [q],
     };
@@ -672,27 +727,15 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     const current = progress.current;
     // Rounds 1 and 2: a stroke traced the other way along the track counts (scoreEitherWay).
     // A dot (i, j) is scored as a tap at its place (scoreMark, Slice 9A).
-    const pick = pickCandidate(a.points, a.candidates, stage, scoreMark);
-    let result = pick.result;
-    // Too short to be a real try (a tap): logged, but never added to the fail streak.
-    const counted = result.reason !== 'too-short';
-    if (counted && !a.startOk) result = { ...result, ok: false, reason: 'wrong-start', startOk: false };
-    if (counted && result.reason === 'wrong-start') sitting.wrongStarts += 1;
-    const variant = result.ok ? variantLabel(pick.variant) : 'none';
-    // What this stroke may change, as it was before it (an undo puts it back).
+    // Slice 5P: the same step as every tracing screen (progress.js traceLift).
     const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
-    let lift;
-    if (result.ok) {
-      // A passed stroke: keep the plans it fits, and show the first of them.
-      following = advancePlans(a.points, char, following, stage, scoreMark);
-      if (result.reversed) reversedStrokes.push(pick.variant.points);
-      if (following.length === 0) following = [{ plan: pick.variant.plan, done: progress.done }]; // cannot happen: the pick passed
-      lift = applyPlanPass(progress, shown().done);
-    } else {
-      lift = applyLift(progress, { ok: false, counted });
-      // Never stuck: Jugnu draws the shown plan's stroke, so from now on she follows that plan.
-      if (lift.assist) following = [{ plan: shown().plan, done: lift.state.done }];
-    }
+    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: scoreMark });
+    const { pick, result, counted, lift } = t;
+    following = t.trace.following;
+    if (counted && result.reason === 'wrong-start') sitting.wrongStarts += 1;
+    if (result.ok && result.reversed) reversedStrokes.push(pick.variant.points);
+    const variant = result.ok ? variantLabel(pick.variant) : 'none';
+    // What this stroke may change, as it was before it (an undo puts it back): `snap` above.
 
     logAttempt(strokeLogEntry({ char: char.id, stage, pick, result, variant, counted, assisted: lift.assist }));
 
@@ -709,7 +752,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (result.ok) {
       chime();
       fx.sparkle(markPath(pick.variant.points).map(toPx), CONFIG.sparkleMs);
-      if (lift.letterDone) return endRound();
+      if (lift.letterDone) return guard('round-end', endRound, () => nextRound(finishRound(rp, { assisted: progress.assisted }, rounds)));
       undoList = pushUndo(undoList, { kind: 'trace', id, snap, char: char.id });
       goodStrokes += 1;
       if (goodStrokes % CONFIG.goodEvery === 0) speak('good');
@@ -817,12 +860,14 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     ink.settle();
     jugnu.pause();
     pauseLater();
+    rescue.pause();
     const playAnimations = pauseAnimations();
     turned = () => {
       playAnimations();
       jugnu.rewind(); // a stroke Jugnu was demonstrating starts again from its start
       jugnu.resume();
       resumeLater();
+      rescue.resume();
     };
   }
 
@@ -843,6 +888,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     stop() {
       if (!alive) return;
       alive = false;
+      rescue.stop();
       stopTracking();
       listening.abort();
       cancelLater();

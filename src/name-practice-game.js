@@ -42,20 +42,21 @@ import {
   drawModelCard, CARD, INK, drawNameSlots,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
-import { DEFAULTS, dist, createLiveTracker, withMinLeeway } from './geometry.js';
+import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import {
-  variantLabel, pickCandidate, planCandidates, advancePlans, startPlans, planStrokes, planChar, scoreMark,
+  variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk,
 } from './variants.js';
-import { CONFIG, initialState, applyLift, applyPlanPass, strokeLogEntry, startNameRound, finishNameLetter } from './progress.js';
+import { CONFIG, initialState, strokeLogEntry, startNameRound, finishNameLetter, traceLift, shownTraceChar } from './progress.js';
+import { createRescue } from './rescue.js';
 import { traceNote, nameCopyNote } from './notes.js';
 import {
   startPage, judgeSpace, nextPage, fireflies, nameScreenLayout, scoreNameScreen, finishNameTrace, namePracticeLogEntry, nameCardDemo,
 } from './practice.js';
-import { logAttempt, readProfile, savePracticePage } from './storage.js';
+import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, nameWidth, placeLetters, placeInSlots, NAME_DEMO_MS, nameSlots, slotLook } from './name.js';
+import { NAME_ID, nameWidth, placeInSlots, NAME_DEMO_MS, nameSlots, slotLook } from './name.js';
 import { nameCompareIds, afterTry } from './name-copy.js';
 import { refBox, POSITION_LINES } from './copy.js';
 import { DUE_MARK, NEXT_PAGE } from './art.js';
@@ -84,7 +85,8 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   // Each letter in the name's units: screen 1 (traced) in print spacing; screens
   // 2 and 3 placed for writing in slots, none narrower than NAME_SLOTS.minWidth
   // (Slice 5O part 4). applyLayout picks the one for the screen on show.
-  const traced = placeLetters(loaded);
+  // Slice 5P: screen 1 (tracing) uses the same slot spacing, so narrow letters never crowd.
+  const traced = placeInSlots(loaded);
   const spaced = placeInSlots(loaded);
   const slots = nameSlots(spaced);     // Slice 5O part 3: a box on the lines per letter, where it goes
   let placed = traced;
@@ -125,6 +127,17 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
 
   let phase = 'trace';                // 'trace' | 'held' | 'done'
   let alive = true;
+  let pageSaved = false;              // this page counted (td.pages) already
+  // The trace of the letter being traced now (progress.js): which letter its plans belong to.
+  const traceNow = () => ({ id: cur()?.id, index: cur()?.index ?? null, progress, following });
+  // Slice 5P: the stuck-screen safety net (src/rescue.js).
+  const rescue = createRescue({
+    about: () => ({ screen: 'name-practice', char: `${NAME_ID} ${page.space === 0 ? cur()?.id ?? '' : ''}`.trim(), plan: following[0]?.plan ?? 0 }),
+    record: logRescue,
+  });
+  const guard = (step, fn, recover) => Promise.resolve().then(fn).catch((e) => {
+    if (alive) rescue.fail(step, e, recover);
+  });
   let attempt = null;
   let attemptPoints = null;
   let holding = null;
@@ -201,7 +214,8 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     placed.forEach((c, i) => {
       const opts = { stage: TRACE_STAGE };
       if (np.done[i] || page.spaces[0].done) drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: allDone(c), markers: false });
-      else if (i === np.letter) drawStageTrack(els.lines, layout, planChar(c, shown().plan), layout.offset, { ...opts, done: progress.done });
+      // Slice 5P: the plan shown is this letter's own (shownTraceChar never uses another letter's plan).
+      else if (i === np.letter) drawStageTrack(els.lines, layout, shownTraceChar(traceNow(), c), layout.offset, { ...opts, done: progress.done });
       else drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => false), markers: false });
     });
   }
@@ -229,13 +243,14 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   // ---- screen 1: traced letter by letter, like the name's round 1 ----
 
   function beginStroke() {
+    rescue.disarm(); // the next start dot is showing
     redraw();
     if (np.letter === 0 && progress.done.every((d) => !d)) speak('start');
     jugnu.demo(markPath(ref()), CONFIG.demoMs, CONFIG.hopMs);
   }
 
   function react(reason, demo, tried) {
-    showNote(traceNote(demo ? 'wrong-direction' : reason));
+    showNote(traceNote(reason)); // Slice 5P: the line says what happened
     if (reason === 'wrong-start') {
       const starts = new Map();
       for (const v of planCandidates(cur(), following)) starts.set(v.points[0].join(','), v.points[0]);
@@ -256,6 +271,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   // Never stuck: Jugnu draws stroke k of the letter himself.
   async function assist(k, letterDone) {
     phase = 'held';
+    if (letterDone) rescue.arm('assist', nextLetter);
     undoList = EMPTY_UNDO; // a stroke Jugnu drew is never undone, nor anything before it
     speak('assist');
     const pts = markPath(planNow()[k].points);
@@ -266,7 +282,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     redraw();
     await wait(CONFIG.trailFadeMs);
     if (!alive) return;
-    if (letterDone) return endLetter();
+    if (letterDone) return guard('letter-end', endLetter, nextLetter);
     phase = 'trace';
     beginStroke();
   }
@@ -281,6 +297,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     if (assisted) Object.assign(stats[i], { ok: false, helped: true });
     const f = finishNameLetter(np, { assisted });
     np = f.state;
+    rescue.arm('letter-end', nextLetter);
     if (f.again) {
       for (const id of letterInk[i]) ink.fade(id, CONFIG.fadeMs);
       letterInk[i] = [];
@@ -291,21 +308,77 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       phase = 'trace';
       return beginStroke();
     }
+    // Slice 5P: the next letter's own strokes and plans, before anything is drawn.
+    if (!f.roundDone) {
+      progress = freshLetter();
+      following = startPlans(cur());
+    }
     redraw();
     letterChime();
     fx.letterGlow(placed[i].strokes.map((s) => markPath(s.points).map(toPx)), LETTER_GLOW_WIDTH * layout.unit, LETTER_GLOW_MS);
     await wait(CONFIG.sparkleMs);
     if (!alive) return;
     if (f.roundDone) return endTrace();
+    phase = 'trace';
+    beginStroke();
+  }
+
+  // Slice 5P: the safety net's way on after a letter of screen 1: the next
+  // letter, or (all done) the next screen. np has already moved on.
+  function nextLetter() {
+    if (!alive || phase === 'done') return;
+    cancelLater();
+    jugnu.stop();
+    if (np.letter >= placed.length) {
+      const r = finishNameTrace(page, stats);
+      page = r.state;
+      return moveOnPage();
+    }
     progress = freshLetter();
     following = startPlans(cur());
     phase = 'trace';
     beginStroke();
   }
 
+  // The safety net's way on: the next screen (page.space), or the page is done.
+  function moveOnPage() {
+    if (!alive || phase === 'done') return;
+    cancelLater();
+    jugnu.stop();
+    drawLights();
+    if (page.spaces.every((s) => s.done)) return pageDoneNow();
+    ink.clear();
+    fx.clear();
+    showNote(null);
+    applyLayout();
+    begin();
+  }
+
+  function savePage() {
+    if (pageSaved) return;
+    pageSaved = true;
+    savePracticePage(NAME_ID);
+  }
+
+  // The page is done: the arrow tile offers a fresh page (once).
+  function pageDoneNow() {
+    if (!alive || phase === 'done') return;
+    rescue.disarm();
+    savePage();
+    phase = 'done';
+    if (els.next) {
+      els.next.hidden = false;
+      // Jugnu perches on top of the arrow tile (left column), out of her name.
+      const box = els.next.getBoundingClientRect();
+      jugnu.hopTo(pxToLetter([box.left + box.width / 2, box.top - 4], layout, layout.offset), CONFIG.hopMs);
+    }
+  }
+
   // Screen 1 is traced: strokes she traced the other way are flown the usual way once.
   async function endTrace() {
     phase = 'held';
+    const r = finishNameTrace(page, stats);
+    rescue.arm('trace-end', () => { page = r.state; moveOnPage(); });
     if (reversedStrokes.length > 0) {
       const paths = reversedStrokes;
       reversedStrokes = [];
@@ -313,12 +386,12 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       for (const pts of paths) {
         const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
         if (!alive || !flown) return;
+        rescue.kick();
       }
       jugnu.hopTo(home(), CONFIG.hopMs);
       await wait(CONFIG.hopMs);
       if (!alive) return;
     }
-    const r = finishNameTrace(page, stats);
     const helped = r.state.spaces[0].helped;
     logAttempt(namePracticeLogEntry({ page: pageNo, space: 1, ok: !helped, helped, done: true, letters: stats }));
     page = r.state;
@@ -330,6 +403,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   // Screen 2: Jugnu writes her name on the card (fast, and a touch finishes it).
   // Screen 3: it is already there; she writes at once.
   async function beginCopy() {
+    rescue.disarm(); // the next step is showing
     // locked[k]: her strokes of a letter that counted (Slice 5O part 4); rewrite: the letter she writes again now.
     copy = { strokes: [], ids: [], hinted: false, locked: placed.map(() => null), rewrite: null };
     undoList = EMPTY_UNDO;
@@ -358,6 +432,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       trails.push(trail);
       const flown = await jugnu.demo(pts, ms, hopMs, (f) => trail.set(f));
       if (!alive) return false;
+      rescue.kick();
       if (skipped) return true; // the card is finished: she is already writing
       if (!flown) { cardShow = null; return false; }
     }
@@ -458,6 +533,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     const tryNo = r.fails + (result.ok ? 1 : 0);
     logAttempt(namePracticeLogEntry({ page: pageNo, space: k + 1, ok: result.ok, helped: r.helpedOut, done: r.spaceDone, attempt: tryNo, result }));
     if (result.ok) {
+      rescue.arm('copy-passed', () => { page = r.state; moveOnPage(); });
       chime();
       for (const pts of copy.strokes) fx.sparkle(pts.map(toPx), CONFIG.sparkleMs);
       lastCopy = result.groups; // her letters as they were judged (by the slots)
@@ -478,6 +554,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     if (!(await showWhy(result))) return;
     page = r.state;
     if (r.helpedOut) {
+      rescue.arm('copy-helped-out', moveOnPage);
       // Never stuck: every letter still open fades, and Jugnu writes just those, each
       // in its slot; the letters she got right stay hers. The screen counts as done, with help.
       for (const id of copy.ids) ink.fade(id, CONFIG.copyFadeMs);
@@ -517,6 +594,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       trails.push(trail);
       const flown = await jugnu.demo(path, CONFIG.assistMs, CONFIG.hopMs, (f) => trail.set(f));
       if (!alive || !flown) return false;
+      rescue.kick();
     }
     redraw();
     for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
@@ -530,6 +608,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   // Screen k is finished: its firefly lights. Then the next screen, or the page is done.
   async function screenDone(k, pageDone) {
     phase = 'held';
+    rescue.arm('screen-done', moveOnPage);
     drawLights(k);
     letterChime();
     redraw();
@@ -557,7 +636,8 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   // sticker moves to the newest place on her shelf. Nothing else is saved.
   async function finishPage() {
     phase = 'held';
-    savePracticePage(NAME_ID);
+    rescue.arm('page-glow', pageDoneNow);
+    savePage();
     redraw();
     speak('letterDone');
     const groups = lastCopy;
@@ -568,13 +648,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     jugnu.hopTo(home(), CONFIG.hopMs);
     await wait(placed.length * NAME_GLOW_STEP_MS + CONFIG.letterGlowMs);
     if (!alive) return;
-    phase = 'done';
-    if (els.next) {
-      els.next.hidden = false;
-      // Jugnu perches on top of the arrow tile (left column), out of her name.
-      const box = els.next.getBoundingClientRect();
-      jugnu.hopTo(pxToLetter([box.left + box.width / 2, box.top - 4], layout, layout.offset), CONFIG.hopMs);
-    }
+    pageDoneNow();
   }
 
   // The arrow tile: a fresh page, screen 1 traced again.
@@ -584,6 +658,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     if (els.next) els.next.hidden = true;
     page = nextPage(page);
     pageNo += 1;
+    pageSaved = false;
     np = startNameRound(placed.length);
     progress = freshLetter();
     following = startPlans(cur());
@@ -621,11 +696,13 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     ink.settle();
     jugnu.pause();
     pauseLater();
+    rescue.pause(); // she is holding things up: never a rescue while her finger is down
     const playAnimations = pauseAnimations();
     holding = () => {
       playAnimations();
       jugnu.resume();
       resumeLater();
+      rescue.resume();
     };
   }
 
@@ -645,11 +722,11 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     }
     jugnu.restAt(startDot());
     const candidates = planCandidates(cur(), following);
-    const r = stageCfg().startRadius;
+    // Slice 5P: dots and marks judged at their place, as in every tracing screen (variants.js).
     attempt = {
       candidates,
-      trackers: candidates.flatMap((v) => [createLiveTracker(v.points, TRACE_STAGE, cfg), createLiveTracker([...v.points].reverse(), TRACE_STAGE, cfg)]),
-      startOk: candidates.some((v) => dist(q, v.points[0]) <= r || dist(q, v.points[v.points.length - 1]) <= r),
+      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), TRACE_STAGE, cfg), createLiveTracker([...trackRef(v)].reverse(), TRACE_STAGE, cfg)]),
+      startOk: startsOk(q, candidates, TRACE_STAGE, cfg),
       wrongWay: false,
       points: [q],
     };
@@ -663,28 +740,22 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     const id = ink.end();
     const current = progress.current;
     const letter = cur();
-    const pick = pickCandidate(a.points, a.candidates, TRACE_STAGE, score, cfg);
-    let result = pick.result;
-    const counted = result.reason !== 'too-short';
-    if (counted && !a.startOk) result = { ...result, ok: false, reason: 'wrong-start', startOk: false };
+    // What this stroke may change, as it was before it (an undo puts it back).
+    const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
+    // Slice 5P: the same step as every tracing screen (progress.js traceLift).
+    const t = traceLift(traceNow(), letter, { points: a.points, candidates: a.candidates, startOk: a.startOk, score, cfg });
+    const { pick, result, counted, lift } = t;
+    following = t.trace.following;
+    snap.reversed = result.reversed === true;
     if (counted && result.reason === 'wrong-start') stats[np.letter].wrongStarts += 1;
     if (counted && !result.ok) stats[np.letter].misses += 1;
     const variant = result.ok ? variantLabel(pick.variant) : 'none';
-    // What this stroke may change, as it was before it (an undo puts it back).
-    const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes, reversed: result.reversed === true };
-    let lift;
     if (result.ok) {
-      following = advancePlans(a.points, letter, following, TRACE_STAGE, score);
       if (result.reversed) {
         reversedStrokes.push(pick.variant.points);
         stats[np.letter].reversed += 1;
       }
-      if (following.length === 0) following = [{ plan: pick.variant.plan, done: progress.done }];
-      lift = applyPlanPass(progress, shown().done);
       letterInk[np.letter].push(id);
-    } else {
-      lift = applyLift(progress, { ok: false, counted });
-      if (lift.assist) following = [{ plan: shown().plan, done: lift.state.done }];
     }
     logAttempt({ ...strokeLogEntry({ char: letter.id, stage: TRACE_STAGE, pick, result, variant, counted, assisted: lift.assist }), in: 'practice', of: NAME_ID, letter: np.letter, page: pageNo });
     progress = lift.state;
@@ -692,7 +763,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     if (result.ok) {
       chime();
       fx.sparkle(markPath(pick.variant.points).map(toPx), CONFIG.sparkleMs);
-      if (lift.letterDone) return endLetter();
+      if (lift.letterDone) return guard('letter-end', endLetter, nextLetter);
       undoList = pushUndo(undoList, { kind: 'trace', id, snap });
       goodStrokes += 1;
       if (goodStrokes % CONFIG.goodEvery === 0) speak('good');
@@ -803,12 +874,14 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     ink.settle();
     jugnu.pause();
     pauseLater();
+    rescue.pause();
     const playAnimations = pauseAnimations();
     turned = () => {
       playAnimations();
       jugnu.rewind();
       jugnu.resume();
       resumeLater();
+      rescue.resume();
     };
   }
 
@@ -827,6 +900,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     stop() {
       if (!alive) return;
       alive = false;
+      rescue.stop();
       stopTracking();
       listening.abort();
       cancelLater();

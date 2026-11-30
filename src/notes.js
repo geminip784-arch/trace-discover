@@ -16,6 +16,8 @@ export const TRACE_NOTES = {
   'off-target': 'Tap right on the dot.',
   // Slice 10D: a tap or small stroke that missed an Urdu mark (the little ṭ, the madd).
   'off-mark': 'Tap right on the mark.',
+  // Slice 5P: from round 2 the little ṭ is drawn, not tapped.
+  'mark-tap': 'Draw the little mark.',
 };
 
 export const traceNote = (reason) => TRACE_NOTES[reason] ?? null;

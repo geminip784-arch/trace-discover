@@ -58,24 +58,26 @@ import {
   drawModelCard, drawCopyHelper, nameHelperMarks, CARD, INK, drawNameSlots,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
-import { DEFAULTS, dist, createLiveTracker, withMinLeeway } from './geometry.js';
+import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import {
-  variantLabel, pickCandidate, planCandidates, advancePlans, startPlans, planStrokes, planChar, scoreMark,
+  variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk,
 } from './variants.js';
 import {
-  CONFIG, ROUNDS, COPY_STAGE, initialState, applyLift, applyPlanPass, roundCount, stageForRound,
+  CONFIG, ROUNDS, COPY_STAGE, initialState, roundCount, stageForRound,
   startRounds, startReview, markHelp, isHelp, finishRound, roundLights, strokeLogEntry,
   startNameRound, finishNameLetter, finishCopy, starEarned, startHelper, applyHelperCopy,
+  traceLift, shownTraceChar,
 } from './progress.js';
+import { createRescue } from './rescue.js';
 import { traceNote, nameCopyNote } from './notes.js';
 import {
-  logAttempt, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper,
+  logAttempt, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper, logRescue,
 } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
 import { createDebugPanel } from './debug.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, nameLayout, nameCopyLayout, nameWidth, placeLetters, placeInSlots, nameLogEntry, NAME_DEMO_MS, nameSlots, slotLook } from './name.js';
+import { NAME_ID, nameLayout, nameCopyLayout, nameWidth, placeInSlots, nameLogEntry, NAME_DEMO_MS, nameSlots, slotLook } from './name.js';
 import { scoreName, nameCompareIds, nameCopyLogEntry, afterTry } from './name-copy.js';
 import { refBox, POSITION_LINES } from './copy.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
@@ -105,9 +107,10 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     panel?.message('A letter of the name could not be loaded');
     return { stop: () => panel?.remove(), pause() {}, resume() {} };
   }
-  // Each letter in the name's units. A review (the copy round) places them for
-  // writing in slots: no slot narrower than NAME_SLOTS.minWidth (Slice 5O part 4).
-  const placed = review ? placeInSlots(loaded) : placeLetters(loaded);
+  // Each letter in the name's units, placed in slots: no slot narrower than
+  // NAME_SLOTS.minWidth (Slice 5O part 4). Slice 5P: the tracing rounds too, so
+  // narrow letters never crowd or overlap there either.
+  const placed = placeInSlots(loaded);
   const slots = nameSlots(placed);     // Slice 5O part 3: a box on the lines per letter, where it goes
   const width = nameWidth(placed);
   // The whole name as one character, for the model card and the helper.
@@ -154,6 +157,17 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   let attempt = null;
   let holding = null;
   let turned = null;
+  // The trace of the letter being traced now (progress.js): which letter its plans belong to.
+  const traceNow = () => ({ id: cur()?.id, index: cur()?.index ?? null, progress, following });
+  // Slice 5P: the stuck-screen safety net (src/rescue.js).
+  const rescue = createRescue({
+    about: () => ({ screen: 'name', char: `${NAME_ID} ${cur()?.id ?? ''}`.trim(), plan: following[0]?.plan ?? 0 }),
+    record: logRescue,
+    onRescue: (e) => debug?.message?.(`Rescued: ${e.step}${e.error ? ` (${e.error})` : ''}`),
+  });
+  const guard = (step, fn, recover) => Promise.resolve().then(fn).catch((e) => {
+    if (alive) rescue.fail(step, e, recover);
+  });
 
   const score = (child, ref, st) => scoreMark(child, ref, st, cfg);
   const stageCfg = () => cfg.stages[progress.stage];
@@ -233,7 +247,8 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     placed.forEach((c, i) => {
       const opts = { stage: progress.stage };
       if (np.done[i]) drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => true), markers: false });
-      else if (i === np.letter) drawStageTrack(els.lines, layout, planChar(c, shown().plan), layout.offset, { ...opts, done: progress.done });
+      // Slice 5P: the plan shown is this letter's own (shownTraceChar never uses another letter's plan).
+      else if (i === np.letter) drawStageTrack(els.lines, layout, shownTraceChar(traceNow(), c), layout.offset, { ...opts, done: progress.done });
       else drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => false), markers: false });
     });
   }
@@ -270,6 +285,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   }
 
   function beginStroke() {
+    rescue.disarm(); // the next start dot is showing
     if (card) return beginCopy();
     redraw();
     updateDebug();
@@ -279,7 +295,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   }
 
   function react(reason, demo, tried) {
-    showNote(traceNote(demo ? 'wrong-direction' : reason));
+    showNote(traceNote(reason)); // Slice 5P: the line says what happened
     if (reason === 'wrong-start') {
       const starts = new Map();
       for (const v of planCandidates(cur(), following)) starts.set(v.points[0].join(','), v.points[0]);
@@ -303,6 +319,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   // Never stuck: Jugnu draws stroke k of the letter himself.
   async function assist(k, letterDone) {
     phase = 'held';
+    if (letterDone) rescue.arm('assist', nextLetter);
     undoList = EMPTY_UNDO; // a stroke Jugnu drew is never undone, nor anything before it
     speak('assist');
     const pts = markPath(planNow()[k].points);
@@ -313,7 +330,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     redraw();
     await wait(CONFIG.trailFadeMs);
     if (!alive) return;
-    if (letterDone) return endLetter();
+    if (letterDone) return guard('letter-end', endLetter, nextLetter);
     phase = 'trace';
     beginStroke();
   }
@@ -328,6 +345,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     if (assisted) Object.assign(stats[i], { ok: false, helped: true });
     const f = finishNameLetter(np, { assisted });
     np = f.state;
+    rescue.arm('letter-end', nextLetter);
     if (f.again) {
       for (const id of letterInk[i]) ink.fade(id, CONFIG.fadeMs);
       letterInk[i] = [];
@@ -338,6 +356,12 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
       phase = 'trace';
       return beginStroke();
     }
+    // Slice 5P: the next letter's own strokes and plans, before anything is drawn
+    // (the finished letter's plans must never be used for the next one).
+    if (!f.roundDone) {
+      progress = freshLetter();
+      following = startPlans(cur());
+    }
     // The letter lights up: its track turns gold and glows once.
     redraw();
     letterChime();
@@ -345,8 +369,55 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     await wait(CONFIG.sparkleMs);
     if (!alive) return;
     if (f.roundDone) return endRound();
+    phase = 'trace';
+    beginStroke();
+  }
+
+  // Slice 5P: the safety net's way on after a letter: the next letter's first
+  // stroke, or (all letters done) the next round. np has already moved on.
+  function nextLetter() {
+    if (!alive || phase === 'done') return;
+    cancelLater();
+    jugnu.stop();
+    if (np.letter >= placed.length) return nextRound(finishRound(rp, { assisted: false }, rounds));
     progress = freshLetter();
     following = startPlans(cur());
+    phase = 'trace';
+    beginStroke();
+  }
+
+  // The safety net's way on after round result `r`: the next round, or the end.
+  function nextRound(r) {
+    if (!alive || phase === 'done') return;
+    cancelLater();
+    jugnu.stop();
+    rp = r.state;
+    if (r.allDone) {
+      keepRounds(() => clearRounds(NAME_ID));
+      return finishNow();
+    }
+    keepRounds(() => saveRounds(NAME_ID, rp));
+    drawLights();
+    freshRoundStart();
+  }
+
+  function finishNow() {
+    if (phase === 'done') return;
+    rescue.disarm();
+    phase = 'done';
+    onDone({ id: NAME_ID, star: starEarned(rp), helped: rp.helped, ...sitting, review });
+  }
+
+  function freshRoundStart() {
+    ink.clear();
+    fx.clear();
+    np = startNameRound(placed.length);
+    stats = freshStats();
+    letterInk = placed.map(() => []);
+    progress = freshLetter();
+    following = startPlans(cur());
+    reversedStrokes = [];
+    applyLayout();
     phase = 'trace';
     beginStroke();
   }
@@ -355,6 +426,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   // other way (a habit, never a fail), the round is logged, and its light comes on.
   async function endRound() {
     phase = 'held';
+    rescue.arm('round-end', () => nextRound(finishRound(rp, { assisted: false }, rounds)));
     if (reversedStrokes.length > 0) {
       const paths = reversedStrokes;
       reversedStrokes = [];
@@ -362,6 +434,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
       for (const pts of paths) {
         const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
         if (!alive || !flown) return;
+        rescue.kick();
       }
       jugnu.hopTo(home(), CONFIG.hopMs);
       await wait(CONFIG.hopMs);
@@ -387,16 +460,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     letterChime();
     await wait(CONFIG.roundPauseMs);
     if (!alive) return;
-    ink.clear();
-    fx.clear();
-    np = startNameRound(placed.length);
-    stats = freshStats();
-    letterInk = placed.map(() => []);
-    progress = freshLetter();
-    following = startPlans(cur());
-    applyLayout();
-    phase = 'trace';
-    beginStroke();
+    freshRoundStart();
   }
 
   // ---- the copy-it round (reviews only, Slice 5K) ----
@@ -404,6 +468,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   const namePaths = () => placed.flatMap((c) => c.strokes.map((s) => markPath(s.points)));
 
   async function beginCopy() {
+    rescue.disarm(); // the next step is showing
     // locked[k]: her strokes of a letter that counted (Slice 5O part 4); rewrite: the letter she writes again now.
     copy = { strokes: [], ids: [], fails: 0, hinted: false, locked: placed.map(() => null), rewrite: null };
     undoList = EMPTY_UNDO;
@@ -426,6 +491,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
       trails.push(trail);
       const flown = await jugnu.demo(pts, ms, CONFIG.hopMs, (f) => trail.set(f));
       if (!alive || !flown) return false;
+      rescue.kick();
     }
     for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
     jugnu.hopTo(home(), CONFIG.hopMs);
@@ -518,6 +584,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     sitting.wrongStarts += result.letters.reduce((n, x) => n + (x.result?.strokes ?? []).filter((t) => t.startOk === false && t.reason !== 'extra-stroke').length, 0);
     updateDebug(result);
     if (result.ok) {
+      rescue.arm('copy-passed', () => nextRound(r));
       chime();
       for (const pts of copy.strokes) fx.sparkle(pts.map(toPx), CONFIG.sparkleMs);
       await wait(CONFIG.sparkleMs);
@@ -546,7 +613,10 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     copy.rewrite = t.rewrite;
     copy.hinted = false;
     redraw(); // her slot to rewrite stays softly gold; the helper may have dropped a level
-    if (r.helpedOut) return afterRound(r, null);
+    if (r.helpedOut) {
+      rescue.arm('copy-helped-out', () => nextRound(r));
+      return afterRound(r, null);
+    }
     phase = 'trace';
   }
 
@@ -555,6 +625,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   // Jugnu helped her out), Jugnu flies loops over it, then the shell takes over.
   async function finishName(her = null) {
     phase = 'held';
+    rescue.arm('name-glow', finishNow);
     redraw();
     speak('letterDone');
     letterChime();
@@ -568,14 +639,14 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     // Jugnu celebrates: loops along the top of her name, a trail of sparkles behind him.
     const loops = celebrationPath();
     later(() => fx.sparkle(loops.map(toPx), CELEBRATE_MS), CONFIG.hopMs);
+    rescue.kick();
     const flown = await jugnu.demo(loops, CELEBRATE_MS, CONFIG.hopMs);
     if (!alive || !flown) return;
     letterChime();
     jugnu.hopTo(home(), CONFIG.hopMs);
     await wait(Math.max(CONFIG.hopMs, CONFIG.letterGlowMs - CELEBRATE_MS));
     if (!alive) return;
-    phase = 'done';
-    onDone({ id: NAME_ID, star: starEarned(rp), helped: rp.helped, ...sitting, review });
+    finishNow();
   }
 
   // Loop-the-loops from the left of her name to the right, just above the sky line (name units).
@@ -608,11 +679,13 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     ink.settle();
     jugnu.pause();
     pauseLater();
+    rescue.pause(); // she is holding things up: never a rescue while her finger is down
     const playAnimations = pauseAnimations();
     holding = () => {
       playAnimations();
       jugnu.resume();
       resumeLater();
+      rescue.resume();
     };
   }
 
@@ -633,10 +706,11 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     }
     jugnu.restAt(startDot());
     const candidates = planCandidates(cur(), following);
+    // Slice 5P: dots and marks judged at their place, as in every tracing screen (variants.js).
     attempt = {
       candidates,
-      trackers: candidates.flatMap((v) => [createLiveTracker(v.points, progress.stage, cfg), createLiveTracker([...v.points].reverse(), progress.stage, cfg)]),
-      startOk: candidates.some((v) => dist(q, v.points[0]) <= stageCfg().startRadius || dist(q, v.points[v.points.length - 1]) <= stageCfg().startRadius),
+      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), progress.stage, cfg), createLiveTracker([...trackRef(v)].reverse(), progress.stage, cfg)]),
+      startOk: startsOk(q, candidates, progress.stage, cfg),
       wrongWay: false,
       points: [q],
     };
@@ -651,31 +725,25 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     const st = progress.stage;
     const current = progress.current;
     const letter = cur();
-    const pick = pickCandidate(a.points, a.candidates, st, score, cfg);
-    let result = pick.result;
-    const counted = result.reason !== 'too-short';
-    if (counted && !a.startOk) result = { ...result, ok: false, reason: 'wrong-start', startOk: false };
+    // What this stroke may change, as it was before it (an undo puts it back).
+    const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
+    // Slice 5P: the same step as every tracing screen (progress.js traceLift).
+    const t = traceLift(traceNow(), letter, { points: a.points, candidates: a.candidates, startOk: a.startOk, score, cfg });
+    const { pick, result, counted, lift } = t;
+    following = t.trace.following;
+    snap.reversed = result.reversed === true;
     if (counted && result.reason === 'wrong-start') {
       sitting.wrongStarts += 1;
       stats[np.letter].wrongStarts += 1;
     }
     if (counted && !result.ok) stats[np.letter].misses += 1;
     const variant = result.ok ? variantLabel(pick.variant) : 'none';
-    // What this stroke may change, as it was before it (an undo puts it back).
-    const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes, reversed: result.reversed === true };
-    let lift;
     if (result.ok) {
-      following = advancePlans(a.points, letter, following, st, score);
       if (result.reversed) {
         reversedStrokes.push(pick.variant.points);
         stats[np.letter].reversed += 1;
       }
-      if (following.length === 0) following = [{ plan: pick.variant.plan, done: progress.done }];
-      lift = applyPlanPass(progress, shown().done);
       letterInk[np.letter].push(id);
-    } else {
-      lift = applyLift(progress, { ok: false, counted });
-      if (lift.assist) following = [{ plan: shown().plan, done: lift.state.done }];
     }
 
     logAttempt({ ...strokeLogEntry({ char: letter.id, stage: st, pick, result, variant, counted, assisted: lift.assist }), in: NAME_ID, letter: np.letter });
@@ -690,7 +758,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     if (result.ok) {
       chime();
       fx.sparkle(markPath(pick.variant.points).map(toPx), CONFIG.sparkleMs);
-      if (lift.letterDone) return endLetter();
+      if (lift.letterDone) return guard('letter-end', endLetter, nextLetter);
       undoList = pushUndo(undoList, { kind: 'trace', id, snap });
       goodStrokes += 1;
       if (goodStrokes % CONFIG.goodEvery === 0) speak('good');
@@ -795,12 +863,14 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     ink.settle();
     jugnu.pause();
     pauseLater();
+    rescue.pause();
     const playAnimations = pauseAnimations();
     turned = () => {
       playAnimations();
       jugnu.rewind();
       jugnu.resume();
       resumeLater();
+      rescue.resume();
     };
   }
 
@@ -819,6 +889,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     stop() {
       if (!alive) return;
       alive = false;
+      rescue.stop();
       stopTracking();
       listening.abort();
       cancelLater();

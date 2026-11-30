@@ -13,7 +13,7 @@
 import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, roundLightsBox } from './render.js';
 import { CONFIG } from './progress.js';
 import { scoreCopy, copyStatus } from './copy.js';
-import { nameLayout, nameCopyLayout, NAME_ID } from './name.js';
+import { nameLayout, nameCopyLayout, NAME_ID, NAME_SLOTS } from './name.js';
 import { scoreName, nameCopyLogEntry } from './name-copy.js';
 
 export const PRACTICE = {
@@ -21,6 +21,9 @@ export const PRACTICE = {
   tries: CONFIG.copyTries, // failed copies in a space before Jugnu writes it (3)
   right: 24,              // px kept free at the screen's right edge
   clear: 12,              // Slice 10D, Urdu: px kept free left of the fireflies (space 1 is on the right)
+  // Slice 5P: no space narrower than this (line units): twice the copy screens'
+  // narrowest slot (NAME_SLOTS.minWidth), so ا آ l i 1 j still get roomy boxes.
+  minBox: 2 * NAME_SLOTS.minWidth,
 };
 
 // ---------------------------------------------------------------------------
@@ -38,6 +41,19 @@ export const PRACTICE = {
 // A space's width in line units, for a character `charWidth` units wide.
 export const spaceWidth = (charWidth) => COPY_ROOM.size * charWidth + COPY_ROOM.spare;
 
+// Slice 5P: equal spaces sized to the letter's real ink. Before, a space was
+// sized from the character box (its `width`, margins included), and only
+// dividers marked it, so a narrow letter sat in a wide box and the outer
+// spaces seemed to run on to the board's edge.
+// The x extent of a character's ink, over every plan: [x0, x1] in its own units.
+export function inkSpan(char) {
+  const xs = [char.strokes, ...(char.plans ?? []).map((p) => p.strokes)].flat().flatMap((s) => s.points.map((p) => p[0]));
+  return xs.length ? [Math.min(...xs), Math.max(...xs)] : [0, char.width ?? 1];
+}
+// Each space's width: the ink as wide as the biggest copy that passes
+// (COPY_ROOM.size), plus a margin (COPY_ROOM.spare), never under PRACTICE.minBox.
+export const boxWidth = (ink, cfg = PRACTICE) => Math.max(cfg.minBox, spaceWidth(ink[1] - ink[0]));
+
 // The page for a character `charWidth` units wide on a w x h screen: the fields
 // of computeLayout (unit, areaWidth, areaHeight, originX, top, lineEnd), plus
 //   offset  space 1's character box x (units from the start of the lines), as letterOffset gives
@@ -47,18 +63,21 @@ export const spaceWidth = (charWidth) => COPY_ROOM.size * charWidth + COPY_ROOM.
 // written. Space 1 (the one she traces) is on the right, and `step` is negative.
 // Space 1 would then sit under the fireflies (the round lights, top right), so
 // the spaces end PRACTICE.clear px left of them (tests/lights.test.js).
-export function practiceLayout(w, h, charWidth, cfg = PRACTICE, { rtl = false } = {}) {
+// `char`: the character (or, as before Slice 5P, just its width: its box is then taken as its ink).
+// The letter's ink is centred in each space.
+export function practiceLayout(w, h, char, cfg = PRACTICE, { rtl = false } = {}) {
+  const ink = typeof char === 'number' ? [0, char] : inkSpan(char);
   const base = computeLayout(w, h);
   const right = rtl ? Math.max(cfg.right, w - roundLightsBox(w).x0 + cfg.clear) : cfg.right;
   const room = w - BUTTONS_RIGHT - right;
-  const step = spaceWidth(charWidth);
+  const step = boxWidth(ink, cfg);
   const unit = Math.min(base.unit, room / (cfg.spaces * step));
   const pad = base.originX / base.unit; // the gap at each end of the lines, in units
   const originX = pad * unit;
   const left = BUTTONS_RIGHT + (room - cfg.spaces * step * unit) / 2; // space 1's left edge, px
   const ltr = Array.from({ length: cfg.spaces }, (_, k) => ({ x0: left + k * step * unit, x1: left + (k + 1) * step * unit }));
   const spaces = rtl ? [...ltr].reverse() : ltr;
-  const first = (left - originX) / unit + (step - charWidth) / 2; // the leftmost space's character box
+  const first = (left - originX) / unit + step / 2 - (ink[0] + ink[1]) / 2; // the leftmost space's character box: its ink centred
   return {
     unit,
     areaWidth: w,

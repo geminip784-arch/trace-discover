@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  PRACTICE, practiceLayout, spaceWidth, toSpace, fromSpace, scoreSpace, spaceStatus, startPage, finishTrace,
+  PRACTICE, practiceLayout, spaceWidth, inkSpan, toSpace, fromSpace, scoreSpace, spaceStatus, startPage, finishTrace,
   judgeSpace, nextPage, fireflies, isPageDone, practiceLogEntry,
 } from '../src/practice.js';
 import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE } from '../src/render.js';
@@ -31,7 +31,8 @@ test('three spaces fit side by side for every letter and number, on both screens
   for (const [w, h] of SCREENS) {
     for (const id of MANIFEST) {
       const char = load(id);
-      const L = practiceLayout(w, h, char.width);
+      const L = practiceLayout(w, h, char);
+      const [i0, i1] = inkSpan(char);
       assert.equal(L.spaces.length, 3);
       // In her writing room: right of the buttons, clear of the right edge.
       assert.ok(L.spaces[0].x0 >= BUTTONS_RIGHT - 1e-6, `${id} ${w}x${h}: space 1 under the buttons`);
@@ -39,22 +40,22 @@ test('three spaces fit side by side for every letter and number, on both screens
       // Side by side, not overlapping, each wide enough for the biggest copy that passes.
       for (let k = 0; k < 3; k++) {
         const s = L.spaces[k];
-        assert.ok(s.x1 - s.x0 + 1e-6 >= COPY_ROOM.size * char.width * L.unit, `${id}: space ${k + 1} too narrow`);
+        assert.ok(s.x1 - s.x0 + 1e-6 >= COPY_ROOM.size * (i1 - i0) * L.unit, `${id}: space ${k + 1} too narrow`);
         if (k > 0) assert.ok(s.x0 >= L.spaces[k - 1].x1 - 1e-6);
       }
-      // Each character box sits inside its own space.
+      // Each letter's ink sits inside its own space.
       for (let k = 0; k < 3; k++) {
-        const x0 = L.originX + (L.offset + k * L.step) * L.unit;
-        const x1 = x0 + char.width * L.unit;
-        assert.ok(x0 >= L.spaces[k].x0 - 1e-6 && x1 <= L.spaces[k].x1 + 1e-6, `${id}: box ${k + 1} outside its space`);
+        const x0 = L.originX + (L.offset + k * L.step + i0) * L.unit;
+        const x1 = L.originX + (L.offset + k * L.step + i1) * L.unit;
+        assert.ok(x0 >= L.spaces[k].x0 - 1e-6 && x1 <= L.spaces[k].x1 + 1e-6, `${id}: letter ${k + 1} outside its space`);
       }
       // The four lines fit on the screen, and never grow past a single letter's.
       assert.ok(L.unit <= computeLayout(w, h).unit + 1e-9);
       assert.ok(L.top >= 0 && L.top + TAIL_LINE * L.unit <= h);
-      // The lines run under every space's biggest copy that passes (125%, centred on its box).
-      const grow = ((COPY_ROOM.size - 1) / 2) * char.width * L.unit;
-      const first = L.originX + L.offset * L.unit - grow;
-      const last = L.originX + (L.offset + 2 * L.step + char.width) * L.unit + grow;
+      // The lines run under every space's biggest copy that passes (125%, centred on its ink).
+      const grow = ((COPY_ROOM.size - 1) / 2) * (i1 - i0) * L.unit;
+      const first = L.originX + (L.offset + i0) * L.unit - grow;
+      const last = L.originX + (L.offset + 2 * L.step + i1) * L.unit + grow;
       assert.ok(L.originX <= first + 1e-6 && L.lineEnd >= last - 1e-6, `${id} ${w}x${h}: the lines run under every space`);
     }
   }

@@ -20,7 +20,7 @@ export function joinsNext(strokes, k, gap = JOIN_GAP) {
 // for as long as each next pair joins. Each is { from, to, points }.
 // A mark (Slice 10D) never joins, and its points are tagged (markRef).
 export function variantsFrom(strokes, k, gap = JOIN_GAP) {
-  const out = [{ from: k, to: k, points: strokes[k].kind === 'mark' ? markRef(strokes[k].points) : strokes[k].points }];
+  const out = [{ from: k, to: k, points: strokes[k].kind === 'mark' ? markRef(strokes[k].points, strokes[k].part) : strokes[k].points }];
   let points = strokes[k].points;
   for (let j = k; joinsNext(strokes, j, gap); j++) {
     points = [...points, ...strokes[j + 1].points];
@@ -62,13 +62,21 @@ export const DOT_MAX = 0.2; // line units: longer than this is a line, not a dot
 // stage's dotRadius plus MARK.reach of the mark's middle counts. Anything else
 // is 'off-mark'. A mark's reference points carry a hidden `mark` tag
 // (markRef), so every scorer that is handed only points can tell.
-export const MARK = { size: 0.55, reach: 0.08 }; // line units
-export function markRef(points) {
+export const MARK = { size: 0.55, reach: 0.08, drawn: 0.1 }; // line units
+// Slice 5P: the little ṭ (ٹ ڈ ڑ) is a mark she draws. In round 1 any tap or
+// small stroke in its ring counts, as for every mark; from round 2 (stage 2) a
+// single tap no longer does: her mark must be a small drawn stroke, at least
+// MARK.drawn long ('mark-tap' otherwise, which counts as a miss, so Jugnu still
+// helps after 5). The madd and the dots stay taps. Keyed by the stroke's part.
+export const DRAWN_MARKS = ['small ṭ'];
+export function markRef(points, part = null) {
   const ref = [...points];
   Object.defineProperty(ref, 'mark', { value: true });
+  if (DRAWN_MARKS.includes(part)) Object.defineProperty(ref, 'drawn', { value: true });
   return ref;
 }
 export const isMarkRef = (ref) => ref?.mark === true;
+export const isDrawnMark = (ref) => ref?.drawn === true;
 export const markCentre = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
 // The point a dot or a mark is judged at (and her start is checked against), or null for a line.
 export const spotOf = (ref) => (isMarkRef(ref) ? markCentre(ref) : ref.length === 1 ? ref[0] : null);
@@ -84,6 +92,10 @@ export function scoreMark(child, ref, stage = 1, cfg = DEFAULTS, score = scoreEi
   if (isMarkRef(ref)) {
     const error = child.length ? dist(markCentre(child), markCentre(ref)) : Infinity;
     const ok = child.length > 0 && error <= markReach(stage, cfg) && extentOf(child) <= MARK.size;
+    // Slice 5P: from round 2, the little ṭ must be drawn, not tapped (in its ring all the same).
+    if (ok && stage >= 2 && isDrawnMark(ref) && pathLength(child) < MARK.drawn) {
+      return { ok: false, reason: 'mark-tap', startOk: true, directionOk: true, shapeOk: false, error, reversed: false };
+    }
     return { ok, reason: ok ? null : 'off-mark', startOk: ok, directionOk: true, shapeOk: ok, error, reversed: false };
   }
   if (ref.length !== 1) return score(child, ref, stage, cfg);
@@ -181,13 +193,33 @@ export function pickCandidate(child, candidates, stage = 1, score = scoreStroke,
 
 export const planCount = (char) => 1 + (char.plans?.length ?? 0);
 
-// The strokes of plan p (0: the default).
-export const planStrokes = (char, p = 0) => (p === 0 ? char.strokes : char.plans[p - 1].strokes);
+// The strokes of plan p (0: the default). Slice 5P: a plan the character does
+// not have (a plan number left over from another letter) is the default plan,
+// so drawing never fails on it.
+export const hasPlan = (char, p) => p === 0 || Boolean(char?.plans?.[p - 1]);
+export const planStrokes = (char, p = 0) => (hasPlan(char, p) && p !== 0 ? char.plans[p - 1].strokes : char.strokes);
 
 // Plan p as a character of its own (anyOrder belongs to the default plan only).
 export function planChar(char, p = 0) {
   const { plans, anyOrder, ...rest } = char;
-  return p === 0 ? { ...rest, ...(anyOrder ? { anyOrder } : {}), strokes: char.strokes } : { ...rest, strokes: planStrokes(char, p) };
+  return p === 0 || !hasPlan(char, p) ? { ...rest, ...(anyOrder ? { anyOrder } : {}), strokes: char.strokes } : { ...rest, strokes: planStrokes(char, p) };
+}
+
+// ---- Where her touch-down may start (Slice 5P: one rule for every tracing screen) ----
+// A dot or a mark is judged at one point (spotOf): her ink is tracked and her
+// start checked against that point, within its reach (a mark: markReach; a dot
+// or a line: the stage's startRadius). A line: either end of its track (going
+// the other way along it counts too, Slice 5J part 2). Before Slice 5P only the
+// single-letter rounds did this; the practice and name screens checked a mark's
+// two ends, so a tap right on its glowing dot read as a wrong start.
+export const trackRef = (v) => (spotOf(v.points) ? [spotOf(v.points)] : v.points);
+export const startReach = (v, stage = 1, cfg = DEFAULTS) => (isMarkRef(v.points) ? markReach(stage, cfg) : cfg.stages[stage].startRadius);
+export function startsOk(q, candidates, stage = 1, cfg = DEFAULTS) {
+  return candidates.some((v) => {
+    const ref = trackRef(v);
+    const r = startReach(v, stage, cfg);
+    return dist(q, ref[0]) <= r || dist(q, ref[ref.length - 1]) <= r;
+  });
 }
 
 // Every plan, nothing drawn yet: [{ plan, done }] in plan order.

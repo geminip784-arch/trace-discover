@@ -10,8 +10,9 @@
 // Names are never written in the code: they live only in localStorage (td.children).
 
 import {
-  openProfiles, readChildren, addChildProfile, updateChildProfile, removeChildProfile, saveWelcomed,
+  openProfiles, readChildren, addChildProfile, updateChildProfile, removeChildProfile, saveWelcomed, readRescues,
 } from './storage.js';
+import { rescueCountLine, rescueLine } from './rescue.js';
 import { speak, setProfile, unlock } from './audio.js';
 import { nameOf, slotNameWidth, nameFits, NAME_ID } from './name.js';
 import { charFile } from './session.js';
@@ -60,6 +61,11 @@ const CSS = `
   .kids .note { margin: -8px 0 16px; font-size: 17px; }
   .kids .status { min-height: 1.4em; color: #fff; }
   .kids .done { margin-top: 32px; }
+  /* Slice 5P: the stuck-screen safety net's count, small and grey (src/rescue.js). */
+  .kids .rescued { margin-top: 24px; color: #8a90ab; font-size: 15px; }
+  .kids .rescued summary { cursor: pointer; }
+  .kids .rescued ul { margin: 8px 0 0; gap: 4px; }
+  .kids .rescued li { background: none; padding: 0; color: #8a90ab; }
 `;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -87,6 +93,7 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
     <form hidden autocomplete="off"></form>
     <p class="status" role="status"></p>
     <div class="row done"><button type="button" class="main finish">${doneLabel ?? (first ? 'Start' : 'Done')}</button><span class="why"></span></div>
+    <details class="rescued" hidden><summary></summary><ul></ul></details>
     <div class="row credits-link"><button type="button" class="show-credits" aria-expanded="false">Credits</button></div>
     <section class="credits" hidden><h2>Credits</h2><dl>${CREDITS.map((c) => `<dt>${esc(c.name)}</dt><dd>${esc(c.text)}</dd>`).join('')}</dl>
       <div class="row"><button type="button" class="hide-credits">Close</button></div></section>
@@ -97,6 +104,17 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
   const form = $('form');
   const status = $('.status');
   let editing = null; // null: the form is closed; 'new'; or a child's id
+
+  // Slice 5P: each time the app moved her on by itself (src/rescue.js), newest first.
+  const rescues = readRescues();
+  const rescued = $('.rescued');
+  rescued.hidden = rescues.length === 0;
+  rescued.querySelector('summary').textContent = rescueCountLine(rescues.length);
+  rescued.querySelector('ul').replaceChildren(...[...rescues].reverse().map((e) => {
+    const li = doc.createElement('li');
+    li.textContent = rescueLine(e);
+    return li;
+  }));
 
   function draw() {
     const state = readChildren();
