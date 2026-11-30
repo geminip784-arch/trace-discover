@@ -126,6 +126,11 @@ export function heightKind(id) {
 }
 // The guide lines that glow with each position reason (y in line units).
 export const POSITION_LINES = { 'position-tail': [1, 1.5], 'position-tall': [0, 0.5], 'position-small': [0.5, 1] };
+// Slice 10G: Urdu shows only the band (top 0.5, bottom 1), so a tail that
+// does not dip makes the band's bottom line glow (there is no tail line).
+export const URDU_POSITION_LINES = { 'position-tail': [1] };
+export const positionLines = (reason, char) =>
+  (char?.script === 'urdu' ? URDU_POSITION_LINES : POSITION_LINES)[reason] ?? [];
 
 // The box round a list of strokes (arrays of [x, y]): { x0, y0, x1, y1, w, h, cx, cy }.
 export function boxOf(strokes) {

@@ -69,7 +69,7 @@
 // A finished round, a judged copy and a stroke Jugnu drew are never undone.
 
 import {
-  drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
+  drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
   inkBoxPx, cardInkBoxPx, pictureSide, wordPictureSpot,
 } from './render.js';
@@ -85,7 +85,7 @@ import {
   startHelper, applyHelperCopy, strokeLogEntry, copyWaitFor, traceLift,
 } from './progress.js';
 import { createRescue } from './rescue.js';
-import { scoreCopy, copyStatus, copyLogEntry, copyShow, compareIds, boxOf, refBox, POSITION_LINES } from './copy.js';
+import { scoreCopy, copyStatus, copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
   logAttempt, readAttempts, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper, logRescue,
@@ -266,7 +266,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   }
 
   function redraw() {
-    drawLines(els.lines, layout);
+    drawLines(els.lines, layout, linesFor(char));
     if (card) {
       drawModelCard(els.lines, layout, card, char);
       drawCopyHelper(els.lines, layout, planChar(char, helperRead.plan), offset, { level: helper.level, done: helperRead.done });
@@ -501,7 +501,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (how === 'lines') {
       // Slice 9A, lowercase: the guide lines her letter should reach or sit between glow gold.
       const right = card ? card.lineEnd : layout.lineEnd;
-      for (const y of POSITION_LINES[result.reason] ?? []) {
+      for (const y of positionLines(result.reason, char)) {
         const py = layout.top + y * layout.unit;
         fx.partGlow([[layout.originX, py], [right, py]], LINE_GLOW_WIDTH * layout.unit, CONFIG.copyReasonMs);
       }

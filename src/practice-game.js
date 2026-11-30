@@ -27,7 +27,7 @@
 // comes back). A finished space is never undone.
 
 import {
-  drawLines, drawStageTrack, drawPracticeSpaces, createInk, createFx, letterToPx, pxToLetter,
+  drawLines, linesFor, drawStageTrack, drawPracticeSpaces, createInk, createFx, letterToPx, pxToLetter,
   START_DOT_RADIUS, trackLook, markPath, INK,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
@@ -37,7 +37,7 @@ import {
 } from './variants.js';
 import { CONFIG, copyWaitFor, initialState, strokeLogEntry, traceLift, shownTraceChar } from './progress.js';
 import { createRescue } from './rescue.js';
-import { copyLogEntry, copyShow, compareIds, boxOf, refBox, POSITION_LINES } from './copy.js';
+import { copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
   practiceLayout, startPage, finishTrace, judgeSpace, nextPage, fireflies, practiceLogEntry, toSpace, scoreSpace, spaceStatus, isPageDone,
@@ -160,7 +160,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
   }
 
   function redraw() {
-    drawLines(els.lines, layout);
+    drawLines(els.lines, layout, linesFor(char));
     drawPracticeSpaces(els.lines, layout, layout.spaces, page.space < page.spaces.length ? page.space : -1);
     // Space 1: the dotted track to trace; once traced, the model, lit gold.
     const pc = shownTraceChar(traceNow(), char);
@@ -328,7 +328,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     const space = layout.spaces[page.space];
     const hers = boxOf(copy.strokes);
     if (how === 'lines') {
-      for (const y of POSITION_LINES[result.reason] ?? []) {
+      for (const y of positionLines(result.reason, char)) {
         const py = layout.top + y * layout.unit;
         fx.partGlow([[space.x0, py], [space.x1, py]], LINE_GLOW_WIDTH * layout.unit, CONFIG.copyReasonMs);
       }
