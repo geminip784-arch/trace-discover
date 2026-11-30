@@ -9,7 +9,7 @@ contributors, © 2022–present Jason Sofonia & Justine De Caires. Licensed unde
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Copied from
 @discordapp/twemoji 17.0.3. Changes: placed on our picture frames, with a
 ground shadow and a gentle animation; the Shadow game shows them as grey
-silhouettes.
+silhouettes; the mango is recoloured yellow and the tea a milky brown.
 
 **Licences.** The Twemoji project licenses its graphics under CC BY 4.0 and its
 code under the MIT License (its README: "Code licensed under the MIT License …

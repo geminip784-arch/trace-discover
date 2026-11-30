@@ -73,7 +73,7 @@ const TILE_PICK_MS = 220;  // a bright character pops, then writing starts
 
 const JUGNU_IMG = '<img class="buddy" src="assets/jugnu.svg" alt="" draggable="false">';
 
-// els: { shell, area, lines, ink, fx, jugnu, rounds, home, back, music, turn, switch }
+// els: { shell, area, lines, ink, fx, wordpic, jugnu, rounds, home, back, music, turn, switch }
 // options: { manifest, params (URLSearchParams), now (Date) }
 export function startShell(els, { manifest, params, now = new Date() }) {
   const debugOn = params.get('debug') === '1';
@@ -94,6 +94,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     forceDoor: params.get('door') === '1',
     char: params.get('char'),
     practice: params.get('practice'), // ?practice=A opens A's practice page (for checks)
+    review: params.get('review') === '1', // ?char=A&review=1 opens A as a review (for checks)
   });
   // index.html?scene=E opens the find (or count) scene of E straight away (for checks).
   const sceneChar = params.get('scene');

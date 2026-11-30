@@ -444,6 +444,29 @@ export const ART = {
     + '<rect x="90" y="146" width="20" height="56" rx="10" fill="#C9CED6" stroke="#6F7B8A" stroke-width="3"/><circle cx="100" cy="188" r="6" fill="#4D96FF"/>', { rx: 90 }),
   // Slice 10E: انار (pomegranate, ا). Round and deep red, with its crown on top
   // and its front cut open to show the seeds, so it is never taken for an apple.
+  // Slice 10E part 2: ص's صوفہ, a plain three-cushion sofa (Twemoji's has a lamp).
+  sofa: art('<rect x="18" y="200" width="14" height="22" rx="4" fill="#7A4A26"/><rect x="168" y="200" width="14" height="22" rx="4" fill="#7A4A26"/>'
+    + `<rect x="16" y="112" width="168" height="66" rx="18" ${outline('#3BA99C', '#2B8277')}/>`
+    + '<path d="M72 118 V172 M128 118 V172" stroke="#2B8277" stroke-width="4" stroke-linecap="round"/>'
+    + `<rect x="20" y="164" width="160" height="40" rx="10" ${outline('#5CC4B6', '#2B8277')}/>`
+    + '<path d="M73 168 V200 M127 168 V200" stroke="#2B8277" stroke-width="4" stroke-linecap="round"/>'
+    + `<rect x="-4" y="140" width="34" height="68" rx="15" ${outline('#3BA99C', '#2B8277')}/>`
+    + `<rect x="170" y="140" width="34" height="68" rx="15" ${outline('#3BA99C', '#2B8277')}/>`
+    + shine(44, 130, 14, 6, 0), { rx: 96 }),
+
+  // Slice 10E part 2: a tomato she cannot take for an apple (an earlier one
+  // confused her): round and a little wide, bright red, a big green star of
+  // leaves on top with a stem, and the faint creases of a tomato. Its found
+  // move is the library's own (.tom, index.html).
+  tomato: `<svg ${NS} viewBox="0 0 200 240" class="art" style="overflow:visible"><ellipse cx="100" cy="228" rx="70" ry="9" fill="#000" opacity=".12"/>`
+    + '<g class="tom" style="transform-origin:100px 220px">'
+    + `<ellipse cx="100" cy="154" rx="80" ry="70" ${outline('#F23B2B', '#C62A1F')}/>`
+    + '<path d="M70 92 Q58 150 76 214 M130 92 Q142 150 124 214" stroke="#D63022" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>'
+    + shine(58, 130, 12, 24, 25)
+    + '<path d="M100 96 L120 70 L118 92 L150 84 L128 102 L148 118 L118 110 L100 126 L82 110 L52 118 L72 102 L50 84 L82 92 L80 70 Z" fill="#2E9E4A" stroke="#1F7A36" stroke-width="3" stroke-linejoin="round"/>'
+    + '<path d="M100 98 Q98 80 108 66" stroke="#1F7A36" stroke-width="8" fill="none" stroke-linecap="round"/>'
+    + '</g></svg>',
+
   pomegranate: art(`<path d="M86 62 L80 40 L92 50 L100 34 L108 50 L120 40 L114 62 Z" ${outline('#B5233A', '#8E1A2C')}/>`
     + `<circle cx="100" cy="142" r="78" ${outline('#C8283F', '#9A1D31')}/>`
     + shine(58, 108, 12, 24, 20)

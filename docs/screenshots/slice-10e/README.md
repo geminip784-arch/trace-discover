@@ -23,3 +23,18 @@ Taken in headless Chromium (2x).
 | goat, cow | a white animal on four legs | outlines overlap 0.71 |
 
 Looked at and not grouped: mango and apple with the lion's face (round outlines score high, but a face with a mane never reads as a fruit), and the blue pictures (kite, butterfly, cap, airplane, glasses, fish), whose shapes all differ.
+
+## Part 2 — the picture beside the letter (1280 x 800, the installed app's full screen)
+
+Taken by `node tools/browser-checks.cjs --picture-words`, in round 2 after she traced round 1.
+
+| File | What it shows |
+|---|---|
+| `picture-alif-madd.png` | آ with its yellow mango آم, left of the letter (the start dot is on the right). |
+| `picture-be.png` | ب with its goat بکری on the left. |
+| `picture-tte.png` | ٹ with the redrawn tomato ٹماٹر on the left. |
+| `picture-jeem-right.png` | ج starts on its left, so its jug جگ stands on the right, raised level with the letter's top, under the round lights. |
+| `picture-be-review.png` | A review of ب: after a copy that counts, the goat under the model card. |
+| `picture-table.png` | The review sheet (`finds.html`, Urdu part) with the new table: 31 pictures, 8 letters with none. |
+
+Look-alike groups after part 2: tomato and balloon (round and red), mango and lemon (now both yellow), moon and banana, lion and bear, goat and cow. Apple and pomegranate left the Urdu list.

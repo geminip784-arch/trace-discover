@@ -4,7 +4,8 @@
 // collection list and the attempt-log entry. scene.js draws and plays them.
 // Every random choice takes `rand` (Math.random by default) so tests can repeat it.
 
-import { OBJECTS, ROOMS, PLACES, THINGS, LOOKALIKES, RENAMED_FINDS, URDU_OBJECTS, URDU_LOOKALIKES, SAME_SOUND } from '../data/finds.js';
+import { OBJECTS, ROOMS, PLACES, THINGS, LOOKALIKES, RENAMED_FINDS, URDU_OBJECTS, URDU_RETIRED, URDU_LOOKALIKES, SAME_SOUND } from '../data/finds.js';
+import { URDU } from './session.js';
 
 export const FINDS = 3;          // right objects in a letter scene, when the letter has 3 or more
 export const MIN_FINDS = 2;      // a letter with fewer find pictures than this has no scene
@@ -47,8 +48,22 @@ export const lookalikeGroupsFor = (letter) => (isUrduLetter(letter) ? URDU_LOOKA
 export const URDU_MIN_FINDS = 1;
 // Letters that sound like `letter` (itself included).
 export const soundsLike = (letter) => SAME_SOUND.find((g) => g.includes(letter)) ?? [letter];
-// Every picture a find can be (the shelf keeps both): the library, then the Urdu pictures it does not hold.
-export const ALL_PICTURES = [...OBJECTS, ...URDU_OBJECTS.filter((u) => !OBJECTS.some((o) => o.id === u.id))];
+// Every picture a find can be (the shelf keeps both): the library, then the Urdu pictures it does not hold
+// (Slice 10E part 2: the retired ones too, so a find she made keeps its place).
+export const ALL_PICTURES = [...OBJECTS, ...[...URDU_OBJECTS, ...URDU_RETIRED].filter((u) => !OBJECTS.some((o) => o.id === u.id))];
+
+// Slice 10E part 2: an Urdu letter as she sees it (ur-rre: ڑ).
+export const urduGlyph = (letter) => URDU.find((t) => t.id === letter)?.glyph ?? null;
+// Whether another Urdu picture could also answer her letter's scene: its word
+// starts with her letter (گاڑی in گائے's scene), or, for a letter whose word
+// holds it inside (ڑ ھ ی ے), holds it anywhere (ہاتھی in گھوڑا's scene).
+export function alsoAnswers(letter, o) {
+  if (!isUrduLetter(letter)) return false;
+  const g = urduGlyph(letter);
+  if (!g || typeof o.word !== 'string') return false;
+  const inside = URDU_OBJECTS.some((u) => u.letter === letter && u.inside);
+  return o.word.startsWith(g) || (inside && o.word.includes(g));
+}
 
 // Her letter's find pictures.
 export const objectsFor = (letter, objects = libraryFor(letter)) => objects.filter((o) => o.letter === sceneLetter(letter) && inScenes(o));
@@ -111,7 +126,8 @@ export function letterScene(letter, rand = Math.random, objects = libraryFor(let
   // No two pictures that look alike in one scene (Slice 5M part 3); for Urdu
   // (Slice 10E) no picture of a letter that shares her letter's sound either.
   const sounds = soundsLike(sceneLetter(letter));
-  const candidates = preferPlace(objects.filter((o) => inScenes(o) && o.letter !== sceneLetter(letter) && !sounds.includes(o.letter)), room, Infinity, rand);
+  // Slice 10E part 2: nor one whose word also holds her letter (alsoAnswers).
+  const candidates = preferPlace(objects.filter((o) => inScenes(o) && o.letter !== sceneLetter(letter) && !sounds.includes(o.letter) && !alsoAnswers(letter, o)), room, Infinity, rand);
   const others = withoutLookalikes(candidates, right.map((o) => o.id), (o) => o.id, groups).slice(0, SPOTS - targets);
   const spots = shuffle(PLACES[room].spots, rand);
   const items = [...right.map((o) => ({ ...o, right: true })), ...others.map((o) => ({ ...o, right: false }))]

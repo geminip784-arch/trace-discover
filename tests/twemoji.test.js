@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { TWEMOJI, TWEMOJI_SOURCE } from '../data/twemoji.js';
-import { OBJECTS, THINGS, TWEMOJI_FINDS, LOOKALIKES, RENAMED_FINDS } from '../data/finds.js';
+import { OBJECTS, THINGS, TWEMOJI_FINDS, LOOKALIKES, RENAMED_FINDS, recolor } from '../data/finds.js';
 import { CREDITS, TWEMOJI_CREDIT } from '../data/credits.js';
 import { MISSING_PICTURES, missingPictureArt, objectPicture, shadowArt, SHADOW_THINGS, LETTER_WORDS } from '../data/games.js';
 import { cleanTwemoji, codesUsed } from '../tools/twemoji.js';
@@ -68,7 +68,7 @@ test('the find pictures: Twemoji only where it makes her say the word; the rest 
   assert.deepEqual(OBJECTS.filter((o) => !o.emoji).map((o) => o.id).sort(), [...KEPT].sort());
   for (const o of OBJECTS.filter((x) => x.emoji)) {
     assert.equal(o.emoji, TWEMOJI_FINDS[o.id].emoji);
-    assert.ok(o.art.includes(TWEMOJI[o.emoji]), o.id);
+    assert.ok(o.art.includes(recolor(TWEMOJI[o.emoji], TWEMOJI_FINDS[o.id].colors)), o.id);
     assert.match(o.art, /^<svg [^>]*viewBox="0 0 200 240"/, `${o.id}: in the 200 x 240 box`);
     assert.match(o.art, /<g class="anim"/, `${o.id}: moves when found`);
     assert.ok(['hop', 'wobble', 'swing', 'beat'].includes(o.reward), `${o.id}: ${o.reward}`);
@@ -141,8 +141,9 @@ test('toys became teddy everywhere: the find word, Letter to picture, the voice 
 
 // ---- apple and tomato ----
 
-test('apple and tomato are a look-alike pair', () => {
-  assert.deepEqual(LOOKALIKES, [['apple', 'tomato']]);
+test('apple and tomato are a look-alike pair (and, since Slice 10E part 2, the yellow mango and the lemon)', () => {
+  assert.deepEqual(LOOKALIKES, [['apple', 'tomato'], ['mango', 'lemon']]);
+  assert.ok(looksAlike('mango', 'lemon'));
   assert.ok(looksAlike('apple', 'tomato') && looksAlike('tomato', 'apple'));
   assert.ok(!looksAlike('apple', 'apple') && !looksAlike('apple', 'banana'));
   assert.deepEqual(withoutLookalikes(['tomato', 'cup', 'apple', 'egg']), ['tomato', 'cup', 'egg']);
@@ -177,4 +178,13 @@ test('the games that show the find library show its pictures: Letter to picture,
   assert.equal(objectPicture('apple'), object('apple').art, 'Letter to picture and Shadow');
   assert.ok(shadowArt('apple').includes(TWEMOJI['1f34e']), 'the Shadow game\'s silhouette is of the Twemoji');
   for (const id of Object.keys(MISSING_PICTURES)) assert.equal(missingPictureArt(id), object(id).art, `Missing piece: ${id}`);
+});
+
+test('Slice 10E part 2: the mango is a yellow Pakistani mango everywhere (Twemoji\'s red one repainted)', () => {
+  const mango = object('mango');
+  assert.deepEqual(TWEMOJI_FINDS.mango.colors, { '#EA564B': '#F4B31F', '#F97253': '#FFD54F' });
+  assert.doesNotMatch(mango.art, /#EA564B|#F97253/i, 'no red left');
+  assert.match(mango.art, /fill="#F4B31F"/);
+  assert.match(mango.art, /fill="#77B255"/, 'its green leaf stays');
+  assert.equal(recolor('<path fill="#A"/><path fill="#B"/>', { '#A': '#C' }), '<path fill="#C"/><path fill="#B"/>');
 });
