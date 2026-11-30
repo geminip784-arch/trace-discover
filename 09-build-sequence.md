@@ -155,6 +155,23 @@ Four pull requests, one at a time.
 - [ ] Every correction is drawn above her faint ink
 - [ ] In her name, a wrong letter glows only its own slot and only that letter is rewritten
 
+### 5R — Unlocks and progress
+One pull request.
+
+1. **Memory unlocks sooner:** level 2 opens after 2 finished boards of level 1 (was 3), and level 3 after 2 finished boards of level 2.
+2. **Count's level 2 is locked** until she finishes level 1 twice (`td.count`, per child). A child who had already played or finished Count level 2 before this update keeps it open.
+3. **Progress pips** on every locked level tile in every leveled game: Memory, Count, Missing piece, Dot Detective and the Drawing book's level rows. One big pip (30 px; 26 px on the Drawing tiles) per finished board, round, play or picture the level needs, gold once done. No text. The tile is faint, its pips are not (`src/unlocks.js`).
+4. **A locked tap is never a dead tap:** the pips hop and the open level before it glows gold for a moment.
+5. **Her progress from before the update counts:** boards, rounds, plays and pictures already saved count toward the new unlocks. Count's finished plays are read once from the attempt log and her stars.
+6. **"Unlock all levels"** on the children page: a switch per child (for older cousins), off by default, saved in that child's own storage (`td.unlockAll`). When on, every level is open for that child only; her real progress keeps counting underneath.
+
+Screenshots: `docs/screenshots/slice-5r/` (`node tools/browser-checks.cjs --unlocks`).
+
+**Done when:**
+- [ ] Memory level 2 opens after 2 boards, level 3 after 2 more
+- [ ] Every locked level tile shows pips that fill as she plays, and a tap on it hops them and glows the open level
+- [ ] The switch opens every level for one child and leaves the others as they were
+
 ### 8A — Children's profiles ✅
 One tablet, more than one child. Each child has a name (a to z, as the name book needs), one of 8 animal pictures and a color; up to 6 children. Two pull requests:
 

@@ -6,6 +6,7 @@
 // 1280 x 640 board of src/games.js), so everything she draws survives a resize.
 
 import { PICTURES, LEVEL_PICTURES, PAIRS } from '../data/drawings.js';
+import { levelLock, glowLevel } from './unlocks.js';
 
 export const LEVELS = [1, 2, 3];
 export const DOT_REACH_PX = 40;   // her finger this close to the next dot reaches it
@@ -99,6 +100,18 @@ export function levelOpen(level, stars) {
   const before = stars.filter((s) => s.startsWith(`L${level - 1}:`)).length;
   return before >= UNLOCK_AFTER && levelOpen(level - 1, stars);
 }
+
+// Slice 5R: a level row's lock (src/unlocks.js levelLock): null when open, or
+// when every level is open for this child (all); else the pips { need, have }
+// each of its tiles wears: the finished pictures of the level before.
+export const levelLockOf = (level, stars, all = false) => levelLock({
+  open: levelOpen(level, stars),
+  have: stars.filter((s) => s.startsWith(`L${level - 1}:`)).length,
+  need: UNLOCK_AFTER,
+  all,
+});
+// Slice 5R: the level to glow when she taps a locked tile: the nearest open level before it.
+export const levelGlow = (level, stars, all = false) => glowLevel(LEVELS, (l) => !levelLockOf(l, stars, all), level);
 
 // ---- the rainbow crayon: its color changes as the line grows ----
 export const rainbowColor = (length) => `hsl(${Math.round((length * 0.6) % 360)}, 90%, 58%)`;

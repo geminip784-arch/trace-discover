@@ -117,7 +117,7 @@ test('stars saved by the old menu still show: on their set, and counted on their
   assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0]);
 });
 
-test('Missing piece levels 2 to 4 stay locked until earned; every other set but Memory\'s is open', () => {
+test('Missing piece levels 2 to 4 stay locked until earned; every other set but Memory\'s and Count\'s level 2 is open', () => {
   const lockedWith = (rounds) => gamesOf('missing').filter((id) => gameTile(id, [], rounds).locked);
   assert.deepEqual(lockedWith({}), ['missing-2', 'missing-3', 'missing-4']);
   const n = MISSING.unlockAfter;
@@ -126,7 +126,7 @@ test('Missing piece levels 2 to 4 stay locked until earned; every other set but 
   assert.deepEqual(lockedWith({ 1: n, 2: n }), ['missing-4']);
   assert.deepEqual(lockedWith({ 1: n, 2: n, 3: n }), []);
   assert.deepEqual(lockedWith({ 2: n, 3: n }), ['missing-2', 'missing-3', 'missing-4'], 'in order');
-  for (const id of GAMES.filter((g) => !['missing', 'memory'].includes(kindOf(g)))) assert.equal(gameTile(id, [], {}).locked, false, id);
+  for (const id of GAMES.filter((g) => !['missing', 'memory'].includes(kindOf(g)) && g !== 'count-2')) assert.equal(gameTile(id, [], {}).locked, false, id);
 });
 
 test('the tile rule in index.html matches menuTileSize', async () => {

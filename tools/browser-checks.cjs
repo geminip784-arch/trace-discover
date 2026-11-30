@@ -4,6 +4,9 @@
 //
 //   node tools/browser-checks.cjs            the checks, screenshots in tools/shots/
 //   node tools/browser-checks.cjs --fuzz-all random strokes on every character (slow)
+//   node tools/browser-checks.cjs --unlocks  only Slice 5R's checks (level pips, the
+//                                            unlock switch); its screenshots go to
+//                                            docs/screenshots/slice-5r/
 //
 // It serves the app from this folder on a local port, plays a made-up child
 // ("Mina"), and draws with touch pointer events. Every check fails if the
@@ -41,18 +44,19 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-async function openApp(browser, base, url, [w, h] = SCREENS[0]) {
+async function openApp(browser, base, url, [w, h] = SCREENS[0], seed = {}) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
   await page.goto(`${base}viewport.html`);
-  await page.evaluate((name) => {
+  await page.evaluate(([name, seed]) => {
     localStorage.clear();
     localStorage.setItem('td.children', JSON.stringify({ next: 2, list: [{ id: 'c1', name, sayAs: '', animal: 'cat', color: '#E53935' }] }));
     localStorage.setItem('td.current', 'c1');
     localStorage.setItem('td.migration', 'done');
     localStorage.setItem('td.welcomed', 'yes');
-  }, NAME);
+    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
+  }, [NAME, seed]);
   await page.goto(`${base}index.html${url}`);
   await page.waitForTimeout(1500);
   return { page, errors };
@@ -132,6 +136,13 @@ async function main() {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
   const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
+
+  await unlockChecks(browser, base);
+  if (process.argv.includes('--unlocks')) {
+    await browser.close();
+    server.close();
+    return report();
+  }
 
   // 1. Her name: M in one stroke, then the rest of the name, both rounds.
   for (const screen of SCREENS) {
@@ -295,9 +306,106 @@ async function main() {
 
   await browser.close();
   server.close();
+  report();
+}
+
+function report() {
   const failed = results.filter((x) => !x.ok);
   console.log(`\n${results.length - failed.length} of ${results.length} checks passed. Screenshots: ${SHOTS}`);
   process.exitCode = failed.length ? 1 : 0;
+}
+
+// Slice 5R: the level pips and the parent's "Unlock all levels" switch, in the real app.
+const SHOTS_5R = path.join(ROOT, 'docs', 'screenshots', 'slice-5r');
+const tap = (page, sel) => page.evaluate((sel) => document.querySelector(sel).click(), sel);
+async function toMenu(page, book, kind) {
+  await tap(page, '.kid-tile');
+  await page.waitForTimeout(2200);
+  await tap(page, `.book[aria-label="${book}"]`);
+  await page.waitForTimeout(2200);
+  if (kind) { await tap(page, `[data-kind="${kind}"]`); await page.waitForTimeout(1200); }
+}
+// Each tile's pips: filled count / pips, or '-' for a tile without pips.
+const pipsOf = (page, sel) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((t) => {
+  const p = t.querySelectorAll('.pip');
+  return p.length ? `${t.querySelectorAll('.pip.on').length}/${p.length}` : '-';
+}), sel);
+
+async function unlockChecks(browser, base) {
+  fs.mkdirSync(SHOTS_5R, { recursive: true });
+  const c = (key) => `td.child.c1.${key}`;
+  // 1. Memory's tiles at 0, 1 and 2 finished boards of level 1.
+  for (const n of [0, 1, 2]) {
+    const { page, errors } = await openApp(browser, base, '', SCREENS[0], n ? { [c('memory')]: JSON.stringify({ 1: n }) } : {});
+    await toMenu(page, 'games', 'memory');
+    const got = await pipsOf(page, '.gm-tile');
+    const want = [['-', '0/2', '0/2'], ['-', '1/2', '0/2'], ['-', '-', '0/2']][n];
+    check(`Memory tiles after ${n} board(s): pips ${got.join(' ')}`, JSON.stringify(got) === JSON.stringify(want) && errors.length === 0, errors.join('; '));
+    // A locked tap: its pips hop and the open level before it glows.
+    await tap(page, '[data-game="memory-3"]');
+    await page.waitForTimeout(350);
+    const felt = await page.evaluate(() => ({
+      hop: document.querySelector('[data-game="memory-3"] .pips').classList.contains('hop'),
+      glow: [...document.querySelectorAll('.hint-glow')].map((e) => e.dataset.game),
+    }));
+    const glowWant = n === 2 ? 'memory-2' : 'memory-1';
+    check(`Memory after ${n}: tapping locked level 3 hops its pips and glows ${glowWant}`, felt.hop && felt.glow.join() === glowWant, JSON.stringify(felt));
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: path.join(SHOTS_5R, `memory-${n}-boards.png`) });
+    await page.close();
+  }
+  // 2. Count's level 2: locked with pips; kept open for a child who had played it before.
+  {
+    const { page } = await openApp(browser, base, '', SCREENS[0], { [c('games')]: JSON.stringify(['count-1']) });
+    await toMenu(page, 'games', 'match');
+    const got = await pipsOf(page, '[data-game^="count-"]');
+    check(`Count tiles with level 1 finished once: ${got.join(' ')}`, got.join() === '-,1/2');
+    await page.screenshot({ path: path.join(SHOTS_5R, 'match-count-1-play.png') });
+    await page.close();
+  }
+  {
+    const { page } = await openApp(browser, base, '', SCREENS[0], { [c('lastPlay')]: JSON.stringify({ 'count-2': ['ball-14', 'cat-17', 'duck-12'] }) });
+    await toMenu(page, 'games', 'match');
+    const got = await pipsOf(page, '[data-game^="count-"]');
+    check(`Count level 2 played before the update stays open: ${got.join(' ')}`, got.join() === '-,-');
+    await page.close();
+  }
+  // 3. The Drawing book and Missing piece wear pips too.
+  {
+    const { page } = await openApp(browser, base, '', SCREENS[0], { [c('drawings')]: JSON.stringify(['L1:house']) });
+    await toMenu(page, 'drawing');
+    const got = await pipsOf(page, '.dw-level[data-level="2"] .dw-tile');
+    check(`Drawing level 2 tiles after 1 picture: ${got.join(' ')}`, got.length > 0 && got.every((x) => x === '1/3'));
+    await page.screenshot({ path: path.join(SHOTS_5R, 'drawing-1-picture.png') });
+    await page.close();
+  }
+  // 4. The children page with the switch; turning it on opens every level for that child only.
+  {
+    const kids = JSON.stringify({ next: 3, list: [{ id: 'c1', name: NAME, sayAs: '', animal: 'cat', color: '#E53935' }, { id: 'c2', name: 'Sara', sayAs: '', animal: 'owl', color: '#1E88E5' }] });
+    const { page, errors } = await openApp(browser, base, '?setup=1', SCREENS[0], { 'td.children': kids });
+    await page.waitForTimeout(500);
+    const before = await page.evaluate(() => [...document.querySelectorAll('[role=switch]')].map((s) => s.getAttribute('aria-checked')));
+    await tap(page, '#unlock-c2');
+    await page.waitForTimeout(300);
+    const saved = await page.evaluate(() => [localStorage.getItem('td.child.c1.unlockAll'), localStorage.getItem('td.child.c2.unlockAll')]);
+    check(`children page: a switch per child, off by default (${before}); on for Sara saves only hers (${saved})`,
+      before.join() === 'false,false' && saved[0] === null && saved[1] === 'on' && errors.length === 0, errors.join('; '));
+    await page.screenshot({ path: path.join(SHOTS_5R, 'children-page-switch.png') });
+    await page.close();
+  }
+  for (const [who, want] of [['c2', '-,-,-'], ['c1', '-,0/2,0/2']]) {
+    const kids = JSON.stringify({ next: 3, list: [{ id: 'c1', name: NAME, sayAs: '', animal: 'cat', color: '#E53935' }, { id: 'c2', name: 'Sara', sayAs: '', animal: 'owl', color: '#1E88E5' }] });
+    const { page } = await openApp(browser, base, '', SCREENS[0], { 'td.children': kids, 'td.child.c2.unlockAll': 'on' });
+    await tap(page, `.kid-tile[aria-label="${who === 'c1' ? NAME : 'Sara'}"]`);
+    await page.waitForTimeout(2200);
+    await tap(page, '.book[aria-label="games"]');
+    await page.waitForTimeout(2200);
+    await tap(page, '[data-kind="memory"]');
+    await page.waitForTimeout(1200);
+    const got = await pipsOf(page, '.gm-tile');
+    check(`switch on for Sara only: ${who}'s Memory tiles ${got.join(' ')}`, got.join() === want);
+    await page.close();
+  }
 }
 
 main().catch((e) => { console.error(e); process.exitCode = 1; });

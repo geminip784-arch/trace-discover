@@ -1,6 +1,6 @@
 // Run: node --test tests/memory.test.js
 // Slice 5N: Memory. Cards face down; she turns two; a pair stays up, two that
-// do not match turn back. Three levels, each opened by 3 finished boards of the one before.
+// do not match turn back. Three levels, each opened by 2 finished boards (Slice 5R) of the one before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -281,13 +281,14 @@ test('one game entry per two cards turned: the two pictures, and whether they ma
 
 // ---- levels opening, per child ----
 
-test('a level opens after 3 finished boards of the one before, in order', () => {
-  assert.equal(MEMORY.unlockAfter, 3);
+test('a level opens after 2 finished boards of the one before, in order (Slice 5R: was 3)', () => {
+  assert.equal(MEMORY.unlockAfter, 2);
   const lockedWith = (boards) => MEMORY_GAMES.filter((id) => gameTile(id, [], {}, boards).locked);
   assert.deepEqual(lockedWith({}), ['memory-2', 'memory-3']);
-  assert.deepEqual(lockedWith({ 1: 2 }), ['memory-2', 'memory-3']);
-  assert.deepEqual(lockedWith({ 1: 3 }), ['memory-3']);
-  assert.deepEqual(lockedWith({ 1: 3, 2: 3 }), []);
+  assert.deepEqual(lockedWith({ 1: 1 }), ['memory-2', 'memory-3']);
+  assert.deepEqual(lockedWith({ 1: 2 }), ['memory-3']);
+  assert.deepEqual(lockedWith({ 1: 2, 2: 1 }), ['memory-3']);
+  assert.deepEqual(lockedWith({ 1: 2, 2: 2 }), []);
   assert.deepEqual(lockedWith({ 2: 9 }), ['memory-2', 'memory-3'], 'level 3 needs level 2 open too');
   assert.equal(memoryLevelOpen(1, {}), true);
   // Missing piece's rounds never open a Memory level, nor the other way round.
@@ -295,7 +296,7 @@ test('a level opens after 3 finished boards of the one before, in order', () => 
   assert.equal(gameTile('missing-2', [], {}, { 1: 9 }).locked, true);
   // A star per level.
   assert.equal(gameTile('memory-1', ['memory-1'], {}, {}).star, true);
-  assert.equal(gameTile('memory-2', ['memory-1'], {}, { 1: 3 }).star, false);
+  assert.equal(gameTile('memory-2', ['memory-1'], {}, { 1: 2 }).star, false);
 });
 
 test('finished boards are saved per child, never shared', () => {
