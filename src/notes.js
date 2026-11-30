@@ -142,3 +142,16 @@ export function nameCopyNote(result, ids) {
     default: return "Let's watch Jugnu write it.";
   }
 }
+
+// Slice 5Q: on an iPad or iPhone, Safari may clear a website's saved data after
+// some days unused; an app added to the Home Screen keeps it. So the first time
+// the app opens there in Safari (not from the Home Screen), one grey line for
+// the grown-up, at the top, then never again on that device.
+export const HOME_SCREEN_NOTE = 'Add to Home Screen to keep progress.';
+// Show it? `ios`: an iPad or iPhone; `standalone`: opened from the Home Screen;
+// `seen`: it has been shown on this device before.
+export const needsHomeScreenNote = ({ ios, standalone, seen }) => ios === true && standalone !== true && seen !== true;
+// An iPad or iPhone, from what the browser says about itself. iPadOS Safari calls
+// itself a Mac, but a Mac has no touch screen.
+export const isAppleTouch = ({ userAgent = '', platform = '', maxTouchPoints = 0 } = {}) =>
+  /iPad|iPhone|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);

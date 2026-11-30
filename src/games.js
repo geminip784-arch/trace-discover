@@ -17,6 +17,7 @@ import {
   ODD_THINGS, PAINTS,
 } from '../data/games.js';
 import { levelLock, glowLevel } from './unlocks.js';
+import { musicCorner } from './render.js';
 import { shuffle, groupWord, looksAlike, inScenes, makeGroup, makeTenFrames, frameCell, FRAME, CELL } from './finds.js';
 
 // The menu: one row of picture tiles per kind of game, one tile per set. Each
@@ -150,9 +151,19 @@ export const isPlainTap = (moved, s, px = TAP_SLOP_PX) => moved * s <= px;
 export const BOARD = { w: 1280, h: 640, left: 136, right: 24, top: 16, bottom: 16 };
 
 // The board fits the space right of the buttons, centred: s px per unit.
+// Slice 5Q: on a short screen (a phone held sideways) music sits in the top-right
+// corner (src/render.js MUSIC_CORNER). A board that would reach under it moves
+// down, out of its way, when there is room below; otherwise it is made narrower
+// so it ends left of the corner.
 export function boardFit(w, h, b = BOARD) {
   const s = Math.min((w - b.left - b.right) / b.w, (h - b.top - b.bottom) / b.h);
-  return { s, left: b.left + (w - b.left - b.right - b.w * s) / 2, top: b.top + (h - b.top - b.bottom - b.h * s) / 2 };
+  const fit = { s, left: b.left + (w - b.left - b.right - b.w * s) / 2, top: b.top + (h - b.top - b.bottom - b.h * s) / 2 };
+  const corner = musicCorner(w, h);
+  if (!corner || fit.left + b.w * s <= corner.x0 || fit.top >= corner.y1) return fit;
+  const low = h - Math.min(b.bottom, 8) - b.h * s; // a short screen: the board may sit 8 px from the bottom
+  if (low >= corner.y1) return { ...fit, top: low };
+  const narrow = Math.min((corner.x0 - b.left) / b.w, (h - b.top - b.bottom) / b.h);
+  return { s: narrow, left: b.left + (corner.x0 - b.left - b.w * narrow) / 2, top: b.top + (h - b.top - b.bottom - b.h * narrow) / 2 };
 }
 
 // ---------------------------------------------------------------------------

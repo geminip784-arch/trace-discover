@@ -2,6 +2,8 @@
 // What is on each board, which characters are bright, the first visit of the
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
+import { isShort, MUSIC_CORNER } from './render.js';
+
 // ---------------------------------------------------------------------------
 // The boards
 
@@ -171,9 +173,11 @@ export const canLoad = (id, manifest) => typeof id === 'string' && manifest.incl
 // takes `frame` from each of its width and height. screens.js uses these too.
 export const BOARD_BOX = { left: 136, margin: 24, frame: 60, gap: 12 };
 
-// The space the tiles have on a w x h screen.
+// The space the tiles have on a w x h screen. Slice 5Q: on a short screen (a
+// phone held sideways) the board ends left of the music corner (top right);
+// index.html moves the board's right edge to match.
 export const boardSpace = (w, h, box = BOARD_BOX) => ({
-  w: w - box.left - box.margin - box.frame,
+  w: w - box.left - (isShort(h) ? MUSIC_CORNER.w : box.margin) - box.frame,
   h: h - 2 * box.margin - box.frame,
 });
 

@@ -155,6 +155,22 @@ Four pull requests, one at a time.
 - [ ] Every correction is drawn above her faint ink
 - [ ] In her name, a wrong letter glows only its own slot and only that letter is rewritten
 
+### 5Q — Device check before sharing with family
+One pull request. The app works on any phone or tablet held sideways, in Chrome (Android) and Safari (iPad, iPhone), and the Galaxy Tab stays exactly as it was.
+
+1. **Device check:** `node tools/device-checks.cjs` drives the real app in Chromium and WebKit on the Galaxy Tab (1280 x 626 and 1280 x 800), iPad 10th gen and iPad mini (both ways round), a large and a small phone (both ways round, plus Safari-with-bars and Android sizes). Screenshots of the home screen, an English letter, an Urdu letter, her name (and a long made-up name), the practice pages, Match and Path, the Urdu board and a review copy round go to `docs/screenshots/devices/<device>-<orientation>/`. It fails if a touch target is under 88 px, two tappable things overlap, anything is cut off, a button sits on the letter, Jugnu, the round lights or the picture word, or a letter is under 64 px sky to grass.
+2. **Layout test** (`tests/layout.test.js`, in `npm test`): the same rules from the pure layout functions on every size, and the Galaxy Tab's layouts exactly as before (`tests/fixtures/tab-layout-5q.json`).
+3. **Short screens** (a phone held sideways, at most 520 CSS px tall: `SHORT_SCREEN`): home and back stay top left, undo and show me go bottom left, music goes top right (away from her right palm) with the round lights under it. Names, practice pages, the model card, picture words, letter boards and the games' board stay clear of that corner. The shelf shows two rows of books, each at least 88 px wide.
+4. **A long name on 2 rows** on a small screen when one row would give under 80 px (`src/name.js NAME_ROWS`). Her copies are moved back onto one row before judging, so judging is unchanged. Never on the tablet or an iPad.
+5. **Upright phones and iPads:** the turn picture (as before).
+6. **Safari:** pinch and double-tap zoom blocked, the page pinned (no bounce, no pull-to-refresh), no text growing on rotation, Home Screen app opens full screen.
+7. **"Add to Home Screen to keep progress."**: a small grey line for the grown-up on an iPad or iPhone in Safari, the first time only (`td.a2hsSeen`, shared).
+
+**Done when:**
+- [ ] The Galaxy Tab looks the same as before (before and after screenshots)
+- [ ] Every screen in the list passes the device check on every size, except what is listed as waiting for a decision
+- [ ] On an iPhone, tracing never scrolls, zooms or bounces the page
+
 ### 5R — Unlocks and progress
 One pull request.
 

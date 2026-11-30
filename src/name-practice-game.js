@@ -56,7 +56,7 @@ import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, nameWidth, placeInSlots, NAME_DEMO_MS, nameSlots, slotLook } from './name.js';
+import { NAME_ID, placeInSlots, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows } from './name.js';
 import { nameCompareIds, afterTry } from './name-copy.js';
 import { refBox, POSITION_LINES } from './copy.js';
 import { DUE_MARK, NEXT_PAGE } from './art.js';
@@ -86,11 +86,17 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   // 2 and 3 placed for writing in slots, none narrower than NAME_SLOTS.minWidth
   // (Slice 5O part 4). applyLayout picks the one for the screen on show.
   // Slice 5P: screen 1 (tracing) uses the same slot spacing, so narrow letters never crowd.
-  const traced = placeInSlots(loaded);
-  const spaced = placeInSlots(loaded);
-  const slots = nameSlots(spaced);     // Slice 5O part 3: a box on the lines per letter, where it goes
+  // Slice 5Q: on a small screen a long name goes onto two rows (src/name.js
+  // wrapName), chosen once for this page. `flat`: the letters on one row, as her
+  // copies are judged; `traced` and `spaced`: where they stand on screen.
+  const flat = placeInSlots(loaded);
+  const wrapped = wrapName(flat, nameRows(window.innerWidth, window.innerHeight, flat));
+  const traced = wrapped.letters;
+  const spaced = wrapped.letters;
+  const flatSlots = nameSlots(flat);
+  const slots = wrapSlots(flatSlots, wrapped); // Slice 5O part 3: a box on the lines per letter, where it goes
   let placed = traced;
-  let width = nameWidth(placed);
+  let width = wrapped.width;
   let nameChar = { id: NAME_ID, width, strokes: placed.flatMap((c) => c.strokes) };
 
   const ink = createInk(els.ink);
@@ -224,9 +230,9 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     const w = els.area.clientWidth || window.innerWidth;
     const h = els.area.clientHeight || window.innerHeight;
     placed = screen() === 0 ? traced : spaced;
-    width = nameWidth(placed);
+    width = wrapped.width;
     nameChar = { id: NAME_ID, width, strokes: placed.flatMap((c) => c.strokes) };
-    layout = nameScreenLayout(w, h, width, screen());
+    layout = nameScreenLayout(w, h, width, screen(), wrapped.rows);
     if (layout.card) {
       const { unit, originX, top, offset } = layout;
       const c = layout.card;
@@ -525,7 +531,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     if (phase !== 'trace' || !copy || copy.strokes.length === 0) return;
     phase = 'held';
     const k = page.space;
-    const result = scoreNameScreen(copy.strokes, placed, loaded, { othersOf, slots, locked: copy.locked });
+    const result = judgeOnRows(copy.strokes, copy.locked, wrapped, (strokes, locked) => scoreNameScreen(strokes, flat, loaded, { othersOf, slots: flatSlots, locked }));
     showNote(nameCopyNote(result, letters));
     if (result.reason === 'unfinished') return hintName(result);
     undoList = EMPTY_UNDO; // a judged copy is never undone

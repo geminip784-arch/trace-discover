@@ -13,7 +13,7 @@ import {
   hasPencil, nameTile, hasDetective, DETECTIVE_LEVELS,
 } from './session.js';
 import {
-  readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readFinds,
+  readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
   readGameStars, saveGameStar, readDrawStars, saveDrawStar, readMissingRounds, readMemoryBoards, readDetectivePlays,
   readCountPlays, readUnlockAll,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
@@ -38,7 +38,7 @@ import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { TOYBOX } from '../data/finds.js';
 import { GAME_KINDS, kindStars, gameTile, gameGlow, kindOf, menuRows, COUNT_GAMES } from './games.js';
-import { setNote, nameNote } from './notes.js';
+import { setNote, nameNote, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
 import { MENU, KIND_MENU } from '../data/games.js';
 import { playMatch } from './match.js';
 import { playPath } from './path.js';
@@ -73,8 +73,11 @@ const TILE_PICK_MS = 220;  // a bright character pops, then writing starts
 
 const JUGNU_IMG = '<img class="buddy" src="assets/jugnu.svg" alt="" draggable="false">';
 
-// els: { shell, area, lines, ink, fx, wordpic, jugnu, rounds, home, back, music, turn, switch }
+// els: { shell, area, lines, ink, fx, wordpic, jugnu, rounds, home, back, music, turn, switch, homeNote }
 // options: { manifest, params (URLSearchParams), now (Date) }
+// Slice 5Q: how long the "Add to Home Screen" line stays before it fades (ms).
+const HOME_NOTE_MS = 12000;
+
 export function startShell(els, { manifest, params, now = new Date() }) {
   const debugOn = params.get('debug') === '1';
   // ?debug=1&today=2026-11-08 pretends the tablet's date is that day, to check
@@ -1051,6 +1054,22 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   window.addEventListener('resize', checkTurn);
   window.matchMedia?.('(orientation: portrait)').addEventListener?.('change', checkTurn);
 
+  // ---- Slice 5Q: "Add to Home Screen" (iPad and iPhone, the first time only) ----
+  // One small grey line for the grown-up at the top of the first screen, in
+  // Safari only (not once added to the Home Screen). It fades after a while.
+  function homeScreenNote() {
+    const el = els.homeNote;
+    if (!el) return;
+    const standalone = navigator.standalone === true || window.matchMedia?.('(display-mode: standalone)').matches === true;
+    if (!needsHomeScreenNote({ ios: isAppleTouch(navigator), standalone, seen: readHomeNoteSeen() })) return;
+    saveHomeNoteSeen();
+    el.textContent = HOME_SCREEN_NOTE;
+    el.hidden = false;
+    setTimeout(() => el.classList.add('gone'), HOME_NOTE_MS);
+    setTimeout(() => { el.hidden = true; }, HOME_NOTE_MS + 800);
+  }
+
   checkTurn();
   render();
+  homeScreenNote();
 }
