@@ -78,7 +78,8 @@ test('inside a curve there is never a corner', () => {
 test('the only corners are the agreed ones: head tips, tooth tips, ع\'s arm, ک\'s slant, م\'s head, ھ\'s eye, ء\'s head, ے\'s foot', () => {
   const corners = Object.fromEntries(IDS.map((id) => [id, G(id).strokes.filter(isLine).map((s) => cornerIndexes(strokePath(s)).length).reduce((a, b) => a + b, 0)]));
   const want = Object.fromEntries(IDS.map((id) => [id, 0]));
-  for (const id of ['ur-jeem', 'ur-che', 'ur-bari-he', 'ur-khe', 'ur-ain', 'ur-ghain', 'ur-kaf', 'ur-gaf', 'ur-meem', 'ur-do-chashmi-he', 'ur-hamza', 'ur-bari-ye']) want[id] = 1;
+  // ک گ (Slice 10G): the default plan draws the body and the slant apart, so its corner is a pen lift (the old one-go plan keeps it).
+  for (const id of ['ur-jeem', 'ur-che', 'ur-bari-he', 'ur-khe', 'ur-ain', 'ur-ghain', 'ur-meem', 'ur-do-chashmi-he', 'ur-hamza', 'ur-bari-ye']) want[id] = 1;
   for (const id of ['ur-suad', 'ur-zuad']) want[id] = 2; // up to the tooth's tip, and down from it
   for (const id of ['ur-seen', 'ur-sheen']) want[id] = 4; // up to each of two teeth's tips, and down from it
   assert.deepEqual(corners, want);
@@ -153,14 +154,16 @@ const PLANS = {
   'ur-sheen': [['teeth and bowl', DOT, DOT, DOT], ['teeth', 'bowl', DOT, DOT, DOT]],
   'ur-suad': [['loop and bowl'], ['loop', 'tooth and bowl']],
   'ur-zuad': [['loop and bowl', DOT], ['loop', 'tooth and bowl', DOT]],
-  'ur-toe': [['body', 'stem'], ['stem', 'body']],
-  'ur-zoe': [['body', 'stem', DOT], ['stem', 'body', DOT]],
+  // Slice 10G: stem first, as in her workbook; then in one go; then the old order.
+  'ur-toe': [['stem', 'body'], ['stem and body'], ['body', 'stem']],
+  'ur-zoe': [['stem', 'body', DOT], ['stem and body', DOT], ['body', 'stem', DOT]],
   'ur-ain': [['head and tail'], ['head', 'tail']],
   'ur-ghain': [['head and tail', DOT], ['head', 'tail', DOT]],
   'ur-fe': [['loop and body', DOT], ['loop', 'body', DOT]],
   'ur-qaf': [['loop and bowl', DOT, DOT], ['loop', 'bowl', DOT, DOT]],
-  'ur-kaf': [['slant and body'], ['body', 'slant']],
-  'ur-gaf': [['slant and body', 'top slant'], ['body', 'slant', 'top slant']],
+  // Slice 10G: the body first, as in her workbook; the old order stays accepted.
+  'ur-kaf': [['body', 'slant'], ['slant and body']],
+  'ur-gaf': [['body', 'slant', 'top slant'], ['slant and body', 'top slant']],
   'ur-lam': [['body']],
   'ur-meem': [['head and tail'], ['head', 'tail']],
   'ur-noon': [['body', DOT]],
@@ -262,40 +265,57 @@ test('look-alikes that differ only in dots share one body, exactly', () => {
 
 // ---- the four lines ----
 
-test('where the letters sit on the lines', () => {
+// Slice 10G: the letters sit in her workbook's writing band (top line 0.5,
+// bottom line 1, src/render.js URDU_BAND): bodies fill it, tails drop below,
+// ا ل and ط's stem start on its top line, and only the madd and the slants of
+// ک گ go above it.
+test('where the letters sit in the band', () => {
   const ys = (id) => bodyPoints(id).map(([, y]) => y);
   const top = (id) => Math.min(...ys(id));
   const bottom = (id) => Math.max(...ys(id));
-  // Tall: from the sky line (ک گ a little below it, so گ's second slant fits; آ's alif lower, for its madd).
-  for (const id of ['ur-alif', 'ur-toe', 'ur-zoe', 'ur-lam']) assert.ok(top(id) < 0.01, `${id} reaches the sky line`);
+  // Tall: from the band's top line.
+  for (const id of ['ur-alif', 'ur-toe', 'ur-zoe', 'ur-lam']) assert.ok(Math.abs(top(id) - 0.5) < 0.01, `${id} starts on the top line (${top(id)})`);
+  // ک گ: their slants above the top line, below the sky line.
   for (const id of ['ur-kaf', 'ur-gaf']) assert.ok(top(id) >= 0 && top(id) <= 0.16, `${id} top`);
+  // آ: a short alif inside the band.
+  assert.ok(top('ur-alif-madd') > 0.6 && top('ur-alif-madd') < 0.75, `آ's alif (${top('ur-alif-madd')})`);
   for (const id of IDS) assert.ok(top(id) >= -1e-9, `${id}: nothing above the sky line`);
   for (const id of IDS) for (const s of G(id).strokes.filter((st) => !isLine(st))) {
     for (const [, y] of strokePath(s)) assert.ok(y >= -1e-9 && y <= 1.5, `${id}: its dots and marks stay between the sky and the tail line`);
   }
-  // On the grass line.
+  // On the bottom line.
   for (const id of ['ur-alif', 'ur-alif-madd', 'ur-be', 'ur-te', 'ur-dal', 'ur-toe', 'ur-fe', 'ur-kaf', 'ur-chhoti-he', 'ur-bari-ye']) {
-    assert.ok(bottom(id) <= 1 + 1e-9 && bottom(id) > 0.9, `${id} sits on the grass line (${bottom(id)})`);
+    assert.ok(bottom(id) <= 1 + 1e-9 && bottom(id) > 0.9, `${id} sits on the bottom line (${bottom(id)})`);
   }
-  // Below the grass: the tails of ج and ع to just above the tail line, the rest a little higher.
+  // Below the band: the tails of ج and ع deepest, the rest a little higher.
   for (const id of ['ur-jeem', 'ur-ain']) assert.ok(bottom(id) > 1.35 && bottom(id) < 1.5, id);
   for (const id of ['ur-re', 'ur-seen', 'ur-suad', 'ur-qaf', 'ur-lam', 'ur-meem', 'ur-noon', 'ur-wao', 'ur-chhoti-ye']) {
-    assert.ok(bottom(id) > 1.2 && bottom(id) < 1.5, `${id} dips below the grass (${bottom(id)})`);
+    assert.ok(bottom(id) > 1.2 && bottom(id) < 1.5, `${id} dips below the band (${bottom(id)})`);
   }
-  // Small: ء between the fence and just below the grass.
+  // Small: ء inside the band, just touching below the bottom line.
   assert.ok(top('ur-hamza') > 0.5 && bottom('ur-hamza') < 1.05);
+  // The madd sits on the top line.
+  const madd = strokePath(G('ur-alif-madd').strokes[1]).map(([, y]) => y);
+  assert.ok(Math.min(...madd) < 0.5 && Math.max(...madd) > 0.4 && Math.max(...madd) < 0.5, 'the madd on the top line');
+  // ط's loop is low: half the band high.
+  assert.ok(Math.min(...strokePath(G('ur-toe').strokes[1]).map(([, y]) => y)) > 0.7, 'ط\'s loop half the band high');
 });
 
-test('ب\'s dot sits below, about halfway to the tail line; ج\'s dot inside, on the grass line', () => {
-  assert.ok(G('ur-be').strokes.find(isDot).at[1] > 1.15 && G('ur-be').strokes.find(isDot).at[1] < 1.3);
-  assert.ok(Math.abs(G('ur-jeem').strokes.find(isDot).at[1] - 1) < 0.02);
+test('dots where her workbook puts them: ب below the band; ت ث ن and ج چ inside it', () => {
+  const dotYs = (id) => G(id).strokes.filter(isDot).map((d) => d.at[1]);
+  assert.ok(dotYs('ur-be')[0] > 1.15 && dotYs('ur-be')[0] < 1.3, 'ب: below');
+  for (const id of ['ur-te', 'ur-se', 'ur-noon', 'ur-jeem', 'ur-che']) {
+    for (const y of dotYs(id)) assert.ok(y > 0.5 && y < 1, `${id}: dot inside the band (${y})`);
+  }
+  // ت's dots mid-height, above its bowl.
+  for (const y of dotYs('ur-te')) assert.ok(y > 0.6 && y < 0.8, `ت (${y})`);
 });
 
 // ---- where each stroke starts, and which way it runs ----
 
-test('alif runs from the sky line straight down to the grass line', () => {
+test('alif runs from the band\'s top line straight down to the bottom line', () => {
   const pts = strokePath(G('ur-alif').strokes[0]);
-  assert.deepEqual([first(pts)[1], last(pts)[1]], [0, 1]);
+  assert.deepEqual([first(pts)[1], last(pts)[1]], [0.5, 1]);
   assert.equal(first(pts)[0], last(pts)[0]);
 });
 
@@ -332,21 +352,27 @@ test('ے runs down to the left, then sweeps back to the right', () => {
   assert.ok(last(pts)[0] - leftmost[0] > 0.9);
 });
 
-test('ط: the body from its left tip to the right first; the stem from the sky line down to meet it', () => {
-  const [b, stem] = G('ur-toe').strokes.map(strokePath);
-  assert.ok(b[5][0] > first(b)[0]);
-  assert.equal(first(stem)[1], 0);
-  const meet = Math.min(...b.map((p) => dist(p, last(stem))));
-  assert.ok(meet < 0.05, `the stem meets the body (${meet})`);
+test('ط (Slice 10G): the stem first, from the top line down; then the body from its foot to the right, round and back to the stem', () => {
+  const [stem, b] = G('ur-toe').strokes.map(strokePath);
+  assert.equal(first(stem)[1], 0.5);
+  assert.ok(last(stem)[1] > 0.9, 'the stem reaches the grass line');
+  assert.ok(dist(first(b), last(stem)) < 0.01, 'the body starts at the stem\'s foot');
+  assert.ok(b[5][0] > first(b)[0], 'and runs to the right');
+  assert.ok(Math.abs(last(b)[0] - last(stem)[0]) < 0.06 && last(b)[1] > 0.8, 'the loop comes back to the stem');
+  // The old order (body, then stem) is still a plan.
+  assert.deepEqual(plansOf(G('ur-toe'))[2].map((s) => s.part), ['body', 'stem']);
 });
 
-test('ک and گ: the slant from the top right down to the left first', () => {
+test('ک and گ (Slice 10G): the body first, from where the slant meets it; then the slant from the top right down to it', () => {
   for (const id of ['ur-kaf', 'ur-gaf']) {
-    const pts = strokePath(G(id).strokes[0]);
-    assert.ok(first(pts)[0] > 0.9 && first(pts)[1] < 0.2, id);
-    assert.ok(pts[3][0] < first(pts)[0] && pts[3][1] > first(pts)[1], id);
+    const [body, slant] = G(id).strokes.slice(0, 2).map(strokePath);
+    assert.ok(first(body)[1] > 0.3 && first(body)[1] < 0.45, `${id}: the body starts at the slant's foot`);
+    assert.ok(dist(first(body), last(slant)) < 0.01, `${id}: the slant ends where the body began`);
+    assert.ok(first(slant)[0] > 0.9 && first(slant)[1] < 0.2, id);
+    // The old one-go plan is still accepted.
+    assert.equal(plansOf(G(id))[1][0].part, 'slant and body', id);
   }
-  const top = strokePath(G('ur-gaf').strokes[1]);
+  const top = strokePath(G('ur-gaf').strokes[2]);
   assert.ok(first(top)[0] > last(top)[0] && first(top)[1] < last(top)[1], 'the second slant runs from the right down to the left');
 });
 

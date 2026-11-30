@@ -129,7 +129,8 @@ test('game.js and practice-game.js tell Jugnu the letter\'s direction', () => {
   for (const file of ['src/game.js', 'src/practice-game.js']) {
     const s = read(file);
     assert.match(s, /const rtl = char\.direction === 'rtl';/, file);
-    assert.match(s, /createJugnu\(els\.jugnu, \(p\) => \(layout \? toPx\(p\) : \[0, 0\]\), \{ rtl \}\)/, file);
+    // Slice 10G: and the rings of its marks, to perch clear of آ's madd.
+    assert.match(s, /createJugnu\(els\.jugnu, \(p\) => \(layout \? toPx\(p\) : \[0, 0\]\), \{ rtl, avoid: markRings\(char\) \}\)/, file);
   }
   assert.match(read('src/practice-game.js'), /practiceLayout\(w, h, char, undefined, \{ rtl \}\)/);
 });

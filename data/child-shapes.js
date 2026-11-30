@@ -40,6 +40,12 @@ const shallowM = (d) => [
 // Lowercase m and w (Slice 9A): radius of m's arches and the left edge.
 const lr = 0.21;
 
+// ط and ظ as they were before Slice 10G (stem from the sky line, loop up to the fence).
+const OLD_TOE = [
+  part('body', [[0.08, 0.85], [0.229, 0.933], [0.395, 0.971], [0.566, 0.973], [0.736, 0.964], [0.897, 0.913], [1.011, 0.787], [1.014, 0.628], [0.88, 0.527], [0.712, 0.508], [0.554, 0.568], [0.434, 0.689], [0.331, 0.825], [0.29, 0.9]]),
+  part('stem', [[0.35, 0], [0.363, 0.196], [0.376, 0.391], [0.389, 0.587], [0.4, 0.75]]),
+];
+
 export const CHILD_SHAPES = {
   M: [
     { name: 'middle at 0.6', strokes: shallowM(0.6) },
@@ -92,4 +98,26 @@ export const CHILD_SHAPES = {
       part('bottom bump', [...line([m, 0.42], [0.42, 0.42]), ...arc(0.42, 0.71, 0.29, 0.29, -90, 90), ...line([0.42, 1], [m, 1])]),
     ] },
   ],
+  // Urdu (Slice 10G). Her school workbook writes ا ل and ط's stem from the
+  // band's top line, and آ with a short alif; the app's letters followed it.
+  // Before that they were twice as tall, and she may have learned them so:
+  // the old tall shapes stay templates (`legacy`), and a copy that size is not
+  // too big. Old ط's body began at a little left foot; its stem was apart.
+  'ur-alif': [
+    { name: 'tall, from the sky line', legacy: true, strokes: [
+      part('alif', [[0.08, 0], [0.08, 0.25], [0.08, 0.5], [0.08, 0.75], [0.08, 1]]),
+    ] },
+  ],
+  'ur-alif-madd': [
+    { name: 'tall alif', legacy: true, strokes: [
+      part('alif', [[0.26, 0.24], [0.26, 0.43], [0.26, 0.62], [0.26, 0.81], [0.26, 1]]),
+    ] },
+  ],
+  'ur-lam': [
+    { name: 'tall, from the sky line', legacy: true, strokes: [
+      part('body', [[0.626, 0], [0.64, 0.172], [0.655, 0.344], [0.67, 0.516], [0.684, 0.689], [0.699, 0.861], [0.699, 1.033], [0.639, 1.192], [0.503, 1.295], [0.335, 1.331], [0.175, 1.275], [0.086, 1.131], [0.098, 0.961], [0.111, 0.92]]),
+    ] },
+  ],
+  'ur-toe': [{ name: 'tall stem, high loop', legacy: true, strokes: OLD_TOE }],
+  'ur-zoe': [{ name: 'tall stem, high loop', legacy: true, strokes: OLD_TOE }],
 };

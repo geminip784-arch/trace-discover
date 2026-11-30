@@ -54,11 +54,17 @@ export const middleOf = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length
 // Her strokes sorted by size: { lines, dots, middling }, each in drawing order.
 export function sortSmall(strokes, cfg = URDU_DOTS) {
   const biggest = Math.max(0, ...strokes.map(extent));
+  // Slice 10G: a stroke wholly above or below another stroke that is not a
+  // dot (the madd over the short alif of آ, as wide as the alif is tall) may be
+  // a mark too, whatever its size share. Middling strokes are also tried as body.
+  const ys = (pts) => pts.map((p) => p[1]);
+  const apart = (pts) => strokes.some((q) => q !== pts && extent(q) > cfg.dotSize
+    && (Math.max(...ys(pts)) < Math.min(...ys(q)) || Math.min(...ys(pts)) > Math.max(...ys(q))));
   const out = { lines: [], dots: [], middling: [] };
   for (const pts of strokes) {
     const e = extent(pts);
     if (e <= cfg.dotSize) out.dots.push(pts);
-    else if (e <= cfg.markSize && e <= cfg.markShare * biggest) out.middling.push(pts);
+    else if (e <= cfg.markSize && (e <= cfg.markShare * biggest || apart(pts))) out.middling.push(pts);
     else out.lines.push(pts);
   }
   return out;

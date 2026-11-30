@@ -331,19 +331,19 @@ const DAL = 'from the top, slant down to the right, round and back along the gra
 const RE = 'from the top, slant down to the right, then curve below the grass to the left';
 const SEEN = 'three teeth from the right, then down into the bowl and up to the left tip';
 const SUAD = 'the loop from its lower left, up and round to the right and back along the grass line, then up to the tooth, down, and round the bowl to the left tip';
-const TOE = ['body: from the left tip along the grass line to the right, round the top and back down', 'stem from the sky line down to the body'];
+const TOE = ['stem from the top line of the band straight down to the grass line', 'body: from the foot of the stem along the grass line to the right, round a low loop and back to the stem'];
 const AIN = 'small head from its top right, round to the left and back to the arm, then the tail down to the left, round below the grass and out to the right';
-const KAF = 'the slant from the top right down to the left, then round and back along the grass line to the left tip';
+const KAF = ['body: from where the slant meets it, down and round, back along the grass line to the left tip', 'the slant from the top right down to the left, to meet the body'];
 const T_MARK = 'small ṭ above: a short stem down, then a little loop';
 const THREE = (where) => [`dot ${where}, on the right`, `dot ${where}, on the left`, `dot ${where}, ${where === 'below' ? 'under' : 'on top of'} the other two`];
 const URDU_SAY = {
-  'ur-alif-madd': ['alif from just below the sky line straight down to the grass line', 'madd: a small wave above, right to left'],
-  'ur-alif': ['alif from the sky line straight down to the grass line'],
+  'ur-alif-madd': ['a short alif straight down to the grass line', 'madd: a small wave on the top line, right to left'],
+  'ur-alif': ['alif from the top line of the band straight down to the grass line'],
   'ur-be': [BE, 'one dot below'],
   'ur-pe': [BE, ...THREE('below')],
-  'ur-te': [BE, 'dot above, on the right', 'dot above, on the left'],
+  'ur-te': [BE, 'dot inside the band, on the right', 'dot inside the band, on the left'],
   'ur-tte': [BE, T_MARK],
-  'ur-se': [BE, ...THREE('above')],
+  'ur-se': [BE, ...THREE('inside the band')],
   'ur-jeem': [JEEM, 'one dot inside'],
   'ur-che': [JEEM, 'dot inside, on the right', 'dot inside, on the left', 'dot inside, under the other two'],
   'ur-bari-he': [JEEM],
@@ -360,14 +360,14 @@ const URDU_SAY = {
   'ur-suad': [SUAD],
   'ur-zuad': [SUAD, 'one dot above'],
   'ur-toe': TOE,
-  'ur-zoe': [...TOE, 'one dot above, right of the stem'],
+  'ur-zoe': [...TOE, 'one dot above the loop, right of the stem'],
   'ur-ain': [AIN],
   'ur-ghain': [AIN, 'one dot above'],
   'ur-fe': ['the loop from the grass side, up round and back, then along the grass line to the left tip', 'one dot above the loop'],
   'ur-qaf': ['the loop, then the deep bowl round to the left tip', 'dot above, on the right', 'dot above, on the left'],
-  'ur-kaf': [KAF],
-  'ur-gaf': [KAF, 'the second slant above, from the right down to the left'],
-  'ur-lam': ['from the sky line down, round the bowl below the grass, up to the left tip'],
+  'ur-kaf': KAF,
+  'ur-gaf': [...KAF, 'the second slant above, from the right down to the left'],
+  'ur-lam': ['from the top line of the band down, round the bowl below the grass, up to the left tip'],
   'ur-meem': ['the round head from its left, over the top, round and back, then straight down the tail'],
   'ur-noon': ['from the right tip down round the deep bowl, up to the left tip', 'one dot above'],
   'ur-wao': ['the round head from its bottom, round to the left, over the top and down its right side into the tail curving left'],

@@ -23,6 +23,19 @@ export const LINES = [
 // The lowest line: the four lines span y = 0 to TAIL_LINE.
 export const TAIL_LINE = 1.5;
 
+// Slice 10G: Urdu screens show one writing band, as in her school workbook:
+// two solid lines, blue on top (where the fence is in English) and green at
+// the bottom (the grass line, the Urdu baseline). Above and below stay open
+// for tall parts, marks and tails. The frame (0 to TAIL_LINE) is unchanged,
+// so the letters keep their size.
+export const URDU_BAND = { top: 0.5, bottom: 1 };
+export const URDU_LINES = [
+  { y: URDU_BAND.top,    color: '#5bb8ff', width: 0.012 }, // top of the band
+  { y: URDU_BAND.bottom, color: '#4cc25a', width: 0.012 }, // bottom of the band
+];
+// The guide lines for a character: the band for Urdu, the four lines otherwise.
+export const linesFor = (char) => (char?.script === 'urdu' ? URDU_LINES : LINES);
+
 // Her ink: a strong blue, as in docs/mockups/mockup4.html (42, 26 and 12 px at 340 px).
 // The glow is two soft layers under the core. Never red.
 export const INK = {
@@ -130,7 +143,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 // screen edges so the light page background shows round it. CSS px.
 export const BOARD = { inset: 12, radius: 32, frame: 8, fill: '#FFFFFF', frameColor: '#D6E6F5' };
 
-export function drawLines(svg, layout) {
+export function drawLines(svg, layout, lines = LINES) {
   const { unit, areaWidth, areaHeight, originX, top, lineEnd } = layout;
   svg.setAttribute('viewBox', `0 0 ${areaWidth} ${areaHeight}`);
   svg.replaceChildren();
@@ -141,7 +154,7 @@ export function drawLines(svg, layout) {
     rx: BOARD.radius, fill: BOARD.fill, stroke: BOARD.frameColor, 'stroke-width': BOARD.frame,
   })) board.setAttribute(k, v);
   svg.appendChild(board);
-  for (const line of LINES) {
+  for (const line of lines) {
     const el = document.createElementNS(SVG_NS, 'line');
     const y = top + line.y * unit;
     el.setAttribute('x1', originX);
@@ -972,8 +985,8 @@ export function drawModelCard(svg, layout, card, char, groups = [char]) {
     fill: CARD.fill, stroke: CARD.frameColor, 'stroke-width': CARD.frame * unit,
   }, g);
   const px = ([x, y]) => [card.origin[0] + x * card.k, card.origin[1] + y * card.k];
-  // The four little lines across the card.
-  for (const line of LINES) {
+  // The little guide lines across the card (the band, for Urdu).
+  for (const line of linesFor(char)) {
     const [x1, y] = px([-CARD.pad / 2, line.y]);
     const [x2] = px([char.width + CARD.pad / 2, line.y]);
     const el = make('line', {

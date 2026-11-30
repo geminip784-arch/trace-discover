@@ -29,7 +29,7 @@ import { logAttempt, readLastPlay, saveLastPlay, addDetectivePlay } from './stor
 import { chime, letterChime } from './audio.js';
 import { copyNote } from './notes.js';
 import { undoLogEntry } from './undo.js';
-import { LINES } from './render.js';
+import { URDU_LINES } from './render.js';
 
 const NEXT_MS = 1700;     // the letter glows, then the next one
 const DONE_MS = 1800;     // the last letter: the board glows, then back to the levels
@@ -100,10 +100,10 @@ export function playDetective(view, { game, onDone = () => {}, onNote = () => {}
     return g;
   }
 
-  // The four guide lines across the letter box (faint), as on the writing screens.
+  // The Urdu band's two guide lines across the letter box (faint), as on the writing screens.
   function drawLines(parent) {
     const { x, w } = L.letter;
-    for (const line of LINES) {
+    for (const line of URDU_LINES) {
       const [, y] = place.toBoard([0, line.y]);
       const el = svgEl('line', { x1: x, x2: x + w, y1: y, y2: y, stroke: line.color, 'stroke-width': line.width * place.unit, opacity: 0.55, 'stroke-linecap': 'round' }, parent);
       if (line.dash) el.setAttribute('stroke-dasharray', line.dash.map((d) => d * place.unit).join(' '));
@@ -120,7 +120,7 @@ export function playDetective(view, { game, onDone = () => {}, onNote = () => {}
       const ox = x + (w - char.width * k) / 2;
       const oy = y + (h - 1.5 * k) / 2;
       const toCard = ([lx, ly]) => [ox + lx * k, oy + ly * k];
-      for (const line of LINES) svgEl('line', { x1: x + 14, x2: x + w - 14, y1: oy + line.y * k, y2: oy + line.y * k, stroke: line.color, 'stroke-width': 2, opacity: 0.6 }, parent);
+      for (const line of URDU_LINES) svgEl('line', { x1: x + 14, x2: x + w - 14, y1: oy + line.y * k, y2: oy + line.y * k, stroke: line.color, 'stroke-width': 2, opacity: 0.6 }, parent);
       const p = patternOf(id);
       drawLetter(parent, char, toCard, k, { dots: p.dots, marks: p.marks });
       return;

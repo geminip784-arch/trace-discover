@@ -698,9 +698,11 @@ const U = {
   suadLoop: curve([0.8, 0.88], [0.96, 0.69], [1.12, 0.56], [1.29, 0.5], [1.46, 0.59], [1.52, 0.71], [1.42, 0.82], [1.22, 0.92], [1.0, 0.94], [0.8, 0.905]),
   suadTooth: line([0.8, 0.905], [0.71, 0.68]),
   suadBowl: curve([0.71, 0.68], [0.72, 0.9], [0.75, 1.06], [0.67, 1.19], [0.52, 1.31], [0.36, 1.36], [0.22, 1.32], [0.14, 1.19], [0.13, 1.02], [0.16, 0.92]),
-  // ط ظ: the body from its left tip along the grass line to the right, round the top and back down; the stem from the sky line.
-  toeBody: curve([0.09, 0.85], [0.3, 0.955], [0.64, 0.97], [0.87, 0.935], [1.0, 0.82], [1.05, 0.69], [0.97, 0.57], [0.79, 0.505], [0.6, 0.545], [0.47, 0.66], [0.35, 0.81], [0.3, 0.9]),
-  toeStem: line([0.36, 0], [0.41, 0.75]),
+  // ط ظ (Slice 10G, as in her school workbook): the stem from the band's top
+  // line down to the grass line; the body from the stem's foot along the grass
+  // line to the right, round a low loop (half the band high) and back to the stem.
+  toeStem: line([0.36, 0.5], [0.37, 0.935]),
+  toeBody: curve([0.37, 0.935], [0.45, 0.966], [0.556, 0.97], [0.717, 0.953], [0.808, 0.895], [0.843, 0.83], [0.787, 0.77], [0.661, 0.738], [0.528, 0.758], [0.437, 0.815], [0.38, 0.88]),
   // ع غ: the small head from its top right, round to the left and back to the
   // right arm's tip (a corner), then the tail as for ج.
   ainHead: curve([0.527, 0.42], [0.367, 0.335], [0.187, 0.4], [0.167, 0.58], [0.337, 0.7], [0.667, 0.6]),
@@ -755,7 +757,8 @@ const B = {
   suadLoop: body('loop', U.suadLoop),
   suadBowl: body('tooth and bowl', U.suadTooth, U.suadBowl),
   toeBody: body('body', U.toeBody),
-  toeStem: stroke('stem', 'sky', null, U.toeStem),
+  toeStem: stroke('stem', 'fence', null, U.toeStem),
+  toeOne: stroke('stem and body', 'fence', null, U.toeStem, U.toeBody),
   ain: body('head and tail', U.ainHead, U.ainTail),
   ainHead: body('head', U.ainHead),
   ainTail: body('tail', U.ainTail),
@@ -773,27 +776,30 @@ const withMarks = (plans, ...marks) => {
 const JEEM = [[B.jeem], [B.jeemHead, B.jeemTail]];
 const SEEN = [[B.seen], [B.seenTeeth, B.seenBowl]];
 const SUAD = [[B.suad], [B.suadLoop, B.suadBowl]];
-const TOE = [[B.toeBody, B.toeStem], [B.toeStem, B.toeBody]];
+// Slice 10G: stem first (her workbook), then the body; also stem and body in
+// one go, and the old order (body first), which she may have learned.
+const TOE = [[B.toeStem, B.toeBody], [B.toeOne], [B.toeBody, B.toeStem]];
 const AIN = [[B.ain], [B.ainHead, B.ainTail]];
 
 // All 39 letters (Slice 10B), keyed by their ASCII ids (src/session.js URDU), in qaida order.
 // Several dots are listed right to left, the lower ones before a dot above them;
 // she may tap them in any order (wired in Slice 10D).
 export const URDU_GLYPHS = Object.fromEntries(Object.entries({
-  // آ alif madd: the alif (starting a little below the sky line, so the madd fits), then the madd right to left.
+  // آ alif madd (Slice 10G, as in her workbook): a short alif inside the band,
+  // then the madd right to left, sitting on the band's top line.
   'ur-alif-madd': { letter: 'آ', strokes: [
-    stroke('alif', null, 'grass', line([0.18, 0.24], [0.18, 1])),
-    mark('madd', curve([0.36, 0.05], [0.27, 0.1], [0.17, 0.1], [0.08, 0.07], [0, 0.12])),
+    stroke('alif', null, 'grass', line([0.18, 0.68], [0.18, 1])),
+    mark('madd', curve([0.36, 0.37], [0.27, 0.42], [0.17, 0.42], [0.08, 0.39], [0, 0.44])),
   ] },
-  // ا alif: one stroke, from the sky line straight down to the grass line.
-  'ur-alif': { letter: 'ا', strokes: [stroke('alif', 'sky', 'grass', line([0.197, 0], [0.197, 1]))] },
+  // ا alif: one stroke, from the band's top line straight down to the grass line (Slice 10G).
+  'ur-alif': { letter: 'ا', strokes: [stroke('alif', 'fence', 'grass', line([0.197, 0.5], [0.197, 1]))] },
   'ur-be': { letter: 'ب', ...withMarks([[B.be]], d(0.56, 1.204)) },
   'ur-pe': { letter: 'پ', ...withMarks([[B.be]], d(0.684, 1.154), d(0.471, 1.173), d(0.581, 1.283)) },
-  'ur-te': { letter: 'ت', ...withMarks([[B.be]], d(0.645, 0.415), d(0.42, 0.436)) },
+  'ur-te': { letter: 'ت', ...withMarks([[B.be]], d(0.645, 0.68), d(0.42, 0.7)) },
   'ur-tte': { letter: 'ٹ', ...withMarks([[B.be]], tMark()) },
-  'ur-se': { letter: 'ث', ...withMarks([[B.be]], d(0.651, 0.426), d(0.437, 0.446), d(0.545, 0.312)) },
-  'ur-jeem': { letter: 'ج', ...withMarks(JEEM, d(0.554, 1.007)) },
-  'ur-che': { letter: 'چ', ...withMarks(JEEM, d(0.662, 0.967), d(0.449, 0.987), d(0.559, 1.097)) },
+  'ur-se': { letter: 'ث', ...withMarks([[B.be]], d(0.651, 0.7), d(0.437, 0.72), d(0.545, 0.586)) },
+  'ur-jeem': { letter: 'ج', ...withMarks(JEEM, d(0.554, 0.86)) },
+  'ur-che': { letter: 'چ', ...withMarks(JEEM, d(0.662, 0.8), d(0.449, 0.82), d(0.559, 0.93)) },
   'ur-bari-he': { letter: 'ح', ...withMarks(JEEM) },
   'ur-khe': { letter: 'خ', ...withMarks(JEEM, d(0.501, 0.237)) },
   'ur-dal': { letter: 'د', ...withMarks([[B.dal]]) },
@@ -808,15 +814,18 @@ export const URDU_GLYPHS = Object.fromEntries(Object.entries({
   'ur-suad': { letter: 'ص', ...withMarks(SUAD) },
   'ur-zuad': { letter: 'ض', ...withMarks(SUAD, d(1.077, 0.23)) },
   'ur-toe': { letter: 'ط', ...withMarks(TOE) },
-  'ur-zoe': { letter: 'ظ', ...withMarks(TOE, d(0.765, 0.23)) },
+  'ur-zoe': { letter: 'ظ', ...withMarks(TOE, d(0.62, 0.56)) },
   'ur-ain': { letter: 'ع', ...withMarks(AIN) },
   'ur-ghain': { letter: 'غ', ...withMarks(AIN, d(0.332, 0.1)) },
   'ur-fe': { letter: 'ف', ...withMarks([[body('loop and body', U.feLoop, U.feBody)], [body('loop', U.feLoop), body('body', U.feBody)]], d(0.914, 0.095)) },
   'ur-qaf': { letter: 'ق', ...withMarks([[body('loop and bowl', U.qafLoop, U.qafBowl)], [body('loop', U.qafLoop), body('bowl', U.qafBowl)]], d(0.709, 0.315), d(0.484, 0.336)) },
-  'ur-kaf': { letter: 'ک', ...withMarks([[B.kaf], [B.kafBody, B.kafSlant]]) },
-  'ur-gaf': { letter: 'گ', ...withMarks([[B.kaf, B.gafTop], [B.kafBody, B.kafSlant, B.gafTop]]) },
-  // ل lam: from the sky line down, round the bowl below the grass, up to the left tip.
-  'ur-lam': { letter: 'ل', strokes: [stroke('body', 'sky', null, curve([0.665, 0], [0.69, 0.3], [0.72, 0.65], [0.74, 0.95], [0.72, 1.12], [0.62, 1.25], [0.42, 1.33], [0.25, 1.3], [0.14, 1.18], [0.12, 1.03], [0.15, 0.92]))] },
+  // ک گ (Slice 10G, as in her workbook): from where the slant meets the body,
+  // down and along the grass line, then the slant (and گ's top slant); the old
+  // order (slant and body in one go) stays accepted.
+  'ur-kaf': { letter: 'ک', ...withMarks([[B.kafBody, B.kafSlant], [B.kaf]]) },
+  'ur-gaf': { letter: 'گ', ...withMarks([[B.kafBody, B.kafSlant, B.gafTop], [B.kaf, B.gafTop]]) },
+  // ل lam: from the band's top line down (Slice 10G), round the bowl below the grass, up to the left tip.
+  'ur-lam': { letter: 'ل', strokes: [stroke('body', 'fence', null, curve([0.68, 0.5], [0.71, 0.72], [0.74, 0.95], [0.72, 1.12], [0.62, 1.25], [0.42, 1.33], [0.25, 1.3], [0.14, 1.18], [0.12, 1.03], [0.15, 0.92]))] },
   'ur-meem': { letter: 'م', ...withMarks([[body('head and tail', ...U.meemHead, U.meemTail)], [body('head', ...U.meemHead), body('tail', U.meemTail)]]) },
   // ن noon: from the right tip, down round the deep bowl, up to the left tip; then the dot above.
   'ur-noon': { letter: 'ن', strokes: [

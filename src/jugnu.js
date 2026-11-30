@@ -15,14 +15,32 @@ export const PERCH_LOW = [-0.22, 0.2];
 // Slice 10D: an Urdu letter (`rtl`) starts its strokes on the right and runs
 // left, so on its left Jugnu would sit on the letter: he perches below and to
 // the right of the dot instead (the same offsets, mirrored).
-export const perchFor = (dot, rtl = false) => {
+// Slice 10G: `avoid` ([{ at, r }], line units) are the rings of the letter's
+// marks. آ's madd sits just above its short alif's start dot, so the usual perch
+// would put him on the madd's ring: then he perches below and beside the dot
+// (PERCH_CLEAR, mirrored for Urdu) instead. A mark's own start is not avoided.
+export const PERCH_CLEAR = [-0.24, 0.22];
+export const perchFor = (dot, rtl = false, avoid = []) => {
   const [dx, dy] = dot[1] < PERCH_TOP ? PERCH_LOW : PERCH;
-  return [dot[0] + (rtl ? -dx : dx), dot[1] + dy];
+  const usual = [dot[0] + (rtl ? -dx : dx), dot[1] + dy];
+  const rings = avoid.filter((m) => Math.hypot(m.at[0] - dot[0], m.at[1] - dot[1]) > m.r);
+  if (!rings.some((m) => boxMeetsRing(jugnuBox(usual), m))) return usual;
+  return [dot[0] + (rtl ? -PERCH_CLEAR[0] : PERCH_CLEAR[0]), dot[1] + PERCH_CLEAR[1]];
 };
 // Jugnu's size, in line units.
 export const SIZE = 0.32;
 // The point of the picture that sits on the path: the glowing tail (jugnu.svg is 120 x 120).
 export const ANCHOR = [60 / 120, 82 / 120];
+// The box his picture covers with its tail at `tail` (line units).
+export const jugnuBox = (tail) => ({
+  x0: tail[0] - ANCHOR[0] * SIZE, x1: tail[0] + (1 - ANCHOR[0]) * SIZE,
+  y0: tail[1] - ANCHOR[1] * SIZE, y1: tail[1] + (1 - ANCHOR[1]) * SIZE,
+});
+export const boxMeetsRing = (b, { at, r }) => {
+  const nx = Math.min(Math.max(at[0], b.x0), b.x1);
+  const ny = Math.min(Math.max(at[1], b.y0), b.y1);
+  return Math.hypot(at[0] - nx, at[1] - ny) < r;
+};
 
 // Slice 5O part 2: where Jugnu rests on the writing screens, out of her way and
 // never behind a button: in the left button column (index.html .btn: 96 px at
@@ -55,7 +73,7 @@ const HOP_HEIGHT = 0.15;
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 // `rtl` (Slice 10D): he perches to the right of start dots (an Urdu letter).
-export function createJugnu(img, toPx, { rtl = false } = {}) {
+export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
   let pos = [0, 0];
   let unit = 1;
   let raf = 0;
@@ -131,7 +149,7 @@ export function createJugnu(img, toPx, { rtl = false } = {}) {
     return [mid, to];
   }
 
-  const perchOf = (dot) => perchFor(dot, rtl);
+  const perchOf = (dot) => perchFor(dot, rtl, avoid);
 
   return {
     resize(newUnit) {
