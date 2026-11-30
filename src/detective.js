@@ -43,8 +43,9 @@ export const detectiveChar = (id) => CHARS[id];
 
 // Every family letter, in qaida order (the order of URDU_FAMILIES' letters on the board).
 export const DETECTIVE_LETTERS = Object.keys(URDU_GLYPHS).filter((id) => URDU_FAMILIES.some((f) => f.includes(id)));
-// A letter's find picture (Slice 10E), or null.
-export const pictureOf = (id) => URDU_OBJECTS.find((o) => o.letter === id) ?? null;
+// A letter's find picture (Slice 10E), or null. Slice 10E part 2: not a word
+// that only holds the letter inside (ڑ's گاڑی starts with گ), so it is no clue.
+export const pictureOf = (id) => URDU_OBJECTS.find((o) => o.letter === id && !o.inside) ?? null;
 // The letters a level uses: every family letter, or (levels 2 and 3) those with a picture word.
 export const lettersFor = (level) => (level === 1 ? DETECTIVE_LETTERS : DETECTIVE_LETTERS.filter((id) => pictureOf(id)));
 

@@ -6,7 +6,7 @@ export const TWEMOJI_CREDIT = 'Emoji pictures from Twemoji, © 2014–2021 Twitt
   + '© 2022–present Jason Sofonia & Justine De Caires. Licensed under CC BY 4.0 '
   + '(https://creativecommons.org/licenses/by/4.0/). Copied from @discordapp/twemoji 17.0.3. '
   + 'Changes: placed on our picture frames, with a ground shadow and a gentle animation; '
-  + 'the Shadow game shows them as grey silhouettes.';
+  + 'the Shadow game shows them as grey silhouettes; the mango is recoloured yellow and the tea a milky brown.';
 
 export const CREDITS = [
   { name: 'Twemoji', text: TWEMOJI_CREDIT },

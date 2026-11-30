@@ -73,7 +73,7 @@ const TILE_PICK_MS = 220;  // a bright character pops, then writing starts
 
 const JUGNU_IMG = '<img class="buddy" src="assets/jugnu.svg" alt="" draggable="false">';
 
-// els: { shell, area, lines, ink, fx, jugnu, rounds, home, back, music, turn, switch }
+// els: { shell, area, lines, ink, fx, wordpic, jugnu, rounds, home, back, music, turn, switch }
 // options: { manifest, params (URLSearchParams), now (Date) }
 export function startShell(els, { manifest, params, now = new Date() }) {
   const debugOn = params.get('debug') === '1';
@@ -81,7 +81,12 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   // reviews. Everything saved then goes to separate test keys (storage.js
   // testStore), so her real progress is never touched.
   const debugToday = debugOn && isDay(params.get('today')) ? params.get('today') : null;
-  if (debugToday) useStore(testStore(globalThis.localStorage));
+  // ?debug=1&char=A&review=1 opens A as a review, for checks (Slice 10E part 2).
+  // Like ?today=, it is test-only: without ?debug=1 it does nothing, and with it
+  // everything saved goes to the test keys, so her stars, rounds, helper levels
+  // and review schedule are never touched.
+  const debugReview = debugOn && params.get('review') === '1';
+  if (debugToday || debugReview) useStore(testStore(globalThis.localStorage));
   // Slice 8A: copy old progress to the first child once, then play as the saved child.
   openProfiles();
   const kids = readChildren();
@@ -94,6 +99,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     forceDoor: params.get('door') === '1',
     char: params.get('char'),
     practice: params.get('practice'), // ?practice=A opens A's practice page (for checks)
+    review: debugReview, // ?debug=1&char=A&review=1 opens A as a review (for checks; test keys only)
   });
   // index.html?scene=E opens the find (or count) scene of E straight away (for checks).
   const sceneChar = params.get('scene');

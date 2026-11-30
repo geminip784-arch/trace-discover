@@ -264,14 +264,16 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 
 // The first screen. ?char=X goes straight to writing X; ?door=1 always shows the door.
 // ?practice=X (for checks, Slice 5L) goes straight to X's practice page.
+// ?debug=1&char=X&review=1 (for checks, Slice 10E part 2) opens X as a review (the copy-it round);
+// src/screens.js passes review only with ?debug=1, and then saves to the test keys.
 // Slice 8A: setup (no child, or a child with no name yet: src/children.js
 // needsSetup) opens the children page as the first run; welcomed false (the
 // parent has not seen the children page since the update) opens it once;
 // children: how many there are. With 2 or more the door (their tiles) shows at
 // every fresh open; with 1 the daily door rule stays.
-export function startScreen({ lastVisit = null, today, forceDoor = false, char = null, practice = null, setup = false, welcomed = true, children = 1 } = {}) {
+export function startScreen({ lastVisit = null, today, forceDoor = false, char = null, practice = null, review = false, setup = false, welcomed = true, children = 1 } = {}) {
   if (practice && (hasPencil(bookOf(practice)) || practice === NAME_BOOK)) return { screen: 'practice', char: practice, book: bookOf(practice) };
-  if (char) return { screen: 'write', char, book: bookOf(char) };
+  if (char) return review === true ? { screen: 'write', char, book: bookOf(char), review: true } : { screen: 'write', char, book: bookOf(char) };
   if (setup) return { screen: 'children', first: true };
   if (!welcomed) return { screen: 'children' };
   if (forceDoor || children >= 2 || isFirstVisitToday(lastVisit, today)) return { screen: 'door' };

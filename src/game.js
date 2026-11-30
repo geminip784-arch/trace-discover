@@ -71,7 +71,9 @@
 import {
   drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
+  inkBoxPx, cardInkBoxPx, pictureSide, wordPictureSpot,
 } from './render.js';
+import { URDU_OBJECTS } from '../data/finds.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker } from './geometry.js';
 import {
@@ -154,6 +156,9 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   const toPx = (p) => letterToPx(layout, offset)(p);
   const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl });
   const debug = debugOn ? createDebugPanel(strokes.length) : null;
+  // Slice 10E part 2: an Urdu letter's picture word (data/finds.js), or null.
+  const wordPicture = URDU_OBJECTS.find((o) => o.letter === char.id) ?? null;
+  let pictureOn = false; // shown once she has finished the letter; it stays for the rest of the sitting
   const removeCopyButton = debugOn ? createCopyAttemptsButton(() => readAttempts()) : null;
 
   setProfile(readProfile());
@@ -297,10 +302,38 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // the copy round, the model card, with the writing lines stopping short of it
     // (src/render.js writingLayout; tests/lights.test.js uses the same).
     ({ layout, offset, card } = writingLayout(w, h, char, isCopy()));
+    placePicture(w, h);
     redraw();
     ink.resize(layout, offset);
     fx.resize(layout, offset);
     jugnu.resize(layout.unit);
+  }
+
+  // ---- Slice 10E part 2: the picture word, beside the letter ----
+  // Placed from the letter's own ink box (src/render.js wordPictureSpot): on the
+  // side away from the first start dot; in a review, under the model card's letter.
+  function placePicture(w, h) {
+    const el = els.wordpic;
+    if (!el || !pictureOn) return;
+    const spot = wordPictureSpot({
+      box: card ? cardInkBoxPx(char, card) : inkBoxPx(char, layout, offset),
+      side: card ? 'below' : pictureSide(char),
+      width: w,
+      height: h,
+    });
+    el.hidden = !spot;
+    if (!spot) return;
+    Object.assign(el.style, { left: `${spot.x}px`, top: `${spot.y}px`, width: `${spot.w}px`, height: `${spot.h}px` });
+    el.dataset.side = spot.side;
+  }
+  // She has finished the letter (a round's last stroke, or a copy that counts).
+  function showPicture() {
+    const el = els.wordpic;
+    if (!el || !wordPicture || pictureOn) return;
+    pictureOn = true;
+    el.innerHTML = wordPicture.art;
+    el.classList.add('in');
+    placePicture(els.area.clientWidth || window.innerWidth, els.area.clientHeight || window.innerHeight);
   }
 
   // A stroke has just become the current one.
@@ -518,6 +551,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (result.ok) {
       // The copy passed: the round is finished and must move on.
       rescue.arm('copy-passed', () => nextRound(r, copy.strokes));
+      showPicture(); // a copy that counts: its picture comes
       chime();
       for (const pts of copy.strokes) fx.sparkle(pts.map(toPx), CONFIG.sparkleMs);
       await wait(CONFIG.sparkleMs);
@@ -554,6 +588,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     undoList = EMPTY_UNDO;
     const r = finishRound(rp, { assisted: progress.assisted }, rounds);
     rescue.arm('round-end', () => nextRound(r));
+    showPicture(); // she has finished the letter: its picture comes, and stays
     redraw();
     // Direction coaches, never blocks: each stroke she traced the other way,
     // Jugnu now flies the usual way once.
@@ -838,6 +873,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   }, { signal: listening.signal });
 
   applyLayout();
+  // Back for round 2 on another visit: she finished the letter in round 1, so its picture is already there.
+  if (!review && rp.round > 0) showPicture();
   els.jugnu.hidden = false;
   jugnu.restAt(home());
   drawLights();
@@ -900,6 +937,11 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       if (els.note) { els.note.classList.remove('on'); els.note.hidden = true; }
       els.lines.replaceChildren();
       els.jugnu.hidden = true;
+      if (els.wordpic) {
+        els.wordpic.replaceChildren();
+        els.wordpic.classList.remove('in');
+        els.wordpic.hidden = true;
+      }
       if (els.rounds) {
         els.rounds.replaceChildren();
         els.rounds.hidden = true;

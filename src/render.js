@@ -1174,3 +1174,84 @@ export function nameHelperMarks(letters, level, started = []) {
   if (level === 2) return { ghost: [], dots: letters.filter((c, k) => !started[k]).map(first) };
   return { ghost: [], dots: [] };
 }
+
+// ---------------------------------------------------------------------------
+// Slice 10E part 2: an Urdu letter's picture word, beside the letter on the
+// tracing page once she has finished it (and after a copy that counts in a
+// review). Pure maths: game.js puts the picture (data/finds.js URDU_OBJECTS) there.
+// Placed from the letter's own ink box, never from the guide lines (they change
+// in the next slice). height: px, at most; aspect: the find pictures' 200 x 240 box;
+// gap: px between the ink box and the picture; margin: px from the screen's
+// edges and the button column; belowLights: px under the round lights.
+export const WORD_PICTURE = { height: 220, minHeight: 120, gap: 36, margin: 16, belowLights: 10, aspect: 200 / 240 };
+
+// The letter's ink box in area px { x0, x1, y0, y1 }: every point of every
+// stroke (body, dots and small marks), padded by a start dot's radius so the
+// dots drawn on the track stay inside.
+export function inkBoxPx(char, layout, offset) {
+  const pts = char.strokes.flatMap((s) => s.points);
+  const toPx = letterToPx(layout, offset);
+  const px = pts.map(toPx);
+  const pad = START_DOT_RADIUS * layout.unit;
+  return {
+    x0: Math.min(...px.map((p) => p[0])) - pad,
+    x1: Math.max(...px.map((p) => p[0])) + pad,
+    y0: Math.min(...px.map((p) => p[1])) - pad,
+    y1: Math.max(...px.map((p) => p[1])) + pad,
+  };
+}
+
+// The card's letter's ink box in area px (the copy round's model card): the
+// same box, at the card's size and place.
+export function cardInkBoxPx(char, card) {
+  const px = char.strokes.flatMap((s) => s.points).map(([x, y]) => [card.origin[0] + x * card.k, card.origin[1] + y * card.k]);
+  const pad = START_DOT_RADIUS * card.k;
+  return {
+    x0: Math.min(...px.map((p) => p[0])) - pad,
+    x1: Math.max(...px.map((p) => p[0])) + pad,
+    y0: Math.min(...px.map((p) => p[1])) - pad,
+    y1: Math.max(...px.map((p) => p[1])) + pad,
+  };
+}
+
+// The side away from her first start dot: 'right' when it is in the left third
+// of the letter's ink box (ج چ ح خ ط ظ م), else 'left' (every other Urdu letter:
+// those that start right, and those that start near the middle, where the left
+// keeps it clear of her right hand).
+export const RIGHT_SIDE_START = 1 / 3;
+export function pictureSide(char) {
+  const xs = char.strokes.flatMap((s) => s.points.map((p) => p[0]));
+  const x0 = Math.min(...xs);
+  const wide = Math.max(...xs) - x0;
+  if (wide < 0.05) return 'left'; // ا: one upright line starts in its own middle
+  const share = (char.strokes[0].points[0][0] - x0) / wide;
+  return share < RIGHT_SIDE_START ? 'right' : 'left';
+}
+
+// Where the picture stands, in area px: { x, y, w, h, side }, or null when no
+// picture fits. Left: between the button column and the letter, level with the
+// middle of the letter. Right (her right hand works there): raised high, its
+// top level with the top of the letter (but under the round lights), so her
+// palm never rests on it. Below (a review, `box` the model card's letter: her
+// copy is done and counted): under that letter, in the middle. Always clear of `box`.
+export function wordPictureSpot({ box, side, width, height, look = WORD_PICTURE, lights = roundLightsBox(width) }) {
+  if (side === 'below') {
+    const h = Math.min(look.height, height - look.margin - (box.y1 + look.gap));
+    if (!(h >= look.minHeight)) return null;
+    const w = h * look.aspect;
+    const x = Math.min(width - look.margin - w, Math.max(BUTTONS_RIGHT + look.margin, (box.x0 + box.x1) / 2 - w / 2));
+    return { x, y: box.y1 + look.gap, w, h, side };
+  }
+  const room = side === 'left'
+    ? box.x0 - look.gap - (BUTTONS_RIGHT + look.margin)
+    : width - look.margin - (box.x1 + look.gap);
+  const h = Math.min(look.height, room / look.aspect, height - 2 * look.margin);
+  if (!(h >= look.minHeight)) return null;
+  const w = h * look.aspect;
+  const x = side === 'left' ? box.x0 - look.gap - w : box.x1 + look.gap;
+  const lowest = height - look.margin - h;
+  const y = side === 'left'
+    ? Math.min(lowest, Math.max(look.margin, (box.y0 + box.y1) / 2 - h / 2))
+    : Math.min(lowest, Math.max(lights.y1 + look.belowLights, box.y0));
+  return { x, y, w, h, side };
+}

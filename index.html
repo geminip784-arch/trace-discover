@@ -56,6 +56,16 @@
       display: block;
     }
     #area > svg, #jugnu { pointer-events: none; }
+    /* Slice 10E part 2: an Urdu letter's picture word, beside the letter once she
+       has finished it (src/render.js wordPictureSpot). Never takes taps: the whole
+       screen stays writable. No text. It pops in once, then keeps still. */
+    #wordpic {
+      position: absolute;
+      pointer-events: none;
+    }
+    #wordpic svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    #wordpic.in { animation: wordpic-in 0.6s cubic-bezier(.3, 1.5, .5, 1) both; }
+    @keyframes wordpic-in { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     #jugnu {
       position: absolute;
       left: 0;
@@ -813,6 +823,7 @@
     <svg id="lines" aria-hidden="true"></svg>
     <canvas id="ink"></canvas>
     <svg id="fx" aria-hidden="true"></svg>
+    <div id="wordpic" aria-hidden="true" hidden></div>
     <img id="jugnu" src="assets/jugnu.svg" alt="" draggable="false" hidden>
   </div>
   <div id="rounds" aria-hidden="true" hidden></div>
@@ -851,7 +862,7 @@
       } catch { /* none: every character stays faint */ }
       const { startShell } = await import('./src/screens.js');
       startShell({
-        shell: $('shell'), area: $('area'), lines: $('lines'), ink: $('ink'), fx: $('fx'), jugnu: $('jugnu'), rounds: $('rounds'), note: $('note'),
+        shell: $('shell'), area: $('area'), lines: $('lines'), ink: $('ink'), fx: $('fx'), wordpic: $('wordpic'), jugnu: $('jugnu'), rounds: $('rounds'), note: $('note'),
         home: $('home'), back: $('back'), showme: $('showme'), undo: $('undo'), music: $('music'), turn: $('turn'), next: $('nextpage'), switch: $('switch'),
       }, { manifest, params });
     }

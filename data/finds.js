@@ -96,10 +96,8 @@ export const OBJECTS = [
     id: 'tiger', word: 'tiger', letter: 'T', places: ['study', 'bedroom'], reward: 'tiger',
     art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" class="art" style="overflow:visible"><g class="tilt" style="transform-origin:100px 110px"><rect x="14" y="6" width="172" height="204" rx="14" fill="#B7814A"/><rect x="26" y="18" width="148" height="180" rx="8" fill="#FFF1C9"/><circle cx="62" cy="62" r="22" fill="#FFA63D"/><circle cx="62" cy="62" r="11" fill="#FFE0B0"/><circle cx="138" cy="62" r="22" fill="#FFA63D"/><circle cx="138" cy="62" r="11" fill="#FFE0B0"/><circle cx="100" cy="110" r="56" fill="#FFA63D"/><g stroke="#5B3A12" stroke-width="6" stroke-linecap="round"><line x1="100" y1="58" x2="100" y2="76"/><line x1="82" y1="62" x2="86" y2="78"/><line x1="118" y1="62" x2="114" y2="78"/><line x1="50" y1="106" x2="66" y2="110"/><line x1="52" y1="126" x2="68" y2="124"/><line x1="150" y1="106" x2="134" y2="110"/><line x1="148" y1="126" x2="132" y2="124"/></g><ellipse cx="100" cy="136" rx="30" ry="22" fill="#fff"/><path d="M90 122 H110 L100 134 Z" fill="#FF6B8A"/><path d="M100 134 V142 M86 146 Q100 156 114 146" fill="none" stroke="#5B3A12" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="102" r="7" fill="#2A2370"/><circle cx="120" cy="102" r="7" fill="#2A2370"/><circle cx="82" cy="100" r="2.5" fill="#fff"/><circle cx="122" cy="100" r="2.5" fill="#fff"/></g></svg>`,
   },
-  {
-    id: 'tomato', word: 'tomato', letter: 'T', places: ['kitchen'], reward: 'tomato',
-    art: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" class="art" style="overflow:visible"><ellipse cx="100" cy="228" rx="64" ry="9" fill="#000" opacity=".12"/><g class="tom" style="transform-origin:100px 220px"><circle cx="100" cy="152" r="72" fill="#FF4D3D"/><ellipse cx="70" cy="122" rx="16" ry="10" fill="#fff" opacity=".35" transform="rotate(-30 70 122)"/><path d="M100 84 l10 -16 4 18 18 -6 -12 14 16 8 -20 2 z M100 84 l-10 -16 -4 18 -18 -6 12 14 -16 8 20 2 z" fill="#35A853"/></g></svg>`,
-  },
+  // Slice 10E part 2: redrawn in data/find-art.js, so it is never taken for an apple.
+  { id: 'tomato', word: 'tomato', letter: 'T', places: ['kitchen'], reward: 'tomato', art: ART.tomato },
   // Slice 5G: sound-first pictures for every letter (art in data/find-art.js).
   { id: 'apple', word: 'apple', letter: 'A', places: ['kitchen', 'garden'], reward: 'wobble', art: ART.apple },
   { id: 'ant', word: 'ant', letter: 'A', places: ['garden'], animal: true, reward: 'hop', art: ART.ant },
@@ -204,7 +202,8 @@ export const TWEMOJI_FINDS = {
   key: { emoji: '1f511', move: 'swing' },
   lion: { emoji: '1f981', move: 'hop' },
   moon: { emoji: '1f319', move: 'wobble' },
-  mango: { emoji: '1f96d', move: 'wobble' },
+  // Slice 10E part 2: a yellow Pakistani mango (Chaunsa, Sindhri), not Twemoji's red one.
+  mango: { emoji: '1f96d', move: 'wobble', colors: { '#EA564B': '#F4B31F', '#F97253': '#FFD54F' } },
   nest: { emoji: '1faba', move: 'wobble' },
   net: { emoji: '1f945', move: 'swing' },
   octopus: { emoji: '1f419', move: 'hop' },
@@ -230,13 +229,22 @@ export const TWEMOJI_FINDS = {
 
 // A Twemoji picture in a find object's 200 x 240 box, standing on y = 224 like
 // the drawings, with a ground shadow and the moving group.
-export const emojiObjectArt = (code) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" class="art" style="overflow:visible">`
+export const emojiObjectArt = (code, colors = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" class="art" style="overflow:visible">`
   + '<ellipse cx="100" cy="226" rx="64" ry="9" fill="#000" opacity=".12"/>'
-  + `<g class="anim" style="transform-origin:100px 220px"><svg x="28" y="80" width="144" height="144" viewBox="0 0 36 36">${TWEMOJI[code]}</svg></g></svg>`;
+  + `<g class="anim" style="transform-origin:100px 220px"><svg x="28" y="80" width="144" height="144" viewBox="0 0 36 36">${recolor(TWEMOJI[code], colors)}</svg></g></svg>`;
+
+// A Twemoji drawing with some fill colours changed (Twemoji is CC BY 4.0, which
+// allows changes; the credits say these pictures' colours were changed).
+// colors: { '#OLD': '#NEW' }.
+export function recolor(svg, colors = {}) {
+  let out = svg;
+  for (const [from, to] of Object.entries(colors)) out = out.split(`fill="${from}"`).join(`fill="${to}"`);
+  return out;
+}
 
 for (const o of OBJECTS) {
   const t = TWEMOJI_FINDS[o.id];
-  if (t) Object.assign(o, { emoji: t.emoji, art: emojiObjectArt(t.emoji), reward: t.move });
+  if (t) Object.assign(o, { emoji: t.emoji, art: emojiObjectArt(t.emoji, t.colors), reward: t.move });
 }
 
 // Old saved ids of pictures that were renamed (Slice 5M: toys became teddy).
@@ -244,33 +252,40 @@ export const RENAMED_FINDS = { toys: 'teddy' };
 
 // Pictures too alike to share a find scene, a count scene or a game set
 // (Slice 5M: Twemoji's apple and our tomato are both round and red).
-export const LOOKALIKES = [['apple', 'tomato']];
+// Slice 10E part 2: the mango is yellow now, like the lemon.
+export const LOOKALIKES = [['apple', 'tomato'], ['mango', 'lemon']];
 
 // ---------------------------------------------------------------------------
 // Urdu (Slice 10E): one picture word per letter, approved with her qaida's
 // sounds in mind: the word starts with the letter (and its sound). `from`: a
 // picture of the library above, reused as it is (its art, places, animal and
-// move). The others are new: Twemoji (`emoji`, `move`) or our drawing (`art`).
+// move). The others are new: Twemoji (`emoji`, `move`; `colors` repaints it) or our drawing (`art`).
 // `meaning`: the English word, for the parent's review page only.
-// They stand only in Urdu scenes: English scenes and games never see them.
-// The 12 letters with no word (ث ح ذ ڑ ژ ض ظ و ھ ء ی ے) have no scene.
+// `inside: true` (Slice 10E part 2): ڑ ھ ی ے start no word she knows, so their
+// word holds the letter inside (گاڑی گھوڑا کرسی چائے).
+// Slice 10E part 2 changed ا to انڈا, ٹ to ٹماٹر, ج to جگ, س to سورج, ص to
+// صوفہ and ن to ناک (her school workbook's words, and pictures she names at once),
+// and added the four `inside` words.
+// They stand only in Urdu scenes: English scenes and games never see the new ones.
+// The 8 letters with no word (ث ح ذ ژ ض ظ و ء) have no scene.
 export const URDU_FINDS = [
   { letter: 'ur-alif-madd', word: 'آم', meaning: 'mango', from: 'mango' },
-  { letter: 'ur-alif', id: 'pomegranate', word: 'انار', meaning: 'pomegranate', places: ['kitchen', 'garden'], art: ART.pomegranate, move: 'wobble' },
+  { letter: 'ur-alif', word: 'انڈا', meaning: 'egg', from: 'egg' },
   { letter: 'ur-be', word: 'بکری', meaning: 'goat', from: 'goat' },
   { letter: 'ur-pe', word: 'پتنگ', meaning: 'kite', from: 'kite' },
   { letter: 'ur-te', id: 'butterfly', word: 'تتلی', meaning: 'butterfly', places: ['garden'], animal: true, emoji: '1f98b', move: 'hop' },
-  { letter: 'ur-tte', id: 'cap', word: 'ٹوپی', meaning: 'cap', places: ['bedroom', 'living'], emoji: '1f9e2', move: 'swing' },
-  { letter: 'ur-jeem', id: 'airplane', word: 'جہاز', meaning: 'airplane', places: ['garden', 'bedroom'], emoji: '2708', move: 'swing' },
+  { letter: 'ur-tte', word: 'ٹماٹر', meaning: 'tomato', from: 'tomato' },
+  { letter: 'ur-jeem', word: 'جگ', meaning: 'jug', from: 'jug' },
   { letter: 'ur-che', word: 'چاند', meaning: 'moon', from: 'moon' },
   { letter: 'ur-khe', word: 'خرگوش', meaning: 'rabbit', from: 'rabbit' },
   { letter: 'ur-dal', id: 'door', word: 'دروازہ', meaning: 'door', places: ['living', 'bedroom'], emoji: '1f6aa', move: 'swing' },
   { letter: 'ur-ddal', id: 'dhol', word: 'ڈھول', meaning: 'drum (a dhol)', places: ['living'], emoji: '1fa98', move: 'hop' },
   { letter: 'ur-re', id: 'bear', word: 'ریچھ', meaning: 'bear', places: ['zoo'], animal: true, emoji: '1f43b', move: 'hop' },
+  { letter: 'ur-rre', id: 'car', word: 'گاڑی', meaning: 'car', inside: true, places: ['garden', 'living'], emoji: '1f697', move: 'hop' },
   { letter: 'ur-ze', id: 'giraffe', word: 'زرافہ', meaning: 'giraffe', places: ['zoo'], animal: true, emoji: '1f992', move: 'hop' },
-  { letter: 'ur-seen', word: 'سیب', meaning: 'apple', from: 'apple' },
+  { letter: 'ur-seen', word: 'سورج', meaning: 'sun', from: 'sun' },
   { letter: 'ur-sheen', word: 'شیر', meaning: 'lion', from: 'lion' },
-  { letter: 'ur-suad', id: 'soap', word: 'صابن', meaning: 'soap', places: ['kitchen'], emoji: '1f9fc', move: 'wobble' },
+  { letter: 'ur-suad', id: 'sofa', word: 'صوفہ', meaning: 'sofa', places: ['living'], art: ART.sofa, move: 'wobble' },
   { letter: 'ur-toe', word: 'طوطا', meaning: 'parrot', from: 'parrot' },
   { letter: 'ur-ain', id: 'glasses', word: 'عینک', meaning: 'glasses', places: ['study', 'bedroom'], emoji: '1f453', move: 'swing' },
   { letter: 'ur-ghain', id: 'balloon', word: 'غبارہ', meaning: 'balloon', places: ['living', 'bedroom'], emoji: '1f388', move: 'swing' },
@@ -280,21 +295,34 @@ export const URDU_FINDS = [
   { letter: 'ur-gaf', id: 'cow', word: 'گائے', meaning: 'cow', places: ['garden'], animal: true, emoji: '1f404', move: 'hop' },
   { letter: 'ur-lam', word: 'لیموں', meaning: 'lemon', from: 'lemon' },
   { letter: 'ur-meem', word: 'مچھلی', meaning: 'fish', from: 'fish' },
-  { letter: 'ur-noon', word: 'ناشپاتی', meaning: 'pear', from: 'pear' },
+  { letter: 'ur-noon', id: 'nose', word: 'ناک', meaning: 'nose', places: ['bedroom', 'living'], emoji: '1f443-1f3fd', move: 'wobble' },
   { letter: 'ur-chhoti-he', word: 'ہاتھی', meaning: 'elephant', from: 'elephant' },
+  { letter: 'ur-do-chashmi-he', word: 'گھوڑا', meaning: 'horse', inside: true, from: 'horse' },
+  { letter: 'ur-chhoti-ye', id: 'chair', word: 'کرسی', meaning: 'chair', inside: true, places: ['living', 'study'], emoji: '1fa91', move: 'wobble' },
+  { letter: 'ur-bari-ye', id: 'tea', word: 'چائے', meaning: 'tea', inside: true, places: ['kitchen'], emoji: '2615', move: 'wobble',
+    colors: { '#8A4B38': '#C08A5B' } }, // milky Pakistani chai, not black tea
 ];
 
+// Slice 10E part 2: Urdu pictures no longer in any scene. A find she already
+// made keeps its place on her shelf of finds, so their art stays.
+export const URDU_RETIRED = [
+  { id: 'pomegranate', word: 'انار', meaning: 'pomegranate', art: ART.pomegranate },
+  { id: 'cap', word: 'ٹوپی', meaning: 'cap', emoji: '1f9e2' },
+  { id: 'soap', word: 'صابن', meaning: 'soap', emoji: '1f9fc' },
+].map((r) => ({ ...r, letter: null, places: [], animal: false, finds: false, art: r.emoji ? emojiObjectArt(r.emoji) : r.art, emoji: r.emoji ?? null, reward: 'wobble' }));
+
 // Every Urdu find picture as a scene object: { id, word, meaning, letter,
-// places, animal, art, emoji, reward }, in qaida order.
+// inside, places, animal, art, emoji, reward }, in qaida order.
 export const URDU_OBJECTS = URDU_FINDS.map((f) => {
+  const inside = f.inside === true;
   if (f.from) {
     const o = OBJECTS.find((x) => x.id === f.from);
     if (!o) throw new Error(`data/finds.js: no library picture ${f.from}`);
-    return { id: o.id, word: f.word, meaning: f.meaning, letter: f.letter, places: o.places, animal: o.animal === true, art: o.art, emoji: o.emoji ?? null, reward: o.reward };
+    return { id: o.id, word: f.word, meaning: f.meaning, letter: f.letter, inside, places: o.places, animal: o.animal === true, art: o.art, emoji: o.emoji ?? null, reward: o.reward };
   }
   return {
-    id: f.id, word: f.word, meaning: f.meaning, letter: f.letter, places: f.places, animal: f.animal === true,
-    art: f.emoji ? emojiObjectArt(f.emoji) : f.art, emoji: f.emoji ?? null, reward: f.move,
+    id: f.id, word: f.word, meaning: f.meaning, letter: f.letter, inside, places: f.places, animal: f.animal === true,
+    art: f.emoji ? emojiObjectArt(f.emoji, f.colors) : f.art, emoji: f.emoji ?? null, reward: f.move,
   };
 });
 
@@ -305,11 +333,10 @@ export const SAME_SOUND = [['ur-te', 'ur-toe'], ['ur-seen', 'ur-suad', 'ur-se'],
 // Urdu pictures too alike to share a scene (Slice 10E: by their main color and
 // their outline, tests/urdu-finds.test.js; the sheet is in docs/screenshots/slice-10e/).
 export const URDU_LOOKALIKES = [
-  ['apple', 'pomegranate', 'mango'], // round red fruit (same main color; outlines overlap 0.71 to 0.83)
-  ['apple', 'balloon'],              // round and red
-  ['mango', 'lemon'],                // an oval fruit with a leaf (outlines overlap 0.70)
+  ['tomato', 'balloon'],             // round and red (Slice 10E part 2)
+  ['mango', 'lemon'],                // an oval yellow fruit with a leaf (outlines overlap 0.70)
   ['moon', 'banana'],                // a yellow crescent
-  ['lion', 'bear'],                  // a round furry face (outlines overlap 0.87)
+  ['lion', 'bear'],                  // a round furry face (outlines overlap 0.86)
   ['goat', 'cow'],                   // a white animal on four legs (outlines overlap 0.71)
 ];
 

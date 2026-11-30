@@ -7,6 +7,9 @@
 //   node tools/browser-checks.cjs --unlocks  only Slice 5R's checks (level pips, the
 //                                            unlock switch); its screenshots go to
 //                                            docs/screenshots/slice-5r/
+//   node tools/browser-checks.cjs --picture-words  only Slice 10E part 2's checks (an
+//                                            Urdu letter's picture beside it); its
+//                                            screenshots go to docs/screenshots/slice-10e/
 //
 // It serves the app from this folder on a local port, plays a made-up child
 // ("Mina"), and draws with touch pointer events. Every check fails if the
@@ -104,9 +107,9 @@ function geometry(page, spec) {
     const load = async (id) => (await fetch(`/data/chars/${S.charFile(id)}.json`)).json();
     const centre = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
     const out = (c, toPx, plan, dx = 0) => V.planStrokes(c, plan).map((s) => ({ kind: s.kind, part: s.part ?? null, pts: s.points.map(([x, y]) => toPx([x + dx, y])), centre: toPx([centre(s.points)[0] + dx, centre(s.points)[1]]) }));
-    if (spec.kind === 'trace') {
+    if (spec.kind === 'trace' || spec.kind === 'copy') {
       const c = await load(spec.id);
-      const { layout, offset } = R.writingLayout(w, h, c, false);
+      const { layout, offset } = R.writingLayout(w, h, c, spec.kind === 'copy');
       return out(c, R.letterToPx(layout, offset), spec.plan ?? 0);
     }
     if (spec.kind === 'practice') {
@@ -137,6 +140,12 @@ async function main() {
   const browser = await chromium.launch();
   const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, `${name}.png`) });
 
+  if (process.argv.includes('--picture-words')) {
+    await pictureWordChecks(browser, base);
+    await browser.close();
+    server.close();
+    return report();
+  }
   await unlockChecks(browser, base);
   if (process.argv.includes('--unlocks')) {
     await browser.close();
@@ -409,3 +418,84 @@ async function unlockChecks(browser, base) {
 }
 
 main().catch((e) => { console.error(e); process.exitCode = 1; });
+
+// Slice 10E part 2: an Urdu letter's picture word beside it on the tracing page.
+// Not there while she traces round 1; there once she finishes it, clear of the
+// letter's ink box and of the button column, on the side away from the start
+// dot; still there in round 2. A review: it comes after a copy that counts.
+const SHOTS_10E = path.join(ROOT, 'docs', 'screenshots', 'slice-10e');
+const pictureBox = (page) => page.evaluate(() => {
+  const el = document.getElementById('wordpic');
+  if (el.hidden || !el.querySelector('svg')) return null;
+  const r = el.getBoundingClientRect();
+  return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom, side: el.dataset.side };
+});
+const inkBox = (strokes) => {
+  const pts = strokes.flatMap((s) => s.pts);
+  return { x0: Math.min(...pts.map((p) => p[0])), x1: Math.max(...pts.map((p) => p[0])), y0: Math.min(...pts.map((p) => p[1])), y1: Math.max(...pts.map((p) => p[1])) };
+};
+const apart = (a, b) => a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
+
+async function pictureWordChecks(browser, base) {
+  fs.mkdirSync(SHOTS_10E, { recursive: true });
+  const cases = [['ur-alif-madd', 'left', 'alif-madd'], ['ur-be', 'left', 'be'], ['ur-tte', 'left', 'tte'], ['ur-jeem', 'right', 'jeem']];
+  for (const screen of SCREENS) {
+    for (const [id, side, name] of cases) {
+      const { page, errors } = await openApp(browser, base, `?char=${id}`, screen);
+      await page.waitForTimeout(2500);
+      const strokes = await geometry(page, { kind: 'trace', id });
+      const before = await pictureBox(page);
+      await traceAll(page, strokes, 1);
+      await page.waitForTimeout(1500);
+      const after = await pictureBox(page);
+      const ink = inkBox(strokes);
+      const ok = !before && after && after.side === side && apart(after, ink) && after.x0 >= 136 && after.x1 <= screen[0] && after.y0 >= 0 && after.y1 <= screen[1];
+      check(`${id} ${screen.join('x')}: no picture in round 1; once finished, its picture on the ${side}, clear of the letter and the buttons`, ok && errors.length === 0, `${JSON.stringify({ before, after, ink })} ${errors.join('; ')}`);
+      // Round 2: the picture stays.
+      await until(page, async () => (await page.evaluate(() => document.querySelectorAll('#lines circle').length)) > 0, 8000);
+      await page.waitForTimeout(3500);
+      const kept = await pictureBox(page);
+      check(`${id} ${screen.join('x')}: the picture stays for round 2`, !!kept && Math.abs(kept.x0 - after.x0) < 1, JSON.stringify(kept));
+      if (screen[1] === 800 && id !== 'ur-jeem') await page.screenshot({ path: path.join(SHOTS_10E, `picture-${name}.png`) });
+      if (screen[1] === 800 && id === 'ur-jeem') await page.screenshot({ path: path.join(SHOTS_10E, `picture-${name}-right.png`) });
+      // Finishing round 2 still moves her on, with no rescue.
+      const r2 = await geometry(page, { kind: 'trace', id });
+      await traceAll(page, r2, 2);
+      const moved = await until(page, () => areaHidden(page), 15000);
+      const resc = await rescues(page);
+      check(`${id} ${screen.join('x')}: round 2 finishes and moves on, no rescue`, moved && resc.length === 0, JSON.stringify(resc));
+      await page.close();
+    }
+    // A review: the picture comes after a copy that counts, under the model card's letter.
+    {
+      const { page, errors } = await openApp(browser, base, '?debug=1&char=ur-be&review=1', screen);
+      // Her real saved data (every key but the test copies), to compare after the review.
+      const realKeys = () => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => !k.startsWith('test.')).sort().map((k) => [k, localStorage.getItem(k)])));
+      const realBefore = await realKeys();
+      await page.waitForTimeout(10000); // Jugnu first draws it on the model card; touches wait
+      const before = await pictureBox(page);
+      const strokes = await geometry(page, { kind: 'copy', id: 'ur-be' });
+      await traceAll(page, strokes, 3, 300);
+      const got = await until(page, async () => !!(await pictureBox(page)), 15000);
+      await page.waitForTimeout(700); // its pop-in
+      const after = await pictureBox(page);
+      if (screen[1] === 800) await page.screenshot({ path: path.join(SHOTS_10E, 'picture-be-review.png') });
+      check(`ur-be review ${screen.join('x')}: no picture before; after a copy that counts, under the model card`, !before && got && after?.side === 'below' && apart(after, inkBox(strokes)) && errors.length === 0, `${JSON.stringify(after)} ${errors.join('; ')}`);
+      // ?review=1 is test-only: once the review has finished and moved on, her real data is unchanged.
+      await until(page, () => areaHidden(page), 15000);
+      await page.waitForTimeout(500);
+      const realAfter = await realKeys();
+      const testKeys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('test.')));
+      check(`ur-be review ${screen.join('x')}: ?debug=1&review=1 saves only to test keys; her real data is unchanged`, JSON.stringify(realAfter) === JSON.stringify(realBefore) && testKeys.length > 0, `test keys: ${testKeys.join(', ')}`);
+      await page.close();
+    }
+    // Without ?debug=1, ?review=1 does nothing: a normal practice (two round lights, no model card).
+    {
+      const { page, errors } = await openApp(browser, base, '?char=ur-be&review=1', screen);
+      await page.waitForTimeout(2500);
+      const lights = await page.evaluate(() => document.querySelectorAll('#rounds .rl').length);
+      check(`ur-be ${screen.join('x')}: ?review=1 without ?debug=1 opens a normal practice`, lights === 2 && errors.length === 0, `round lights ${lights}`);
+      await page.close();
+    }
+  }
+}
