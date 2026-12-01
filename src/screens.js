@@ -32,8 +32,9 @@ import { startNameGame } from './name-game.js';
 import { startPractice } from './practice-game.js';
 import { startNamePractice } from './name-practice-game.js';
 import { NAME_ID, nameOf, slotNameWidth, nameFits } from './name.js';
-import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, bookCover, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt } from './art.js';
+import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, bookCover, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
+import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
 import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { TOYBOX } from '../data/finds.js';
@@ -443,6 +444,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const practice = state.practice === true;
     grid.classList.toggle('practice-mode', practice);
     const tiles = boardTiles(state.book, manifest, readStars(), dueNow(), page, practice);
+    const items = []; // every tile, in board order (Slice 5S: then cut into pages on a phone)
     for (const t of tiles) {
       const el = document.createElement('div');
       el.className = `tile${t.open ? ' bright' : ' faint'}`;
@@ -482,19 +484,59 @@ export function startShell(els, { manifest, params, now = new Date() }) {
           else go(navigate(state, { type: 'openChar', id: t.id, manifest, review: t.due }));
         }, TILE_PICK_MS);
       });
-      grid.appendChild(el);
+      items.push(el);
     }
     // Slice 9A: the ABC book's switch tile, last in the grid. A picture of "A a":
     // the page it turns to big and bright, the page she is on small and faint.
     const sw = pageSwitch(state.book, page, manifest, dueNow());
-    if (sw) grid.appendChild(switchTile(sw));
+    if (sw) items.push(switchTile(sw));
     // Slice 5L: the pencil tile, last (in the ABC book, just after the switch).
-    if (hasPencil(state.book)) grid.appendChild(pencilTile(practice));
+    if (hasPencil(state.book)) items.push(pencilTile(practice));
     // Slice 10F: the Urdu board's magnifying-glass tile, after the pencil tile, opens Dot Detective.
-    if (hasDetective(state.book)) grid.appendChild(detectiveTile());
+    if (hasDetective(state.book)) items.push(detectiveTile());
+    // Slice 5S: on a phone the tiles come in pages of 88 px tiles (src/phone-layout.js);
+    // the tablet keeps one page with everything, as before.
+    const phoneGrid = boardPageGrid(window.innerWidth, window.innerHeight);
+    const pages = boardPages(items, phoneGrid);
+    const key = `${state.book}|${page}`;
+    if (key !== boardPartKey) { boardPart = 0; boardPartKey = key; }
+    boardPart = Math.min(boardPart, pages.length - 1);
+    if (phoneGrid) {
+      view.querySelector('.board').classList.add('phone-board');
+      // The top row stops short of the music corner (top right): empty places
+      // there. Urdu fills its rows right to left, so they come first.
+      const gaps = Array.from({ length: phoneGrid.cols - phoneGrid.topCols }, () => Object.assign(document.createElement('div'), { className: 'tile-gap' }));
+      const shown = [...pages[boardPart]];
+      if (pages.length > 1) shown.push(nextPageTile(boardPart, pages.length, board.dir === 'rtl'));
+      if (board.dir === 'rtl') grid.append(...gaps, ...shown);
+      else grid.append(...shown.slice(0, phoneGrid.topCols), ...gaps, ...shown.slice(phoneGrid.topCols));
+    } else grid.append(...pages[0]);
     if (turning) grid.classList.add(`turn-${turning}`);
     turning = null;
     sizeBoard();
+  }
+
+  // Slice 5S: a phone's next-page tile: a page turning, with one small pip per
+  // page (hers gold), as on a locked level tile. The last page turns back to the first.
+  function nextPageTile(part, count, rtl) {
+    const el = document.createElement('div');
+    el.className = `tile bright next-page${rtl ? ' rtl' : ''}`;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'next page');
+    el.innerHTML = `${NEXT_PAGE}<span class="pips page-pips" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<i class="pip${i === part ? ' on' : ''}"></i>`).join('')}</span>`;
+    el.addEventListener('click', () => {
+      if (busy) return;
+      busy = true;
+      popSound();
+      el.classList.add('picked');
+      setTimeout(() => {
+        busy = false;
+        boardPart = nextPageOf(part, count);
+        turning = 'next';
+        render(); // the same board, its next page
+      }, TILE_PICK_MS);
+    });
+    return el;
   }
 
   // Slice 5L: the pencil tile turns the board's practice mode on or off. The
@@ -535,6 +577,9 @@ export function startShell(els, { manifest, params, now = new Date() }) {
 
   // The direction the page turns in (for the slide), or null.
   let turning = null;
+  // Slice 5S: which of a phone's board pages is showing, for the board and page in boardPartKey.
+  let boardPart = 0;
+  let boardPartKey = '';
   function switchTile({ to, due }) {
     const el = document.createElement('div');
     el.className = `tile bright page-switch to-${to}`;
@@ -567,6 +612,14 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   function sizeBoard() {
     const grid = els.shell.querySelector('.tiles');
     if (!grid) return;
+    // Slice 5S: a phone's paged board has its own fixed grid (src/phone-layout.js boardPageGrid).
+    const phoneGrid = grid.closest('.phone-board') ? boardPageGrid(window.innerWidth, window.innerHeight) : null;
+    if (phoneGrid) {
+      grid.style.setProperty('--cols', phoneGrid.cols);
+      grid.style.setProperty('--size', `${phoneGrid.size}px`);
+      grid.style.setProperty('--gap', `${phoneGrid.gap}px`);
+      return;
+    }
     const n = grid.children.length;
     const space = boardSpace(window.innerWidth, window.innerHeight);
     const { cols, size } = boardGrid(state.book, n, space.w, space.h, BOARD_BOX.gap); // 123: rows of ten (Slice 9B)

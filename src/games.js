@@ -191,10 +191,10 @@ function shuffledApart(n, other, rand) {
 // Numbers to things: 4 different counts from 1 to 9, each with a different
 // kind of thing from one room's pool. pair: { key, left: { digit }, right: { kind, count } }.
 export const MAX_COUNT = 9;
-export function numbersSet(rand = Math.random) {
-  const room = pick(Object.values(ROOMS).filter((r) => r.pool.length >= PAIRS), rand);
-  const kinds = shuffle(room.pool, rand).slice(0, PAIRS);
-  const counts = shuffle([...Array(MAX_COUNT).keys()].map((i) => i + 1), rand).slice(0, PAIRS);
+export function numbersSet(rand = Math.random, n = PAIRS) {
+  const room = pick(Object.values(ROOMS).filter((r) => r.pool.length >= n), rand);
+  const kinds = shuffle(room.pool, rand).slice(0, n);
+  const counts = shuffle([...Array(MAX_COUNT).keys()].map((i) => i + 1), rand).slice(0, n);
   const pairs = counts.map((n, i) => ({
     key: String(n),
     left: { digit: n, label: String(n) },
@@ -214,8 +214,8 @@ export function matViewBoxes(sizes) {
 }
 
 // Colors to things: 4 of the 7 colors, each with one object from its pool.
-export function colorsSet(rand = Math.random) {
-  const colors = shuffle(Object.keys(COLORS), rand).slice(0, PAIRS);
+export function colorsSet(rand = Math.random, n = PAIRS) {
+  const colors = shuffle(Object.keys(COLORS), rand).slice(0, n);
   const pairs = colors.map((c) => {
     const thing = pick(COLORS[c].things, rand);
     return { key: c, left: { color: c, label: c }, right: { color: c, thing, label: thing } };
@@ -231,8 +231,8 @@ function withOrder(pairs, rand) {
 
 // Letter to picture: 4 letters, each with one of its sound-first find pictures.
 // No two pictures that look alike in one set (Slice 5M part 3: apple and tomato).
-export function lettersSet(rand = Math.random) {
-  const letters = shuffle(Object.keys(LETTER_WORDS), rand).slice(0, PAIRS);
+export function lettersSet(rand = Math.random, n = PAIRS) {
+  const letters = shuffle(Object.keys(LETTER_WORDS), rand).slice(0, n);
   const chosen = [];
   const pairs = letters.map((l) => {
     const fine = LETTER_WORDS[l].filter((o) => !chosen.some((c) => looksAlike(c, o)));
@@ -249,9 +249,9 @@ export const shadowsClash = (a, b) => a === b || looksAlike(a, b) || (lookalikeG
 
 // Thing to its shadow: 4 different things, no two whose shadows look alike;
 // the right column shows their shadows.
-export function shadowsSet(rand = Math.random) {
+export function shadowsSet(rand = Math.random, n = PAIRS) {
   let things;
-  do things = shuffle(SHADOW_THINGS, rand).slice(0, PAIRS);
+  do things = shuffle(SHADOW_THINGS, rand).slice(0, n);
   while (things.some((a, i) => things.some((b, k) => k > i && shadowsClash(a, b))));
   const pairs = things.map((t) => ({
     key: t,
@@ -261,9 +261,12 @@ export function shadowsSet(rand = Math.random) {
   return withOrder(pairs, rand);
 }
 
-// Shape to thing: all 4 shapes, each with one of its two things.
-export function shapesSet(rand = Math.random) {
-  const pairs = Object.keys(SHAPES).map((shape) => {
+// Shape to thing: all 4 shapes, each with one of its two things (Slice 5S: on a
+// phone, `n` of them, chosen at random).
+export function shapesSet(rand = Math.random, n = PAIRS) {
+  const all = Object.keys(SHAPES);
+  const shapes = n >= all.length ? all : shuffle(all, rand).slice(0, n);
+  const pairs = shapes.map((shape) => {
     const thing = pick(SHAPES[shape].things, rand);
     return { key: shape, left: { shape, label: shape }, right: { thing, label: thing } };
   });
@@ -271,26 +274,28 @@ export function shapesSet(rand = Math.random) {
 }
 
 const SET_MAKERS = { numbers: numbersSet, colors: colorsSet, letters: lettersSet, shadows: shadowsSet, shapes: shapesSet };
-export const makeSet = (game, rand = Math.random) => SET_MAKERS[game](rand);
+// `n`: pairs in a set (Slice 5S: 3 on a phone, src/phone-layout.js MATCH_PHONE).
+export const makeSet = (game, rand = Math.random, n = PAIRS) => SET_MAKERS[game](rand, n);
 
 // What a match set holds, whatever the order of its cards: two sets with the
 // same key are the same set.
 export const setKey = (set) => set.pairs.map((p) => `${p.left.label}=${p.right.label}`).sort().join('|');
 
 // A match play: SETS_PER_PLAY sets, none from the last play. last: its set keys.
-export const matchPlay = (game, last = [], rand = Math.random) => freshPlay(() => makeSet(game, rand), setKey, SETS_PER_PLAY, last);
+export const matchPlay = (game, last = [], rand = Math.random, n = PAIRS) => freshPlay(() => makeSet(game, rand, n), setKey, SETS_PER_PLAY, last);
 
 // Every card of a set with its box in units: { side, row, pair, x0, y0, x1, y1, anchor }.
 // anchor: where its line starts or ends (the inner edge, half way down).
-export function cardsOf(set) {
+// `C`: where the cards go (CARDS; on a phone, src/phone-layout.js matchLayout).
+export function cardsOf(set, C = CARDS) {
   const out = [];
   for (const side of ['left', 'right']) {
-    const { x, w } = CARDS[side];
+    const { x, w } = C[side];
     set.rows[side].forEach((pair, row) => {
-      const y = CARDS.rows[row];
+      const y = C.rows[row];
       out.push({
         side, row, pair,
-        x0: x - w / 2, y0: y - CARDS.h / 2, x1: x + w / 2, y1: y + CARDS.h / 2,
+        x0: x - w / 2, y0: y - C.h / 2, x1: x + w / 2, y1: y + C.h / 2,
         anchor: [side === 'left' ? x + w / 2 : x - w / 2, y],
       });
     });
@@ -327,13 +332,13 @@ export const startMatch = () => ({ matched: [], wrongInRow: 0 });
 //   ok    she joined `from` to its partner on the other side
 //   hint  after MATCH_HINT_AFTER wrong drops in a row: the pair whose partner
 //         card should wiggle once (the partner of `from`); otherwise null
-//   done  all 4 pairs are matched
-export function dropCard(state, from, to) {
+//   done  all 4 pairs are matched (`pairs`: 3 on a phone)
+export function dropCard(state, from, to, pairs = PAIRS) {
   if (state.matched.includes(from.pair)) return { state, ok: false, hint: null, done: false };
   const ok = !!to && to.side !== from.side && to.pair === from.pair;
   if (ok) {
     const matched = [...state.matched, from.pair];
-    return { state: { matched, wrongInRow: 0 }, ok, hint: null, done: matched.length === PAIRS };
+    return { state: { matched, wrongInRow: 0 }, ok, hint: null, done: matched.length === pairs };
   }
   const wrongInRow = state.wrongInRow + 1;
   const hint = wrongInRow >= MATCH_HINT_AFTER ? from.pair : null;
@@ -387,8 +392,10 @@ export function polylineLength(pts) {
 }
 
 // The centre line of one road, in units, through its knots [t, lane].
+// `p`: PATH, or on a phone src/phone-layout.js pathLayout (its own `lanes`).
 export function roadLine(knots, p = PATH) {
-  return smooth(knots.map(([t, lane]) => [p.animalX + t * (p.homeX - p.animalX), LANES[lane]]));
+  const lanes = p.lanes ?? LANES;
+  return smooth(knots.map(([t, lane]) => [p.animalX + t * (p.homeX - p.animalX), lanes[lane]]));
 }
 
 // What travels the roads: three of the eight animals ('path'), or three of the
@@ -401,10 +408,10 @@ export const pathPlay = (game, last = [], rand = Math.random) => freshPlay(() =>
 
 // A board: one of the hand-designed layouts, with the homes in a shuffled order.
 // road: { animal, from, to (rows), points, length }; animal is whatever travels it.
-export function pathBoard(rand = Math.random, layout = Math.floor(rand() * ROAD_LAYOUTS.length), things = PATH.animals.slice(0, 3)) {
+export function pathBoard(rand = Math.random, layout = Math.floor(rand() * ROAD_LAYOUTS.length), things = PATH.animals.slice(0, 3), p = PATH) {
   const homes = pick(HOME_ORDERS, rand);
   const roads = things.map((animal, from) => {
-    const points = roadLine(ROAD_LAYOUTS[layout][homes.join('')][from]);
+    const points = roadLine(ROAD_LAYOUTS[layout][homes.join('')][from], p);
     return { animal, from, to: homes[from], points, length: polylineLength(points) };
   });
   return { layout, homes, roads };
@@ -430,18 +437,19 @@ export function nearestOnLine([px, py], pts) {
 export const onRoad = (point, road, width = PATH.width) => nearestOnLine(point, road.points).dist <= width / 2;
 
 // A trace may only start at the animal.
-export const startsAtAnimal = (point, road) => Math.hypot(point[0] - road.points[0][0], point[1] - road.points[0][1]) <= PATH.reach;
+export const startsAtAnimal = (point, road, reach = PATH.reach) => Math.hypot(point[0] - road.points[0][0], point[1] - road.points[0][1]) <= reach;
 
 // Tracing one road. stepTrace returns { state, on, done }: on is false the
 // moment she leaves the road; done once she reaches the home end along it.
 // Progress only counts a step at a time: jumping far ahead along the road (a
 // shortcut across a bend) does not move it on.
 export const startTrace = () => ({ best: 0 });
-export function stepTrace(state, point, road, width = PATH.width) {
+// `homeReach`: PATH.homeReach (a phone's own: src/phone-layout.js pathLayout).
+export function stepTrace(state, point, road, width = PATH.width, homeReach = PATH.homeReach) {
   const near = nearestOnLine(point, road.points);
   if (near.dist > width / 2) return { state, on: false, done: false };
   const best = near.at > state.best && near.at - state.best <= 1.5 * width ? near.at : state.best;
-  return { state: { best }, on: true, done: best >= road.length - PATH.homeReach };
+  return { state: { best }, on: true, done: best >= road.length - homeReach };
 }
 
 // She left `animal`'s road: count it. demo: Jugnu should fly that road now
@@ -486,26 +494,32 @@ export const sortKey = (b) => b.things.map((t) => t.id).sort().join('|');
 export const sortPlay = (game, last = [], rand = Math.random) => freshPlay(() => sortBoard(game, rand), sortKey, SORT.boards, last);
 
 // Where a thing waits (its centre), and each basket's box, in units.
-export const thingHome = (t) => [SORT.row.xs[t.spot], SORT.row.y];
-export const basketBoxes = () => SORT.baskets.map(({ x, y }, i) => ({
-  basket: i, x0: x - SORT.basket / 2, y0: y - SORT.basket / 2, x1: x + SORT.basket / 2, y1: y + SORT.basket / 2,
-}));
+// `G`: SORT, or on a phone src/phone-layout.js sortLayout (Slice 5S: its own
+// `spots`, one per thing, and baskets `{ w, h }` rather than square).
+const basketSize = (G) => (typeof G.basket === 'number' ? { w: G.basket, h: G.basket } : G.basket);
+export const thingHome = (t, G = SORT) => (G.spots ? G.spots[t.spot] : [G.row.xs[t.spot], G.row.y]);
+export const basketBoxes = (G = SORT) => G.baskets.map(({ x, y }, i) => {
+  const { w, h } = basketSize(G);
+  return { basket: i, x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 };
+});
 
 // The basket a release lands on (within `margin` units), or null.
-export const hitBasket = (point, margin = 0) => hitCard(point, basketBoxes(), margin)?.basket ?? null;
+export const hitBasket = (point, margin = 0, G = SORT) => hitCard(point, basketBoxes(G), margin)?.basket ?? null;
 
 // The thing under her finger: the nearest waiting thing within `margin` units of its box.
-export function hitThing(point, things, placed, margin = 0) {
+export function hitThing(point, things, placed, margin = 0, G = SORT) {
   const boxes = things.filter((t) => !placed.includes(t.spot)).map((t) => {
-    const [x, y] = thingHome(t);
-    const h = SORT.size / 2;
+    const [x, y] = thingHome(t, G);
+    const h = G.size / 2;
     return { t, x0: x - h, y0: y - h, x1: x + h, y1: y + h };
   });
   return hitCard(point, boxes, margin)?.t ?? null;
 }
 
 // Where the k-th thing in a basket sits: along its rim.
-export const basketSlot = (basket, k) => [SORT.baskets[basket].x + (k - 1) * 70, SORT.baskets[basket].y - 50];
+export const basketSlot = (basket, k, G = SORT) => (G.slot
+  ? [G.baskets[basket].x + (k - 1) * G.slot.dx, G.baskets[basket].y + G.slot.dy]
+  : [G.baskets[basket].x + (k - 1) * 70, G.baskets[basket].y - 50]);
 
 // One board being played. dropThing: she let go of `thing` over basket `to`
 // (0 or 1), or away from both (null). Returns { state, ok, counted, hint, done }:
@@ -680,28 +694,29 @@ export const oddRuleBox = (r = ODD.rule) => ({ x0: r.x - r.size / 2, y0: r.y - r
 // picture. When the odd card lies between two of them, the line hops over it
 // in a small arch, so it plainly leaves that one out.
 // Returns { d, drops: [{ place, x }], span: [left, right], hop: x of the arch or null } in units.
-export function oddBand(row) {
-  const { y, gap, hop: h, rise } = ODD.band;
-  const cardTop = ODD.y - ODD.card / 2;
-  const drops = oddAlike(row).map((place) => ({ place, x: ODD.xs[place] }));
-  const xs = [...drops.map((p) => p.x), ODD.rule.x];
+// `O`: ODD, or on a phone src/phone-layout.js oddLayout (Slice 5S).
+export function oddBand(row, O = ODD) {
+  const { y, gap, hop: h, rise } = O.band;
+  const cardTop = O.y - O.card / 2;
+  const drops = oddAlike(row).map((place) => ({ place, x: O.xs[place] }));
+  const xs = [...drops.map((p) => p.x), O.rule.x];
   const left = Math.min(...xs);
   const right = Math.max(...xs);
-  const ox = ODD.xs[row.odd];
+  const ox = O.xs[row.odd];
   const hop = ox > left && ox < right ? ox : null;
   const across = hop === null ? `M${left} ${y} H${right}`
     : `M${left} ${y} H${hop - h} Q${hop} ${y - rise} ${hop + h} ${y} H${right}`;
   const d = [
     across,
     ...drops.map((p) => `M${p.x} ${y} V${cardTop - gap}`),
-    `M${ODD.rule.x} ${oddRuleBox().y1 + gap} V${y}`,
+    `M${O.rule.x} ${oddRuleBox(O.rule).y1 + gap} V${y}`,
   ].join(' ');
   return { d, drops, span: [left, right], hop };
 }
 
 // The place a tap lands on: inside a card, or within `margin` units of it.
-export const oddCards = () => ODD.xs.map((x, i) => ({ place: i, x0: x - ODD.card / 2, y0: ODD.y - ODD.card / 2, x1: x + ODD.card / 2, y1: ODD.y + ODD.card / 2 }));
-export const hitOdd = (point, margin = 0) => hitCard(point, oddCards(), margin)?.place ?? null;
+export const oddCards = (O = ODD) => O.xs.map((x, i) => ({ place: i, x0: x - O.card / 2, y0: O.y - O.card / 2, x1: x + O.card / 2, y1: O.y + O.card / 2 }));
+export const hitOdd = (point, margin = 0, O = ODD) => hitCard(point, oddCards(O), margin)?.place ?? null;
 
 // ---------------------------------------------------------------------------
 // Missing piece (Slice 5H): three shapes, each with a gap; she drags the piece
@@ -903,7 +918,7 @@ function piecesFor(level, shapes, gaps, rand) {
     for (const c of options) {
       if (decoys.some((d) => sameForm(d, c))) continue;
       decoys.push({ ...c, paint, right: -1, decoyOf: -1 });
-      if (decoys.length === 3) break;
+      if (decoys.length === gaps.length) break; // one per gap (3 on the tablet)
     }
   } else {
     decoys = gaps.map((g, i) => {
@@ -945,18 +960,19 @@ export function checkRound(round) {
 // that hold enough of the picture. Every level 4 piece, twins included, is one
 // of its picture's cuts.
 export const pieceAllowed = (p, cuts) => p.shape !== 'card' || cuts[p.paint].cuts.includes(p.part);
-export function missingRound(level, { rand = Math.random, colors, pictures, cuts } = {}) {
+// Slice 5S: `shapes`: how many shapes a round has (3; 2 on a phone, src/phone-layout.js MISSING_PHONE).
+export function missingRound(level, { rand = Math.random, colors, pictures, cuts, shapes: count = 3 } = {}) {
   for (let tries = 0; tries < 500; tries++) {
     let shapes;
     if (level === 4) {
       const byColor = {};
       for (const [id, c] of Object.entries(pictures)) (byColor[c] ??= []).push(id);
-      shapes = shuffle(Object.keys(byColor), rand).slice(0, 3).map((c) => ({ shape: 'card', paint: pick(byColor[c], rand) }));
+      shapes = shuffle(Object.keys(byColor), rand).slice(0, count).map((c) => ({ shape: 'card', paint: pick(byColor[c], rand) }));
     } else {
-      const paints = level === 2 ? Array(3).fill(pick(colors, rand)) : shuffle(colors, rand).slice(0, 3);
-      shapes = shuffle(MISSING.shapes, rand).slice(0, 3).map((shape, i) => ({ shape, paint: paints[i] }));
+      const paints = level === 2 ? Array(count).fill(pick(colors, rand)) : shuffle(colors, rand).slice(0, count);
+      shapes = shuffle(MISSING.shapes, rand).slice(0, count).map((shape, i) => ({ shape, paint: paints[i] }));
     }
-    const double = level === 3 ? Math.floor(rand() * 3) : -1;
+    const double = level === 3 ? Math.floor(rand() * count) : -1;
     const partsOf = (sh) => (sh.shape === 'card' ? cuts[sh.paint].cuts : PARTS[sh.shape]);
     shapes.forEach((sh, i) => { sh.parts = i === double ? twoParts(sh.shape, rand) : [pick(partsOf(sh), rand)]; });
     const gaps = shapes.flatMap((sh, shapeIdx) => sh.parts.map((part) => ({ shape: sh.shape, part, paint: sh.paint, shapeIdx })));
@@ -982,37 +998,47 @@ export function missingLevelOpen(level, rounds) {
 
 // ---- on the board (units) ----
 
+// `G` (Slice 5S): MISSING, or on a phone src/phone-layout.js missingLayout
+// (its own shape size, shape places and a tray grid).
 // Where each shape's box sits: { x0, y0 } (its top left).
-export const shapeBoxes = (round) => round.shapes.map((_, i) => ({ x0: MISSING.shapeXs[i] - MISSING.size / 2, y0: MISSING.shapeTop }));
+export const shapeBoxes = (round, G = MISSING) => round.shapes.map((_, i) => (G.shapeXY
+  ? { x0: G.shapeXY[i][0], y0: G.shapeXY[i][1] }
+  : { x0: G.shapeXs[i] - G.size / 2, y0: G.shapeTop }));
 
 // A gap's or piece's place: the centre of its part's box, on the board.
-export function partCentre(round, gapIdx) {
+export function partCentre(round, gapIdx, G = MISSING) {
   const g = round.gaps[gapIdx];
   const b = bbox(partPoly(g.shape, g.part));
-  const sb = shapeBoxes(round)[g.shapeIdx];
-  return [sb.x0 + ((b.x0 + b.x1) / 2) * MISSING.size, sb.y0 + ((b.y0 + b.y1) / 2) * MISSING.size];
+  const sb = shapeBoxes(round, G)[g.shapeIdx];
+  return [sb.x0 + ((b.x0 + b.x1) / 2) * G.size, sb.y0 + ((b.y0 + b.y1) / 2) * G.size];
 }
 // A gap's box on the board, for the drop.
-export function gapBox(round, gapIdx) {
+export function gapBox(round, gapIdx, G = MISSING) {
   const g = round.gaps[gapIdx];
   const b = bbox(partPoly(g.shape, g.part));
-  const sb = shapeBoxes(round)[g.shapeIdx];
-  const S = MISSING.size;
+  const sb = shapeBoxes(round, G)[g.shapeIdx];
+  const S = G.size;
   return { gap: gapIdx, x0: sb.x0 + b.x0 * S, y0: sb.y0 + b.y0 * S, x1: sb.x0 + b.x1 * S, y1: sb.y0 + b.y1 * S };
 }
 
-export const trayOf = (round) => (round.pieces.length > 6 ? MISSING.tray.two : MISSING.tray.one);
+export const trayOf = (round, G = MISSING) => (G.tray.grid ? { ...G.tray, box: [G.tray.box, G.tray.box] } : round.pieces.length > 6 ? G.tray.two : G.tray.one);
 // How big a piece is drawn in the tray: the tray's scale, but a small piece
-// keeps up to its own size so it stays easy to see.
-export function pieceTrayScale(round, piece) {
+// keeps up to its own size so it stays easy to see. On a phone: as big as fits
+// inside its box.
+export function pieceTrayScale(round, piece, G = MISSING) {
   const b = bbox(partPoly(piece.shape, piece.part));
-  const longest = Math.max(b.x1 - b.x0, b.y1 - b.y0) * MISSING.size;
-  return Math.min(1, Math.max(trayOf(round).scale, MISSING.tray.least / longest));
+  const longest = Math.max(b.x1 - b.x0, b.y1 - b.y0) * G.size;
+  if (G.tray.grid) return Math.min(1, (G.tray.box - 12) / longest);
+  return Math.min(1, Math.max(trayOf(round, G).scale, G.tray.least / longest));
 }
 
 // Where a piece waits in the tray (its centre).
-export function pieceHome(round, piece) {
-  const t = trayOf(round);
+export function pieceHome(round, piece, G = MISSING) {
+  if (G.tray.grid) {
+    const { cols, box, gap, x0, y0 } = G.tray;
+    return [x0 + box / 2 + (piece.slot % cols) * (box + gap), y0 + box / 2 + Math.floor(piece.slot / cols) * (box + gap)];
+  }
+  const t = trayOf(round, G);
   const perRow = Math.ceil(round.pieces.length / t.ys.length);
   const row = Math.floor(piece.slot / perRow);
   const col = piece.slot % perRow;
@@ -1021,16 +1047,16 @@ export function pieceHome(round, piece) {
 
 // The gap a released piece lands on: its centre on or within `margin` units of
 // an open gap's box (the nearest). null when none.
-export function hitGap(point, round, filled, margin = 0) {
-  const boxes = round.gaps.map((_, i) => gapBox(round, i)).filter((b) => !filled.includes(b.gap));
+export function hitGap(point, round, filled, margin = 0, G = MISSING) {
+  const boxes = round.gaps.map((_, i) => gapBox(round, i, G)).filter((b) => !filled.includes(b.gap));
   return hitCard(point, boxes, margin)?.gap ?? null;
 }
 
 // The piece under her finger: the nearest waiting piece whose tray box she touched.
-export function hitPiece(point, round, placed, margin = 0) {
-  const [w, h] = trayOf(round).box;
+export function hitPiece(point, round, placed, margin = 0, G = MISSING) {
+  const [w, h] = trayOf(round, G).box;
   const boxes = round.pieces.filter((p) => !placed.includes(p.slot)).map((p) => {
-    const [x, y] = pieceHome(round, p);
+    const [x, y] = pieceHome(round, p, G);
     return { p, x0: x - w / 2, y0: y - h / 2, x1: x + w / 2, y1: y + h / 2 };
   });
   return hitCard(point, boxes, margin)?.p ?? null;
@@ -1098,8 +1124,8 @@ export const MEMORY_PICTURES = OBJECTS.filter(inScenes).map((o) => o.id);
 
 // A board of a level: its pictures (all different, no two look-alikes) and the
 // cards, two of each picture, dealt in a shuffled order. card: { slot, pic }.
-export function memoryBoard(level, rand = Math.random, pool = MEMORY_PICTURES) {
-  const { pairs } = MEMORY.layouts[level];
+// `pairs` (Slice 5S): the level's own, or a phone's (src/phone-layout.js MEMORY_PHONE).
+export function memoryBoard(level, rand = Math.random, pool = MEMORY_PICTURES, pairs = MEMORY.layouts[level].pairs) {
   const pics = [];
   for (const id of shuffle(pool, rand)) {
     if (pics.some((p) => shadowsClash(p, id))) continue;
@@ -1114,7 +1140,7 @@ export function memoryBoard(level, rand = Math.random, pool = MEMORY_PICTURES) {
 // A board's key: its pictures, whatever their places.
 export const memoryKey = (board) => [...board.pics].sort().join('|');
 // A play: one board, not the same set of pictures as her last board of this level.
-export const memoryPlay = (level, last = [], rand = Math.random) => freshPlay(() => memoryBoard(level, rand), memoryKey, 1, last)[0];
+export const memoryPlay = (level, last = [], rand = Math.random, pairs = MEMORY.layouts[level].pairs) => freshPlay(() => memoryBoard(level, rand, MEMORY_PICTURES, pairs), memoryKey, 1, last)[0];
 
 // A level opens after MEMORY.unlockAfter finished boards of the level before.
 // boards: { [level]: finished boards }.
@@ -1148,7 +1174,8 @@ export function memoryCards(level) {
 }
 
 // The card a tap lands on: inside a card (a tap in a gap between cards is nothing).
-export const hitMemory = (point, level) => hitCard(point, memoryCards(level), 0)?.slot ?? null;
+// `cards`: the boxes (memoryCards, or on a phone src/phone-layout.js memoryLayout's slots).
+export const hitMemory = (point, level, cards = memoryCards(level)) => hitCard(point, cards, 0)?.slot ?? null;
 
 // One board being played: up (the one or two face-up cards not matched yet)
 // and matched (every card of a found pair).

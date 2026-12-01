@@ -17,7 +17,7 @@
 import { makeGroup } from './finds.js';
 import {
   BOARD, boardFit, SETS_PER_PLAY, matchPlay, setKey, cardsOf, hitCard, marginUnits, startMatch, dropCard,
-  partnerCard, gameLogEntry, isPlainTap, CARD_GAP, matViewBoxes,
+  partnerCard, gameLogEntry, isPlainTap, CARD_GAP, matViewBoxes, PAIRS,
   showMeMatch, showMeLogEntry,
 } from './games.js';
 import {
@@ -25,6 +25,7 @@ import {
 } from '../data/games.js';
 import { trackSinglePointer } from './input.js';
 import { tileColorOf, charFile } from './session.js';
+import { phoneArea, matchLayout, MATCH_PHONE } from './phone-layout.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
 import { STAR } from './art.js';
@@ -42,22 +43,40 @@ export const JUGNU_IMG = '<img class="buddy at-left" src="assets/jugnu.svg" alt=
 
 // The board both games are drawn on: 1280 x 640 units, scaled to fit the screen
 // right of the button column. Returns { el, svg, fit, s, toUnits, onResize, stop }.
-export function mountBoard(view) {
+// Slice 5S: with `phone: true` (a game with a phone layout, src/phone-layout.js)
+// and a short screen, the board is instead the phone's play area, its units CSS
+// px when the game starts (`board.phone`: that area, else null); a later resize
+// rescales it to the new area.
+export function mountBoard(view, { phone = false } = {}) {
   const el = document.createElement('div');
   el.className = 'gm-board';
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${BOARD.w} ${BOARD.h}`);
+  const area = phone ? phoneArea(view.clientWidth || innerWidth, view.clientHeight || innerHeight) : null;
+  const size = area ? { w: area.w, h: area.h } : { w: BOARD.w, h: BOARD.h };
+  // Phone: unit (0, 0) is `pad` px inside the board (index.html .gm-phone moves
+  // the pieces there too), so its frame never covers a piece.
+  const pad = area ? area.pad : 0;
+  svg.setAttribute('viewBox', `${-pad} ${-pad} ${size.w} ${size.h}`);
   svg.classList.add('gm-svg');
+  if (area) {
+    el.classList.add('gm-phone');
+    Object.assign(el.style, { width: `${size.w}px`, height: `${size.h}px` });
+  }
   el.appendChild(svg);
   view.appendChild(el);
-  const board = { el, svg, s: 1, onResize: null };
+  const board = { el, svg, s: 1, onResize: null, phone: area ? area.inner : null, w: size.w, h: size.h };
   board.fit = () => {
-    const { s, left, top } = boardFit(view.clientWidth || innerWidth, view.clientHeight || innerHeight);
+    const w = view.clientWidth || innerWidth;
+    const h = view.clientHeight || innerHeight;
+    const now = area ? phoneArea(w, h) : null;
+    const { s, left, top } = now
+      ? { s: Math.min(now.w / size.w, now.h / size.h), left: now.x, top: now.y }
+      : boardFit(w, h);
     board.s = s;
     el.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
   };
   // trackSinglePointer gives CSS px from the board's top-left corner on screen.
-  board.toUnits = (p) => [p.x / board.s, p.y / board.s];
+  board.toUnits = (p) => [p.x / board.s - pad, p.y / board.s - pad];
   const listening = new AbortController();
   addEventListener('resize', () => { board.fit(); board.onResize?.(); }, { signal: listening.signal });
   board.stop = () => listening.abort();
@@ -78,7 +97,7 @@ export function replay(el, cls) {
   el.classList.add(cls);
 }
 
-const curve = ([ax, ay], [bx, by]) => `M${ax} ${ay} C${ax + CURVE} ${ay} ${bx - CURVE} ${by} ${bx} ${by}`;
+const curve = ([ax, ay], [bx, by], bow = CURVE) => `M${ax} ${ay} C${ax + bow} ${ay} ${bx - bow} ${by} ${bx} ${by}`;
 
 // The letters of a play, for the letter cards (data/chars/<id>.json: the
 // same files she traces).
@@ -96,7 +115,12 @@ async function loadLetters(ids) {
 export function playMatch(view, { game, onDone = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
-  const board = mountBoard(view);
+  const board = mountBoard(view, { phone: true });
+  // Slice 5S: on a phone, 3 rows of cards laid out for its screen (src/phone-layout.js).
+  const L = board.phone ? matchLayout(board.phone) : null;
+  const pairs = L ? MATCH_PHONE.pairs : PAIRS;
+  const bow = L ? L.curve : CURVE;
+  const jugnuSize = L ? L.jugnu : JUGNU_SIZE;
   const lines = svgEl('g', { class: 'gm-lines' }, board.svg);
   const live = svgEl('path', { class: 'gm-live', d: '' }, board.svg);
   const layer = document.createElement('div');
@@ -104,7 +128,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   board.el.appendChild(layer);
 
   // The whole play, drawn now so it can be saved: the next play avoids it.
-  const plan = matchPlay(game, readLastPlay(game), rand);
+  const plan = matchPlay(game, readLastPlay(game), rand, pairs);
   saveLastPlay(game, plan.map(setKey));
 
   const opened = performance.now();
@@ -168,7 +192,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
     set = plan[setNo - 1];
     if (game === 'numbers') mats = makeMats();
     state = startMatch();
-    cards = cardsOf(set);
+    cards = cardsOf(set, L ?? undefined);
     lines.replaceChildren();
     layer.replaceChildren();
     board.el.classList.remove('gm-glow');
@@ -196,7 +220,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
     board.el.appendChild(j);
     buddy.classList.add('away');
     from.el.classList.add('gm-lift');
-    const place = ([x, y]) => Object.assign(j.style, { left: `${x - JUGNU_SIZE / 2}px`, top: `${y - JUGNU_SIZE * 0.75}px`, width: `${JUGNU_SIZE}px` });
+    const place = ([x, y]) => Object.assign(j.style, { left: `${x - jugnuSize / 2}px`, top: `${y - jugnuSize * 0.75}px`, width: `${jugnuSize}px` });
     await tween(DEMO_MS, (f) => {
       const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
       const p = [from.anchor[0] + (to.anchor[0] - from.anchor[0]) * e, from.anchor[1] + (to.anchor[1] - from.anchor[1]) * e];
@@ -270,7 +294,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
       return;
     }
     const to = hitCard(d.end, cards, marginUnits(board.s));
-    const r = dropCard(state, d.card, to);
+    const r = dropCard(state, d.card, to, pairs);
     state = r.state;
     log({ from: label(d.card), to: label(to), ok: r.ok });
     d.card.el.classList.remove('gm-lift');
@@ -292,8 +316,8 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
     drawLive();
     const partner = partnerCard(cards, card);
     const [a, b] = card.side === 'left' ? [card.anchor, partner.anchor] : [partner.anchor, card.anchor];
-    svgEl('path', { class: 'gm-halo', d: curve(a, b) }, lines);
-    svgEl('path', { class: 'gm-core', d: curve(a, b) }, lines);
+    svgEl('path', { class: 'gm-halo', d: curve(a, b, bow) }, lines);
+    svgEl('path', { class: 'gm-core', d: curve(a, b, bow) }, lines);
     card.el.classList.add('gm-matched');
     partner.el.classList.add('gm-matched');
     sparkle(partner);

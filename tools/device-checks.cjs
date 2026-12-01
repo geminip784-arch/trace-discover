@@ -65,6 +65,23 @@ const SCREENS = [
   { id: '5-practice', url: '?practice=A', wait: 3500 },
   { id: '6-game-match', game: ['match', 'numbers'] },
   { id: '7-game-path', game: ['path', 'path'] },
+  // Slice 5S: every game (one set of each kind and every level) and every board.
+  { id: 'g-match-colors', game: ['match', 'colors'] },
+  { id: 'g-match-shapes', game: ['match', 'shapes'] },
+  { id: 'g-match-count-1', game: ['match', 'count-1'] },
+  { id: 'g-path-rooms', game: ['path', 'path-rooms'] },
+  { id: 'g-sort-colors', game: ['sort', 'sort-colors'] },
+  { id: 'g-sort-kinds', game: ['sort', 'sort-kinds'] },
+  { id: 'g-odd-kinds', game: ['odd', 'odd-kinds'] },
+  { id: 'g-missing-1', game: ['missing', 'missing-1'] },
+  { id: 'g-missing-2', game: ['missing', 'missing-2'] },
+  { id: 'g-missing-3', game: ['missing', 'missing-3'] },
+  { id: 'g-missing-4', game: ['missing', 'missing-4'] },
+  { id: 'g-memory-1', game: ['memory', 'memory-1'] },
+  { id: 'g-memory-2', game: ['memory', 'memory-2'] },
+  { id: 'g-memory-3', game: ['memory', 'memory-3'] },
+  { id: 'b-abc', book: 'abc' },
+  { id: 'b-num', book: 'num' },
   // Extra checks (not in the list asked for): the Urdu board's font, and a review's copy round.
   { id: '8-urdu-board', book: 'urdu' },
   { id: '9-copy-review', url: '?debug=1&char=A&review=1', wait: 3500, debug: true },
@@ -98,6 +115,12 @@ const today = () => {
 
 async function openApp(browser, base, dev, url, name = NAME) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: 1, hasTouch: true, isMobile: dev.engine === 'chromium' && dev.w < 1000 });
+  // The same "random" deal on every run (a fixed seed), so before and after
+  // screenshots of a game can be compared picture for picture.
+  await ctx.addInitScript(() => {
+    let seed = 20261201;
+    Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
@@ -149,7 +172,8 @@ function measure(page) {
     const turn = document.getElementById('turn');
     const upright = turn && vis(turn);
     // Buttons and tiles she can tap: real buttons, role=button, and the menus' tiles.
-    const tapSel = 'button, [role="button"], .tile, .book, .next-tile';
+    // Slice 5S: and the games' pieces she taps or drags.
+    const tapSel = 'button, [role="button"], .tile, .book, .next-tile, .gm-card, .gm-animal, .st-thing, .od-card, .mp-piece, .mm-card, .ct-tile';
     const taps = upright ? [] : [...document.querySelectorAll(tapSel)]
       .filter((el) => vis(el) && !el.parentElement.closest(tapSel) && getComputedStyle(el).pointerEvents !== 'none')
       .filter((el) => !el.closest('[style*="z-index: 10"]')) // ?debug=1's grown-up panels

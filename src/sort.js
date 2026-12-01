@@ -21,6 +21,7 @@ import {
 } from './games.js';
 import { sortThingArt, basketArt } from '../data/games.js';
 import { mountBoard, replay, JUGNU_IMG } from './match.js';
+import { sortLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -42,7 +43,10 @@ const easeOutBack = (f) => 1 + 2.2 * (f - 1) ** 3 + 1.2 * (f - 1) ** 2;
 export function playSort(view, { game, onDone = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
-  const board = mountBoard(view);
+  const board = mountBoard(view, { phone: true });
+  // Slice 5S: on a phone, 2 rows of things over the baskets, sized for its screen (src/phone-layout.js).
+  const G = board.phone ? sortLayout(board.phone) : SORT;
+  const jugnuSize = board.phone ? G.jugnu : JUGNU_SIZE;
   board.el.classList.add('st-board');
 
   // Both boards, drawn now so they can be saved: the next play avoids them.
@@ -88,8 +92,8 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
   }
 
   // A thing's element is centred on [x, y] at the given size, in units.
-  const place = (el, [x, y], size = SORT.size) => Object.assign(el.style, {
-    left: `${x - size / 2}px`, top: `${y - size / 2}px`, width: `${size}px`, height: `${size}px`,
+  const place = (el, [x, y], size = G.size, tall = size) => Object.assign(el.style, {
+    left: `${x - size / 2}px`, top: `${y - tall / 2}px`, width: `${size}px`, height: `${tall}px`,
   });
 
   function newBoard() {
@@ -104,7 +108,8 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
       const el = document.createElement('div');
       el.className = 'st-basket';
       el.innerHTML = basketArt(b.sample);
-      place(el, [SORT.baskets[i].x, SORT.baskets[i].y], SORT.basket);
+      const bs = typeof G.basket === 'number' ? { w: G.basket, h: G.basket } : G.basket;
+      place(el, [G.baskets[i].x, G.baskets[i].y], bs.w, bs.h);
       board.el.appendChild(el);
       return el;
     });
@@ -113,7 +118,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
       el.className = 'st-thing';
       el.setAttribute('role', 'button');
       el.innerHTML = sortThingArt(t.id);
-      place(el, thingHome(t));
+      place(el, thingHome(t, G));
       board.el.appendChild(el);
       t.el = el;
     }
@@ -121,7 +126,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
   }
 
   // Glide a thing from where it is to `to` (and to `size`) with an easing.
-  async function glide(t, to, ms, ease, size = SORT.size) {
+  async function glide(t, to, ms, ease, size = G.size) {
     const from = [parseFloat(t.el.style.left) + parseFloat(t.el.style.width) / 2, parseFloat(t.el.style.top) + parseFloat(t.el.style.height) / 2];
     const fromSize = parseFloat(t.el.style.width);
     moving.add(t.spot);
@@ -135,13 +140,13 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
 
   // The right basket: the thing settles on its rim, with a chime.
   async function intoBasket(t, r) {
-    const slot = basketSlot(t.basket, inBasket[t.basket]);
+    const slot = basketSlot(t.basket, inBasket[t.basket], G);
     inBasket[t.basket] += 1;
     t.el.classList.remove('st-lift');
     t.el.classList.add('st-in');
     chime();
     replay(basketEls[t.basket], 'st-take');
-    await glide(t, slot, DROP_MS, easeInOut, SORT.inSize);
+    await glide(t, slot, DROP_MS, easeInOut, G.inSize);
     if (!alive || !r.done) return;
     busy = true;
     later(() => { board.el.classList.add('gm-glow'); letterChime(); }, 250);
@@ -157,9 +162,9 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
     j.alt = '';
     board.el.appendChild(j);
     buddy.classList.add('away');
-    const from = thingHome(t);
-    const to = basketSlot(t.basket, inBasket[t.basket]);
-    const placeJ = ([x, y]) => Object.assign(j.style, { left: `${x - JUGNU_SIZE / 2}px`, top: `${y - SORT.size / 2 - JUGNU_SIZE * 0.7}px`, width: `${JUGNU_SIZE}px` });
+    const from = thingHome(t, G);
+    const to = basketSlot(t.basket, inBasket[t.basket], G);
+    const placeJ = ([x, y]) => Object.assign(j.style, { left: `${x - jugnuSize / 2}px`, top: `${y - G.size / 2 - jugnuSize * 0.7}px`, width: `${jugnuSize}px` });
     placeJ(from);
     t.el.classList.add('st-lift');
     moving.add(t.spot);
@@ -190,7 +195,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
     if (!j) return false;
     t.el.classList.remove('st-lift');
     flyAway(j);
-    await glide(t, thingHome(t), SLIDE_BACK_MS, easeInOut);
+    await glide(t, thingHome(t, G), SLIDE_BACK_MS, easeInOut);
     if (!alive) return false;
     busy = false;
     return true;
@@ -204,20 +209,20 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
     if (isPlainTap(d.moved, board.s)) {
       // A tap, not a drag: the thing wiggles in its place. Not a try, not logged.
       t.el.classList.remove('st-lift');
-      place(t.el, thingHome(t));
+      place(t.el, thingHome(t, G));
       replay(t.el, 'wig');
       return;
     }
-    const center = [parseFloat(t.el.style.left) + SORT.size / 2, parseFloat(t.el.style.top) + SORT.size / 2];
-    const to = hitBasket(center, marginUnits(board.s));
+    const center = [parseFloat(t.el.style.left) + G.size / 2, parseFloat(t.el.style.top) + G.size / 2];
+    const to = hitBasket(center, marginUnits(board.s), G);
     const r = dropThing(state, t, to);
     state = r.state;
     log(t, to, r.ok);
     if (r.ok) return intoBasket(t, r);
     t.el.classList.remove('st-lift');
-    if (!r.counted) return glide(t, thingHome(t), FLOAT_MS, easeInOut);
+    if (!r.counted) return glide(t, thingHome(t, G), FLOAT_MS, easeInOut);
     // A wrong basket: bounce gently back to its place, no sound.
-    glide(t, thingHome(t), BOUNCE_MS, easeOutBack);
+    glide(t, thingHome(t, G), BOUNCE_MS, easeOutBack);
     if (r.hint !== null) later(() => replay(basketEls[r.hint], 'wig'), HINT_DELAY_MS);
   }
 
@@ -225,9 +230,9 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
     onStart: (p) => {
       if (paused || busy || drag) return;
       const u = board.toUnits(p);
-      const t = hitThing(u, sb.things, [...state.placed, ...moving], marginUnits(board.s));
+      const t = hitThing(u, sb.things, [...state.placed, ...moving], marginUnits(board.s), G);
       if (!t) return;
-      const [x, y] = thingHome(t);
+      const [x, y] = thingHome(t, G);
       drag = { t, offset: [x - u[0], y - u[1]], down: u, moved: 0 };
       t.el.classList.add('st-lift');
     },
@@ -249,7 +254,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
     const { t } = drag;
     drag = null;
     t.el.classList.remove('st-lift');
-    place(t.el, thingHome(t));
+    place(t.el, thingHome(t, G));
   }
   board.onResize = dropDrag;
 
