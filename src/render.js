@@ -36,6 +36,40 @@ export const URDU_LINES = [
 // The guide lines for a character: the band for Urdu, the four lines otherwise.
 export const linesFor = (char) => (char?.script === 'urdu' ? URDU_LINES : LINES);
 
+// Slice 5T: the Urdu letters' full height, measured across the whole alphabet
+// in every plan (tests/urdu-scale.test.js checks it against data/chars/):
+// گ's top slant reaches up to 0.01, م's tail down to 1.43 (line units; the
+// band is URDU_BAND, 0.5 to 1). Above the band only the marks need room; below
+// it, the tails.
+export const URDU_EXTENT = { top: 0.01, bottom: 1.43 };
+// px kept free above the highest mark and below the lowest tail.
+export const URDU_SCALE = { margin: 16 };
+// One fixed unit and sky-line position for every Urdu letter on a w x h
+// screen: the whole extent fills the height, less the margins, as in her
+// workbook the band never moves from letter to letter. (1280 x 800: a unit of
+// 541 px, a band of 270 px; 1280 x 626: 418 and 209. Before: 440 and 344, so a
+// band of 220 and 172.)
+export function urduFrame(width, height, scale = URDU_SCALE) {
+  const h = Math.min(height, MAX_HEIGHT);
+  const unit = (h - 2 * scale.margin) / (URDU_EXTENT.bottom - URDU_EXTENT.top);
+  return { unit, top: (height - (URDU_EXTENT.top + URDU_EXTENT.bottom) * unit) / 2 };
+}
+// An Urdu letter's layout at `unit` px (at most the frame's): the band's bottom
+// line stays where the frame puts it, so a letter made smaller to fit (the
+// review copy's wide letters) still stands on the same line.
+export function urduLayout(width, height, unit = urduFrame(width, height).unit) {
+  const f = urduFrame(width, height);
+  const u = Math.min(unit, f.unit);
+  return {
+    unit: u,
+    areaWidth: width,
+    areaHeight: height,
+    originX: PAD_UNITS * u,
+    top: f.top + URDU_BAND.bottom * (f.unit - u),
+    lineEnd: width - PAD_UNITS * u,
+  };
+}
+
 // Her ink: a strong blue, as in docs/mockups/mockup4.html (42, 26 and 12 px at 340 px).
 // The glow is two soft layers under the core. Never red.
 export const INK = {
@@ -449,15 +483,20 @@ export function drawPracticeSpaces(svg, layout, spaces, active = -1) {
   };
   // A little above the sky line and below the tail line, but always inside the white board.
   const edge = BOARD.inset + BOARD.frame;
-  const y0 = Math.max(edge, top - look.above * unit);
-  const y1 = Math.min(layout.areaHeight - edge, top + (TAIL_LINE + look.above) * unit);
+  // Slice 5T: a space may be on the second row (layout.rows, rowStep); an Urdu
+  // row holds the alphabet's whole height (layout.span).
+  const [s0, s1] = layout.span ?? [0, TAIL_LINE];
+  const rowTop = (row) => top + row * (layout.rowStep ?? 0) * unit;
+  const y0Of = (row) => Math.max(edge, rowTop(row) + (s0 - look.above) * unit);
+  const y1Of = (row) => Math.min(layout.areaHeight - edge, rowTop(row) + (s1 + look.above) * unit);
   const g = make('g', { class: 'practice-spaces' });
   // Slice 5P: every space is its own box, all the same size, so none looks
   // bigger than the others (before, only dividers marked them, and the outer
   // spaces seemed to run on to the board's edge). A small gap between boxes.
   const gap = look.gap * unit;
   spaces.forEach((sp, k) => {
-    const box = { x: sp.x0 + gap / 2, y: y0, width: sp.x1 - sp.x0 - gap, height: y1 - y0, rx: look.radius * unit };
+    const y0 = y0Of(sp.row ?? 0);
+    const box = { x: sp.x0 + gap / 2, y: y0, width: sp.x1 - sp.x0 - gap, height: y1Of(sp.row ?? 0) - y0, rx: look.radius * unit };
     if (k === active) {
       const el = document.createElementNS(SVG_NS, 'rect');
       for (const [key, v] of Object.entries({ ...box, fill: look.wash, 'fill-opacity': look.washOpacity })) el.setAttribute(key, v);
@@ -919,7 +958,14 @@ export function modelCard(layout, offset, char) {
 // lines, the character box's x (`offset`) and, in the copy-it round (`copy`),
 // the model card, with the writing lines stopping short of it.
 export function writingLayout(w, h, char, copy = false) {
-  const full = computeLayout(w, h, char.width); // a wide character gets smaller lines (Slice 9B)
+  // Slice 5T: an Urdu letter's lines are the one fixed Urdu frame (urduFrame),
+  // the same for every letter in rounds 1 and 2. In the review copy round a
+  // letter too wide to copy beside the model card at that size is made smaller
+  // (fitUnit), and only then; it never gets smaller than before Slice 5T.
+  const urdu = char.script === 'urdu';
+  const full = urdu
+    ? urduLayout(w, h, Math.min(urduFrame(w, h).unit, copy ? fitUnit(w, char.width) : (w - BUTTONS_RIGHT) / (char.width + 2 * PAD_UNITS)))
+    : computeLayout(w, h, char.width); // a wide character gets smaller lines (Slice 9B)
   // Slice 5Q: on a short screen the model card ends left of the music corner (top right).
   if (copy && isShort(h)) full.lineEnd = Math.min(full.lineEnd, w - MUSIC_CORNER.w);
   if (!copy) {
@@ -931,15 +977,15 @@ export function writingLayout(w, h, char, copy = false) {
   return { layout, offset, card: modelCard(full, offset, char) };
 }
 
-// The round lights (index.html #rounds .rl), top right, in CSS px: at most three
-// (the practice page's fireflies), each `size` across with a `shadow` below.
+// The round lights (index.html #rounds .rl), top right, in CSS px: at most four
+// (Slice 5T: four, the letter practice page's fireflies), each `size` across with a `shadow` below.
 // tests/lights.test.js checks these against index.html, and that no letter's
 // model ink (Urdu marks above ک گ آ included) ever reaches them.
 // On a short screen (Slice 5Q) they stand one under another below music, in
 // the right-hand column (index.html: `shortTop` px down, `shortRight` px in),
 // so the top of the screen is all hers. Names and practice pages already stop
 // left of that column (MUSIC_CORNER.w).
-export const ROUND_LIGHTS = { top: 6, right: 28, shortTop: 118, shortRight: 42, size: 44, gap: 10, shadow: 4, most: 3 };
+export const ROUND_LIGHTS = { top: 6, right: 28, shortTop: 118, shortRight: 42, size: 44, gap: 10, shadow: 4, most: 4 }; // Slice 5T: a letter's practice page has 4 fireflies (was 3)
 // Their box on a screen `width` px wide (and `height` tall: a short screen
 // stacks them under music): { x0, x1, y0, y1 }.
 export function roundLightsBox(width, lights = ROUND_LIGHTS, height = Infinity) {
@@ -1223,86 +1269,5 @@ export function nameHelperMarks(letters, level, started = []) {
   return { ghost: [], dots: [] };
 }
 
-// ---------------------------------------------------------------------------
-// Slice 10E part 2: an Urdu letter's picture word, beside the letter on the
-// tracing page once she has finished it (and after a copy that counts in a
-// review). Pure maths: game.js puts the picture (data/finds.js URDU_OBJECTS) there.
-// Placed from the letter's own ink box, never from the guide lines (they change
-// in the next slice). height: px, at most; aspect: the find pictures' 200 x 240 box;
-// gap: px between the ink box and the picture; margin: px from the screen's
-// edges and the button column; belowLights: px under the round lights.
-export const WORD_PICTURE = { height: 220, minHeight: 120, gap: 36, margin: 16, belowLights: 10, aspect: 200 / 240 };
-
-// The letter's ink box in area px { x0, x1, y0, y1 }: every point of every
-// stroke (body, dots and small marks), padded by a start dot's radius so the
-// dots drawn on the track stay inside.
-export function inkBoxPx(char, layout, offset) {
-  const pts = char.strokes.flatMap((s) => s.points);
-  const toPx = letterToPx(layout, offset);
-  const px = pts.map(toPx);
-  const pad = START_DOT_RADIUS * layout.unit;
-  return {
-    x0: Math.min(...px.map((p) => p[0])) - pad,
-    x1: Math.max(...px.map((p) => p[0])) + pad,
-    y0: Math.min(...px.map((p) => p[1])) - pad,
-    y1: Math.max(...px.map((p) => p[1])) + pad,
-  };
-}
-
-// The card's letter's ink box in area px (the copy round's model card): the
-// same box, at the card's size and place.
-export function cardInkBoxPx(char, card) {
-  const px = char.strokes.flatMap((s) => s.points).map(([x, y]) => [card.origin[0] + x * card.k, card.origin[1] + y * card.k]);
-  const pad = START_DOT_RADIUS * card.k;
-  return {
-    x0: Math.min(...px.map((p) => p[0])) - pad,
-    x1: Math.max(...px.map((p) => p[0])) + pad,
-    y0: Math.min(...px.map((p) => p[1])) - pad,
-    y1: Math.max(...px.map((p) => p[1])) + pad,
-  };
-}
-
-// The side away from her first start dot: 'right' when it is in the left third
-// of the letter's ink box (ج چ ح خ ط ظ م), else 'left' (every other Urdu letter:
-// those that start right, and those that start near the middle, where the left
-// keeps it clear of her right hand).
-export const RIGHT_SIDE_START = 1 / 3;
-export function pictureSide(char) {
-  const xs = char.strokes.flatMap((s) => s.points.map((p) => p[0]));
-  const x0 = Math.min(...xs);
-  const wide = Math.max(...xs) - x0;
-  if (wide < 0.05) return 'left'; // ا: one upright line starts in its own middle
-  const share = (char.strokes[0].points[0][0] - x0) / wide;
-  return share < RIGHT_SIDE_START ? 'right' : 'left';
-}
-
-// Where the picture stands, in area px: { x, y, w, h, side }, or null when no
-// picture fits. Left: between the button column and the letter, level with the
-// middle of the letter. Right (her right hand works there): raised high, its
-// top level with the top of the letter (but under the round lights), so her
-// palm never rests on it. Below (a review, `box` the model card's letter: her
-// copy is done and counted): under that letter, in the middle. Always clear of `box`.
-// On a short screen (Slice 5Q) a picture on the right stays left of the right-hand column.
-export function wordPictureSpot({ box, side, width, height, look = WORD_PICTURE, lights = roundLightsBox(width, ROUND_LIGHTS, height) }) {
-  if (side === 'below') {
-    const h = Math.min(look.height, height - look.margin - (box.y1 + look.gap));
-    if (!(h >= look.minHeight)) return null;
-    const w = h * look.aspect;
-    const x = Math.min(width - look.margin - w, Math.max(BUTTONS_RIGHT + look.margin, (box.x0 + box.x1) / 2 - w / 2));
-    return { x, y: box.y1 + look.gap, w, h, side };
-  }
-  // Slice 5Q: on a short screen the right-hand column (music, the round lights) is not hers.
-  const rightEdge = isShort(height) ? width - MUSIC_CORNER.w : width - look.margin;
-  const room = side === 'left'
-    ? box.x0 - look.gap - (BUTTONS_RIGHT + look.margin)
-    : rightEdge - (box.x1 + look.gap);
-  const h = Math.min(look.height, room / look.aspect, height - 2 * look.margin);
-  if (!(h >= look.minHeight)) return null;
-  const w = h * look.aspect;
-  const x = side === 'left' ? box.x0 - look.gap - w : box.x1 + look.gap;
-  const lowest = height - look.margin - h;
-  const y = side === 'left'
-    ? Math.min(lowest, Math.max(look.margin, (box.y0 + box.y1) / 2 - h / 2))
-    : Math.min(lowest, Math.max(isShort(height) ? look.margin : lights.y1 + look.belowLights, box.y0));
-  return { x, y, w, h, side };
-}
+// Slice 5T: the picture word beside the letter (Slice 10E part 2, wordPictureSpot)
+// is gone: the find scene after the letter is its one letter-and-word activity.

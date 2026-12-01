@@ -29,13 +29,15 @@ test('practice boxes: equal, never under the minimum, the ink centred, for every
       assert.ok(near(widths[0], boxWidth(ink) * L.unit), id);
       assert.ok(widths[0] + 1e-6 >= PRACTICE.minBox * L.unit, `${id}: box under the minimum`);
       assert.ok(widths[0] + 1e-6 >= (COPY_ROOM.size * (ink[1] - ink[0])) * L.unit, `${id}: a passing copy would not fit`);
-      // The letter's ink is centred in each box.
-      for (let k = 0; k < 3; k++) {
-        const mid = L.originX + (L.offset + k * L.step + (ink[0] + ink[1]) / 2) * L.unit;
+      // The letter's ink is centred in each box (Slice 5T: 4 boxes, perhaps on 2 rows).
+      assert.equal(L.spaces.length, 4);
+      for (let k = 0; k < L.spaces.length; k++) {
+        const mid = L.originX + (L.offset + L.shifts[k][0] + (ink[0] + ink[1]) / 2) * L.unit;
         assert.ok(near(mid, (L.spaces[k].x0 + L.spaces[k].x1) / 2, 1e-4), `${id} box ${k + 1}: not centred`);
+        assert.ok(near(L.shifts[k][1], L.spaces[k].row * L.rowStep), `${id} box ${k + 1}: its row`);
       }
-      // Urdu runs right to left: the guided box on the right.
-      if (rtl) assert.ok(L.spaces[0].x0 > L.spaces[1].x0 && L.spaces[1].x0 > L.spaces[2].x0, id);
+      // Urdu runs right to left: the guided box on the right of its row.
+      if (rtl) assert.ok(L.spaces[0].x0 > L.spaces[1].x0, id);
       else assert.ok(L.spaces[0].x0 < L.spaces[1].x0, id);
     }
   }

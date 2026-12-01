@@ -54,10 +54,15 @@ export const REST = { x: 64, below: 240 + 96 + 7 + 8, above: 16 + 96 + 8, edge: 
 // areaHeight) and its character box's x (`offset`): just under the undo button.
 // Like a start dot, it is where he perches beside: hopTo(spot) and restAt(spot)
 // put his tail at perchFor(spot), which is the place in the column.
+// Slice 5T: on a short screen (a phone held sideways, index.html at most 520 px
+// tall) home and back stay top left (8 and 112) and undo goes bottom left, so
+// he rests just under back instead (under undo he was on top of it).
+export const REST_SHORT = { below: 112 + 96 + 7 + 8, shortScreen: 520 };
 export function restingSpot(layout, offset, rest = REST, rtl = false) {
   const h = SIZE * layout.unit;
   const x = Math.max(rest.x, ANCHOR[0] * h + rest.edge);
-  const y = rest.below + ANCHOR[1] * h; // his tail, with his whole picture below undo
+  const short = rest === REST && layout.areaHeight <= REST_SHORT.shortScreen;
+  const y = (short ? REST_SHORT.below : rest.below) + ANCHOR[1] * h; // his tail, with his whole picture below undo (or, short, below back)
   const tail = [(x - layout.originX) / layout.unit - offset, (y - layout.top) / layout.unit];
   // That tail is the perch of this point (it lies below PERCH_TOP's band); mirrored for an Urdu letter.
   return [tail[0] - (rtl ? -PERCH[0] : PERCH[0]), tail[1] - PERCH[1]];
@@ -83,6 +88,11 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
   let pausedTotal = 0; // ms spent paused, ever; a move subtracts what it saw
   let rewinds = 0;     // bumped by rewind(); a demonstrated stroke starts over when it sees a new value
   let demoRun = -1;    // Slice 5O: the run of the stroke being demonstrated now (undo waits for it), else -1
+  // Slice 5T: the move under way resolves false at once when it is stopped or
+  // replaced (before, its promise was left waiting, so a screen that awaited a
+  // demonstration her touch had stopped would never go on).
+  let settle = null;
+  const settleNow = () => { const s = settle; settle = null; s?.(false); };
 
   function place() {
     const [x, y] = toPx(pos);
@@ -102,7 +112,11 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
       lengths.push(lengths[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     }
     const total = lengths[lengths.length - 1];
-    return new Promise((resolve) => {
+    settleNow();
+    return new Promise((done) => {
+      const resolve = (v) => { if (settle === finish) settle = null; done(v); };
+      const finish = (v) => done(v);
+      settle = finish;
       if (myRun !== run) return resolve(false);
       if (total === 0 || ms <= 0) {
         pos = path[path.length - 1];
@@ -171,6 +185,7 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
     hopTo(dot, ms) {
       const myRun = ++run;
       cancelAnimationFrame(raf);
+      settleNow();
       return moveAlong(hopPath(perchOf(dot)), ms, myRun);
     },
     // Fly along a stroke once (points in line units), then perch at its start dot.
@@ -179,6 +194,7 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
       const myRun = ++run;
       demoRun = myRun;
       cancelAnimationFrame(raf);
+      settleNow();
       if (!(await moveAlong([points[0]], hopMs, myRun))) return false;
       onProgress?.(0);
       if (!(await moveAlong(points.slice(1), ms, myRun, onProgress, true))) return false;
@@ -190,6 +206,7 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
     stop() {
       run++;
       cancelAnimationFrame(raf);
+      settleNow();
       this.resume();
     },
     pause() {

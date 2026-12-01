@@ -159,7 +159,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   let undoList = EMPTY_UNDO; // Slice 5O: her strokes she may take back, last on top
   let lastGroups = null;     // her last judged copy, letter by letter (the glow at the end)
 
-  let toTrace();
+  let phase = 'trace';
   let alive = true;
   let attempt = null;
   let holding = null;

@@ -21,6 +21,8 @@ export const URDU = [
   ['ur-lam', 'ل'], ['ur-meem', 'م'], ['ur-noon', 'ن'], ['ur-wao', 'و'], ['ur-chhoti-he', 'ہ'],
   ['ur-do-chashmi-he', 'ھ'], ['ur-hamza', 'ء'], ['ur-chhoti-ye', 'ی'], ['ur-bari-ye', 'ے'],
 ].map(([id, glyph]) => ({ id, glyph }));
+// Slice 5T: the letter as she sees it (the find scene's card): the Urdu letter for its id, else the id itself.
+export const glyphOf = (id) => URDU.find((t) => t.id === id)?.glyph ?? String(id);
 
 // dir 'rtl': the board fills right to left, starting top right.
 // The ABC book has two pages (Slice 9A): capitals, then lowercase, switched by a

@@ -9,7 +9,8 @@
 // during one ends it at once (src/demo-skip.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { scoreCopy, compareIds, copyShow, usualPlans } from '../src/copy.js';
 import { copyNote } from '../src/notes.js';
 import { planCount, planStrokes } from '../src/variants.js';
@@ -153,7 +154,14 @@ test('(d) every writing screen lets her touch end a demonstration and start writ
     const src = readFileSync(new URL(`../src/${file}.js`, import.meta.url), 'utf8');
     assert.match(src, /if \(phase === 'held' && demos\.skip\(\)\) \{ waiting = p; return; \}/, `${file}: a touch ends it`);
     assert.match(src, /function toTrace\(\)/, `${file}: her waiting finger starts its stroke when she may write`);
-    assert.doesNotMatch(src, /phase = 'trace';(?![^\n]*\n\s*if \(!waiting\))/, `${file}: every way back to writing goes through toTrace`);
+    assert.match(src, /\n  let phase = 'trace';/, `${file}: still declares its phase`);
+    assert.doesNotMatch(src, /(?<!let )phase = 'trace';(?!\n\s*if \(!waiting\))/, `${file}: every way back to writing goes through toTrace`);
     assert.match(src, /demos\.begin\(\)/, `${file}: its demonstrations are skippable`);
+  }
+});
+
+test('every file in src/ parses (the screens are not loaded by the other tests)', () => {
+  for (const f of readdirSync(new URL('../src/', import.meta.url)).filter((x) => x.endsWith('.js'))) {
+    execFileSync(process.execPath, ['--check', new URL(`../src/${f}`, import.meta.url).pathname]);
   }
 });

@@ -1,16 +1,16 @@
 // practice.js — pure functions only. No DOM, no storage, no audio.
 // Slice 5L: the practice page. Extra practice for a character that already has
-// its gold star. One set of four lines holds three practice spaces side by side:
-//   space 1  the dotted letter to trace, with start dots, like round 1
-//   space 2  blank: she writes the letter on her own, judged like the copy-it round
-//   space 3  blank, the same
+// its gold star. Since Slice 5T it holds four practice spaces, in one row or two:
+//   space 1     the dotted letter to trace, with start dots, like round 1
+//   spaces 2-4  blank: she writes the letter on her own, judged like the copy-it round
 // Space 1 stays on the page as her model. Each finished space lights a firefly.
-// When all three are done, a fresh page can follow (space 1 guided again).
+// When all four are done, a fresh page can follow (space 1 guided again).
+// (Her name's page keeps 3 screens: NAME_PRACTICE.)
 //
 // The practice page is extra: it never changes stars, reviews, helper levels or
 // the practice-more list. It only adds 'practice' entries to the attempt log.
 
-import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, roundLightsBox, isShort, MUSIC_CORNER } from './render.js';
+import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, roundLightsBox, isShort, MUSIC_CORNER, URDU_EXTENT, URDU_BAND, urduLayout, SPACES_LOOK } from './render.js';
 import { CONFIG } from './progress.js';
 import { scoreCopy, copyStatus } from './copy.js';
 import { nameLayout, nameCopyLayout, NAME_ID, NAME_SLOTS } from './name.js';
@@ -54,49 +54,96 @@ export function inkSpan(char) {
 // (COPY_ROOM.size), plus a margin (COPY_ROOM.spare), never under PRACTICE.minBox.
 export const boxWidth = (ink, cfg = PRACTICE) => Math.max(cfg.minBox, spaceWidth(ink[1] - ink[0]));
 
-// The page for a character `charWidth` units wide on a w x h screen: the fields
-// of computeLayout (unit, areaWidth, areaHeight, originX, top, lineEnd), plus
-//   offset  space 1's character box x (units from the start of the lines), as letterOffset gives
-//   step    units from one space's character box to the next one's
-//   spaces  [{ x0, x1 }] each space's left and right edge, in area px, space 1 first
+// Slice 5T: the guided space and 3 blank ones, all the same width. They sit in
+// one row of 4, or in two rows of 2 (one set of lines under the other) when
+// that gives the bigger letter: a wide letter goes onto two rows rather than
+// being made smaller. Two rows start below the round lights (on a short
+// screen, below the music corner) and leave PRACTICE_ROWS.rowGap units between them.
+export const PRACTICE_ROWS = { rowGap: 0.4, bottom: 12, lightsGap: 6, box: SPACES_LOOK.above }; // box: units each space's frame reaches past its row
+
+// What one row of lines must hold, in line units from the sky line: the four
+// lines (0 to the tail line), or, for Urdu, the alphabet's whole height (Slice 5T).
+export const spanOf = (char) => (typeof char === 'object' && char?.script === 'urdu' ? [URDU_EXTENT.top, URDU_EXTENT.bottom] : [0, TAIL_LINE]);
+
+// The page for a character on a w x h screen: the fields of computeLayout
+// (unit, areaWidth, areaHeight, originX, top, lineEnd), plus
+//   rows     1 or 2 (Slice 5T); rowStep: units from one row's lines to the next's
+//   offset   space 1's character box x (units from the start of the lines), as letterOffset gives
+//   step     units from one space's character box to the next one's in a row (negative right to left)
+//   shifts   [[dx, dy]] per space: where its character box is, in units, from space 1's
+//   spaces   [{ x0, x1, row }] each space's left and right edge in area px, and its row, space 1 first
+//   span     [top, bottom] what a row of lines holds, in units (spanOf)
 // `rtl` (Slice 10D, an Urdu letter): the spaces run right to left, as Urdu is
 // written. Space 1 (the one she traces) is on the right, and `step` is negative.
-// Space 1 would then sit under the fireflies (the round lights, top right), so
-// the spaces end PRACTICE.clear px left of them (tests/lights.test.js).
+// On one row space 1 would then sit under the fireflies (the round lights, top
+// right), so the spaces end PRACTICE.clear px left of them (tests/lights.test.js).
 // `char`: the character (or, as before Slice 5P, just its width: its box is then taken as its ink).
 // The letter's ink is centred in each space.
-export function practiceLayout(w, h, char, cfg = PRACTICE, { rtl = false } = {}) {
+export function practiceLayout(w, h, char, cfg = PRACTICE, { rtl = false } = {}, rowsCfg = PRACTICE_ROWS) {
   const ink = typeof char === 'number' ? [0, char] : inkSpan(char);
-  const base = computeLayout(w, h);
+  const urdu = typeof char === 'object' && char?.script === 'urdu';
+  const span = spanOf(char);
+  const spanH = span[1] - span[0];
+  const base = urdu ? urduLayout(w, h) : computeLayout(w, h);
+  const step = boxWidth(ink, cfg);
+  const pad = base.originX / base.unit; // the gap at each end of the lines, in units
   // Slice 5Q: on a short screen the spaces also end left of the music corner (top right).
   const edge = isShort(h) ? Math.max(cfg.right, MUSIC_CORNER.w) : cfg.right;
-  // (A short screen keeps the lines below the lights' strip, so they never meet a space.)
-  const right = rtl && !isShort(h) ? Math.max(edge, w - roundLightsBox(w).x0 + cfg.clear) : edge;
-  const room = w - BUTTONS_RIGHT - right;
-  const step = boxWidth(ink, cfg);
-  const unit = Math.min(base.unit, room / (cfg.spaces * step));
-  const pad = base.originX / base.unit; // the gap at each end of the lines, in units
+  const fit = (rows) => {
+    const perRow = Math.ceil(cfg.spaces / rows);
+    // One row: the lines are centred, as for a single letter, so (right to left)
+    // space 1 must end left of the lights. Two rows start below them.
+    const right = rows === 1 && rtl && !isShort(h) ? Math.max(edge, w - roundLightsBox(w).x0 + cfg.clear) : edge;
+    const room = w - BUTTONS_RIGHT - right;
+    let unit = Math.min(base.unit, room / (perRow * step));
+    let firstTop = null;
+    if (rows > 1) {
+      const above = isShort(h) ? MUSIC_CORNER.h : roundLightsBox(w).y1 + rowsCfg.lightsGap;
+      const tall = rows * spanH + (rows - 1) * rowsCfg.rowGap + 2 * rowsCfg.box; // the boxes' frames included
+      unit = Math.min(unit, (h - above - rowsCfg.bottom) / tall);
+      firstTop = above + (h - above - rowsCfg.bottom - tall * unit) / 2 + (rowsCfg.box - span[0]) * unit;
+    }
+    return { rows, perRow, room, unit, firstTop };
+  };
+  const one = fit(1);
+  const two = cfg.spaces > 2 ? fit(2) : null;
+  const pick = two && two.unit > one.unit ? two : one;
+  const { rows, perRow, room, unit } = pick;
   const originX = pad * unit;
-  const left = BUTTONS_RIGHT + (room - cfg.spaces * step * unit) / 2; // space 1's left edge, px
-  const ltr = Array.from({ length: cfg.spaces }, (_, k) => ({ x0: left + k * step * unit, x1: left + (k + 1) * step * unit }));
-  const spaces = rtl ? [...ltr].reverse() : ltr;
-  const first = (left - originX) / unit + step / 2 - (ink[0] + ink[1]) / 2; // the leftmost space's character box: its ink centred
+  const rowStep = spanH + rowsCfg.rowGap;
+  const top = rows > 1 ? pick.firstTop : (urdu ? base.top + URDU_BAND.bottom * (base.unit - unit) : (h - TAIL_LINE * unit) / 2);
+  const left = BUTTONS_RIGHT + (room - perRow * step * unit) / 2; // a row's first (leftmost) space's left edge, px
+  const spaces = Array.from({ length: cfg.spaces }, (_, k) => {
+    const row = Math.floor(k / perRow);
+    const col = k % perRow;
+    const c = rtl ? perRow - 1 - col : col;
+    return { x0: left + c * step * unit, x1: left + (c + 1) * step * unit, row };
+  });
+  const box = (sp) => (sp.x0 - originX) / unit + step / 2 - (ink[0] + ink[1]) / 2; // its character box: the ink centred
+  const offset = box(spaces[0]);
   return {
     unit,
     areaWidth: w,
     areaHeight: h,
     originX,
-    top: (h - TAIL_LINE * unit) / 2,
+    top,
     lineEnd: w - pad * unit,
-    offset: rtl ? first + (cfg.spaces - 1) * step : first,
+    rows,
+    rowStep,
+    span,
+    offset,
     step: rtl ? -step : step,
+    shifts: spaces.map((sp) => [box(sp) - offset, sp.row * rowStep]),
     spaces,
   };
 }
 
 // Points in page letter units (x = 0 at space 1's box) moved into space k's box, and back.
-export const toSpace = (points, k, step) => points.map(([x, y]) => [x + k * step, y]);
-export const fromSpace = (points, k, step) => points.map(([x, y]) => [x - k * step, y]);
+// `step`: the layout's `shifts` (Slice 5T: a space may be on the second row),
+// or, as before, units from one space to the next along one row.
+const shiftOf = (k, step) => (Array.isArray(step) ? step[k] : [k * step, 0]);
+export const toSpace = (points, k, step) => { const [dx, dy] = shiftOf(k, step); return points.map(([x, y]) => [x + dx, y + dy]); };
+export const fromSpace = (points, k, step) => { const [dx, dy] = shiftOf(k, step); return points.map(([x, y]) => [x - dx, y - dy]); };
 
 // Spaces 2 and 3 are judged exactly like the copy-it round (src/copy.js): her
 // strokes (page letter units), moved back into space 1's box, then scoreCopy or

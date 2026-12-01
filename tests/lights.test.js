@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, INK, CARD, trackLook, DONE_LOOK, MARK_RING,
+  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, INK, CARD, trackLook, DONE_LOOK, MARK_RING, SPACES_LOOK,
 } from '../src/render.js';
 import { markCentre, markReach } from '../src/variants.js';
 import { practiceLayout } from '../src/practice.js';
@@ -46,6 +46,8 @@ function inkBoxes(char, toPx, unit) {
   }
   return boxes;
 }
+// Slice 5T: space k's letter units to area px (a space may be on the second row).
+const spacePx = (layout, k) => { const px = letterToPx(layout, layout.offset); const [dx, dy] = layout.shifts[k]; return ([x, y]) => px([x + dx, y + dy]); };
 const clashes = (char, toPx, unit, lights) => inkBoxes(char, toPx, unit).filter((b) => overlaps(b, lights)).map((b) => b.id);
 
 test('the round lights in index.html are where src/render.js says', () => {
@@ -58,8 +60,8 @@ test('the round lights in index.html are where src/render.js says', () => {
   assert.match(rl, new RegExp(`width: ${ROUND_LIGHTS.size}px`));
   assert.match(rl, new RegExp(`height: ${ROUND_LIGHTS.size}px`));
   assert.match(rl, new RegExp(`box-shadow: 0 ${ROUND_LIGHTS.shadow}px 0`));
-  // Three at most: the practice page's three fireflies.
-  assert.deepEqual(roundLightsBox(1280), { x0: 1100, x1: 1252, y0: 6, y1: 54 });
+  // Four at most: a letter's practice page's four fireflies (Slice 5T; was three).
+  assert.deepEqual(roundLightsBox(1280), { x0: 1046, x1: 1252, y0: 6, y1: 54 });
 });
 
 for (const [w, h] of SCREENS) {
@@ -85,12 +87,13 @@ for (const [w, h] of SCREENS) {
   test(`${w} x ${h}: an Urdu practice page (spaces right to left), no space's letter or mark ring reaches the fireflies`, () => {
     for (const id of MANIFEST.filter((i) => i.startsWith('ur-'))) {
       const char = load(id);
-      const layout = practiceLayout(w, h, char.width, undefined, { rtl: true });
+      const layout = practiceLayout(w, h, char, undefined, { rtl: true });
       for (let k = 0; k < layout.spaces.length; k++) {
-        assert.deepEqual(clashes(char, letterToPx(layout, layout.offset + k * layout.step), layout.unit, lights), [], `${id} space ${k + 1}`);
+        assert.deepEqual(clashes(char, spacePx(layout, k), layout.unit, lights), [], `${id} space ${k + 1}`);
       }
-      // The spaces themselves end left of the fireflies.
-      assert.ok(Math.max(...layout.spaces.map((sp) => sp.x1)) <= lights.x0, id);
+      // The spaces themselves end left of the fireflies, or (two rows, Slice 5T) start below them.
+      if (layout.rows === 1) assert.ok(Math.max(...layout.spaces.map((sp) => sp.x1)) <= lights.x0, id);
+      else assert.ok(layout.top + (layout.span[0] - SPACES_LOOK.above) * layout.unit >= lights.y1, id);
     }
   });
 
@@ -101,8 +104,8 @@ for (const [w, h] of SCREENS) {
         const { layout, offset } = writingLayout(w, h, char, copy);
         assert.deepEqual(clashes(char, letterToPx(layout, offset), layout.unit, lights), [], `${id} ${copy ? 'copy' : 'tracing'}`);
       }
-      const page = practiceLayout(w, h, char.width, undefined, { rtl: true });
-      for (let k = 0; k < 3; k++) assert.deepEqual(clashes(char, letterToPx(page, page.offset + k * page.step), page.unit, lights), [], `${id} practice ${k + 1}`);
+      const page = practiceLayout(w, h, char, undefined, { rtl: true });
+      for (let k = 0; k < page.spaces.length; k++) assert.deepEqual(clashes(char, spacePx(page, k), page.unit, lights), [], `${id} practice ${k + 1}`);
     }
   });
 }

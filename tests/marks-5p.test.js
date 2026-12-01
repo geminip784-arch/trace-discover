@@ -107,14 +107,14 @@ test('ک and گ: every plan finishes, and a short stroke along گ\'s small top s
   }
 });
 
-test('bug 3: the آ practice page moves from the guided box to space 2 and space 3 with taps on the madd', () => {
+test('bug 3: the آ practice page moves from the guided box to spaces 2, 3 and 4 with taps on the madd', () => {
   const char = load('ur-alif-madd');
   for (const screen of SCREENS) {
     const tries = (k, t) => (char.strokes[t.progress.current].kind === 'mark' ? [markCentre(char.strokes[1].points)] : char.strokes[0].points);
     const out = practicePage(char, tries, { screen, others: othersFor(char) });
     assert.deepEqual(out.fired, []);
     assert.equal(out.done, true);
-    assert.deepEqual(out.copies.map((c) => c.space), [1, 2]);
+    assert.deepEqual(out.copies.map((c) => c.space), [1, 2, 3]); // Slice 5T: three blank spaces
   }
 });
 

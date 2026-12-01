@@ -132,7 +132,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   let copy = null;                    // { strokes, ids, hinted }
   let lastCopy = null;                // her passed name on the screen she is on, for the glow at the end
 
-  let toTrace();                // 'trace' | 'held' | 'done'
+  let phase = 'trace';                // 'trace' | 'held' | 'done'
   let alive = true;
   let pageSaved = false;              // this page counted (td.pages) already
   // The trace of the letter being traced now (progress.js): which letter its plans belong to.

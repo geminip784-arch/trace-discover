@@ -73,8 +73,15 @@ test('index.html: the short-screen rules use SHORT_SCREEN, and music, the lights
   assert.match(HTML, new RegExp(`\\.btn \\{[^}]*width: ${BUTTON}px;[^}]*height: ${BUTTON}px;`, 's'));
 });
 
-test('the Galaxy Tab is unchanged: every layout exactly as before Slice 5Q', () => {
-  const before = JSON.parse(read('tests/fixtures/tab-layout-5q.json'));
+// Slice 5T changed four of these on purpose: the Urdu letter (the fixed Urdu
+// frame), the two practice pages (4 spaces, one row or two) and the round
+// lights (4 fireflies). Those are checked against tests/fixtures/tab-layout-5t.json;
+// everything else is still exactly as before Slice 5Q.
+const CHANGED_5T = ['be', 'pA', 'pbe', 'lights'];
+test('the Galaxy Tab is unchanged: every layout exactly as before Slice 5Q, but for Slice 5T\'s deliberate changes', () => {
+  const before5q = JSON.parse(read('tests/fixtures/tab-layout-5q.json'));
+  const before5t = JSON.parse(read('tests/fixtures/tab-layout-5t.json'));
+  const before = Object.fromEntries(Object.entries(before5q).map(([k, v]) => [k, { ...v, ...before5t[k] }]));
   const r = (o) => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : typeof v === 'function' ? undefined : v)));
   const drop = ({ rows, rowStep, ...rest }) => rest; // fields Slice 5Q added (one row there)
   for (const [w, h] of [[1280, 626], [1280, 800]]) {

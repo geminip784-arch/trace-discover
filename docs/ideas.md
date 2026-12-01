@@ -281,3 +281,10 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** A gentle "reaches up" check for tall letters in a copy (ا ل ط ظ to the top line, ک گ's slants above it), like the tail check. Left out on purpose.
 - **[later]** ج's head in the workbook starts with a tiny tick up into the bar. Ours starts on the bar itself; the tick is too small to trace, so it is left out.
 - **[later]** ب's bowl sits a hair above the bottom line (0.94); the workbook's rests on it. Not visible at tablet size.
+
+## Slice 5T: fixes from tablet testing
+
+- **[later]** u written as a cup (its stick left out) still passes sometimes (6 to 15 in 50 wobbly copies): the cup's own curve runs within a child's wobble of the stick's short tail. Catching it would need a narrower check that refuses real crude K, E and M copies. If it matters, a u-only rule (her ink must reach the grass line on the right after the cup) is the place to start.
+- **[later]** The parent lines now read "Almost! Add the missing bar." (was "The bar is missing."). The voice script (`data/voice-script.js`) follows by itself; any note clips already recorded on `voice.html` would need recording again.
+- **[later]** On the tablet, the Urdu practice page (two rows of two) has a band of about 112 px at 1280 x 800. Bigger would need fewer spaces or a page that scrolls.
+

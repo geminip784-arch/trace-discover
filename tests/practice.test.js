@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   PRACTICE, practiceLayout, spaceWidth, inkSpan, toSpace, fromSpace, scoreSpace, spaceStatus, startPage, finishTrace,
-  judgeSpace, nextPage, fireflies, isPageDone, practiceLogEntry,
+  judgeSpace, nextPage, fireflies, isPageDone, practiceLogEntry, PRACTICE_ROWS,
 } from '../src/practice.js';
-import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE } from '../src/render.js';
+import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, urduFrame } from '../src/render.js';
 import { DEFAULTS, withMinLeeway, MIN_LEEWAY_PX } from '../src/geometry.js';
 import { compareIds, copyLogEntry } from '../src/copy.js';
 import { copyNote } from '../src/notes.js';
@@ -26,49 +26,69 @@ const SCREENS = [[1280, 626], [1280, 800]];
 // ---------------------------------------------------------------------------
 // Layout: 3 spaces fit for every letter and number, on both screens
 
-test('three spaces fit side by side for every letter and number, on both screens', () => {
+test('Slice 5T: four spaces (the guided one and 3 blank) fit for every letter and number, on both screens, in one row or two', () => {
   assert.ok(MANIFEST.length >= 73);
   for (const [w, h] of SCREENS) {
     for (const id of MANIFEST) {
       const char = load(id);
-      const L = practiceLayout(w, h, char);
+      const L = practiceLayout(w, h, char, undefined, { rtl: char.direction === 'rtl' });
       const [i0, i1] = inkSpan(char);
-      assert.equal(L.spaces.length, 3);
-      // In her writing room: right of the buttons, clear of the right edge.
-      assert.ok(L.spaces[0].x0 >= BUTTONS_RIGHT - 1e-6, `${id} ${w}x${h}: space 1 under the buttons`);
-      assert.ok(L.spaces[2].x1 <= w - PRACTICE.right + 1e-6, `${id} ${w}x${h}: space 3 off the screen`);
-      // Side by side, not overlapping, each wide enough for the biggest copy that passes.
-      for (let k = 0; k < 3; k++) {
+      assert.equal(L.spaces.length, 4);
+      assert.ok(L.rows === 1 || L.rows === 2);
+      const [s0, s1] = L.span;
+      for (let k = 0; k < 4; k++) {
         const s = L.spaces[k];
+        // In her writing room: right of the buttons, clear of the right edge.
+        assert.ok(s.x0 >= BUTTONS_RIGHT - 1e-6, `${id} ${w}x${h}: space ${k + 1} under the buttons`);
+        assert.ok(s.x1 <= w - PRACTICE.right + 1e-6, `${id} ${w}x${h}: space ${k + 1} off the screen`);
+        // Each wide enough for the biggest copy that passes, the same width as the others.
         assert.ok(s.x1 - s.x0 + 1e-6 >= COPY_ROOM.size * (i1 - i0) * L.unit, `${id}: space ${k + 1} too narrow`);
-        if (k > 0) assert.ok(s.x0 >= L.spaces[k - 1].x1 - 1e-6);
+        assert.ok(Math.abs((s.x1 - s.x0) - (L.spaces[0].x1 - L.spaces[0].x0)) < 1e-6);
+        // Never on top of another space in its row.
+        for (let j = 0; j < k; j++) if (L.spaces[j].row === s.row) assert.ok(s.x0 >= L.spaces[j].x1 - 1e-6 || s.x1 <= L.spaces[j].x0 + 1e-6, `${id}: spaces ${j + 1} and ${k + 1} overlap`);
+        // Each letter's ink sits inside its own space, on its own row's lines.
+        const x0 = L.originX + (L.offset + L.shifts[k][0] + i0) * L.unit;
+        const x1 = L.originX + (L.offset + L.shifts[k][0] + i1) * L.unit;
+        assert.ok(x0 >= s.x0 - 1e-6 && x1 <= s.x1 + 1e-6, `${id}: letter ${k + 1} outside its space`);
+        // Its row fits on the screen.
+        const rowTop = L.top + s.row * L.rowStep * L.unit;
+        assert.ok(rowTop + s0 * L.unit >= 0 && rowTop + s1 * L.unit <= h + 1e-6, `${id} ${w}x${h}: row ${s.row + 1} off the screen`);
       }
-      // Each letter's ink sits inside its own space.
-      for (let k = 0; k < 3; k++) {
-        const x0 = L.originX + (L.offset + k * L.step + i0) * L.unit;
-        const x1 = L.originX + (L.offset + k * L.step + i1) * L.unit;
-        assert.ok(x0 >= L.spaces[k].x0 - 1e-6 && x1 <= L.spaces[k].x1 + 1e-6, `${id}: letter ${k + 1} outside its space`);
-      }
-      // The four lines fit on the screen, and never grow past a single letter's.
-      assert.ok(L.unit <= computeLayout(w, h).unit + 1e-9);
-      assert.ok(L.top >= 0 && L.top + TAIL_LINE * L.unit <= h);
-      // The lines run under every space's biggest copy that passes (125%, centred on its ink).
-      const grow = ((COPY_ROOM.size - 1) / 2) * (i1 - i0) * L.unit;
-      const first = L.originX + (L.offset + i0) * L.unit - grow;
-      const last = L.originX + (L.offset + 2 * L.step + i1) * L.unit + grow;
-      assert.ok(L.originX <= first + 1e-6 && L.lineEnd >= last - 1e-6, `${id} ${w}x${h}: the lines run under every space`);
+      // Two rows of two, or one row of four: the top row is spaces 1 and 2.
+      if (L.rows === 2) assert.deepEqual(L.spaces.map((sp) => sp.row), [0, 0, 1, 1], id);
+      // The lines never grow past a single letter's.
+      const single = char.script === 'urdu' ? urduFrame(w, h).unit : computeLayout(w, h).unit;
+      assert.ok(L.unit <= single + 1e-9);
     }
   }
 });
 
-test('the lines shrink only when three spaces need it; the 45 px floor keeps every tolerance', () => {
+test('Slice 5T: a wide letter goes onto two rows rather than being made smaller; the bigger letter wins', () => {
+  for (const [w, h] of SCREENS) {
+    for (const id of MANIFEST) {
+      const char = load(id);
+      const rtl = char.direction === 'rtl';
+      const L = practiceLayout(w, h, char, undefined, { rtl });
+      const oneRow = practiceLayout(w, h, char, undefined, { rtl }, { ...PRACTICE_ROWS, rowGap: 1e6 }); // two rows impossible
+      assert.ok(L.unit + 1e-9 >= oneRow.unit, `${id}: two rows made it smaller`);
+      if (L.rows === 2) assert.ok(L.unit > oneRow.unit, id);
+    }
+  }
+  // On the Galaxy Tab: A, a and M stay on one row; 20 and most Urdu letters take two.
+  assert.equal(practiceLayout(1280, 800, load('A')).rows, 1);
+  assert.equal(practiceLayout(1280, 800, load('a')).rows, 1);
+  assert.equal(practiceLayout(1280, 800, load('20')).rows, 2);
+  assert.equal(practiceLayout(1280, 800, load('ur-be'), undefined, { rtl: true }).rows, 2);
+});
+
+test('the lines shrink only when four spaces need it; the 45 px floor keeps every tolerance', () => {
   const [w, h] = SCREENS[0];
   // A narrow letter keeps a single letter's size; a wide one (20) is smaller.
   const narrow = practiceLayout(w, h, load('l').width);
   assert.equal(narrow.unit, computeLayout(w, h).unit);
-  const wide = practiceLayout(w, h, load('20').width);
+  const wide = practiceLayout(w, h, load('20'));
   assert.ok(wide.unit < computeLayout(w, h).unit);
-  assert.ok(wide.unit > 150, `20 is still written big: ${wide.unit.toFixed(0)} px`);
+  assert.ok(wide.unit > 140, `20 is still written big: ${wide.unit.toFixed(0)} px`);
   for (const [sw, sh] of SCREENS) {
     for (const id of MANIFEST) {
       const L = practiceLayout(sw, sh, load(id).width);
@@ -149,22 +169,26 @@ test('Slice 5O: spaces 2 and 3: a complete letter that would fail waits, so she 
 // ---------------------------------------------------------------------------
 // The page: fireflies, never stuck, next page
 
-test('a page: space 1 traced, then spaces 2 and 3, each lighting a firefly', () => {
+test('a page: space 1 traced, then spaces 2, 3 and 4, each lighting a firefly (Slice 5T: four)', () => {
   let page = startPage();
-  assert.deepEqual(fireflies(page), ['now', 'next', 'next']);
+  assert.deepEqual(fireflies(page), ['now', 'next', 'next', 'next']);
   // A copy before space 1 is traced changes nothing.
   assert.equal(judgeSpace(page, { ok: true }).state, page);
   let r = finishTrace(page);
   page = r.state;
   assert.equal(r.pageDone, false);
-  assert.deepEqual(fireflies(page), ['done', 'now', 'next']);
+  assert.deepEqual(fireflies(page), ['done', 'now', 'next', 'next']);
   r = judgeSpace(page, { ok: true });
   assert.equal(r.spaceDone, true);
   page = r.state;
-  assert.deepEqual(fireflies(page), ['done', 'done', 'now']);
+  assert.deepEqual(fireflies(page), ['done', 'done', 'now', 'next']);
+  r = judgeSpace(page, { ok: true });
+  assert.equal(r.pageDone, false);
+  page = r.state;
+  assert.deepEqual(fireflies(page), ['done', 'done', 'done', 'now']);
   r = judgeSpace(page, { ok: true });
   assert.equal(r.pageDone, true);
-  assert.deepEqual(fireflies(r.state), ['done', 'done', 'done']);
+  assert.deepEqual(fireflies(r.state), ['done', 'done', 'done', 'done']);
   assert.equal(r.state.spaces.some((s) => s.helped), false);
 });
 
@@ -178,13 +202,14 @@ test('never stuck: after 3 failed copies in a space, Jugnu writes it and it coun
   assert.deepEqual([r.again, r.spaceDone, r.helpedOut, r.fails], [false, true, true, 3]);
   page = r.state;
   assert.deepEqual(page.spaces[1], { done: true, helped: true, fails: 3 });
-  assert.deepEqual(fireflies(page), ['done', 'done', 'now']);
+  assert.deepEqual(fireflies(page), ['done', 'done', 'now', 'next']);
   // A pass after 2 fails: done with no help.
   let p3 = judgeSpace(page, { ok: false }).state;
   p3 = judgeSpace(p3, { ok: false }).state;
   r = judgeSpace(p3, { ok: true });
-  assert.deepEqual([r.spaceDone, r.helpedOut, r.pageDone], [true, false, true]);
+  assert.deepEqual([r.spaceDone, r.helpedOut, r.pageDone], [true, false, false]);
   assert.equal(r.state.spaces[2].helped, false);
+  assert.equal(judgeSpace(r.state, { ok: true }).pageDone, true);
   assert.equal(PRACTICE.tries, 3);
 });
 
@@ -196,17 +221,18 @@ test('space 1: Jugnu drawing a stroke (round 1 rule) still finishes it, with hel
   assert.equal(finishTrace(r.state).state, r.state);
 });
 
-test('next page: only once all three spaces are done, and then a fresh page', () => {
+test('next page: only once all four spaces are done, and then a fresh page', () => {
   let page = startPage();
   assert.equal(nextPage(page), page);
   page = finishTrace(page).state;
+  page = judgeSpace(page, { ok: true }).state;
   page = judgeSpace(page, { ok: true }).state;
   assert.equal(nextPage(page), page); // not done yet
   page = judgeSpace(page, { ok: true }).state;
   assert.equal(isPageDone(page), true);
   const fresh = nextPage(page);
   assert.deepEqual(fresh, startPage());
-  assert.deepEqual(fireflies(fresh), ['now', 'next', 'next']);
+  assert.deepEqual(fireflies(fresh), ['now', 'next', 'next', 'next']);
 });
 
 // ---------------------------------------------------------------------------
