@@ -14,7 +14,7 @@ test('the config holds the pacing numbers', () => {
   assert.equal(CONFIG.goodEvery, 2);
   assert.equal(CONFIG.letterGlowMs, 2000);
   assert.equal(CONFIG.fadeMs, 500);
-  assert.equal(CONFIG.demoMs, 1500);
+  assert.equal(CONFIG.demoMs, 750); // Slice 5T: twice as fast
 });
 
 test('the retired settings are gone (practice rounds replaced them)', () => {

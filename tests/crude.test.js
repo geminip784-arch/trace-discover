@@ -27,6 +27,7 @@ test('the limits are untouched: child templates, not a looser shape limit', () =
   assert.deepEqual(COPY_MATCH, {
     maxDistance: 1.2, coverRadius: 0.2, coverMin: 0.6, maxStretch: 1.5, closeCall: 0.35, closeKind: 1.1, inkRadius: 0.25, inkMin: 0.75, maxInk: 1.8,
     dotRadius: 0.22, dotShare: 0.4, // Slice 9A: the dot of i and j, checked on its own
+    maxGap: 0.17, mirrorMax: 0.95, bigGap: 0.4, // Slice 5T: a part whose ink stops short, or a long bare stretch, is missing (asked for: missing strokes never pass)
   });
   assert.deepEqual(COPY_SIZE, { min: 0.75, max: 1.25 });
 });

@@ -828,6 +828,13 @@ export function createFx(svg) {
       add('polyline', polyAttrs(pts, width * 2.2, FX.letter.glow), keys, { duration: ms, easing: 'ease-in-out' });
       add('polyline', polyAttrs(pts, width, FX.letter.color), keys, { duration: ms, easing: 'ease-in-out' });
     },
+    // Slice 5T: where a part she left out goes on her own letter: a dashed gold
+    // line that glows twice (pts in area px), drawn above her faint ink.
+    guide(pts, width, ms) {
+      const keys = [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }, { opacity: 0 }];
+      const dash = FX.outline.dash * layout.unit;
+      add('polyline', { ...polyAttrs(pts, width, FX.letter.color), 'stroke-dasharray': `${dash} ${dash * 0.8}` }, keys, { duration: ms, easing: 'ease-in-out' });
+    },
     // Jugnu's glowing trail along a stroke (pts in area px). set(f) shows the first
     // f (0..1) of it; fadeOut(ms) fades it away. clear() removes it too.
     trail(pts, width) {

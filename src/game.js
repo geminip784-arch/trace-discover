@@ -92,11 +92,13 @@ import {
 } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
+import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { createDebugPanel, createCopyAttemptsButton } from './debug.js';
 import { canLoad, charFile } from './session.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
 // Width of Jugnu's glowing trail when he draws a stroke himself, in line units.
+const GUIDE_WIDTH = 0.045; // Slice 5T: where a part she left out goes on her letter (a dashed gold line)
 const TRAIL_WIDTH = 0.16;
 // Width of a guide line's gold glow when her lowercase letter is not where it belongs (Slice 9A), in line units.
 const LINE_GLOW_WIDTH = 0.03;
@@ -179,7 +181,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   // 'trace'  she draws a stroke and it is scored
   // 'held'   Jugnu is drawing a stroke, or the letter glows: a touch pauses it
   // 'done'   the letter is finished and the shell takes over: touches do nothing
-  let phase = 'trace';
+  let toTrace();
   let alive = true;    // false once stop() ran: async steps give up
   let attempt = null;  // the stroke her finger is drawing now
   let holding = null;  // while a finger holds a 'held' phase: how to resume
@@ -228,6 +230,23 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     timers.add(t);
   }
   const wait = (ms) => new Promise((resolve) => later(resolve, ms));
+
+  // Slice 5T: her touch during a demonstration stops it at once (src/demo-skip.js)
+  // and her stroke starts from that touch as soon as she may write.
+  let waiting = null; // her finger, down during a demonstration: its latest point
+  const demos = createDemoSkip(() => { jugnu.stop(); jugnu.restAt(home()); fx.clear(); });
+  // She may write now. A finger already down (it stopped a demonstration) starts
+  // its stroke once everything else this moment has run (a next stroke's set-up).
+  function toTrace() {
+    phase = 'trace';
+    if (!waiting) return;
+    queueMicrotask(() => {
+      if (!waiting || phase !== 'trace' || attempt || !alive) return;
+      const p = waiting;
+      waiting = null;
+      startStroke(p);
+    });
+  }
   function cancelLater() {
     for (const t of timers) clearTimeout(t.handle);
     timers.clear();
@@ -393,7 +412,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     await wait(CONFIG.trailFadeMs);
     if (!alive) return;
     if (letterDone) return guard('round-end', endRound, () => nextRound(finishRound(rp, { assisted: true }, rounds)));
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -409,7 +428,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     updateDebug();
     speak('copy');
     if (!(await showOnCard(modelPaths()))) return;
-    phase = 'trace';
+    toTrace();
   }
 
   // The default plan: the model letter, the usual way (a dot as a tiny circle).
@@ -421,18 +440,25 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   async function showOnCard(paths, ms = CONFIG.copyDemoMs) {
     phase = 'held';
     const trails = [];
-    for (const path of paths) {
-      const pts = path.map(card.toMain);
-      const trail = fx.trail(pts.map(toPx), CARD_TRAIL_WIDTH * card.k);
-      trails.push(trail);
-      const flown = await jugnu.demo(pts, ms, CONFIG.hopMs, (f) => trail.set(f));
-      if (!alive || !flown) return false;
-      rescue.kick(); // a long showing is still moving on
+    const show = demos.begin(); // Slice 5T: her touch ends it at once, and it resolves true
+    try {
+      for (const path of paths) {
+        const pts = path.map(card.toMain);
+        const trail = fx.trail(pts.map(toPx), CARD_TRAIL_WIDTH * card.k);
+        trails.push(trail);
+        const flown = await jugnu.demo(pts, ms, CONFIG.hopMs, (f) => trail.set(f));
+        if (!alive) return false;
+        if (show.skipped) return true; // she is already writing
+        if (!flown) return false;
+        rescue.kick(); // a long showing is still moving on
+      }
+      for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
+      jugnu.hopTo(home(), CONFIG.hopMs);
+      await waitOrSkip(wait, Math.max(CONFIG.trailFadeMs, CONFIG.hopMs), show);
+      return alive;
+    } finally {
+      demos.end(show);
     }
-    for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
-    jugnu.hopTo(home(), CONFIG.hopMs);
-    await wait(Math.max(CONFIG.trailFadeMs, CONFIG.hopMs));
-    return alive;
   }
 
   // Her finger lifted in the copy round (src/copy.js copyStatus): judge now if
@@ -476,7 +502,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (phase !== 'trace') return;
     copy.hinted = true; // this copy had Jugnu's help: it cannot move the helper up
     if (!(await showOnCard([path]))) return;
-    phase = 'trace';
+    toTrace();
   }
 
   // Slice 5O part 2: before a reason shows, all her ink goes faint (it stays:
@@ -494,7 +520,11 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (!(await faintFirst())) return false;
     const how = copyShow(result);
     // A missing digit (Slice 9B) is several strokes: `paths`, all drawn.
-    if (how === 'part') return showOnCard((result.missing.paths ?? [result.missing.points]).map((pts) => markPath(pts)));
+    if (how === 'part') {
+      // Slice 5T: where it goes on her own letter, a dashed gold line, while Jugnu draws it on the model.
+      if (result.missing.onHers) fx.guide(result.missing.onHers.map(toPx), GUIDE_WIDTH * layout.unit, CONFIG.copyReasonMs);
+      return showOnCard((result.missing.paths ?? [result.missing.points]).map((pts) => markPath(pts)));
+    }
     if (how === 'slow') return showOnCard(modelPaths(), CONFIG.copySlowMs);
     phase = 'held';
     const hers = boxOf(copy.strokes);
@@ -577,7 +607,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       rescue.arm('copy-helped-out', () => nextRound(r, null));
       return afterRound(r, null);
     }
-    phase = 'trace';
+    toTrace();
   }
 
   // Every stroke of the round is done. If Jugnu drew one, the round starts
@@ -598,11 +628,14 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       await wait(CONFIG.sparkleMs);
       if (!alive) return;
       showNote(traceNote('reversed'));
+      const show = demos.begin(); // Slice 5T: her touch ends it at once
       for (const pts of paths) {
         const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
-        if (!alive || !flown) return;
+        if (!alive || (!flown && !show.skipped)) { demos.end(show); return; }
+        if (show.skipped) break;
         rescue.kick();
       }
+      demos.end(show);
       jugnu.hopTo(home(), CONFIG.hopMs);
       await wait(CONFIG.hopMs);
       if (!alive) return;
@@ -643,7 +676,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     reversedStrokes = [];
     undoList = EMPTY_UNDO;
     applyLayout();
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -838,11 +871,12 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     onStart: (p) => {
       unlock();
       if (!layout || turned) return;
+      if (phase === 'held' && demos.skip()) { waiting = p; return; }
       if (phase === 'held') return hold();
       if (phase === 'trace') startStroke(p);
     },
     onMove: (points) => {
-      if (!attempt) return;
+      if (!attempt) { if (waiting && points.length) waiting = points[points.length - 1]; return; }
       const us = [];
       const styles = [];
       for (const p of points) {
@@ -854,6 +888,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       ink.add(us, styles);
     },
     onEnd: () => {
+      waiting = null;
       if (holding) {
         const resume = holding;
         holding = null;

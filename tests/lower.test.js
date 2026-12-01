@@ -184,7 +184,7 @@ test('the dots on i and j still work with the whole lowercase set compared', () 
     assert.equal(judge(id, [lines(id)[0], dot]).ok, true, id);
     const r = judge(id, [lines(id)[0]]);
     assert.equal(r.reason, 'missing-stroke', id);
-    assert.equal(copyNote(r), 'Almost! The dot is missing.');
+    assert.equal(copyNote(r), 'Almost! Add the missing dot.');
   }
 });
 

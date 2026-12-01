@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { URDU_GLYPHS } from '../data/glyphs.js';
 import { glyphCharacter } from '../src/glyph-points.js';
-import { scoreCopy, copyStatus, copyShow, copyLogEntry, usableStrokes, POSITION, compareIds } from '../src/copy.js';
+import { usualPlans, scoreCopy, copyStatus, copyShow, copyLogEntry, usableStrokes, POSITION, compareIds } from '../src/copy.js';
 import { URDU_DOTS, URDU_FAMILIES, sortSmall, sideOf, expectedMarks, tapCanBeMark, familyOf } from '../src/urdu-dots.js';
 import { copyNote } from '../src/notes.js';
 import { copyWaitFor, CONFIG } from '../src/progress.js';
@@ -79,8 +79,9 @@ test('every letter in every plan, copied as the model with taps for dots, passes
       const r = judge(c.id, strokes);
       assert.ok(r.ok, `${c.id} plan ${p + 1}: ${r.reason} ${lineOf(r)}`);
       // Slice 10G: ط and ظ with the stem and body in one go are the default plan joined: the usual way too.
-      const joined = ['ur-toe', 'ur-zoe'].includes(c.id) && p === 1;
-      assert.equal(r.habits.usual, p === 0 || joined, `${c.id} plan ${p + 1}: the usual way only in the default plan`);
+      // Slice 5T: so is every plan that is the default joined or split (usualPlans).
+      assert.equal(r.habits.usual, usualPlans(c).has(p), `${c.id} plan ${p + 1}: the usual way only in the default plan, joined or split`);
+      if (['ur-toe', 'ur-zoe'].includes(c.id) && p === 1) assert.ok(r.habits.usual);
     }
   }
 });
@@ -370,7 +371,7 @@ test('every Urdu line is kind, and has a voice clip with exactly its words', () 
     assert.doesNotMatch(line, /wrong|error|bad|no!/i, line);
   }
   assert.ok(lines.has('Almost! It needs two dots.'));
-  assert.ok(lines.has('Almost! The teeth are missing.'));
+  assert.ok(lines.has('Almost! Add the missing teeth.'));
 });
 
 test('the copy log notes her dots and marks, on top or not', () => {

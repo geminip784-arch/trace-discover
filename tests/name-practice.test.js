@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import {
+import { NAME_PRACTICE,
   nameScreenLayout, scoreNameScreen, finishNameTrace, namePracticeLogEntry, nameCardDemo, NAME_CARD_DEMO,
   startPage, judgeSpace, nextPage, fireflies, isPageDone, PRACTICE,
 } from '../src/practice.js';
@@ -147,11 +147,11 @@ test('screens 2 and 3: a name that does not count says why, letter by letter', (
   const missing = scoreNameScreen(writeName('Saa'), sara.letters, sara.chars, { othersOf });
   assert.equal(missing.reason, 'missing-letter');
   assert.equal(missing.letter, 2);
-  assert.equal(nameCopyNote(missing, sara.ids), 'Almost! The r is missing.');
+  assert.equal(nameCopyNote(missing, sara.ids), 'Almost! Add the missing r.');
   const ali = nameSetup('Ali');
   const noDot = scoreNameScreen(writeName('Ali').filter((pts) => pts.length > 1), ali.letters, ali.chars, { othersOf });
   assert.equal(noDot.reason, 'missing-stroke');
-  assert.equal(nameCopyNote(noDot, ali.ids), 'Almost! The dot of the i is missing.');
+  assert.equal(nameCopyNote(noDot, ali.ids), 'Almost! Add the missing dot of the i.');
   const small = scoreNameScreen(writeName('Ali', { k: 0.4 }), ali.letters, ali.chars, { othersOf });
   assert.equal(small.ok, false);
   assert.match(nameCopyNote(small, ali.ids), /bigger|small letter|capital/);
@@ -192,7 +192,9 @@ test('screen 3: no demonstration: her name is already on the card; screen 1 has 
 test('the page plays the card rule: screen 2 skippable on touch, screen 3 straight to her writing', () => {
   const src = readFileSync(new URL('../src/name-practice-game.js', import.meta.url), 'utf8');
   assert.match(src, /const demo = nameCardDemo\(page\.space\);\s*if \(demo && /, 'the demonstration only when nameCardDemo gives one');
-  assert.match(src, /if \(phase === 'held' && cardShow\) skipCard\(\);\s*\/\/[^\n]*\n\s*if \(phase === 'held'\) return hold\(\);/, 'a touch during it finishes the card before any pause');
+  // Slice 5T: every demonstration is skipped the same way (src/demo-skip.js), screen 2's card included.
+  assert.match(src, /if \(phase === 'held' && demos\.skip\(\)\) \{ waiting = p; return; \}\s*\n\s*if \(phase === 'held'\) return hold\(\);/, 'a touch during it finishes the card before any pause');
+  assert.match(src, /async function showOnCard[\s\S]*?const show = demos\.begin\(\);/, 'the card demonstration can be skipped');
 });
 
 // ---------------------------------------------------------------------------
@@ -201,14 +203,14 @@ test('the page plays the card rule: screen 2 skippable on touch, screen 3 straig
 const traced = (helped = false) => [{ letter: 'S', helped: false }, { letter: 'a', helped }];
 
 test('a page: screen 1 traced, then screens 2 and 3, the fireflies across all three', () => {
-  let page = startPage();
+  let page = startPage(NAME_PRACTICE);
   assert.deepEqual(fireflies(page), ['now', 'next', 'next']);
   page = finishNameTrace(page, traced()).state;
   assert.deepEqual(fireflies(page), ['done', 'now', 'next']);
   assert.equal(page.spaces[0].helped, false);
-  page = judgeSpace(page, { ok: true }).state;
+  page = judgeSpace(page, { ok: true }, NAME_PRACTICE).state;
   assert.deepEqual(fireflies(page), ['done', 'done', 'now']);
-  const last = judgeSpace(page, { ok: true });
+  const last = judgeSpace(page, { ok: true }, NAME_PRACTICE);
   assert.equal(last.pageDone, true);
   assert.deepEqual(fireflies(last.state), ['done', 'done', 'done']);
 });
@@ -223,20 +225,20 @@ test('never stuck on screen 1: as in the name\'s round 1, then done with help', 
   assert.equal(helpedAgain.again, false, 'only once: then she moves on');
   assert.equal(helpedAgain.roundDone, true);
   // The screen counts as done, with help, and never starts again.
-  const r = finishNameTrace(startPage(), traced(true));
+  const r = finishNameTrace(startPage(NAME_PRACTICE), traced(true));
   assert.equal(r.state.spaces[0].done, true);
   assert.equal(r.state.spaces[0].helped, true);
   assert.equal(r.state.space, 1);
 });
 
 test('never stuck on screens 2 and 3: after 3 failed copies Jugnu writes it, done with help', () => {
-  let page = finishNameTrace(startPage(), traced()).state;
+  let page = finishNameTrace(startPage(NAME_PRACTICE), traced()).state;
   for (const screen of [1, 2]) {
-    let r = judgeSpace(page, { ok: false });
+    let r = judgeSpace(page, { ok: false }, NAME_PRACTICE);
     assert.equal(r.again, true);
-    r = judgeSpace(r.state, { ok: false });
+    r = judgeSpace(r.state, { ok: false }, NAME_PRACTICE);
     assert.equal(r.again, true);
-    r = judgeSpace(r.state, { ok: false });
+    r = judgeSpace(r.state, { ok: false }, NAME_PRACTICE);
     assert.equal(r.helpedOut, true, `screen ${screen + 1}: Jugnu writes her name`);
     assert.equal(r.spaceDone, true);
     assert.equal(r.state.spaces[screen].helped, true);
@@ -246,13 +248,13 @@ test('never stuck on screens 2 and 3: after 3 failed copies Jugnu writes it, don
 });
 
 test('next page: only once all three screens are done, and then screen 1 again', () => {
-  const part = finishNameTrace(startPage(), traced()).state;
-  assert.equal(nextPage(part), part, 'not before the page is full');
+  const part = finishNameTrace(startPage(NAME_PRACTICE), traced()).state;
+  assert.equal(nextPage(part, NAME_PRACTICE), part, 'not before the page is full');
   let page = part;
-  page = judgeSpace(page, { ok: true }).state;
-  page = judgeSpace(page, { ok: true }).state;
-  const fresh = nextPage(page);
-  assert.deepEqual(fresh, startPage());
+  page = judgeSpace(page, { ok: true }, NAME_PRACTICE).state;
+  page = judgeSpace(page, { ok: true }, NAME_PRACTICE).state;
+  const fresh = nextPage(page, NAME_PRACTICE);
+  assert.deepEqual(fresh, startPage(NAME_PRACTICE));
   assert.deepEqual(fireflies(fresh), ['now', 'next', 'next']);
 });
 

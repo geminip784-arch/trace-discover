@@ -17,7 +17,7 @@ import { nameLayout, nameCopyLayout, NAME_ID, NAME_SLOTS } from './name.js';
 import { scoreName, nameCopyLogEntry } from './name-copy.js';
 
 export const PRACTICE = {
-  spaces: 3,              // practice spaces on a page
+  spaces: 4,              // practice spaces on a page (Slice 5T: the guided space and 3 blank ones; was 3)
   tries: CONFIG.copyTries, // failed copies in a space before Jugnu writes it (3)
   right: 24,              // px kept free at the screen's right edge
   clear: 12,              // Slice 10D, Urdu: px kept free left of the fireflies (space 1 is on the right)
@@ -119,7 +119,19 @@ export function startPage(cfg = PRACTICE) {
   return {
     space: 0,
     spaces: Array.from({ length: cfg.spaces }, () => ({ done: false, helped: false, fails: 0 })),
+    usualShown: false, // Slice 5T: Jugnu has shown the usual way on this page
   };
+}
+
+// Slice 5T: Jugnu shows the usual way (a copy that passed, written another
+// way: src/copy.js habits.usual false) at most once per page. Returns
+//   page   the page, marked once the usual way has been shown
+//   show   show it now (the first time on this page)
+//   quiet  a later time on this page: no demonstration and no grown-up's line
+export function usualWayOnce(page, result) {
+  const wants = result.ok === true && !result.mirrored && result.habits?.usual === false;
+  const before = page.usualShown === true;
+  return { page: wants ? { ...page, usualShown: true } : page, show: wants && !before, quiet: wants && before };
 }
 
 export const isPageDone = (page) => page.spaces.every((s) => s.done);
@@ -218,7 +230,10 @@ export function practiceLogEntry({ char, page, space, ok, helped = false, done =
 //   screen 3  no demonstration: her name is already written on the card (she has
 //             just watched it on screen 2), and she can write at once.
 // Screen 1 has no card. Returns { ms, hopMs, skippable } or null.
-export const NAME_CARD_DEMO = { ms: 400, hopMs: 200 };
+export const NAME_CARD_DEMO = { ms: 200, hopMs: 100 }; // Slice 5T: twice as fast (was 400, 200)
+// Her name's page keeps 3 screens (Slice 5T: only a letter's page has 4 spaces).
+export const NAME_PRACTICE = { ...PRACTICE, spaces: 3 };
+
 export const nameCardDemo = (screen) => (screen === 1 ? { ...NAME_CARD_DEMO, skippable: true } : null);
 
 // The layout of screen `screen` (0, 1 or 2) for a name `width` units wide.

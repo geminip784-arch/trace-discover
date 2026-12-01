@@ -137,12 +137,18 @@ test('when habits differ from the default plan, Jugnu replays the usual way once
   const h = load('H');
   assert.equal(copyShow(scoreCopy(copyOf(h), h)), 'none');
   assert.equal(copyShow(scoreCopy(copyOf(h, { reverse: [0] }), h)), 'usual-way');
-  // Another allowed plan also passes, and is coached the same way.
+  // Another allowed plan, in another order, also passes, and is coached the same way.
+  const t = load('T');
+  const barFirst = scoreCopy(t.plans[0].strokes.map((x) => x.points), t);
+  assert.ok(barFirst.ok);
+  assert.equal(barFirst.habits.plan, 1);
+  assert.equal(copyShow(barFirst), 'usual-way');
+  // Slice 5T: the default strokes split (B in three) or joined is the usual way: nothing to show.
   const b = load('B');
   const three = scoreCopy(b.plans[0].strokes.map((x) => x.points), b);
   assert.ok(three.ok);
   assert.equal(three.habits.plan, 1);
-  assert.equal(copyShow(three), 'usual-way');
+  assert.equal(copyShow(three), 'none');
 });
 
 test('a missing stroke fails and names the part: A with no crossbar, E with no middle bar, H with no bar', () => {
