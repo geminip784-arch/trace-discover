@@ -57,6 +57,20 @@ export const alphaBetween = (from, to, t) => from + (to - from) * Math.min(1, Ma
 
 // The button column on the left (src/session.js BOARD_BOX.left): her writing room starts right of it.
 export const BUTTONS_RIGHT = 136;
+
+// Slice 5Q: a short screen (a phone held sideways) is at most SHORT_SCREEN CSS
+// px tall (index.html @media (max-height: 520px); tests/layout.test.js keeps
+// the two equal). There, home and back stay top left, undo and show me go
+// bottom left, and music moves to the top-right corner, away from her right
+// palm. MUSIC_CORNER: the box music takes from the screen's top-right corner,
+// with room round it (8 px from the top, 16 from the right, 96 across).
+// Nothing she writes, and no round light or picture, may reach into it.
+export const SHORT_SCREEN = 520;
+export const isShort = (height) => height <= SHORT_SCREEN;
+export const MUSIC_CORNER = { w: 124, h: 112 };
+// The corner's box on a w x h screen, { x0, x1, y0, y1 } in CSS px, or null when
+// the screen is not short (music then sits bottom left, in the button column).
+export const musicCorner = (w, h) => (isShort(h) ? { x0: w - MUSIC_CORNER.w, x1: w, y0: 0, y1: MUSIC_CORNER.h } : null);
 // How big a copy may be (src/copy.js COPY_SIZE.max), and room to spare beside it, in units.
 export const COPY_ROOM = { size: 1.25, spare: 0.25 };
 
@@ -154,7 +168,9 @@ export function drawLines(svg, layout, lines = LINES) {
     rx: BOARD.radius, fill: BOARD.fill, stroke: BOARD.frameColor, 'stroke-width': BOARD.frame,
   })) board.setAttribute(k, v);
   svg.appendChild(board);
-  for (const line of lines) {
+  // Slice 5Q: her name on two rows (src/name.js wrapName) has a second set of lines.
+  const rows = Array.from({ length: layout.rows ?? 1 }, (_, r) => r * (layout.rowStep ?? 0));
+  for (const line of rows.flatMap((dy) => lines.map((l) => ({ ...l, y: l.y + dy })))) {
     const el = document.createElementNS(SVG_NS, 'line');
     const y = top + line.y * unit;
     el.setAttribute('x1', originX);
@@ -897,6 +913,8 @@ export function modelCard(layout, offset, char) {
 // the model card, with the writing lines stopping short of it.
 export function writingLayout(w, h, char, copy = false) {
   const full = computeLayout(w, h, char.width); // a wide character gets smaller lines (Slice 9B)
+  // Slice 5Q: on a short screen the model card ends left of the music corner (top right).
+  if (copy && isShort(h)) full.lineEnd = Math.min(full.lineEnd, w - MUSIC_CORNER.w);
   if (!copy) {
     const offset = letterOffset(full, char.width);
     return { layout: full, offset, card: null };
@@ -910,11 +928,21 @@ export function writingLayout(w, h, char, copy = false) {
 // (the practice page's fireflies), each `size` across with a `shadow` below.
 // tests/lights.test.js checks these against index.html, and that no letter's
 // model ink (Urdu marks above ک گ آ included) ever reaches them.
-export const ROUND_LIGHTS = { top: 6, right: 28, size: 44, gap: 10, shadow: 4, most: 3 };
-// Their box on a screen `width` px wide: { x0, x1, y0, y1 }.
-export function roundLightsBox(width, lights = ROUND_LIGHTS) {
+// On a short screen (Slice 5Q) they stand one under another below music, in
+// the right-hand column (index.html: `shortTop` px down, `shortRight` px in),
+// so the top of the screen is all hers. Names and practice pages already stop
+// left of that column (MUSIC_CORNER.w).
+export const ROUND_LIGHTS = { top: 6, right: 28, shortTop: 118, shortRight: 42, size: 44, gap: 10, shadow: 4, most: 3 };
+// Their box on a screen `width` px wide (and `height` tall: a short screen
+// stacks them under music): { x0, x1, y0, y1 }.
+export function roundLightsBox(width, lights = ROUND_LIGHTS, height = Infinity) {
+  const run = lights.most * lights.size + (lights.most - 1) * lights.gap;
+  if (isShort(height)) {
+    const x1 = width - lights.shortRight;
+    return { x0: x1 - lights.size, x1, y0: lights.shortTop, y1: lights.shortTop + run + lights.shadow };
+  }
   const x1 = width - lights.right;
-  return { x0: x1 - lights.most * lights.size - (lights.most - 1) * lights.gap, x1, y0: lights.top, y1: lights.top + lights.size + lights.shadow };
+  return { x0: x1 - run, x1, y0: lights.top, y1: lights.top + lights.size + lights.shadow };
 }
 
 // Pure: the card's markers, in card units. Every stroke gets a numbered start
@@ -1247,7 +1275,8 @@ export function pictureSide(char) {
 // top level with the top of the letter (but under the round lights), so her
 // palm never rests on it. Below (a review, `box` the model card's letter: her
 // copy is done and counted): under that letter, in the middle. Always clear of `box`.
-export function wordPictureSpot({ box, side, width, height, look = WORD_PICTURE, lights = roundLightsBox(width) }) {
+// On a short screen (Slice 5Q) a picture on the right stays left of the right-hand column.
+export function wordPictureSpot({ box, side, width, height, look = WORD_PICTURE, lights = roundLightsBox(width, ROUND_LIGHTS, height) }) {
   if (side === 'below') {
     const h = Math.min(look.height, height - look.margin - (box.y1 + look.gap));
     if (!(h >= look.minHeight)) return null;
@@ -1255,9 +1284,11 @@ export function wordPictureSpot({ box, side, width, height, look = WORD_PICTURE,
     const x = Math.min(width - look.margin - w, Math.max(BUTTONS_RIGHT + look.margin, (box.x0 + box.x1) / 2 - w / 2));
     return { x, y: box.y1 + look.gap, w, h, side };
   }
+  // Slice 5Q: on a short screen the right-hand column (music, the round lights) is not hers.
+  const rightEdge = isShort(height) ? width - MUSIC_CORNER.w : width - look.margin;
   const room = side === 'left'
     ? box.x0 - look.gap - (BUTTONS_RIGHT + look.margin)
-    : width - look.margin - (box.x1 + look.gap);
+    : rightEdge - (box.x1 + look.gap);
   const h = Math.min(look.height, room / look.aspect, height - 2 * look.margin);
   if (!(h >= look.minHeight)) return null;
   const w = h * look.aspect;
@@ -1265,6 +1296,6 @@ export function wordPictureSpot({ box, side, width, height, look = WORD_PICTURE,
   const lowest = height - look.margin - h;
   const y = side === 'left'
     ? Math.min(lowest, Math.max(look.margin, (box.y0 + box.y1) / 2 - h / 2))
-    : Math.min(lowest, Math.max(lights.y1 + look.belowLights, box.y0));
+    : Math.min(lowest, Math.max(isShort(height) ? look.margin : lights.y1 + look.belowLights, box.y0));
   return { x, y, w, h, side };
 }

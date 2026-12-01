@@ -77,7 +77,7 @@ import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js'
 import { createJugnu, restingSpot } from './jugnu.js';
 import { createDebugPanel } from './debug.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, nameLayout, nameCopyLayout, nameWidth, placeInSlots, nameLogEntry, NAME_DEMO_MS, nameSlots, slotLook } from './name.js';
+import { NAME_ID, nameLayout, nameCopyLayout, placeInSlots, nameLogEntry, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows } from './name.js';
 import { scoreName, nameCompareIds, nameCopyLogEntry, afterTry } from './name-copy.js';
 import { refBox, POSITION_LINES } from './copy.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
@@ -110,9 +110,15 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   // Each letter in the name's units, placed in slots: no slot narrower than
   // NAME_SLOTS.minWidth (Slice 5O part 4). Slice 5P: the tracing rounds too, so
   // narrow letters never crowd or overlap there either.
-  const placed = placeInSlots(loaded);
-  const slots = nameSlots(placed);     // Slice 5O part 3: a box on the lines per letter, where it goes
-  const width = nameWidth(placed);
+  // Slice 5Q: on a small screen a long name goes onto two rows (src/name.js
+  // wrapName), chosen once for this screen. `flat`: the letters on one row, as
+  // her copy is judged; `placed`: where they stand on screen.
+  const flat = placeInSlots(loaded);
+  const wrapped = wrapName(flat, nameRows(window.innerWidth, window.innerHeight, flat));
+  const placed = wrapped.letters;
+  const flatSlots = nameSlots(flat);
+  const slots = wrapSlots(flatSlots, wrapped); // Slice 5O part 3: a box on the lines per letter, where it goes
+  const { width } = wrapped;
   // The whole name as one character, for the model card and the helper.
   const nameChar = { id: NAME_ID, width, strokes: placed.flatMap((c) => c.strokes) };
 
@@ -268,13 +274,13 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     const w = els.area.clientWidth || window.innerWidth;
     const h = els.area.clientHeight || window.innerHeight;
     if (isCopy()) {
-      layout = nameCopyLayout(w, h, width);
+      layout = nameCopyLayout(w, h, width, undefined, undefined, wrapped.rows);
       const { unit, originX, top, offset } = layout;
       const c = layout.card;
       // Card units (the name's own) -> the name's units on the lines, for Jugnu and the effects.
       card = { ...c, toMain: ([x, y]) => [(c.origin[0] + x * c.k - originX) / unit - offset, (c.origin[1] + y * c.k - top) / unit] };
     } else {
-      layout = nameLayout(w, h, width);
+      layout = nameLayout(w, h, width, undefined, wrapped.rows);
       card = null;
     }
     cfg = withMinLeeway(DEFAULTS, layout.unit);
@@ -570,7 +576,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   async function judgeName() {
     if (phase !== 'trace' || copy.strokes.length === 0) return;
     phase = 'held';
-    const result = scoreName(copy.strokes, placed, loaded, { othersOf, slots, locked: copy.locked });
+    const result = judgeOnRows(copy.strokes, copy.locked, wrapped, (strokes, locked) => scoreName(strokes, flat, loaded, { othersOf, slots: flatSlots, locked }));
     lastGroups = result.groups;
     showNote(nameCopyNote(result, letters));
     if (result.reason === 'unfinished') return hintName(result);

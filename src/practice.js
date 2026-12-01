@@ -10,7 +10,7 @@
 // The practice page is extra: it never changes stars, reviews, helper levels or
 // the practice-more list. It only adds 'practice' entries to the attempt log.
 
-import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, roundLightsBox } from './render.js';
+import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, roundLightsBox, isShort, MUSIC_CORNER } from './render.js';
 import { CONFIG } from './progress.js';
 import { scoreCopy, copyStatus } from './copy.js';
 import { nameLayout, nameCopyLayout, NAME_ID, NAME_SLOTS } from './name.js';
@@ -68,7 +68,10 @@ export const boxWidth = (ink, cfg = PRACTICE) => Math.max(cfg.minBox, spaceWidth
 export function practiceLayout(w, h, char, cfg = PRACTICE, { rtl = false } = {}) {
   const ink = typeof char === 'number' ? [0, char] : inkSpan(char);
   const base = computeLayout(w, h);
-  const right = rtl ? Math.max(cfg.right, w - roundLightsBox(w).x0 + cfg.clear) : cfg.right;
+  // Slice 5Q: on a short screen the spaces also end left of the music corner (top right).
+  const edge = isShort(h) ? Math.max(cfg.right, MUSIC_CORNER.w) : cfg.right;
+  // (A short screen keeps the lines below the lights' strip, so they never meet a space.)
+  const right = rtl && !isShort(h) ? Math.max(edge, w - roundLightsBox(w).x0 + cfg.clear) : edge;
   const room = w - BUTTONS_RIGHT - right;
   const step = boxWidth(ink, cfg);
   const unit = Math.min(base.unit, room / (cfg.spaces * step));
@@ -220,7 +223,8 @@ export const nameCardDemo = (screen) => (screen === 1 ? { ...NAME_CARD_DEMO, ski
 
 // The layout of screen `screen` (0, 1 or 2) for a name `width` units wide.
 // The line unit is the same on every screen (the name book's own size).
-export const nameScreenLayout = (w, h, width, screen) => (screen === 0 ? nameLayout(w, h, width) : nameCopyLayout(w, h, width));
+// `rows`: 2 when her name is on two rows (Slice 5Q, src/name.js wrapName).
+export const nameScreenLayout = (w, h, width, screen, rows = 1) => (screen === 0 ? nameLayout(w, h, width, undefined, rows) : nameCopyLayout(w, h, width, undefined, undefined, rows));
 
 // Screens 2 and 3 are judged exactly like the name's copy round.
 export const scoreNameScreen = (strokes, letters, chars, opts = {}) => scoreName(strokes, letters, chars, opts);

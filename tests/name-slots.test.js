@@ -240,10 +240,10 @@ test('the log entry says whether the slots were used, and every unclear stroke',
 test('her name\'s copy round draws the slots in the helper\'s look; her practice screens 2 and 3 in the outline', () => {
   const game = src('src/name-game.js');
   assert.match(game, /drawNameSlots\(els\.lines, layout, layout\.offset, slots, slotLook\(helper\.level\), \{ focus: copy\?\.rewrite \?\? null \}\)/);
-  assert.match(game, /scoreName\(copy\.strokes, placed, loaded, \{ othersOf, slots, locked: copy\.locked \}\)/);
+  assert.match(game, /judgeOnRows\(copy\.strokes, copy\.locked, wrapped, \(strokes, locked\) => scoreName\(strokes, flat, loaded, \{ othersOf, slots: flatSlots, locked \}\)\)/);
   const practice = src('src/name-practice-game.js');
   assert.match(practice, /drawNameSlots\(els\.lines, layout, layout\.offset, slots, 'outline', \{ focus: copy\?\.rewrite \?\? null \}\)/);
-  assert.match(practice, /scoreNameScreen\(copy\.strokes, placed, loaded, \{ othersOf, slots, locked: copy\.locked \}\)/);
+  assert.match(practice, /judgeOnRows\(copy\.strokes, copy\.locked, wrapped, \(strokes, locked\) => scoreNameScreen\(strokes, flat, loaded, \{ othersOf, slots: flatSlots, locked \}\)\)/);
 });
 
 test('when her name does not count, the slot of the letter it is about glows, over her faint ink', () => {

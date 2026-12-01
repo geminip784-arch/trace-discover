@@ -364,6 +364,24 @@ export function saveStar(id, store = activeStore()) {
   }
 }
 
+// Slice 5Q: the "Add to Home Screen" line has shown on this device (shared, not per child).
+export const HOME_NOTE_KEY = 'td.a2hsSeen';
+export function readHomeNoteSeen(store = activeStore()) {
+  try {
+    return store.getItem(HOME_NOTE_KEY) === 'yes';
+  } catch {
+    return true; // storage unreadable: never nag
+  }
+}
+export function saveHomeNoteSeen(store = activeStore()) {
+  try {
+    store.setItem(HOME_NOTE_KEY, 'yes');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Music is off until she (or a parent) turns it on.
 export function readMusic(store = activeStore()) {
   try {

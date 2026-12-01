@@ -68,8 +68,11 @@ test("her name's tracing rounds use the copy screens' slots: no slot narrower th
     const src = read(file);
     assert.doesNotMatch(src, /placeLetters\(/, `${file}: tracing still packs letters box to box`);
   }
-  assert.match(read('src/name-game.js'), /const placed = placeInSlots\(loaded\);/);
-  assert.match(read('src/name-practice-game.js'), /const traced = placeInSlots\(loaded\);/);
+  // Slice 5Q: placed in slots on one row (`flat`), then wrapped onto rows on a small screen.
+  for (const file of ['src/name-game.js', 'src/name-practice-game.js']) {
+    assert.match(read(file), /const flat = placeInSlots\(loaded\);/);
+    assert.match(read(file), /wrapName\(flat, nameRows\(/);
+  }
   const letters = 'abcdefghijklmnopqrstuvwxyz';
   for (const first of 'MIJLT') {
     for (const a of letters) {

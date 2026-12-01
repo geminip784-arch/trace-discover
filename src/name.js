@@ -8,7 +8,7 @@
 // Her name is never written in the code, the tests or the docs: tests use a
 // made-up name.
 
-import { computeLayout, TAIL_LINE } from './render.js';
+import { computeLayout, TAIL_LINE, isShort, MUSIC_CORNER } from './render.js';
 
 // The name's id: its rounds, helper, star and review are saved under it.
 export const NAME_ID = 'name';
@@ -69,9 +69,10 @@ export const nameFits = (width, fit = NAME_FIT) => width > 0 && unitByWidth(TABL
 // render.js computeLayout (unit, areaWidth, areaHeight, originX, top, lineEnd)
 // plus `offset`, the name box's x (units from the start of the lines), so the
 // name is centred in her writing room. The lines still run the whole width.
-export function nameLayout(w, h, width, fit = NAME_FIT) {
+export function nameLayout(w, h, width, fit = fitFor(h), rows = 1) {
   const base = computeLayout(w, h);
-  const unit = Math.min(base.unit, (h - fit.top) / fit.stack, unitByWidth(w, width, fit));
+  const tall = TAIL_LINE + (rows - 1) * NAME_ROWS.step; // the lines' height, in units
+  const unit = Math.min(base.unit * TAIL_LINE / tall, (h - fit.top) / (fit.stack + (rows - 1) * NAME_ROWS.step), unitByWidth(w, width, fit));
   const pad = base.originX / base.unit; // the gap at each end of the lines, in units
   const originX = pad * unit;
   const centre = (fit.left + (w - fit.right)) / 2;
@@ -80,11 +81,122 @@ export function nameLayout(w, h, width, fit = NAME_FIT) {
     areaWidth: w,
     areaHeight: h,
     originX,
-    top: (h - TAIL_LINE * unit) / 2,
+    top: (h - tall * unit) / 2,
     lineEnd: w - pad * unit,
     offset: (centre - originX) / unit - width / 2,
+    rows,
+    rowStep: NAME_ROWS.step,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Two rows (Slice 5Q). On a small screen a long name on one row would be tiny.
+// When one row would give a unit under NAME_ROWS.minUnit px and two rows give a
+// bigger one, the name goes onto two rows: the first letters on the top lines,
+// the rest on a second set of lines NAME_ROWS.step units lower, centred under
+// the first. On her tablet every name that fits (nameFits) gets at least 112 px
+// on one row, so it never wraps there.
+// The wrap only moves letters: her strokes are moved back onto one row
+// (unwrapStrokes) before her copy is judged, so judging is unchanged.
+export const NAME_ROWS = { step: 1.75, minUnit: 80 };
+
+// On a short screen (a phone held sideways) the name also stays clear of the
+// music button in the top-right corner (render.js MUSIC_CORNER).
+export const fitFor = (h, fit = NAME_FIT) => (isShort(h) ? { ...fit, right: Math.max(fit.right, MUSIC_CORNER.w) } : fit);
+
+// Where row 2 starts: the cut (letter index) that makes the wider row narrowest.
+export function rowCut(letters) {
+  let best = 1;
+  let bestWidth = Infinity;
+  const total = nameWidth(letters);
+  for (let cut = 1; cut < letters.length; cut++) {
+    const first = letters[cut].x;
+    const wider = Math.max(first, total - first);
+    if (wider < bestWidth - 1e-9) { best = cut; bestWidth = wider; }
+  }
+  return best;
+}
+
+// How many rows her name takes on a w x h screen: 1 or 2. `letters`: placed (placeLetters or placeInSlots).
+export function nameRows(w, h, letters, rows = NAME_ROWS) {
+  if (letters.length < 2) return 1;
+  const one = nameLayout(w, h, nameWidth(letters)).unit;
+  if (one >= rows.minUnit) return 1;
+  const two = nameLayout(w, h, wrapName(letters, 2).width, fitFor(h), 2).unit;
+  return two > one ? 2 : 1;
+}
+
+// The placed letters on `rows` rows: { letters, width, rows, shifts }. Each
+// letter keeps every field, its strokes and plans moved to its row, plus `row`
+// and `shift` ([dx, dy] in units, from one row to its place). `width`: the
+// wider row's width. One row: the letters as they were.
+export function wrapName(letters, rows = 1) {
+  if (rows < 2 || letters.length < 2) return { letters: letters.map((c) => ({ ...c, row: 0, shift: [0, 0] })), width: nameWidth(letters), rows: 1 };
+  const cut = rowCut(letters);
+  const total = nameWidth(letters);
+  const w1 = letters[cut].x;
+  const w2 = total - w1;
+  const width = Math.max(w1, w2);
+  const left1 = (width - w1) / 2;
+  const left2 = (width - w2) / 2;
+  const moved = letters.map((c, k) => {
+    const shift = k < cut ? [left1, 0] : [left2 - w1, NAME_ROWS.step];
+    const move = (strokes) => strokes.map((s) => ({ ...s, points: s.points.map(([x, y]) => [x + shift[0], y + shift[1]]) }));
+    return {
+      ...c,
+      x: c.x + shift[0],
+      row: k < cut ? 0 : 1,
+      shift,
+      strokes: move(c.strokes),
+      ...(c.plans ? { plans: c.plans.map((p) => ({ ...p, strokes: move(p.strokes) })) } : {}),
+    };
+  });
+  return { letters: moved, width, rows: 2 };
+}
+
+// Her strokes (name units, as written on the rows) moved back onto one row, as
+// the name is judged: a stroke whose middle lies on row 2's lines goes back by
+// that row's shift. `wrapped`: wrapName's result. One row: unchanged.
+export function unwrapStrokes(strokes, wrapped) {
+  if (wrapped.rows < 2) return strokes;
+  const row1 = wrapped.letters.find((c) => c.row === 0).shift;
+  const row2 = wrapped.letters.find((c) => c.row === 1).shift;
+  const boundary = (TAIL_LINE + NAME_ROWS.step) / 2;
+  return strokes.map((pts) => {
+    const midY = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    const [dx, dy] = midY > boundary ? row2 : row1;
+    return pts.map(([x, y]) => [x - dx, y - dy]);
+  });
+}
+
+// Her copy judged on one row, then shown on the rows. `judge(strokes, locked)`
+// is src/name-copy.js scoreName (or the practice page's) with the one-row
+// letters. Her strokes, and the locked letters' strokes (Slice 5O part 4), are
+// moved onto one row first (unwrapStrokes); the result's `groups` hold her own
+// stroke arrays again (afterTry finds strokes by identity), and what glows or
+// Jugnu draws (`show.paths`, letter `letter`) moves to that letter's row.
+// One row: exactly judge(strokes, locked).
+const shiftPts = (pts, [dx, dy]) => pts.map(([x, y]) => [x + dx, y + dy]);
+export function judgeOnRows(strokes, locked, wrapped, judge) {
+  if (wrapped.rows < 2) return judge(strokes, locked);
+  const all = [...strokes, ...(locked ?? []).flatMap((g) => g ?? [])];
+  const flat = unwrapStrokes(all, wrapped);
+  const toFlat = new Map(all.map((s, i) => [s, flat[i]]));
+  const toHers = new Map(all.map((s, i) => [flat[i], s]));
+  const result = judge(strokes.map((s) => toFlat.get(s)), locked?.map((g) => (g ? g.map((s) => toFlat.get(s)) : g)) ?? locked);
+  const shiftOf = (k) => wrapped.letters[k]?.shift ?? [0, 0];
+  return {
+    ...result,
+    groups: result.groups?.map((g) => (g ? g.map((s) => toHers.get(s) ?? s) : g)),
+    show: result.show && result.letter !== null ? { ...result.show, paths: result.show.paths.map((p) => shiftPts(p, shiftOf(result.letter))) } : result.show,
+  };
+}
+
+// The letters' slots (nameSlots of the one-row letters) moved onto the rows, for drawing.
+export const wrapSlots = (slots, wrapped) => slots.map((sl, k) => {
+  const [dx, dy] = wrapped.letters[k].shift;
+  return { ...sl, x0: sl.x0 + dx, x1: sl.x1 + dx, y0: sl.y0 + dy, y1: sl.y1 + dy };
+});
 
 // The copy-it round (Slice 9C part 2): the same unit and the same place across
 // the screen, but the model card stands above the lines, centred in her room,
@@ -95,15 +207,16 @@ export function nameLayout(w, h, width, fit = NAME_FIT) {
 export const NAME_CARD = { pad: 0.16, gap: 0.06, max: 0.6, bottom: 20 };
 // Jugnu writes each stroke of her name on the card this fast in the copy round (ms).
 export const NAME_DEMO_MS = 700;
-export function nameCopyLayout(w, h, width, fit = NAME_FIT, card = NAME_CARD) {
-  const layout = nameLayout(w, h, width, fit);
+export function nameCopyLayout(w, h, width, fit = fitFor(h), card = NAME_CARD, rows = 1) {
+  const layout = nameLayout(w, h, width, fit, rows);
   const { unit } = layout;
   const gap = card.gap * unit;
-  const tall = TAIL_LINE + 2 * card.pad; // card units
+  const lines = TAIL_LINE + (rows - 1) * NAME_ROWS.step; // the lines' height (units), every row
+  const tall = lines + 2 * card.pad; // card units
   const k = Math.min(
     card.max * unit,
     (w - fit.left - fit.right) / (width + 2 * card.pad),
-    (h - card.bottom - fit.top - TAIL_LINE * unit - 2 * gap) / tall,
+    (h - card.bottom - fit.top - lines * unit - 2 * gap) / tall,
   );
   const cw = (width + 2 * card.pad) * k;
   const ch = tall * k;
@@ -111,7 +224,7 @@ export function nameCopyLayout(w, h, width, fit = NAME_FIT, card = NAME_CARD) {
   const y = fit.top;
   // The lines: under the card, centred in the room left below it.
   const below = y + ch + gap;
-  const top = Math.max(below, below + (h - card.bottom - below - TAIL_LINE * unit) / 2);
+  const top = Math.max(below, below + (h - card.bottom - below - lines * unit) / 2);
   return { ...layout, top, card: { x, y, w: cw, h: ch, k, origin: [x + card.pad * k, y + card.pad * k] } };
 }
 

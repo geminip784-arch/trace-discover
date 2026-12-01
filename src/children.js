@@ -35,6 +35,7 @@ export const SHARED_KEYS = [
   'td.profile',   // the setup page's name before Slice 8A, kept as a backup
   'td.welcomed',  // 'yes' once a parent has seen the children page (Slice 8A part 2)
   'td.rescues',   // Slice 5P: the stuck-screen safety net's log (src/rescue.js), shown on the children page
+  'td.a2hsSeen',  // Slice 5Q: 'yes' once the "Add to Home Screen" line has shown on this iPad or iPhone
 ];
 
 export const WELCOMED_KEY = 'td.welcomed';
