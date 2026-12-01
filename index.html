@@ -332,6 +332,14 @@
     .page-switch.to-lower .sw-low, .page-switch.to-upper .sw-cap { font-size: 0.78em; color: #1565C0; }
     .page-switch .curl { position: absolute; right: -2px; bottom: -2px; width: 34%; height: 34%; pointer-events: none; }
     .page-switch .curl svg { width: 100%; height: 100%; display: block; }
+    /* Slice 5S: a phone board's next-page tile and its page pips (the level pips' look, smaller). */
+    .tile.next-page { border: 5px dashed #E0B84A; background: #FFFDF5; overflow: visible; }
+    .tile.next-page > svg { width: 62%; height: 62%; display: block; margin-bottom: 18%; pointer-events: none; }
+    .tile.next-page.rtl > svg { transform: scaleX(-1); }
+    .page-pips { bottom: 8px; gap: 4px; }
+    .page-pips .pip { width: 15px; height: 15px; border-width: 3px; box-shadow: none; }
+    .page-pips .pip.on { box-shadow: 0 0 6px rgba(255, 194, 26, 0.9); }
+    .tile-gap { visibility: hidden; }
     .tiles.turn-next { animation: page-next 0.35s ease-out; }
     .tiles.turn-back { animation: page-back 0.35s ease-out; }
     @keyframes page-next { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -567,6 +575,11 @@
     .view-play { background: #CFE9FB; }
     .gm-board { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; transform-origin: 0 0; touch-action: none; overscroll-behavior: none; border-radius: 40px; background: #FFF8E7; box-shadow: inset 0 0 0 12px #FFC9A3; }
     .gm-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+    /* Slice 5S: a game on a phone (src/phone-layout.js): the board is the phone's
+       play area, with a thin frame; its pieces sit PHONE_AREA.pad (4 px) inside it. */
+    .gm-board.gm-phone { border-radius: 14px; }
+    .gm-board.gm-phone > :not(svg) { translate: 4px 4px; }
+    /* (each game's thin frame, in its own frame color: after the boards' own rules, below) */
     .gm-cards { position: absolute; inset: 0; pointer-events: none; }
     .gm-card {
       position: absolute; box-sizing: border-box; padding: 12px; display: flex; align-items: center; justify-content: center;
@@ -830,6 +843,15 @@
     @keyframes turn-arrow { 0%, 12% { opacity: 0.35; } 30%, 50% { opacity: 1; } 70%, 100% { opacity: 0.35; } }
     #turn .turn-jugnu { transform-box: fill-box; transform-origin: center; animation: bob 2.6s ease-in-out infinite; filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.9)); }
 
+    /* Slice 5S: the games' thin phone frames, in each board's frame color. */
+    .gm-board.gm-phone.gm-phone { box-shadow: inset 0 0 0 3px #FFC9A3; }
+    .view-play-path .gm-board.gm-phone { box-shadow: inset 0 0 0 3px #9ED58A; }
+    .view-play-path-rooms .gm-board.gm-phone { box-shadow: inset 0 0 0 3px #E2C99A; }
+    .gm-board.mp-board.gm-phone { box-shadow: inset 0 0 0 3px #F7C6D9; }
+    .gm-board.st-board.gm-phone { box-shadow: inset 0 0 0 3px #BFE3B0; }
+    .gm-board.od-board.gm-phone { box-shadow: inset 0 0 0 3px #F8C9DA; }
+    .gm-board.mm-board.gm-phone { box-shadow: inset 0 0 0 3px #C5CCF5; }
+
     /* Slice 5Q: a short screen (a phone held sideways), at most 520 CSS px tall
        (SHORT_SCREEN in src/render.js; tests/layout.test.js keeps the two equal).
        Four buttons do not fit down the left, so home and back (or the toy box and
@@ -845,7 +867,21 @@
       .toybox-btn { top: 8px; }
       #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
       .view-play .buddy.at-left { top: auto; bottom: 8px; left: 120px; width: 64px; }
+      /* Slice 5S: a game's board fills the phone's play area (src/phone-layout.js):
+         the resting Jugnu would sit on it, so he waits off screen (show me still
+         brings his own Jugnu), and the grown-up's line sits at the very top. */
+      .view-play .buddy.at-left { display: none; }
+      #note { top: 4px; }
+      .gm-phone .od-band { stroke-width: 5; }
+      /* Slice 5S: a game menu (the kinds, or one kind's sets) wraps onto up to 3
+         rows of tiles at least 88 px, between the buttons and the music corner. */
+      .gm-menu, .gm-menu.rows-2 { left: 128px; right: 124px; gap: 10px; row-gap: 10px; flex-wrap: wrap; align-content: center; }
+      .gm-menu .gm-tile, .gm-menu.rows-2 .gm-tile { --t: clamp(88px, min(calc((100vh - 36px) / 3), calc((100vw - 272px) / 3)), 140px); padding: 10px; border-width: 6px; border-radius: 24px; }
       .board { right: 124px; } /* MUSIC_CORNER.w: a letter board ends left of music (src/session.js boardSpace) */
+      /* Slice 5S: a letter board on a phone (src/phone-layout.js BOARD_PHONE): pages of
+         88 px tiles, a thin frame (4 px border + 6 px padding), and the music corner
+         left empty by the grid itself. */
+      .board.phone-board { left: 128px; right: 8px; top: 8px; bottom: 8px; border-width: 4px; padding: 6px; border-radius: 18px; }
       /* The shelf: two rows of four books, each at least 88 px wide, between the
          button column and the music corner; Jugnu rests in the free slot bottom left. */
       .over-shelf { left: 20px; top: auto; bottom: 16px; width: 88px; }

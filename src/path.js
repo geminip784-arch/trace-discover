@@ -18,6 +18,7 @@ import {
 } from './games.js';
 import { ANIMALS, HOMES, FURNITURE, ROOM_HOME, roomArt } from '../data/games.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
+import { pathLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -37,10 +38,19 @@ const d = (pts) => `M${pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).jo
 export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
-  const board = mountBoard(view);
+  const board = mountBoard(view, { phone: true });
+  // Slice 5S: on a phone, lanes, travellers and roads sized for its screen (src/phone-layout.js).
+  const L = board.phone ? pathLayout(board.phone) : null;
+  const animalSize = L ? L.animal : ANIMAL_SIZE;
+  const homeSize = L ? L.home : HOME_SIZE;
+  const roomHome = L ? { w: ROOM_HOME.w * (L.home / HOME_SIZE), h: ROOM_HOME.h * (L.home / HOME_SIZE) } : ROOM_HOME;
+  // A room is wider than a home: on a phone its column moves left by the difference, clear of music.
+  const P = L ? { ...PATH, ...L, homeX: L.homeX - (game === 'path-rooms' ? (roomHome.w - homeSize) / 2 : 0) } : PATH;
+  const jugnuSize = L ? L.jugnu : JUGNU_SIZE;
+  const tolerance = L ? L.tolerance : PATH.width; // how far from the road's middle her trace may go, times 2
   const things = pathPlay(game, readLastPlay(game), rand);
   saveLastPlay(game, [pathKey(things)]);
-  const { roads } = pathBoard(rand, undefined, things);
+  const { roads } = pathBoard(rand, undefined, things, P);
   const rooms = game === 'path-rooms';
   const artOf = (t) => (rooms ? FURNITURE[t].art : ANIMALS[t].art);
   const homeOf = (t) => (rooms ? roomArt(FURNITURE[t].home) : HOMES[ANIMALS[t].home]);
@@ -83,8 +93,8 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
   for (const r of roads) {
     const g = svgEl('g', { class: 'gm-road' }, roadsG);
     const line = d(r.points);
-    svgEl('path', { class: 'gm-road-edge', d: line, 'stroke-width': PATH.width + 12 }, g);
-    svgEl('path', { class: 'gm-road-top', d: line, 'stroke-width': PATH.width }, g);
+    svgEl('path', { class: 'gm-road-edge', d: line, 'stroke-width': P.width + (L ? 6 : 12) }, g);
+    svgEl('path', { class: 'gm-road-top', d: line, 'stroke-width': P.width }, g);
     svgEl('path', { class: 'gm-road-mid', d: line }, g);
     r.g = g;
   }
@@ -99,15 +109,15 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     h.className = rooms ? 'gm-home gm-room' : 'gm-home';
     h.innerHTML = homeOf(r.animal);
     const end = r.points[r.points.length - 1];
-    if (rooms) place(h, [end[0] + 10, end[1]], ROOM_HOME.w, ROOM_HOME.h);
-    else place(h, end, HOME_SIZE);
+    if (rooms) place(h, [end[0] + (L ? 0 : 10), end[1]], roomHome.w, roomHome.h);
+    else place(h, end, homeSize);
     board.el.appendChild(h);
     r.homeEl = h;
     const a = document.createElement('div');
     a.className = 'gm-animal';
     a.setAttribute('role', 'button');
     a.innerHTML = artOf(r.animal);
-    place(a, r.points[0], ANIMAL_SIZE);
+    place(a, r.points[0], animalSize);
     board.el.appendChild(a);
     r.el = a;
   }
@@ -160,7 +170,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     };
     await tween(DEMO_MS, (f) => {
       const e = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
-      place(j, at(e), JUGNU_SIZE);
+      place(j, at(e), jugnuSize);
       trail.setAttribute('stroke-dasharray', `${e} 2`);
     });
     if (!alive) return false;
@@ -183,7 +193,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     await tween(HOP_MS, (f) => {
       const x = x0 + (x1 - x0) * f;
       const y = y0 + (y1 - y0) * f - Math.sin(Math.PI * f) * 160;
-      place(r.el, [x, y], ANIMAL_SIZE * (1 - 0.35 * f));
+      place(r.el, [x, y], animalSize * (1 - 0.35 * f));
     });
     if (!alive) return;
     r.el.classList.add('gm-home-in');
@@ -199,7 +209,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     onStart: (p) => {
       if (paused || demoing || trace) return;
       const u = board.toUnits(p);
-      const r = roads.find((road) => !home.includes(road.animal) && startsAtAnimal(u, road));
+      const r = roads.find((road) => !home.includes(road.animal) && startsAtAnimal(u, road, P.reach));
       if (!r) return;
       trace = { road: r, state: startTrace(), pts: [u], moved: 0 };
       requestDraw();
@@ -210,7 +220,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
         const u = board.toUnits(p);
         const r = trace.road;
         trace.moved = Math.max(trace.moved, Math.hypot(u[0] - trace.pts[0][0], u[1] - trace.pts[0][1]));
-        const step = stepTrace(trace.state, u, r);
+        const step = stepTrace(trace.state, u, r, tolerance, P.homeReach);
         if (!step.on) return leftRoad(r);
         trace.state = step.state;
         trace.pts.push(u);

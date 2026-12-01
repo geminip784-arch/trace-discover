@@ -25,6 +25,7 @@ import {
 import { COLORS, MISSING_PICTURES, missingPictureArt } from '../data/games.js';
 import { MISSING_CUTS } from '../data/missing-cuts.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
+import { missingLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt, readLastPlay, saveLastPlay, addMissingRound } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -37,12 +38,12 @@ const HINT_DELAY_MS = 400;
 const SLIDE_BACK_MS = 700; // show me: the piece slides back to the shelf
 const ROUND_GLOW_MS = 1600; // every gap filled: everything glows, then the next round
 const JUGNU_SIZE = 110;
-const S = MISSING.size;
+const SIZE = MISSING.size;
 const GAP_FILL = '#FFF8E7'; // the board's own color: a gap looks like a hole
 
 const easeInOut = (f) => (f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2);
 const easeOutBack = (f) => 1 + 2.2 * (f - 1) ** 3 + 1.2 * (f - 1) ** 2;
-const pts = (poly, dx = 0, dy = 0) => poly.map(([x, y]) => `${(x * S + dx).toFixed(1)},${(y * S + dy).toFixed(1)}`).join(' ');
+const ptsAt = (S, poly, dx = 0, dy = 0) => poly.map(([x, y]) => `${(x * S + dx).toFixed(1)},${(y * S + dy).toFixed(1)}`).join(' ');
 
 // A light tint of a color (for level 4's cards): mixed with white.
 function tint(hex, white = 0.78) {
@@ -58,12 +59,17 @@ const inner = (art) => art.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 export function playMissing(view, { game, onDone = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
-  const board = mountBoard(view);
+  const board = mountBoard(view, { phone: true });
+  // Slice 5S: on a phone, 2 shapes a round, the pieces in a grid beside them (src/phone-layout.js).
+  const G = board.phone ? { ...MISSING, ...missingLayout(board.phone, missingLevel(game) === 3 ? 6 : 4) } : MISSING;
+  const S = board.phone ? G.size : SIZE;
+  const pts = (poly, dx = 0, dy = 0) => ptsAt(S, poly, dx, dy);
+  const jugnuSize = board.phone ? G.jugnu : JUGNU_SIZE;
   board.el.classList.add('mp-board');
   const level = missingLevel(game);
 
   // The whole play, drawn now so it can be saved: the next play avoids it.
-  const plan = missingPlay(level, readLastPlay(game), { rand, colors: Object.keys(COLORS), pictures: MISSING_PICTURES, cuts: MISSING_CUTS });
+  const plan = missingPlay(level, readLastPlay(game), { rand, colors: Object.keys(COLORS), pictures: MISSING_PICTURES, cuts: MISSING_CUTS, ...(board.phone ? { shapes: G.shapes } : {}) });
   saveLastPlay(game, plan.map(roundKey));
 
   const opened = performance.now();
@@ -108,7 +114,7 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
 
   // A shape (or level 4's picture card) in its box, its gaps as dashed holes.
   function drawShape(sh, i) {
-    const { x0, y0 } = shapeBoxes(round)[i];
+    const { x0, y0 } = shapeBoxes(round, G)[i];
     const g = svgEl('g', { transform: `translate(${x0} ${y0})`, class: 'mp-shape' }, layer);
     const body = svgEl('g', { class: 'mp-body' }, g);
     const c = colorsOf(sh.paint);
@@ -135,6 +141,12 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     const b = bbox(partPoly(p.shape, p.part));
     const [cx, cy] = [((b.x0 + b.x1) / 2) * S, ((b.y0 + b.y1) / 2) * S];
     const outer = svgEl('g', { class: 'mp-piece', 'data-piece': pieceLabel(p), 'data-right': p.right }, layer);
+    // Phone (Slice 5S): an invisible square the size of the piece's tray box,
+    // which is what her finger picks up (games.js hitPiece), so it shows as such.
+    if (board.phone) {
+      const half = G.tray.box / 2 / trayScale(p);
+      svgEl('rect', { class: 'mp-hit', x: -half, y: -half, width: 2 * half, height: 2 * half, fill: 'transparent' }, outer);
+    }
     const wig = svgEl('g', { class: 'mp-wig' }, outer);
     const c = colorsOf(p.paint);
     const poly = pts(partPoly(p.shape, p.part), -cx, -cy);
@@ -156,7 +168,7 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     return p;
   }
 
-  const trayScale = (p) => pieceTrayScale(round, p);
+  const trayScale = (p) => pieceTrayScale(round, p, G);
   function place(p, x, y, k) {
     p.at = { x, y, k };
     p.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k.toFixed(3)})`);
@@ -172,14 +184,19 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     board.el.classList.remove('gm-glow');
     layer = svgEl('g', { class: 'mp-layer' }, board.svg);
     // The tray: a soft shelf behind the pieces.
-    const t = trayOf(round);
-    const top = t.ys[0] - t.box[1] / 2 - 14;
-    const bottom = t.ys[t.ys.length - 1] + t.box[1] / 2 + 14;
-    svgEl('rect', { x: 150, y: top, width: 980, height: bottom - top, rx: 30, class: 'mp-tray' }, layer);
+    const t = trayOf(round, G);
+    if (t.grid) {
+      const pad = 6;
+      svgEl('rect', { x: t.x0 - pad, y: t.y0 - pad, width: t.cols * t.box[0] + (t.cols - 1) * t.gap + 2 * pad, height: t.rows * t.box[1] + (t.rows - 1) * t.gap + 2 * pad, rx: 16, class: 'mp-tray' }, layer);
+    } else {
+      const top = t.ys[0] - t.box[1] / 2 - 14;
+      const bottom = t.ys[t.ys.length - 1] + t.box[1] / 2 + 14;
+      svgEl('rect', { x: 150, y: top, width: 980, height: bottom - top, rx: 30, class: 'mp-tray' }, layer);
+    }
     shapeEls = round.shapes.map(drawShape);
     for (const p of round.pieces) {
       drawPiece(p);
-      const [x, y] = pieceHome(round, p);
+      const [x, y] = pieceHome(round, p, G);
       place(p, x, y, trayScale(p));
     }
     busy = false;
@@ -201,7 +218,7 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
   async function snapIn(p, gapIdx, r) {
     p.el.classList.remove('mp-lift');
     p.el.classList.add('mp-in');
-    await glide(p, partCentre(round, gapIdx), 1, SNAP_MS, easeInOut);
+    await glide(p, partCentre(round, gapIdx, G), 1, SNAP_MS, easeInOut);
     if (!alive) return;
     const shapeIdx = round.gaps[gapIdx].shapeIdx;
     const whole = round.gaps.every((g, i) => g.shapeIdx !== shapeIdx || r.state.filled.includes(i));
@@ -225,8 +242,8 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     buddy.classList.add('away');
     const from = [p.at.x, p.at.y];
     const fromK = p.at.k;
-    const to = partCentre(round, gapIdx);
-    const placeJ = ([x, y]) => Object.assign(j.style, { left: `${x - JUGNU_SIZE / 2}px`, top: `${y - 60 - JUGNU_SIZE * 0.7}px`, width: `${JUGNU_SIZE}px` });
+    const to = partCentre(round, gapIdx, G);
+    const placeJ = ([x, y]) => Object.assign(j.style, { left: `${x - jugnuSize / 2}px`, top: `${y - (board.phone ? 30 : 60) - jugnuSize * 0.7}px`, width: `${jugnuSize}px` });
     placeJ(from);
     toFront(p);
     p.el.classList.add('mp-lift');
@@ -259,7 +276,7 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     if (!j) return false;
     p.el.classList.remove('mp-lift');
     flyAway(j);
-    const [x, y] = pieceHome(round, p);
+    const [x, y] = pieceHome(round, p, G);
     await glide(p, [x, y], trayScale(p), SLIDE_BACK_MS, easeInOut);
     if (!alive) return false;
     busy = false;
@@ -274,20 +291,20 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     if (isPlainTap(d.moved, board.s)) {
       // A tap, not a drag: the piece wiggles in its place. Not a try, not logged.
       p.el.classList.remove('mp-lift');
-      const [x, y] = pieceHome(round, p);
+      const [x, y] = pieceHome(round, p, G);
       place(p, x, y, trayScale(p));
       replay(p.wig, 'wig');
       return;
     }
-    const to = hitGap([p.at.x, p.at.y], round, state.filled, marginUnits(board.s));
+    const to = hitGap([p.at.x, p.at.y], round, state.filled, marginUnits(board.s), G);
     const r = dropPiece(state, round, p, to);
     state = r.state;
     log(p, to, r.ok);
     if (r.ok) return snapIn(p, to, r);
     p.el.classList.remove('mp-lift');
-    if (!r.counted) return glide(p, pieceHome(round, p), trayScale(p), FLOAT_MS, easeInOut);
+    if (!r.counted) return glide(p, pieceHome(round, p, G), trayScale(p), FLOAT_MS, easeInOut);
     // A wrong gap: bounce gently back to its place, no sound.
-    glide(p, pieceHome(round, p), trayScale(p), BOUNCE_MS, easeOutBack);
+    glide(p, pieceHome(round, p, G), trayScale(p), BOUNCE_MS, easeOutBack);
     if (r.hint !== null) {
       const right = round.pieces.find((q) => q.slot === r.hint);
       later(() => replay(right.wig, 'wig'), HINT_DELAY_MS + BOUNCE_MS);
@@ -298,7 +315,7 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     onStart: (pt) => {
       if (paused || busy || drag) return;
       const u = board.toUnits(pt);
-      const p = hitPiece(u, round, [...state.placed, ...moving], marginUnits(board.s, 12));
+      const p = hitPiece(u, round, [...state.placed, ...moving], marginUnits(board.s, 12), G);
       if (!p) return;
       drag = { piece: p, offset: [p.at.x - u[0], p.at.y - u[1]], down: u, moved: 0 };
       toFront(p);
@@ -323,7 +340,7 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     const p = drag.piece;
     drag = null;
     p.el.classList.remove('mp-lift');
-    const [x, y] = pieceHome(round, p);
+    const [x, y] = pieceHome(round, p, G);
     place(p, x, y, trayScale(p));
   }
   board.onResize = dropDrag;

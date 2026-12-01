@@ -171,6 +171,20 @@ One pull request. The app works on any phone or tablet held sideways, in Chrome 
 - [ ] Every screen in the list passes the device check on every size, except what is listed as waiting for a decision
 - [ ] On an iPhone, tracing never scrolls, zooms or bounces the page
 
+### 5S — Phone games and boards
+One pull request. On a phone held sideways every game piece and letter tile is at least 88 px; the Galaxy Tab and iPads stay exactly as they were (before and after screenshots, every game and board, compared picture for picture with a fixed "random" deal).
+
+1. **Phone layouts** (`src/phone-layout.js`, *pure*): on a short screen each game is laid out in the phone's own play area (right of the buttons, below the grown-up's line, never in the music corner), in CSS px, instead of shrinking the tablet's 1280 x 640 board.
+   - Match: 3 rows (3 pairs a set). Path: bigger travellers and homes, homes left of music, roads 3/4 of a lane wide, her trace counts within 28 px of the middle. Sort: things in 2 rows of 3 over the baskets. Odd one out: 4 big cards. Memory: level 1 2 x 3, level 2 3 x 4, level 3 7 pairs in rows of 4, 5 and 5. Missing piece: 2 shapes a round, the pieces in a 2 x 2 grid (3 x 2 at level 3) beside them, each piece's box at least 88 px.
+   - The game menus wrap onto up to 3 rows of tiles of at least 88 px.
+2. **Letter boards on a phone:** pages of 88 px tiles (small phones: Urdu 4, ABC 3, numbers 2; large phones 2 or fewer). The last tile of each page turns the page (the practice page's next-page picture), with one small pip per page, hers gold; on the last page it goes back to page 1. The top row leaves the music corner empty. The tablet keeps one page.
+3. **Checks:** `tests/phone-layout.test.js`; the device check covers every game, level and board.
+
+**Done when:**
+- [ ] The Galaxy Tab looks the same as before in every game and board
+- [ ] Every game and board passes the device check on every phone size
+- [ ] On a phone, the board's next-page tile turns through every page and back to the first
+
 ### 5R — Unlocks and progress
 One pull request.
 

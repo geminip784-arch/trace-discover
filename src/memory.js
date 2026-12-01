@@ -23,6 +23,7 @@ import {
 } from './games.js';
 import { MEMORY_BACK, memoryFaceArt } from '../data/games.js';
 import { mountBoard, JUGNU_IMG } from './match.js';
+import { memoryLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt, readLastPlay, saveLastPlay, addMemoryBoard } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -33,12 +34,15 @@ const DONE_MS = 1800; // every pair found: the board glows, then back to the men
 // Returns { showMe, stop, pause, resume }.
 export function playMemory(view, { game, onDone = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
-  const board = mountBoard(view);
+  const board = mountBoard(view, { phone: true });
   board.el.classList.add('mm-board');
   const level = memoryLevel(game);
+  // Slice 5S: on a phone, the level's phone grid (level 3: 7 pairs, not 8) sized for its screen.
+  const phone = board.phone ? memoryLayout(board.phone, level) : null;
+  const boxes = phone ? phone.slots.map((b, slot) => ({ slot, ...b })) : memoryCards(level);
 
   // The board, dealt now so it can be saved: the next play of this level avoids its pictures.
-  const deal = memoryPlay(level, readLastPlay(game), rand);
+  const deal = phone ? memoryPlay(level, readLastPlay(game), rand, phone.pairs) : memoryPlay(level, readLastPlay(game), rand);
   saveLastPlay(game, [memoryKey(deal)]);
 
   const opened = performance.now();
@@ -72,7 +76,7 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
   // Every card face down: its back (the same for all) and its face behind it.
   function newBoard() {
     state = startMemory();
-    cardEls = memoryCards(level).map((box) => {
+    cardEls = boxes.map((box) => {
       const el = document.createElement('div');
       el.className = 'mm-card';
       el.setAttribute('role', 'button');
@@ -138,7 +142,7 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
   const stopTracking = trackSinglePointer(board.el, {
     onStart: (p) => {
       if (paused || busy) return;
-      const slot = hitMemory(board.toUnits(p), level);
+      const slot = hitMemory(board.toUnits(p), level, boxes);
       if (slot !== null) tap(slot);
     },
     onMove: () => {},

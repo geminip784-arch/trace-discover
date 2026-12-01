@@ -29,6 +29,7 @@ import {
 import { oddThingArt, oddRuleArt } from '../data/games.js';
 import { oddNote } from './notes.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
+import { oddLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -45,16 +46,19 @@ const DONE_MS = 1600;     // the last row: everything glows, then back to the me
 export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
-  const board = mountBoard(view);
+  const board = mountBoard(view, { phone: true });
+  // Slice 5S: on a phone, the 4 cards as big as its screen allows (src/phone-layout.js).
+  const O = board.phone ? { ...ODD, ...oddLayout(board.phone) } : ODD;
+  const jugnuSize = board.phone ? O.jugnu : JUGNU_SIZE;
   board.el.classList.add('od-board');
   const rows = oddPlay(game, rand, readLastPlay(game));
   saveLastPlay(game, rows.map(oddKey));
 
   // The progress dots: one per row, filled when it is done.
-  const dots = ODD.dots.xs.map((x) => svgEl('circle', { class: 'od-dot', cx: x, cy: ODD.dots.y, r: 14 }, board.svg));
+  const dots = O.dots.xs.map((x) => svgEl('circle', { class: 'od-dot', cx: x, cy: O.dots.y, r: O.dots.r ?? 14 }, board.svg));
 
   // The rule picture above the row, and the gold band that joins the three to it.
-  const rb = oddRuleBox();
+  const rb = oddRuleBox(O.rule);
   const ruleEl = document.createElement('div');
   ruleEl.className = 'od-rule';
   Object.assign(ruleEl.style, { left: `${rb.x0}px`, top: `${rb.y0}px`, width: `${rb.x1 - rb.x0}px`, height: `${rb.y1 - rb.y0}px` });
@@ -98,7 +102,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
     row = rows[rowNo - 1];
     state = startOdd();
     for (const el of cardEls) el.remove();
-    cardEls = oddCards().map((c, i) => {
+    cardEls = oddCards(O).map((c, i) => {
       const el = document.createElement('div');
       el.className = 'od-card';
       el.setAttribute('role', 'button');
@@ -111,7 +115,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
     ruleEl.innerHTML = oddRuleArt(rule, oddRuleColor(row));
     ruleEl.dataset.rule = rule;
     ruleEl.classList.remove('on');
-    bandEl.setAttribute('d', oddBand(row).d);
+    bandEl.setAttribute('d', oddBand(row, O).d);
     bandEl.classList.remove('on');
     onNote(oddNote(rule));
     busy = false;
@@ -119,7 +123,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
 
   // The three that match: a gold outline on each, and the band to the rule picture.
   function showGroup() {
-    for (const { place } of oddBand(row).drops) cardEls[place].classList.add('od-group');
+    for (const { place } of oddBand(row, O).drops) cardEls[place].classList.add('od-group');
     bandEl.classList.add('on');
     ruleEl.classList.add('on');
   }
@@ -147,7 +151,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
   // the row ends.
   // Resolves false if the game stopped.
   async function demo() {
-    const cards = oddCards();
+    const cards = oddCards(O);
     const top = (place) => [(cards[place].x0 + cards[place].x1) / 2, cards[place].y0 + 10];
     const j = document.createElement('img');
     j.className = 'gm-jugnu';
@@ -155,13 +159,13 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
     j.alt = '';
     board.el.appendChild(j);
     buddy.classList.add('away');
-    const place = ([x, y]) => Object.assign(j.style, { left: `${x - JUGNU_SIZE / 2}px`, top: `${y - JUGNU_SIZE / 2}px`, width: `${JUGNU_SIZE}px` });
+    const place = ([x, y]) => Object.assign(j.style, { left: `${x - jugnuSize / 2}px`, top: `${y - jugnuSize / 2}px`, width: `${jugnuSize}px` });
     const ease = (f) => (f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2);
     const fly = (from, to, ms, height) => tween(ms, (f) => {
       const e = ease(f);
       place([from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e - Math.sin(Math.PI * e) * height]);
     });
-    let at = [60, ODD.y];
+    let at = [board.phone ? 0 : 60, O.y];
     place(at);
     let looking = null;
     const done = () => { looking?.classList.remove('od-look'); };
@@ -221,7 +225,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
   const stopTracking = trackSinglePointer(board.el, {
     onStart: (p) => {
       if (paused || busy) return;
-      const place = hitOdd(board.toUnits(p), marginUnits(board.s, 20));
+      const place = hitOdd(board.toUnits(p), marginUnits(board.s, 20), O);
       if (place !== null) tap(place);
     },
     onMove: () => {},
