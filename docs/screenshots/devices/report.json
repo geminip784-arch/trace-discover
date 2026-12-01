@@ -2,5 +2,9 @@
   {
     "tag": "large-phone-landscape-android 915x412 chromium",
     "fails": []
+  },
+  {
+    "tag": "small-phone-landscape-android 640x360 chromium",
+    "fails": []
   }
 ]

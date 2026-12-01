@@ -57,13 +57,17 @@ export const REST = { x: 64, below: 240 + 96 + 7 + 8, above: 16 + 96 + 8, edge: 
 // Slice 5T: on a short screen (a phone held sideways, index.html at most 520 px
 // tall) home and back stay top left (8 and 112) and undo goes bottom left, so
 // he rests just under back instead (under undo he was on top of it).
-export const REST_SHORT = { below: 112 + 96 + 7 + 8, shortScreen: 520 };
+export const REST_SHORT = { below: 112 + 96 + 7 + 8, shortScreen: 520, columnRight: 16 + 96 + 8 };
 export function restingSpot(layout, offset, rest = REST, rtl = false) {
   const h = SIZE * layout.unit;
   const x = Math.max(rest.x, ANCHOR[0] * h + rest.edge);
   const short = rest === REST && layout.areaHeight <= REST_SHORT.shortScreen;
+  // A very short screen has no room for him between back and undo (bottom 8 px
+  // up, 96 px tall): he rests just right of the button column there.
+  const besideColumn = short && REST_SHORT.below + h > layout.areaHeight - (8 + 96 + 4);
+  const xs = besideColumn ? REST_SHORT.columnRight + ANCHOR[0] * h : x;
   const y = (short ? REST_SHORT.below : rest.below) + ANCHOR[1] * h; // his tail, with his whole picture below undo (or, short, below back)
-  const tail = [(x - layout.originX) / layout.unit - offset, (y - layout.top) / layout.unit];
+  const tail = [(xs - layout.originX) / layout.unit - offset, (y - layout.top) / layout.unit];
   // That tail is the perch of this point (it lies below PERCH_TOP's band); mirrored for an Urdu letter.
   return [tail[0] - (rtl ? -PERCH[0] : PERCH[0]), tail[1] - PERCH[1]];
 }
