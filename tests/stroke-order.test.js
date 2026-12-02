@@ -21,8 +21,8 @@ test('every A to Z, 0 to 9, a to z, 10 to 20 and Urdu letter has a stroke list',
 test('each entry has a family, a width and strokes with words and a rough path', () => {
   for (const [id, c] of Object.entries(STROKE_ORDER)) {
     assert.ok(FAMILIES.includes(c.family), `${id} family ${c.family}`);
-    // Two digits (Slice 9B): up to 1.5. Urdu (Slice 10B): up to 1.6 (ص ض are the widest).
-    assert.ok(c.width > 0 && c.width <= (id.startsWith('ur-') ? 1.6 : id.length === 2 ? 1.5 : 1.2), `${id} width`);
+    // Two digits (Slice 9B): up to 1.5. Urdu (Slice 10B): up to 1.6; Slice 5T, on the calligraphy sheet's widths: up to 2.1 (ص ض are the widest).
+    assert.ok(c.width > 0 && c.width <= (id.startsWith('ur-') ? 2.1 : id.length === 2 ? 1.5 : 1.2), `${id} width`);
     assert.ok(c.strokes.length >= 1, id);
     for (const [k, s] of c.strokes.entries()) {
       assert.equal(typeof s.say, 'string', `${id} stroke ${k + 1}`);
@@ -32,8 +32,7 @@ test('each entry has a family, a width and strokes with words and a rough path',
       for (const [x, y] of s.path) {
         assert.ok(Number.isFinite(x) && Number.isFinite(y), `${id} stroke ${k + 1}`);
         assert.ok(x >= -0.05 && x <= c.width + 0.05, `${id} stroke ${k + 1} x ${x}`);
-        // 1.5: the tail line; Slice 5T: Urdu's tall letters reach the alif line (-0.1).
-        assert.ok(y >= (id.startsWith('ur-') ? -0.15 : -0.05) && y <= 1.55, `${id} stroke ${k + 1} y ${y}`);
+        assert.ok(y >= -0.05 && y <= 1.55, `${id} stroke ${k + 1} y ${y}`); // 1.5: the tail line
       }
     }
   }

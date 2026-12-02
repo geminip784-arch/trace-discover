@@ -484,7 +484,11 @@ function fitPartsWith(strokes, char, cfg = DEFAULTS, match = COPY_MATCH) {
   if (!ref || !hers || Math.max(hers.w, hers.h) < cfg.minLength) return null;
   // Slice 5O part 3: fitted by the height when hers has next to no width (a
   // straight up-and-down line judged as a wide letter such as e), never by a width of almost 0.
-  const tall = ref.h >= ref.w || hers.w < cfg.minLength;
+  // Slice 5T: an Urdu letter is fitted by its height (its width then free within
+  // match.maxStretch): on the calligraphy sheet's proportions گ and ب are wider
+  // than tall, and fitting a squashed, wide copy by its width set گ's top slant on its lower one.
+  const urdu = String(char.id ?? '').startsWith('ur-') && hers.h >= cfg.minLength;
+  const tall = urdu || ref.h >= ref.w || hers.w < cfg.minLength;
   const ky = tall ? (hers.h > 0 ? ref.h / hers.h : 1) : ref.w / Math.max(hers.w, 1e-9);
   const wantX = hers.w > 1e-9 ? ref.w / hers.w : ky * match.maxStretch;
   const kx = Math.min(ky * match.maxStretch, Math.max(ky / match.maxStretch, wantX));
@@ -937,6 +941,11 @@ function scoreUrdu(strokes, char, { stage, size, cfg, others, match, position })
   }
   out.mirrored = best.mirrored;
   if (out.mirrored && best.distance > match.mirrorMax) return { ...out, reason: 'unrecognized' }; // Slice 5T, as for every other letter
+  // Slice 5T: an old shape she may have learned (`legacy`: ا آ ل ط ظ before
+  // they followed the sheet) counts only as a clear match, as a letter turned
+  // round does: a weak one let ظ's loop alone pass as the old short-stemmed ظ.
+  const legacy = best.child !== null && best.child !== undefined && childShapes(charOf(best.id) ?? char)[best.child]?.legacy;
+  if (legacy && best.distance > match.mirrorMax) return { ...out, reason: 'unrecognized' };
   const gone = goneFrom(partCoverage(used, target, cfg, match), match);
   if (gone) {
     const missing = best.child !== null && best.child !== undefined ? modelPart(gone, char) : strip(gone, out.mirrored, char);

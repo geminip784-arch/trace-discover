@@ -701,7 +701,7 @@ const U = {
   // ط ظ (Slice 10G, as in her school workbook): the stem from the band's top
   // line down to the grass line; the body from the stem's foot along the grass
   // line to the right, round a low loop (half the band high) and back to the stem.
-  toeStem: line([0.36, -0.1], [0.37, 0.935]), // Slice 5T: from the alif line (10G: the band's top)
+  toeStem: line([0.36, 0], [0.37, 0.935]), // Slice 5T: from the alif line, the blue line (10G: the band's top)
   toeBody: curve([0.37, 0.935], [0.45, 0.966], [0.556, 0.97], [0.717, 0.953], [0.808, 0.895], [0.843, 0.83], [0.787, 0.77], [0.661, 0.738], [0.528, 0.758], [0.437, 0.815], [0.38, 0.88]),
   // ع غ: the small head from its top right, round to the left and back to the
   // right arm's tip (a corner), then the tail as for ج.
@@ -781,21 +781,66 @@ const SUAD = [[B.suad], [B.suadLoop, B.suadBowl]];
 const TOE = [[B.toeStem, B.toeBody], [B.toeOne], [B.toeBody, B.toeStem]];
 const AIN = [[B.ain], [B.ainHead, B.ainTail]];
 
+// Slice 5T: the calligraphy sheet's proportions. Per family, the letter is made
+// `sx` times as wide and its part above the baseline `sy` times as tall; tails
+// below the baseline keep their depth. Measured on the sheet against the
+// alif's height (docs/screenshots/slice-5t/urdu-proportions.md):
+//   ب family  1.63 wide (was 0.90), 0.45 tall (0.58)     د family 0.82 wide (0.43), 0.41 tall (0.57)
+//   ج family  1.03 wide (0.78), 0.72 tall (0.51)          س ش      1.84 wide (1.25), 0.65 tall (0.48)
+//   ص ض       1.9 wide (1.39), 0.97 tall (0.50)           ع غ      1.08 wide (0.76), 0.74 tall (0.66)
+//   ق 1.58 wide (0.76)  ف 1.8 wide (1.01)  ک گ about 1.85 wide (0.87)  ل 1.1 wide (0.62)
+//   ط ظ 0.66 wide (0.48)  ن 0.53 wide (0.65), 0.18 tall (0.45)  ے 1.3 wide (0.98)
+// A height is capped where it would rise past the blue line (ج خ ص ض ع غ).
+export const SHEET = {
+  be: { ids: ['ur-be', 'ur-pe', 'ur-te', 'ur-tte', 'ur-se'], sx: 1.8, sy: 0.78 },
+  dal: { ids: ['ur-dal', 'ur-ddal', 'ur-zal'], sx: 1.9, sy: 0.72 },
+  jeem: { ids: ['ur-jeem', 'ur-che', 'ur-bari-he', 'ur-khe'], sx: 1.32, sy: 1.3 },
+  seen: { ids: ['ur-seen', 'ur-sheen'], sx: 1.47, sy: 1.35 },
+  suad: { ids: ['ur-suad', 'ur-zuad'], sx: 1.37, sy: 1.29 },
+  ain: { ids: ['ur-ain', 'ur-ghain'], sx: 1.42, sy: 1.1 },
+  qaf: { ids: ['ur-qaf'], sx: 2.0, sy: 1 },
+  fe: { ids: ['ur-fe'], sx: 1.8, sy: 1 },
+  kaf: { ids: ['ur-kaf', 'ur-gaf'], sx: 2.1, sy: 1 },
+  lam: { ids: ['ur-lam'], sx: 1.75, sy: 1 },
+  toe: { ids: ['ur-toe', 'ur-zoe'], sx: 1.3, sy: 1 },
+  noon: { ids: ['ur-noon'], sx: 0.85, sy: 0.5 },
+  bariYe: { ids: ['ur-bari-ye'], sx: 1.33, sy: 1 },
+};
+function proportioned(id, glyph) {
+  const f = Object.values(SHEET).find((e) => e.ids.includes(id));
+  if (!f) return glyph;
+  const pt = ([x, y]) => [x * f.sx, y < 1 ? 1 - (1 - y) * f.sy : y];
+  const walk = (v, map, inMark = false) => {
+    if (Array.isArray(v)) return v.length === 2 && typeof v[0] === 'number' ? map(v) : v.map((x) => walk(x, map, inMark));
+    if (v && typeof v === 'object') {
+      // A small mark (the little ṭ) keeps its shape: it only moves with its first point.
+      if (v.kind === 'mark' && !inMark) {
+        const first = v.pieces[0].points[0];
+        const [nx, ny] = pt(first);
+        return walk(v, ([x, y]) => [x + nx - first[0], y + ny - first[1]], true);
+      }
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ['part', 'from', 'to', 'kind', 'type', 'letter'].includes(k) ? x : walk(x, map, inMark)]));
+    }
+    return v;
+  };
+  return walk(glyph, pt);
+}
+
 // All 39 letters (Slice 10B), keyed by their ASCII ids (src/session.js URDU), in qaida order.
 // Several dots are listed right to left, the lower ones before a dot above them;
 // she may tap them in any order (wired in Slice 10D).
 export const URDU_GLYPHS = Object.fromEntries(Object.entries({
-  // Slice 5T: the tall letters (ا آ ل ط ظ), as in real Urdu, reach the alif
-  // line (URDU_ALIF_TOP in src/render.js, 0.1 above the sky line): an alif is
-  // about twice as tall as a bowl letter such as ب (the band, 0.5 to 1).
+  // Slice 5T: Urdu on ruled paper, after a Pakistani calligraphy school's sheet.
+  // The blue line (0) is the top of the tall letters (ا آ ل ط ظ ک گ), the
+  // green line (1) the baseline; a short body such as ب reaches about halfway.
   // آ alif madd (Slice 5T, as in her workbook): the madd just inside the row's
   // top line (the alif line), then the alif from just under it down to the grass line.
   'ur-alif-madd': { letter: 'آ', strokes: [
-    stroke('alif', null, 'grass', line([0.18, 0.24], [0.18, 1])), // just clear of the madd's tap ring (its start dot and the ring never overlap)
-    mark('madd', curve([0.36, -0.05], [0.27, 0], [0.17, 0], [0.08, -0.03], [0, 0.02])),
+    stroke('alif', null, 'grass', line([0.18, 0.34], [0.18, 1])), // just clear of the madd's tap ring (its start dot and the ring never overlap)
+    mark('madd', curve([0.36, 0.05], [0.27, 0.1], [0.17, 0.1], [0.08, 0.07], [0, 0.12])),
   ] },
   // ا alif: one stroke, from the alif line straight down to the grass line (Slice 5T; 10G: from the band's top).
-  'ur-alif': { letter: 'ا', strokes: [stroke('alif', null, 'grass', line([0.197, -0.1], [0.197, 1]))] },
+  'ur-alif': { letter: 'ا', strokes: [stroke('alif', null, 'grass', line([0.197, 0], [0.197, 1]))] },
   'ur-be': { letter: 'ب', ...withMarks([[B.be]], d(0.56, 1.204)) },
   'ur-pe': { letter: 'پ', ...withMarks([[B.be]], d(0.684, 1.154), d(0.471, 1.173), d(0.581, 1.283)) },
   'ur-te': { letter: 'ت', ...withMarks([[B.be]], d(0.645, 0.68), d(0.42, 0.7)) },
@@ -827,10 +872,9 @@ export const URDU_GLYPHS = Object.fromEntries(Object.entries({
   // order (slant and body in one go) stays accepted.
   'ur-kaf': { letter: 'ک', ...withMarks([[B.kafBody, B.kafSlant], [B.kaf]]) },
   'ur-gaf': { letter: 'گ', ...withMarks([[B.kafBody, B.kafSlant, B.gafTop], [B.kaf, B.gafTop]]) },
-  // ل lam: from high up (Slice 5T: 0.18, as tall as it can be with its bowl
-  // still below the grass on the 1280 x 626 screen; 10G: the band's top line)
-  // down, round the bowl below the grass, up to the left tip.
-  'ur-lam': { letter: 'ل', strokes: [stroke('body', null, null, curve([0.66, 0.18], [0.68, 0.5], [0.71, 0.72], [0.74, 0.95], [0.72, 1.12], [0.62, 1.25], [0.42, 1.33], [0.25, 1.3], [0.14, 1.18], [0.12, 1.03], [0.15, 0.92]))] },
+  // ل lam: from the alif line (Slice 5T; 10G: the band's top line) down, round
+  // the bowl below the grass, up to the left tip.
+  'ur-lam': { letter: 'ل', strokes: [stroke('body', null, null, curve([0.66, 0], [0.68, 0.5], [0.71, 0.72], [0.74, 0.95], [0.72, 1.12], [0.62, 1.25], [0.42, 1.33], [0.25, 1.3], [0.14, 1.18], [0.12, 1.03], [0.15, 0.92]))] },
   'ur-meem': { letter: 'م', ...withMarks([[body('head and tail', ...U.meemHead, U.meemTail)], [body('head', ...U.meemHead), body('tail', U.meemTail)]]) },
   // ن noon: from the right tip, down round the deep bowl, up to the left tip; then the dot above.
   'ur-noon': { letter: 'ن', strokes: [
@@ -852,7 +896,7 @@ export const URDU_GLYPHS = Object.fromEntries(Object.entries({
       curve([0.537, 0.55], [0.427, 0.68], [0.227, 0.745], [0.147, 0.81], [0.122, 0.91]),
       curve([0.122, 0.91], [0.257, 0.96], [0.597, 0.985], [0.897, 0.965], [1.107, 0.84])),
   ] },
-}).map(([id, g]) => [id, atMargin(g)]));
+}).map(([id, g]) => [id, atMargin(proportioned(id, g))]));
 
 // Slice 10D: the Urdu letters are in the app: `npm run glyphs` writes their files.
 Object.assign(GLYPHS, URDU_GLYPHS);

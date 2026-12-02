@@ -1,5 +1,5 @@
 import { resample, pathLength } from './geometry.js';
-import { markCentre, markReach, planCount, planStrokes } from './variants.js';
+import { markCentre, markReach } from './variants.js';
 
 // Guide lines (SVG) and her ink (canvas). Everything is sized in line units:
 // 1 unit = sky line to grass line, worked out from the viewport height.
@@ -29,78 +29,55 @@ export const TAIL_LINE = 1.5;
 // for tall parts, marks and tails. The frame (0 to TAIL_LINE) is unchanged,
 // so the letters keep their size.
 export const URDU_BAND = { top: 0.5, bottom: 1 };
+// Slice 5T: Urdu on ruled paper, as a Pakistani calligraphy school writes it:
+// the blue line at the top of the tall letters (ا آ ل ط ظ ک گ, the alif's
+// height, 0) and the green line the baseline (1), the same for every letter.
+// No middle line: a short body such as ب reaches about halfway (URDU_BAND.top).
 export const URDU_LINES = [
-  { y: URDU_BAND.top,    color: '#5bb8ff', width: 0.012 }, // top of the band
-  { y: URDU_BAND.bottom, color: '#4cc25a', width: 0.012 }, // bottom of the band
+  { y: 0,                color: '#5bb8ff', width: 0.012 }, // the top of the tall letters
+  { y: URDU_BAND.bottom, color: '#4cc25a', width: 0.012 }, // the baseline
 ];
-// The guide lines for a character: the band for Urdu, the four lines otherwise.
-export const linesFor = (char) => (char?.script !== 'urdu' ? LINES : URDU_TALL_ROW.includes(char.id) ? URDU_TALL_LINES : URDU_LINES);
+// The guide lines for a character: the two ruled lines for Urdu, the four lines otherwise.
+export const linesFor = (char) => (char?.script === 'urdu' ? URDU_LINES : LINES);
 
-// Slice 5T: the size of an Urdu letter. URDU_EXTENT, the alphabet's height
-// before the tall letters grew (گ's top slant 0.01 to م's tail 1.43), fixes
-// one unit for the screen (urduFrame): a band (row) of 270 px at 1280 x 800
-// and 209 px at 1280 x 626 (before 5T: 220 and 172). No Urdu letter is ever
-// drawn bigger than that, so her pen, ink, start dots, Jugnu and the
-// tolerances (all in line units) are exactly that size; a letter is made
-// smaller only where the room needs it (tests/urdu-place.test.js).
-export const URDU_EXTENT = { top: 0.01, bottom: 1.43 };
-export const URDU_SCALE = { margin: 16 };
-export function urduFrame(width, height, scale = URDU_SCALE) {
-  const h = Math.min(height, MAX_HEIGHT);
-  const unit = (h - 2 * scale.margin) / (URDU_EXTENT.bottom - URDU_EXTENT.top);
-  return { unit, top: (height - (URDU_EXTENT.top + URDU_EXTENT.bottom) * unit) / 2 };
-}
-
-// Slice 5T: the tall letters (ا آ ل ط ظ) reach the alif line, 0.1 above the
-// sky line (data/glyphs.js): an alif is about twice as tall as a bowl letter
-// (595 px at 1280 x 800). ا and آ fill their row, so their blue line is the
-// alif line (as in her workbook); every other letter keeps the band's lines.
-export const URDU_ALIF_TOP = -0.1;
-export const URDU_TALL_ROW = ['ur-alif', 'ur-alif-madd'];
-export const URDU_TALL_LINES = [{ ...URDU_LINES[0], y: URDU_ALIF_TOP }, URDU_LINES[1]];
-
-// A letter's full height in line units, over every plan (tails, dots and marks included): [top, bottom].
-const extentCache = new WeakMap();
-export function urduExtent(char) {
-  if (!extentCache.has(char)) {
-    const ys = Array.from({ length: planCount(char) }, (_, p) => planStrokes(char, p)).flat().flatMap((st) => st.points.map((q) => q[1]));
-    extentCache.set(char, ys.length ? [Math.min(...ys), Math.max(...ys)] : [URDU_BAND.top, URDU_BAND.bottom]);
-  }
-  return extentCache.get(char);
-}
-
-// Slice 5T: where an Urdu letter stands. Its highest point (a bar, a dot, a
-// mark, the top of a tall stem) sits just under the home button (`top`: 16 +
-// 96, its shadow and a gap), and its lines and tails follow below; none starts
-// from the middle of the screen. If it does not fit above the bottom margin
-// it may start higher, up to just under the round lights (`topMin`), and only
-// then is it made smaller. A short screen (a phone) starts it `short` px (and `pad`) down.
-// On a short screen `pad` (line units) more keeps the start dot and the track's soft edge on the screen.
-export const URDU_PLACE = { top: 16 + 96 + 7 + 8, topMin: 60, bottom: 16, short: 12, pad: 0.12 };
-export function urduPlacement(height, ext, unit, place = URDU_PLACE) {
+// Slice 5T: one scale and one baseline for every Urdu letter, like ruled
+// paper. URDU_EXTENT is the whole alphabet's height (tests/urdu-place.test.js
+// checks it against data/chars/): from the blue line (0) down to the deepest
+// tail (م, 1.43). The scale is the largest at which all of it fits between a
+// margin under the home button (`top`) and the bottom edge (`bottom`): a unit
+// (ا's height) of 454 px at 1280 x 800, so ب's body is 204 px, and 332 px at
+// 1280 x 626. On a short screen (a phone) it starts `short` px down, with
+// `pad` line units for the start dots.
+export const URDU_EXTENT = { top: 0, bottom: 1.43 };
+export const URDU_PLACE = { top: 16 + 96 + 7 + 16, bottom: 16, short: 12, pad: 0.12 };
+export function urduFrame(width, height, place = URDU_PLACE) {
   const short = isShort(height);
-  const want = short ? place.short + place.pad * unit : place.top;
-  const least = short ? want : place.topMin;
-  const tall = ext[1] - ext[0];
-  const room = (y0) => height - place.bottom - y0;
-  const y0 = tall * unit <= room(want) ? want : Math.max(least, height - place.bottom - tall * unit);
-  const u = Math.min(unit, room(y0) / tall);
-  return { unit: u, top: y0 - ext[0] * u };
+  const h = Math.min(height, MAX_HEIGHT);
+  const pad = short ? place.pad : 0;
+  const start = short ? place.short : place.top;
+  const unit = (h - start - place.bottom) / (URDU_EXTENT.bottom - URDU_EXTENT.top + pad);
+  return { unit, top: start + (pad - URDU_EXTENT.top) * unit };
 }
-
-// An Urdu letter's layout at `unit` px, at most the frame's (urduFrame), placed by urduPlacement.
-export function urduLayout(width, height, unit, char) {
-  const u0 = Math.min(unit ?? Infinity, urduFrame(width, height).unit);
-  const { unit: u, top } = urduPlacement(height, char ? urduExtent(char) : [URDU_EXTENT.top, URDU_EXTENT.bottom], u0);
+// An Urdu letter's layout at `unit` px, at most the frame's: always on the
+// frame's baseline, so a letter made smaller to fit (a wide one beside the
+// review's model card) still stands on the same line. `pen` (px per line unit)
+// sizes what she touches: her ink, the track, the start dots, Jugnu and the
+// tolerances (src/geometry.js withPen); by default the letter's own unit.
+export function urduLayout(width, height, unit, pen) {
+  const f = urduFrame(width, height);
+  const u = Math.min(unit ?? Infinity, f.unit);
   return {
     unit: u,
+    pen: pen ?? u,
     areaWidth: width,
     areaHeight: height,
     originX: PAD_UNITS * u,
-    top,
+    top: f.top + URDU_BAND.bottom * (f.unit - u),
     lineEnd: width - PAD_UNITS * u,
   };
 }
+// The size of what she touches on a layout: its pen, or its unit.
+export const penOf = (layout) => layout.pen ?? layout.unit;
 
 // Her ink: a strong blue, as in docs/mockups/mockup4.html (42, 26 and 12 px at 340 px).
 // The glow is two soft layers under the core. Never red.
@@ -396,7 +373,7 @@ const GAME_TRACK = {
 // markers: false draws the track alone, with no start dots (her name, Slice 9C:
 // only the letter she traces now has them).
 export function drawStageTrack(svg, layout, char, offset, { stage, done, markers: withMarkers = true }) {
-  const { unit } = layout;
+  const unit = penOf(layout); // Slice 5T: every size here is her pen's (the places come from letterToPx)
   const look = trackLook(stage);
   const px = letterToPx(layout, offset);
   const make = (tag, attrs) => {
@@ -584,6 +561,7 @@ export function createInk(canvas) {
 
   function strokeRun(c, points, from, to, style, alpha) {
     const base = alpha * (style.dim ? INK.dimAlpha : 1);
+    const k = layout ? penOf(layout) / layout.unit : 1; // Slice 5T: her ink at her pen's size
     // A tap (or a stroke that never moved) shows as a round dot of ink, as thick
     // as her line, with the same glow (Slice 5O follow-up): a path from a point
     // to the same point is not painted at all.
@@ -596,8 +574,8 @@ export function createInk(canvas) {
         c.fillStyle = color;
         c.fill();
       };
-      if (style.glow) for (const layer of INK.glow) disc(layer.width, layer.color, base * layer.alpha);
-      disc(INK.core.width, INK.core.color, base);
+      if (style.glow) for (const layer of INK.glow) disc(layer.width * k, layer.color, base * layer.alpha);
+      disc(INK.core.width * k, INK.core.color, base);
       return;
     }
     c.beginPath();
@@ -609,13 +587,13 @@ export function createInk(canvas) {
       for (const layer of INK.glow) {
         c.globalAlpha = base * layer.alpha;
         c.strokeStyle = layer.color;
-        c.lineWidth = layer.width;
+        c.lineWidth = layer.width * k;
         c.stroke();
       }
     }
     c.globalAlpha = base;
     c.strokeStyle = INK.core.color;
-    c.lineWidth = INK.core.width;
+    c.lineWidth = INK.core.width * k;
     c.stroke();
   }
 
@@ -977,11 +955,10 @@ export function modelCard(layout, offset, char) {
   const w = (char.width + 2 * CARD.pad) * k;
   const h = (TAIL_LINE + 2 * CARD.pad) * k;
   const x = layout.lineEnd - w;
-  // Slice 5T: an Urdu letter's card stands level with the letter itself (it
-  // sits high), inside the screen.
-  const ext = char.script === 'urdu' ? urduExtent(char) : null;
-  const y = ext
-    ? Math.max(URDU_PLACE.topMin, Math.min(layout.areaHeight - URDU_PLACE.bottom - h, layout.top + ((ext[0] + ext[1]) / 2) * unit - h / 2))
+  // Slice 5T: an Urdu letter's card stands level with the Urdu lines, inside the screen.
+  const urdu = char.script === 'urdu';
+  const y = urdu
+    ? Math.max(8, Math.min(layout.areaHeight - URDU_PLACE.bottom - h, layout.top + ((URDU_EXTENT.top + URDU_EXTENT.bottom) / 2) * unit - h / 2))
     : layout.top + (TAIL_LINE / 2) * unit - h / 2;
   const origin = [x + CARD.pad * k, y + CARD.pad * k];
   const toMain = ([px, py]) => [
@@ -1001,7 +978,9 @@ export function writingLayout(w, h, char, copy = false) {
   // the model card at that size is made smaller (fitUnit), and only then.
   const urdu = char.script === 'urdu';
   const full = urdu
-    ? urduLayout(w, h, copy ? fitUnit(w, char.width) : (w - BUTTONS_RIGHT) / (char.width + 2 * PAD_UNITS), char)
+    // Rounds 1 and 2: her pen as on the tablet before (the English unit); a review copy scales it with the letter.
+    // On a short screen (a phone) a wide letter, centred, also stays clear of the music corner (top right).
+    ? (copy ? urduLayout(w, h, fitUnit(w, char.width)) : urduLayout(w, h, (w - (isShort(h) ? 2 * Math.max(BUTTONS_RIGHT, MUSIC_CORNER.w) : BUTTONS_RIGHT)) / (char.width + 2 * PAD_UNITS), computeLayout(w, h).unit))
     : computeLayout(w, h, char.width); // a wide character gets smaller lines (Slice 9B)
   // Slice 5Q: on a short screen the model card ends left of the music corner (top right).
   if (copy && isShort(h)) full.lineEnd = Math.min(full.lineEnd, w - MUSIC_CORNER.w);

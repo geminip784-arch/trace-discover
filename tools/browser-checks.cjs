@@ -11,6 +11,7 @@
 //                                            the A practice page, 4 boxes, no repeated
 //                                            demonstration, the Urdu scale, the find
 //                                            scene card); screenshots in docs/screenshots/slice-5t/
+//   node tools/browser-checks.cjs --slice-5t-ruled  only the ruled-paper sheet (Urdu letters side by side)
 //   node tools/browser-checks.cjs --slice-5t-urdu  only its Urdu letter screenshots
 //                                            (BC_ROOT=<another copy of the app> BC_TAG=before
 //                                            takes them from that copy, for before and after)
@@ -151,6 +152,12 @@ async function main() {
 
   if (process.argv.includes('--urdu-band')) {
     await urduBandChecks(browser, base);
+    await browser.close();
+    server.close();
+    return report();
+  }
+  if (process.argv.includes('--slice-5t-ruled')) {
+    await ruledSheet(browser, base);
     await browser.close();
     server.close();
     return report();
@@ -597,9 +604,49 @@ async function sceneCardShots(browser, base) {
   }
 }
 
+// Slice 5T (ruled paper): ا آ ب ت ل ط ک ج س ن ے side by side, each cropped from
+// its own screen at 1280 x 800 (one scale, one baseline: the crops line up),
+// right to left as Urdu is read; and single shots of ا, ب and ے.
+const RULED = [['ur-alif', 'ا'], ['ur-alif-madd', 'آ'], ['ur-be', 'ب'], ['ur-te', 'ت'], ['ur-lam', 'ل'], ['ur-toe', 'ط'], ['ur-kaf', 'ک'], ['ur-jeem', 'ج'], ['ur-seen', 'س'], ['ur-noon', 'ن'], ['ur-bari-ye', 'ے']];
+async function ruledSheet(browser, base) {
+  fs.mkdirSync(SHOTS_5T, { recursive: true });
+  const crops = [];
+  const sizes = {};
+  for (const [id, glyph] of RULED) {
+    const { page, errors } = await openApp(browser, base, `?char=${id}`, [1280, 800]);
+    await page.waitForTimeout(2500);
+    const box = await page.evaluate(() => {
+      const bs = [...document.querySelectorAll('#lines polyline, #lines circle')].map((e) => e.getBoundingClientRect()).filter((b) => b.width + b.height > 0);
+      const lines = [...document.querySelectorAll('#lines > line')].map((l) => Number(l.getAttribute('y1')));
+      return { x0: Math.min(...bs.map((b) => b.left)), x1: Math.max(...bs.map((b) => b.right)), lines };
+    });
+    const dot = await page.evaluate(() => { const bs = [...document.querySelectorAll('#lines polyline')].map((e) => e.getBBox()); return { top: Math.min(...bs.map((b) => b.y)), bottom: Math.max(...bs.map((b) => b.y + b.height)) }; });
+    sizes[glyph] = { row: Math.round(box.lines[1] - box.lines[0]), aboveBaseline: Math.round(box.lines[1] - dot.top), belowBaseline: Math.max(0, Math.round(dot.bottom - box.lines[1])) };
+    check(`${id}: blue and green lines, no error`, box.lines.length === 2 && errors.length === 0, errors.join('; '));
+    const x = Math.max(0, Math.floor(box.x0) - 20);
+    const file = path.join(SHOTS_5T, `ruled-crop-${id}.png`);
+    await page.screenshot({ path: file, clip: { x, y: 0, width: Math.min(1280 - x, Math.ceil(box.x1 - box.x0) + 40), height: 800 } });
+    crops.push({ file, glyph });
+    if (['ur-alif', 'ur-be', 'ur-bari-ye'].includes(id)) await page.screenshot({ path: path.join(SHOTS_5T, `ruled-${id.slice(3)}.png`) });
+    await page.close();
+  }
+  console.log('sizes (px at 1280x800):', JSON.stringify(sizes));
+  fs.writeFileSync(path.join(SHOTS_5T, 'ruled-sizes.json'), `${JSON.stringify(sizes, null, 2)}\n`);
+  const img = (f) => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`;
+  const cells = crops.map(({ file, glyph }) => `<figure><img src="${img(file)}"><figcaption>${glyph}<br><small>${sizes[glyph].aboveBaseline} px up${sizes[glyph].belowBaseline ? `, ${sizes[glyph].belowBaseline} down` : ''}</small></figcaption></figure>`).join('');
+  const page = await browser.newPage({ viewport: { width: 2400, height: 560 }, deviceScaleFactor: 1 });
+  await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff;font:600 30px 'Noto Naskh Arabic',serif}main{display:inline-flex;flex-direction:row-reverse;align-items:flex-start;gap:0}figure{margin:0;text-align:center}img{height:480px;display:block}figcaption{padding:6px 0;font-size:34px}small{font:400 16px sans-serif;color:#555}</style><main>${cells}</main>`);
+  const width = await page.evaluate(() => document.querySelector('main').getBoundingClientRect().width);
+  await page.setViewportSize({ width: Math.ceil(width), height: 560 });
+  await page.screenshot({ path: path.join(SHOTS_5T, 'ruled-sheet-1280x800.png'), fullPage: true });
+  await page.close();
+  for (const { file } of crops) fs.unlinkSync(file);
+}
+
 async function slice5tChecks(browser, base) {
   fs.mkdirSync(SHOTS_5T, { recursive: true });
   await urduScaleShots(browser, base);
+  await ruledSheet(browser, base);
   const screen = [1280, 800];
   // 1. The A practice page refuses a Λ: the grown-up's line, Jugnu draws the bar, the guide on her letter.
   {

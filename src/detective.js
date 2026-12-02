@@ -215,8 +215,11 @@ export const DETECTIVE_LAYOUT = {
 };
 // Letter units -> board units, for letter `id` centred in the letter box.
 export function letterPlace(id, layout = DETECTIVE_LAYOUT) {
-  const { x, y, w, h, unit } = layout.letter;
+  const { x, y, w, h } = layout.letter;
   const width = CHARS[id].width;
+  // Slice 5T: a letter made wider by the calligraphy sheet (ب's family) is made
+  // smaller to fit the letter box, never cut off; every other letter is as before.
+  const unit = Math.min(layout.letter.unit, w / width);
   const ox = x + (w - width * unit) / 2;
   const oy = y + (h - 1.5 * unit) / 2;
   return { unit, ox, oy, toBoard: ([lx, ly]) => [ox + lx * unit, oy + ly * unit], toLetter: ([bx, by]) => [(bx - ox) / unit, (by - oy) / unit] };

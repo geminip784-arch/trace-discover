@@ -69,11 +69,11 @@
 // A finished round, a judged copy and a stroke Jugnu drew are never undone.
 
 import {
-  drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
+  drawLines, linesFor, penOf, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
-import { DEFAULTS, createLiveTracker } from './geometry.js';
+import { DEFAULTS, createLiveTracker, withPen } from './geometry.js';
 import {
   variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk, markRings,
 } from './variants.js';
@@ -204,12 +204,14 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (alive) rescue.fail(step, e, recover);
   });
 
-  const stageCfg = () => DEFAULTS.stages[progress.stage];
+  // Slice 5T: the tolerances at her pen's size (withPen: an Urdu letter is drawn at its own scale, the pen as before).
+  let cfg = DEFAULTS;
+  const stageCfg = () => cfg.stages[progress.stage];
   // The stroke Jugnu demonstrates: the first unfinished one of the shown plan.
   const ref = () => planNow()[progress.current].points;
   const startDot = () => ref()[0];
   const home = () => restingSpot(layout, offset, undefined, rtl); // Slice 5O part 2: in the button column, under undo
-  const bandWidth = () => trackLook(progress.stage).band * layout.unit;
+  const bandWidth = () => trackLook(progress.stage).band * penOf(layout);
 
   // Delayed steps. While she traces, a touch-down cancels them all; while a
   // 'held' phase plays, a touch-down pauses them and her lift resumes them.
@@ -316,10 +318,11 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // the copy round, the model card, with the writing lines stopping short of it
     // (src/render.js writingLayout; tests/lights.test.js uses the same).
     ({ layout, offset, card } = writingLayout(w, h, char, isCopy()));
+    cfg = withPen(DEFAULTS, layout.unit, penOf(layout));
     redraw();
     ink.resize(layout, offset);
     fx.resize(layout, offset);
-    jugnu.resize(layout.unit);
+    jugnu.resize(penOf(layout));
   }
 
   // Slice 5T: the picture word beside the letter (Slice 10E part 2) is gone:
@@ -347,7 +350,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (reason === 'wrong-start') {
       const starts = new Map();
       for (const v of planCandidates(char, following)) starts.set(v.points[0].join(','), v.points[0]);
-      for (const p of starts.values()) fx.pulse(toPx(p), START_DOT_RADIUS * layout.unit, CONFIG.pulseMs);
+      for (const p of starts.values()) fx.pulse(toPx(p), START_DOT_RADIUS * penOf(layout), CONFIG.pulseMs);
     }
     if (demo) {
       // Demonstrations use the recorded order.
@@ -374,7 +377,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (letterDone) rescue.arm('assist', () => nextRound(finishRound(rp, { assisted: true }, rounds)));
     speak('assist');
     const pts = markPath(planNow()[k].points);
-    const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * layout.unit);
+    const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * penOf(layout));
     await jugnu.demo(pts, CONFIG.assistMs, CONFIG.hopMs, (f) => trail.set(f));
     if (!alive) return;
     trail.fadeOut(CONFIG.trailFadeMs);
@@ -476,7 +479,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     const seen = scoreCopy(copy.strokes, char, { others });
     if (seen.reason === 'missing-stroke' && seen.missing) {
       showNote(copyNote(seen));
-      if (seen.missing.onHers) fx.guide(seen.missing.onHers.map(toPx), GUIDE_WIDTH * layout.unit, CONFIG.copyReasonMs);
+      if (seen.missing.onHers) fx.guide(seen.missing.onHers.map(toPx), GUIDE_WIDTH * penOf(layout), CONFIG.copyReasonMs);
     }
     if (!(await showOnCard([path]))) return;
     toTrace();
@@ -499,7 +502,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // A missing digit (Slice 9B) is several strokes: `paths`, all drawn.
     if (how === 'part') {
       // Slice 5T: where it goes on her own letter, a dashed gold line, while Jugnu draws it on the model.
-      if (result.missing.onHers) fx.guide(result.missing.onHers.map(toPx), GUIDE_WIDTH * layout.unit, CONFIG.copyReasonMs);
+      if (result.missing.onHers) fx.guide(result.missing.onHers.map(toPx), GUIDE_WIDTH * penOf(layout), CONFIG.copyReasonMs);
       return showOnCard((result.missing.paths ?? [result.missing.points]).map((pts) => markPath(pts)));
     }
     if (how === 'slow') return showOnCard(modelPaths(), CONFIG.copySlowMs);
@@ -510,7 +513,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       const right = card ? card.lineEnd : layout.lineEnd;
       for (const y of positionLines(result.reason, char)) {
         const py = layout.top + y * layout.unit;
-        fx.partGlow([[layout.originX, py], [right, py]], LINE_GLOW_WIDTH * layout.unit, CONFIG.copyReasonMs);
+        fx.partGlow([[layout.originX, py], [right, py]], LINE_GLOW_WIDTH * penOf(layout), CONFIG.copyReasonMs);
       }
     }
     if (how === 'size' && hers) {
@@ -687,7 +690,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     letterChime();
     const model = strokes.map((s) => markPath(s.points));
     let lines = model.map((pts) => pts.map(toPx));
-    let width = LETTER_GLOW_WIDTH * layout.unit;
+    let width = LETTER_GLOW_WIDTH * penOf(layout);
     if (herLetter) lines = herLetter.map((pts) => pts.map(toPx));
     else if (card) {
       lines = model.map((pts) => pts.map(card.toMain).map(toPx));
@@ -752,9 +755,9 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     attempt = {
       candidates,
       // Each track both ways: going the other way along it counts too (Slice 5J part 2), so the glow stays.
-      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), progress.stage), createLiveTracker([...trackRef(v)].reverse(), progress.stage)]),
+      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), progress.stage, cfg), createLiveTracker([...trackRef(v)].reverse(), progress.stage, cfg)]),
       // Touch-down check: too far from every start dot she may use (or the far end of its stroke) and this stroke will not count.
-      startOk: startsOk(q, candidates, progress.stage),
+      startOk: startsOk(q, candidates, progress.stage, cfg),
       wrongWay: false,
       points: [q],
     };
@@ -772,7 +775,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // A dot (i, j) is scored as a tap at its place (scoreMark, Slice 9A).
     // Slice 5P: the same step as every tracing screen (progress.js traceLift).
     const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
-    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: scoreMark });
+    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: (c, r, st) => scoreMark(c, r, st, cfg), cfg });
     const { pick, result, counted, lift } = t;
     following = t.trace.following;
     if (counted && result.reason === 'wrong-start') sitting.wrongStarts += 1;

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULTS } from '../src/geometry.js';
-import { TRACK_LOOKS, DONE_LOOK, INK, trackLook, trackWidths, startMarkers, outerRadius, MARKERS, START_DOT_RADIUS, URDU_ALIF_TOP } from '../src/render.js';
+import { TRACK_LOOKS, DONE_LOOK, INK, trackLook, trackWidths, startMarkers, outerRadius, MARKERS, START_DOT_RADIUS } from '../src/render.js';
 import { charFile } from '../src/session.js';
 
 const MOCKUP_U = 340; // mockup4's letter height in px
@@ -69,8 +69,7 @@ test('no track runs past the sky or grass line (tails: the tail line) by more th
         for (const stroke of char.strokes) {
           // Round line ends stick out by half the width beyond the points.
           const ys = stroke.points.map((p) => p[1]);
-          // Slice 5T: Urdu's tall letters reach the alif line, 0.1 above the sky line.
-          const above = -(Math.min(...ys) - width / 2) + (id.startsWith('ur-') ? URDU_ALIF_TOP : 0);
+          const above = -(Math.min(...ys) - width / 2);
           // Tails (g j p q y, Slice 9A) end on the tail line, 1.5; so may Urdu letters (tails, bowls, dots below; Slice 10D).
           const bottom = /^[gjpqy]$/.test(id) || id.startsWith('ur-') ? 1.5 : 1;
           const below = Math.max(...ys) + width / 2 - bottom;

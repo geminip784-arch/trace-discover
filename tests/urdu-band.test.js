@@ -11,7 +11,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { URDU_GLYPHS } from '../data/glyphs.js';
 import { glyphCharacter } from '../src/glyph-points.js';
 import { scoreCopy, copyShow, POSITION, POSITION_LINES, positionLines, childShapes } from '../src/copy.js';
-import { LINES, URDU_LINES, URDU_BAND, linesFor, URDU_ALIF_TOP } from '../src/render.js';
+import { LINES, URDU_LINES, URDU_BAND, linesFor } from '../src/render.js';
 import { DEFAULTS, scoreStroke } from '../src/geometry.js';
 import {
   planCount, planStrokes, startPlans, planCandidates, advancePlans, shownPlan, pickCandidate, scoreMark, markRings,
@@ -35,9 +35,9 @@ const OLD = JSON.parse(readFileSync(new URL('./fixtures/urdu-tall-before-10g.jso
 
 // ---- the lines ----
 
-test('Urdu screens show the band: two solid lines, blue on top (0.5) and green at the bottom (1)', () => {
-  assert.deepEqual(URDU_BAND, { top: 0.5, bottom: 1 });
-  assert.deepEqual(URDU_LINES.map((l) => [l.y, l.color, l.dash ?? null]), [[0.5, '#5bb8ff', null], [1, '#4cc25a', null]]);
+test('Urdu screens show two solid ruled lines (Slice 5T): blue at the top of the tall letters (0), green the baseline (1)', () => {
+  assert.deepEqual(URDU_BAND, { top: 0.5, bottom: 1 }); // a short body reaches about halfway (no line there)
+  assert.deepEqual(URDU_LINES.map((l) => [l.y, l.color, l.dash ?? null]), [[0, '#5bb8ff', null], [1, '#4cc25a', null]]);
   assert.equal(linesFor(C['ur-be']), URDU_LINES);
 });
 
@@ -110,22 +110,25 @@ test('tails: copied, the letter passes; with its tail not dipping, it fails gent
 const TALL = ['ur-alif', 'ur-lam', 'ur-toe', 'ur-zoe'];
 const BAND = JSON.parse(readFileSync(new URL('./fixtures/urdu-band-before-5t.json', import.meta.url), 'utf8')).letters;
 
-test('Slice 5T: ا ط ظ reach the alif line (about twice a bowl letter); ل as high as its bowl allows; ک گ\'s slants go above the band', () => {
-  for (const id of ['ur-alif', 'ur-toe', 'ur-zoe']) assert.ok(Math.abs(Math.min(...ys(body(id))) - URDU_ALIF_TOP) < 0.01, id);
-  assert.ok(Math.abs(Math.min(...ys(body('ur-lam'))) - 0.18) < 0.01, 'ل');
-  assert.ok((1 - URDU_ALIF_TOP) / (URDU_BAND.bottom - URDU_BAND.top) > 2, 'an alif is about twice a bowl letter');
-  for (const id of ['ur-kaf', 'ur-gaf']) assert.ok(Math.min(...ys(body(id))) < URDU_BAND.top - 0.2, id);
+test('Slice 5T: the tall letters (ا ل ط ظ ک گ) reach the blue line, the top of the tall letters, never above it', () => {
+  for (const id of ['ur-alif', 'ur-lam', 'ur-toe', 'ur-zoe']) assert.ok(Math.abs(Math.min(...ys(body(id)))) < 0.01, id);
+  for (const id of ['ur-kaf', 'ur-gaf']) assert.ok(Math.min(...ys(body(id))) >= -1e-9 && Math.min(...ys(body(id))) < 0.2, id);
+  // ب's body reaches about halfway up: an alif is about twice as tall.
+  assert.ok(Math.abs(Math.min(...ys(body('ur-be'))) - URDU_BAND.top) < 0.1, 'ب about halfway');
 });
 
-test('Slice 5T: آ as in her workbook: the madd just inside the row\'s top line (the alif line), the alif from just under it to the bottom line', () => {
+test('Slice 5T: آ as in her workbook: the madd just inside the top line, the alif from just under it to the baseline', () => {
   const madd = marks('ur-alif-madd');
-  assert.ok(Math.min(...ys(madd)) > URDU_ALIF_TOP && Math.min(...ys(madd)) < URDU_ALIF_TOP + 0.1, 'just inside the top line');
+  assert.ok(Math.min(...ys(madd)) > 0 && Math.min(...ys(madd)) < 0.15, 'just inside the top line');
   const alif = body('ur-alif-madd');
   assert.ok(Math.min(...ys(alif)) > Math.max(...ys(madd)), 'the alif under the madd');
-  assert.ok(Math.abs(Math.max(...ys(alif)) - URDU_BAND.bottom) < 0.01, 'down to the bottom line');
-  // ا and آ fill their row: its blue line is the alif line.
-  for (const id of ['ur-alif', 'ur-alif-madd']) assert.equal(linesFor(C[id])[0].y, URDU_ALIF_TOP);
-  for (const id of ['ur-be', 'ur-lam', 'ur-toe']) assert.equal(linesFor(C[id])[0].y, URDU_BAND.top);
+  assert.ok(Math.abs(Math.max(...ys(alif)) - URDU_BAND.bottom) < 0.01, 'down to the baseline');
+});
+
+test('Slice 5T: the two ruled lines for every Urdu letter: blue at the top of the tall letters, green the baseline; no middle line', () => {
+  for (const id of ['ur-alif', 'ur-alif-madd', 'ur-be', 'ur-lam', 'ur-jeem']) {
+    assert.deepEqual(linesFor(C[id]).map((l) => [l.y, l.color]), [[0, '#5bb8ff'], [1, '#4cc25a']], id);
+  }
 });
 
 test('Slice 5T: the ا آ ل ط ظ she learned from Slice 10G (from the band\'s top line, آ\'s madd on it) still pass, in every plan', () => {
