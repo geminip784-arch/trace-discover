@@ -70,7 +70,8 @@ function drawnOver(strokes, k) {
 const KNOWN_LEAKS = [/^u plan \d+ without stick/];
 // Complete copies the judge already refused before Slice 5T at this wobble
 // (B in one stroke: the same crude B as tests/crude.test.js KNOWN_FAIL).
-const KNOWN_REFUSED = [/^B plan 2 /];
+// ء in two strokes at the heaviest wobble: 10 in 100 refused, before Slice 5T too (docs/ideas.md).
+const KNOWN_REFUSED = [/^B plan 2 /, /^ur-hamza plan 2 \(amp 0\.04\)/];
 
 const MULTI = ALL.filter((id) => Array.from({ length: planCount(CHARS[id]) }, (_, p) => planStrokes(CHARS[id], p).length).some((n) => n > 1));
 

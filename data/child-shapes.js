@@ -41,6 +41,12 @@ const shallowM = (d) => [
 const lr = 0.21;
 
 // ط and ظ as they were before Slice 10G (stem from the sky line, loop up to the fence).
+// Slice 5T: ا آ ل ط ظ as they were from Slice 10G to 5T (from the band's top
+// line; آ with its madd on it): also `legacy`, so she is never marked wrong for them.
+const BAND_TOE = [
+  part('stem', [[0.08, 0.5], [0.081, 0.557], [0.083, 0.613], [0.084, 0.67], [0.085, 0.727], [0.087, 0.784], [0.088, 0.84], [0.089, 0.897], [0.09, 0.935]]),
+  part('body', [[0.09, 0.935], [0.214, 0.971], [0.344, 0.968], [0.47, 0.939], [0.56, 0.848], [0.483, 0.758], [0.355, 0.738], [0.229, 0.766], [0.127, 0.846], [0.1, 0.88]]),
+];
 const OLD_TOE = [
   part('body', [[0.08, 0.85], [0.229, 0.933], [0.395, 0.971], [0.566, 0.973], [0.736, 0.964], [0.897, 0.913], [1.011, 0.787], [1.014, 0.628], [0.88, 0.527], [0.712, 0.508], [0.554, 0.568], [0.434, 0.689], [0.331, 0.825], [0.29, 0.9]]),
   part('stem', [[0.35, 0], [0.363, 0.196], [0.376, 0.391], [0.389, 0.587], [0.4, 0.75]]),
@@ -107,17 +113,26 @@ export const CHILD_SHAPES = {
     { name: 'tall, from the sky line', legacy: true, strokes: [
       part('alif', [[0.08, 0], [0.08, 0.25], [0.08, 0.5], [0.08, 0.75], [0.08, 1]]),
     ] },
+    { name: "from the band's top line", legacy: true, strokes: [
+      part('alif', [[0.08, 0.5], [0.08, 0.565], [0.08, 0.63], [0.08, 0.696], [0.08, 0.761], [0.08, 0.826], [0.08, 0.891], [0.08, 0.957], [0.08, 1]]),
+    ] },
   ],
   'ur-alif-madd': [
     { name: 'tall alif', legacy: true, strokes: [
       part('alif', [[0.26, 0.24], [0.26, 0.43], [0.26, 0.62], [0.26, 0.81], [0.26, 1]]),
+    ] },
+    { name: "short alif, madd on the top line", legacy: true, strokes: [
+      part('alif', [[0.26, 0.68], [0.26, 0.722], [0.26, 0.763], [0.26, 0.805], [0.26, 0.847], [0.26, 0.889], [0.26, 0.93], [0.26, 0.972], [0.26, 1]]),
     ] },
   ],
   'ur-lam': [
     { name: 'tall, from the sky line', legacy: true, strokes: [
       part('body', [[0.626, 0], [0.64, 0.172], [0.655, 0.344], [0.67, 0.516], [0.684, 0.689], [0.699, 0.861], [0.699, 1.033], [0.639, 1.192], [0.503, 1.295], [0.335, 1.331], [0.175, 1.275], [0.086, 1.131], [0.098, 0.961], [0.111, 0.92]]),
     ] },
+    { name: "from the band's top line", legacy: true, strokes: [
+      part('body', [[0.641, 0.5], [0.658, 0.627], [0.676, 0.753], [0.696, 0.879], [0.701, 1.007], [0.676, 1.131], [0.601, 1.233], [0.493, 1.299], [0.37, 1.331], [0.244, 1.315], [0.141, 1.241], [0.085, 1.128], [0.086, 1.001], [0.111, 0.92]]),
+    ] },
   ],
-  'ur-toe': [{ name: 'tall stem, high loop', legacy: true, strokes: OLD_TOE }],
-  'ur-zoe': [{ name: 'tall stem, high loop', legacy: true, strokes: OLD_TOE }],
+  'ur-toe': [{ name: 'tall stem, high loop', legacy: true, strokes: OLD_TOE }, { name: 'stem from the band', legacy: true, strokes: BAND_TOE }],
+  'ur-zoe': [{ name: 'tall stem, high loop', legacy: true, strokes: OLD_TOE }, { name: 'stem from the band', legacy: true, strokes: BAND_TOE }],
 };

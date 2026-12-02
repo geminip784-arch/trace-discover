@@ -11,6 +11,8 @@ export const PERCH = [-0.11, -0.13];
 // to the top edge. On a dot this near the top (y below PERCH_TOP), Jugnu
 // perches below and to the left of it instead, so he stays on screen.
 export const PERCH_TOP = 0.15;
+// Slice 5T: px his picture keeps from the screen's top edge before he perches low instead.
+export const PERCH_SCREEN_TOP = 8;
 export const PERCH_LOW = [-0.22, 0.2];
 // Slice 10D: an Urdu letter (`rtl`) starts its strokes on the right and runs
 // left, so on its left Jugnu would sit on the letter: he perches below and to
@@ -20,8 +22,10 @@ export const PERCH_LOW = [-0.22, 0.2];
 // would put him on the madd's ring: then he perches below and beside the dot
 // (PERCH_CLEAR, mirrored for Urdu) instead. A mark's own start is not avoided.
 export const PERCH_CLEAR = [-0.24, 0.22];
-export const perchFor = (dot, rtl = false, avoid = []) => {
-  const [dx, dy] = dot[1] < PERCH_TOP ? PERCH_LOW : PERCH;
+// Slice 5T: `low` forces the low perch (the screen's top edge is near: an Urdu
+// letter now stands with its highest point just under the home button).
+export const perchFor = (dot, rtl = false, avoid = [], low = false) => {
+  const [dx, dy] = low || dot[1] < PERCH_TOP ? PERCH_LOW : PERCH;
   const usual = [dot[0] + (rtl ? -dx : dx), dot[1] + dy];
   const rings = avoid.filter((m) => Math.hypot(m.at[0] - dot[0], m.at[1] - dot[1]) > m.r);
   if (!rings.some((m) => boxMeetsRing(jugnuBox(usual), m))) return usual;
@@ -167,7 +171,13 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
     return [mid, to];
   }
 
-  const perchOf = (dot) => perchFor(dot, rtl, avoid);
+  // Slice 5T: where his usual perch would put his picture off the top of the
+  // screen, he perches below the dot instead.
+  const perchOf = (dot) => {
+    const usual = perchFor(dot, rtl, avoid);
+    const top = toPx([usual[0], jugnuBox(usual).y0])[1];
+    return top < PERCH_SCREEN_TOP ? perchFor(dot, rtl, avoid, true) : usual;
+  };
 
   return {
     resize(newUnit) {

@@ -508,7 +508,7 @@ async function urduBandChecks(browser, base) {
 // Screenshots go to this copy's docs/screenshots/slice-5t/ (also when BC_ROOT
 // serves another copy of the app, for the "before" pictures).
 const SHOTS_5T = path.join(__dirname, '..', 'docs', 'screenshots', 'slice-5t');
-const URDU_SHOTS = [['ur-alif', 'alif'], ['ur-alif-madd', 'alif-madd'], ['ur-be', 'be'], ['ur-kaf', 'kaf'], ['ur-jeem', 'jeem'], ['ur-bari-ye', 'bari-ye'], ['ur-seen', 'seen']];
+const URDU_SHOTS = [['ur-alif', 'alif'], ['ur-alif-madd', 'alif-madd'], ['ur-be', 'be'], ['ur-lam', 'lam'], ['ur-toe', 'toe'], ['ur-meem', 'meem'], ['ur-jeem', 'jeem'], ['ur-bari-ye', 'bari-ye'], ['ur-seen', 'seen']];
 // The band's two lines (blue on top, green below) in CSS px: [top, bottom].
 const bandOf = (page) => page.evaluate(() => {
   const ys = [...document.querySelectorAll('#lines > line')].map((l) => Number(l.getAttribute('y1')));
@@ -526,7 +526,14 @@ async function urduScaleShots(browser, base) {
       const { page, errors } = await openApp(browser, base, `?char=${id}`, screen);
       await page.waitForTimeout(2500);
       const band = await bandOf(page);
+      // The letter's own height: its track's path, top to bottom (marks and dots included).
+      const tall = await page.evaluate(() => {
+        const bs = [...document.querySelectorAll('#lines polyline, #lines path')].map((e) => e.getBBox()).filter((b) => b.width + b.height > 0);
+        return bs.length ? Math.round(Math.max(...bs.map((b) => b.y + b.height)) - Math.min(...bs.map((b) => b.y))) : null;
+      });
       bands[`${k} ${name}`] = band ? Math.round(band[1] - band[0]) : null;
+      bands[`${k} ${name} letter`] = tall;
+      bands[`${k} ${name} top`] = await page.evaluate(() => { const bs = [...document.querySelectorAll('#lines polyline')].map((e) => e.getBBox()); return bs.length ? Math.round(Math.min(...bs.map((b) => b.y))) : null; });
       // The whole letter (its track and marks) on the screen.
       const inside = await page.evaluate(() => {
         const els = [...document.querySelectorAll('#lines path, #lines polyline, #lines circle')];
@@ -538,6 +545,12 @@ async function urduScaleShots(browser, base) {
       await page.close();
     }
   }
+  for (const screen of [[1280, 800]]) {
+    const { page } = await openApp(browser, base, '?practice=ur-be', screen);
+    await page.waitForTimeout(5000);
+    await page.screenshot({ path: path.join(SHOTS_5T, `urdu-${tag}-practice-be.png`) });
+    await page.close();
+  }
   console.log(`band height (${tag}):`, JSON.stringify(bands));
   fs.writeFileSync(path.join(SHOTS_5T, `urdu-band-${tag}.json`), `${JSON.stringify(bands, null, 2)}\n`);
   // Before and after side by side, when both are there.
@@ -547,9 +560,9 @@ async function urduScaleShots(browser, base) {
     const img = (f) => `data:image/png;base64,${fs.readFileSync(path.join(SHOTS_5T, f)).toString('base64')}`;
     const before = JSON.parse(fs.readFileSync(path.join(SHOTS_5T, 'urdu-band-before.json'), 'utf8'));
     const after = JSON.parse(fs.readFileSync(path.join(SHOTS_5T, 'urdu-band-after.json'), 'utf8'));
-    const rows = URDU_SHOTS.map(([id, n]) => `<tr><td>${n}<br><small>${before[`${k} ${n}`]} → ${after[`${k} ${n}`]} px</small></td><td><img src="${img(`urdu-before-${k}-${n}.png`)}"></td><td><img src="${img(`urdu-after-${k}-${n}.png`)}"></td></tr>`).join('');
+    const rows = URDU_SHOTS.map(([id, n]) => `<tr><td>${n}<br><small>row ${before[`${k} ${n}`]} → ${after[`${k} ${n}`]} px<br>letter ${before[`${k} ${n} letter`]} → ${after[`${k} ${n} letter`]} px</small></td><td><img src="${img(`urdu-before-${k}-${n}.png`)}"></td><td><img src="${img(`urdu-after-${k}-${n}.png`)}"></td></tr>`).join('');
     const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
-    await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;font:600 22px sans-serif;background:#fff}table{border-collapse:collapse}td{padding:6px;text-align:center;vertical-align:middle}img{width:600px;border:1px solid #ccc}th{font-size:24px;padding:8px}small{font-weight:400;color:#555}</style><table><tr><th>${k}</th><th>Before (band ${before[`${k} be`]} px)</th><th>After, Slice 5T (band ${after[`${k} be`]} px)</th></tr>${rows}</table>`);
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;font:600 22px sans-serif;background:#fff}table{border-collapse:collapse}td{padding:6px;text-align:center;vertical-align:middle}img{width:600px;border:1px solid #ccc}th{font-size:24px;padding:8px}small{font-weight:400;color:#555}</style><table><tr><th>${k}</th><th>Before (Slice 5T as first built)</th><th>After (tall letters, placed high)</th></tr>${rows}</table>`);
     await page.screenshot({ path: path.join(SHOTS_5T, `urdu-before-after-${k}.png`), fullPage: true });
     await page.close();
   }

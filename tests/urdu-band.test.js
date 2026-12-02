@@ -11,7 +11,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { URDU_GLYPHS } from '../data/glyphs.js';
 import { glyphCharacter } from '../src/glyph-points.js';
 import { scoreCopy, copyShow, POSITION, POSITION_LINES, positionLines, childShapes } from '../src/copy.js';
-import { LINES, URDU_LINES, URDU_BAND, linesFor } from '../src/render.js';
+import { LINES, URDU_LINES, URDU_BAND, linesFor, URDU_ALIF_TOP } from '../src/render.js';
 import { DEFAULTS, scoreStroke } from '../src/geometry.js';
 import {
   planCount, planStrokes, startPlans, planCandidates, advancePlans, shownPlan, pickCandidate, scoreMark, markRings,
@@ -105,17 +105,38 @@ test('tails: copied, the letter passes; with its tail not dipping, it fails gent
   }
 });
 
-// ---- tall: ا ل ط ظ from the band's top line; آ's alif short ----
+// ---- tall (Slice 5T): ا ل ط ظ up to the alif line; آ's madd just inside its row ----
 
 const TALL = ['ur-alif', 'ur-lam', 'ur-toe', 'ur-zoe'];
+const BAND = JSON.parse(readFileSync(new URL('./fixtures/urdu-band-before-5t.json', import.meta.url), 'utf8')).letters;
 
-test('tall letters start on the band\'s top line, not above it; ک گ\'s slants and the madd go above', () => {
-  for (const id of TALL) assert.ok(Math.abs(Math.min(...ys(body(id))) - URDU_BAND.top) < 0.01, id);
+test('Slice 5T: ا ط ظ reach the alif line (about twice a bowl letter); ل as high as its bowl allows; ک گ\'s slants go above the band', () => {
+  for (const id of ['ur-alif', 'ur-toe', 'ur-zoe']) assert.ok(Math.abs(Math.min(...ys(body(id))) - URDU_ALIF_TOP) < 0.01, id);
+  assert.ok(Math.abs(Math.min(...ys(body('ur-lam'))) - 0.18) < 0.01, 'ل');
+  assert.ok((1 - URDU_ALIF_TOP) / (URDU_BAND.bottom - URDU_BAND.top) > 2, 'an alif is about twice a bowl letter');
   for (const id of ['ur-kaf', 'ur-gaf']) assert.ok(Math.min(...ys(body(id))) < URDU_BAND.top - 0.2, id);
-  assert.ok(Math.min(...ys(marks('ur-alif-madd'))) < URDU_BAND.top, 'the madd');
 });
 
-test('a short, workbook-style ا ل ط ظ and آ copy passes, in every plan', () => {
+test('Slice 5T: آ as in her workbook: the madd just inside the row\'s top line (the alif line), the alif from just under it to the bottom line', () => {
+  const madd = marks('ur-alif-madd');
+  assert.ok(Math.min(...ys(madd)) > URDU_ALIF_TOP && Math.min(...ys(madd)) < URDU_ALIF_TOP + 0.1, 'just inside the top line');
+  const alif = body('ur-alif-madd');
+  assert.ok(Math.min(...ys(alif)) > Math.max(...ys(madd)), 'the alif under the madd');
+  assert.ok(Math.abs(Math.max(...ys(alif)) - URDU_BAND.bottom) < 0.01, 'down to the bottom line');
+  // ا and آ fill their row: its blue line is the alif line.
+  for (const id of ['ur-alif', 'ur-alif-madd']) assert.equal(linesFor(C[id])[0].y, URDU_ALIF_TOP);
+  for (const id of ['ur-be', 'ur-lam', 'ur-toe']) assert.equal(linesFor(C[id])[0].y, URDU_BAND.top);
+});
+
+test('Slice 5T: the ا آ ل ط ظ she learned from Slice 10G (from the band\'s top line, آ\'s madd on it) still pass, in every plan', () => {
+  for (const id of [...TALL, 'ur-alif-madd']) {
+    const strokes = BAND[id].map((s) => (s.kind === 'dot' ? [s.points[0]] : s.points));
+    const r = judge(id, strokes);
+    assert.ok(r.ok, `${id} as before 5T: ${r.reason} (size ${r.size?.toFixed(2)})`);
+  }
+});
+
+test('the ا ل ط ظ and آ of today pass, in every plan', () => {
   for (const id of [...TALL, 'ur-alif-madd']) {
     for (let p = 0; p < planCount(C[id]); p++) {
       const strokes = planStrokes(C[id], p).map((s) => (s.kind === 'dot' ? [s.points[0]] : s.points));
@@ -254,7 +275,7 @@ test('Jugnu perches clear of آ\'s madd ring at the alif\'s start; elsewhere his
   assert.ok(spot[0] > start[0] && spot[1] > start[1], 'below and to the right of the alif\'s start');
   // At the madd's own start, and on a letter with no marks, the usual perch.
   const m0 = madd.strokes[1].points[0];
-  assert.deepEqual(perchFor(m0, true, rings), [m0[0] - PERCH[0], m0[1] + PERCH[1]]);
+  assert.deepEqual(perchFor(m0, true, rings), perchFor(m0, true)); // Slice 5T: near the top, his usual low perch
   const b0 = C['ur-be'].strokes[0].points[0];
   assert.deepEqual(perchFor(b0, true, markRings(C['ur-be'])), perchFor(b0, true));
   // The little ṭ's ring is high enough that ٹ keeps the usual perch.

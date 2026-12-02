@@ -11,7 +11,7 @@ import {
 } from '../src/variants.js';
 import { perchFor, restingSpot, PERCH } from '../src/jugnu.js';
 import { practiceLayout, toSpace, inkSpan } from '../src/practice.js';
-import { cardMarkers, writingLayout, computeLayout, letterOffset, modelCard, urduLayout, urduFrame, fitUnit } from '../src/render.js';
+import { cardMarkers, writingLayout, computeLayout, letterOffset, modelCard, urduLayout, fitUnit } from '../src/render.js';
 import { traceNote } from '../src/notes.js';
 import { charFile, URDU, boardTileCount } from '../src/session.js';
 
@@ -175,8 +175,8 @@ test('on the card, dots side by side share one numbered marker; a mark is drawn 
 test('writingLayout is the game\'s own placement: the copy round\'s card sits where modelCard puts it', () => {
   const char = C['ur-gaf'];
   const { layout, offset, card } = writingLayout(1280, 626, char, true);
-  // Slice 5T: an Urdu letter's lines are the fixed Urdu frame, made smaller only to fit beside the card.
-  const full = urduLayout(1280, 626, Math.min(urduFrame(1280, 626).unit, fitUnit(1280, char.width)));
+  // Slice 5T: an Urdu letter at the Urdu frame's size, placed high (urduLayout), made smaller only to fit beside the card.
+  const full = urduLayout(1280, 626, fitUnit(1280, char.width), char);
   assert.equal(layout.lineEnd, modelCard(full, 0, char).lineEnd);
   const { toMain, ...where } = card;
   const { toMain: theirs, ...expected } = modelCard(full, offset, char);

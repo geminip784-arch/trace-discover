@@ -32,7 +32,8 @@ test('each entry has a family, a width and strokes with words and a rough path',
       for (const [x, y] of s.path) {
         assert.ok(Number.isFinite(x) && Number.isFinite(y), `${id} stroke ${k + 1}`);
         assert.ok(x >= -0.05 && x <= c.width + 0.05, `${id} stroke ${k + 1} x ${x}`);
-        assert.ok(y >= -0.05 && y <= 1.55, `${id} stroke ${k + 1} y ${y}`); // 1.5: the tail line
+        // 1.5: the tail line; Slice 5T: Urdu's tall letters reach the alif line (-0.1).
+        assert.ok(y >= (id.startsWith('ur-') ? -0.15 : -0.05) && y <= 1.55, `${id} stroke ${k + 1} y ${y}`);
       }
     }
   }

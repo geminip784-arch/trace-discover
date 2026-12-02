@@ -10,7 +10,7 @@
 // The practice page is extra: it never changes stars, reviews, helper levels or
 // the practice-more list. It only adds 'practice' entries to the attempt log.
 
-import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, roundLightsBox, isShort, MUSIC_CORNER, URDU_EXTENT, URDU_BAND, urduLayout, SPACES_LOOK } from './render.js';
+import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, roundLightsBox, isShort, MUSIC_CORNER, urduExtent, urduPlacement, urduLayout, SPACES_LOOK } from './render.js';
 import { CONFIG } from './progress.js';
 import { scoreCopy, copyStatus } from './copy.js';
 import { nameLayout, nameCopyLayout, NAME_ID, NAME_SLOTS } from './name.js';
@@ -63,7 +63,8 @@ export const PRACTICE_ROWS = { rowGap: 0.4, bottom: 12, lightsGap: 6, box: SPACE
 
 // What one row of lines must hold, in line units from the sky line: the four
 // lines (0 to the tail line), or, for Urdu, the alphabet's whole height (Slice 5T).
-export const spanOf = (char) => (typeof char === 'object' && char?.script === 'urdu' ? [URDU_EXTENT.top, URDU_EXTENT.bottom] : [0, TAIL_LINE]);
+// Slice 5T (revised): an Urdu letter's row holds that letter's own height (urduExtent).
+export const spanOf = (char) => (typeof char === 'object' && char?.script === 'urdu' ? urduExtent(char) : [0, TAIL_LINE]);
 
 // The page for a character on a w x h screen: the fields of computeLayout
 // (unit, areaWidth, areaHeight, originX, top, lineEnd), plus
@@ -84,7 +85,7 @@ export function practiceLayout(w, h, char, cfg = PRACTICE, { rtl = false } = {},
   const urdu = typeof char === 'object' && char?.script === 'urdu';
   const span = spanOf(char);
   const spanH = span[1] - span[0];
-  const base = urdu ? urduLayout(w, h) : computeLayout(w, h);
+  const base = urdu ? urduLayout(w, h, undefined, char) : computeLayout(w, h);
   const step = boxWidth(ink, cfg);
   const pad = base.originX / base.unit; // the gap at each end of the lines, in units
   // Slice 5Q: on a short screen the spaces also end left of the music corner (top right).
@@ -111,7 +112,8 @@ export function practiceLayout(w, h, char, cfg = PRACTICE, { rtl = false } = {},
   const { rows, perRow, room, unit } = pick;
   const originX = pad * unit;
   const rowStep = spanH + rowsCfg.rowGap;
-  const top = rows > 1 ? pick.firstTop : (urdu ? base.top + URDU_BAND.bottom * (base.unit - unit) : (h - TAIL_LINE * unit) / 2);
+  // One row: an Urdu letter stands with its highest point just under the home button, as on its own (urduPlacement).
+  const top = rows > 1 ? pick.firstTop : (urdu ? urduPlacement(h, span, unit).top : (h - TAIL_LINE * unit) / 2);
   const left = BUTTONS_RIGHT + (room - perRow * step * unit) / 2; // a row's first (leftmost) space's left edge, px
   const spaces = Array.from({ length: cfg.spaces }, (_, k) => {
     const row = Math.floor(k / perRow);

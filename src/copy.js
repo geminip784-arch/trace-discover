@@ -1238,17 +1238,23 @@ function readings(n, pc, gap) {
 function urduAwaitsDots(used, char, gap, cfg) {
   const { lines, dots, middling } = sortSmall(used);
   const want = expectedMarks(char);
-  if (dots.length + middling.length >= want.dots.length + want.marks.length || lines.length === 0) return false;
-  let best = null;
-  for (let p = 0; p < planCount(char); p++) {
-    const pc = planChar(char, p);
-    const body = { ...pc, anyOrder: undefined, strokes: pc.strokes.filter((s) => s.kind === 'line') };
-    for (const r of readings(lines.length, body, gap)) {
-      const error = readingError(lines, r.refs, cfg);
-      if (!best || error < best.error) best = { ...r, error };
+  // Her middling strokes read as marks, or (Slice 5T: ظ's loop beside its tall
+  // stem is small enough to be one) as part of the body.
+  const whole = (body, small) => {
+    if (small >= want.dots.length + want.marks.length || body.length === 0) return false;
+    let best = null;
+    for (let p = 0; p < planCount(char); p++) {
+      const pc = planChar(char, p);
+      const plan = { ...pc, anyOrder: undefined, strokes: pc.strokes.filter((s) => s.kind === 'line') };
+      for (const r of readings(body.length, plan, gap)) {
+        const error = readingError(body, r.refs, cfg);
+        if (!best || error < best.error) best = { ...r, error };
+      }
     }
-  }
-  return best !== null && best.error < Infinity && best.done.every(Boolean);
+    return best !== null && best.error < Infinity && best.done.every(Boolean);
+  };
+  return whole(lines, dots.length + middling.length)
+    || (middling.length > 0 && whole(used.filter((pts) => lines.includes(pts) || middling.includes(pts)), dots.length));
 }
 
 // After her lift, what the copy round does next:

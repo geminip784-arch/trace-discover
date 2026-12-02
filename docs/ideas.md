@@ -286,5 +286,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 - **[later]** u written as a cup (its stick left out) still passes sometimes (6 to 15 in 50 wobbly copies): the cup's own curve runs within a child's wobble of the stick's short tail. Catching it would need a narrower check that refuses real crude K, E and M copies. If it matters, a u-only rule (her ink must reach the grass line on the right after the cup) is the place to start.
 - **[later]** The parent lines now read "Almost! Add the missing bar." (was "The bar is missing."). The voice script (`data/voice-script.js`) follows by itself; any note clips already recorded on `voice.html` would need recording again.
-- **[later]** On the tablet, the Urdu practice page (two rows of two) has a band of about 112 px at 1280 x 800. Bigger would need fewer spaces or a page that scrolls.
+- **[later]** On the tablet, the Urdu practice page (two rows of two) has a band of about 157 px at 1280 x 800 for ب. Bigger would need fewer spaces or a page that scrolls.
+- **[later]** Dot Detective was left as it was. It draws letter bodies from the same character files, so ط and ظ show their new tall stem there, fitted into its cards.
+- **[later]** The ک گ bars, the ṭ mark on ٹ ڈ ڑ and the dots above still rise above the blue line. Her workbook may keep them inside the row; reshaping them is its own slice, checked against the workbook on `glyphs.html`.
+- **[later]** ء written in two strokes with a very wobbly hand is refused 10 times in 100 (0 at a normal wobble), as before Slice 5T.
 
