@@ -1,5 +1,13 @@
 [
   {
+    "tag": "galaxy-tab-landscape 1280x626 chromium",
+    "fails": []
+  },
+  {
+    "tag": "galaxy-tab-landscape-full 1280x800 chromium",
+    "fails": []
+  },
+  {
     "tag": "large-phone-landscape-android 915x412 chromium",
     "fails": []
   },
