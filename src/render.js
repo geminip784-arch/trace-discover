@@ -29,12 +29,55 @@ export const TAIL_LINE = 1.5;
 // for tall parts, marks and tails. The frame (0 to TAIL_LINE) is unchanged,
 // so the letters keep their size.
 export const URDU_BAND = { top: 0.5, bottom: 1 };
+// Slice 5T: Urdu on ruled paper, as a Pakistani calligraphy school writes it:
+// the blue line at the top of the tall letters (ا آ ل ط ظ ک گ, the alif's
+// height, 0) and the green line the baseline (1), the same for every letter.
+// No middle line: a short body such as ب reaches about halfway (URDU_BAND.top).
 export const URDU_LINES = [
-  { y: URDU_BAND.top,    color: '#5bb8ff', width: 0.012 }, // top of the band
-  { y: URDU_BAND.bottom, color: '#4cc25a', width: 0.012 }, // bottom of the band
+  { y: 0,                color: '#5bb8ff', width: 0.012 }, // the top of the tall letters
+  { y: URDU_BAND.bottom, color: '#4cc25a', width: 0.012 }, // the baseline
 ];
-// The guide lines for a character: the band for Urdu, the four lines otherwise.
+// The guide lines for a character: the two ruled lines for Urdu, the four lines otherwise.
 export const linesFor = (char) => (char?.script === 'urdu' ? URDU_LINES : LINES);
+
+// Slice 5T: one scale and one baseline for every Urdu letter, like ruled
+// paper. URDU_EXTENT is the whole alphabet's height (tests/urdu-place.test.js
+// checks it against data/chars/): from the blue line (0) down to the deepest
+// tail (م, 1.43). The scale is the largest at which all of it fits between a
+// margin under the home button (`top`) and the bottom edge (`bottom`): a unit
+// (ا's height) of 454 px at 1280 x 800, so ب's body is 204 px, and 332 px at
+// 1280 x 626. On a short screen (a phone) it starts `short` px down, with
+// `pad` line units for the start dots.
+export const URDU_EXTENT = { top: 0, bottom: 1.43 };
+export const URDU_PLACE = { top: 16 + 96 + 7 + 16, bottom: 16, short: 12, pad: 0.12 };
+export function urduFrame(width, height, place = URDU_PLACE) {
+  const short = isShort(height);
+  const h = Math.min(height, MAX_HEIGHT);
+  const pad = short ? place.pad : 0;
+  const start = short ? place.short : place.top;
+  const unit = (h - start - place.bottom) / (URDU_EXTENT.bottom - URDU_EXTENT.top + pad);
+  return { unit, top: start + (pad - URDU_EXTENT.top) * unit };
+}
+// An Urdu letter's layout at `unit` px, at most the frame's: always on the
+// frame's baseline, so a letter made smaller to fit (a wide one beside the
+// review's model card) still stands on the same line. `pen` (px per line unit)
+// sizes what she touches: her ink, the track, the start dots, Jugnu and the
+// tolerances (src/geometry.js withPen); by default the letter's own unit.
+export function urduLayout(width, height, unit, pen) {
+  const f = urduFrame(width, height);
+  const u = Math.min(unit ?? Infinity, f.unit);
+  return {
+    unit: u,
+    pen: pen ?? u,
+    areaWidth: width,
+    areaHeight: height,
+    originX: PAD_UNITS * u,
+    top: f.top + URDU_BAND.bottom * (f.unit - u),
+    lineEnd: width - PAD_UNITS * u,
+  };
+}
+// The size of what she touches on a layout: its pen, or its unit.
+export const penOf = (layout) => layout.pen ?? layout.unit;
 
 // Her ink: a strong blue, as in docs/mockups/mockup4.html (42, 26 and 12 px at 340 px).
 // The glow is two soft layers under the core. Never red.
@@ -330,7 +373,7 @@ const GAME_TRACK = {
 // markers: false draws the track alone, with no start dots (her name, Slice 9C:
 // only the letter she traces now has them).
 export function drawStageTrack(svg, layout, char, offset, { stage, done, markers: withMarkers = true }) {
-  const { unit } = layout;
+  const unit = penOf(layout); // Slice 5T: every size here is her pen's (the places come from letterToPx)
   const look = trackLook(stage);
   const px = letterToPx(layout, offset);
   const make = (tag, attrs) => {
@@ -449,15 +492,20 @@ export function drawPracticeSpaces(svg, layout, spaces, active = -1) {
   };
   // A little above the sky line and below the tail line, but always inside the white board.
   const edge = BOARD.inset + BOARD.frame;
-  const y0 = Math.max(edge, top - look.above * unit);
-  const y1 = Math.min(layout.areaHeight - edge, top + (TAIL_LINE + look.above) * unit);
+  // Slice 5T: a space may be on the second row (layout.rows, rowStep); an Urdu
+  // row holds the alphabet's whole height (layout.span).
+  const [s0, s1] = layout.span ?? [0, TAIL_LINE];
+  const rowTop = (row) => top + row * (layout.rowStep ?? 0) * unit;
+  const y0Of = (row) => Math.max(edge, rowTop(row) + (s0 - look.above) * unit);
+  const y1Of = (row) => Math.min(layout.areaHeight - edge, rowTop(row) + (s1 + look.above) * unit);
   const g = make('g', { class: 'practice-spaces' });
   // Slice 5P: every space is its own box, all the same size, so none looks
   // bigger than the others (before, only dividers marked them, and the outer
   // spaces seemed to run on to the board's edge). A small gap between boxes.
   const gap = look.gap * unit;
   spaces.forEach((sp, k) => {
-    const box = { x: sp.x0 + gap / 2, y: y0, width: sp.x1 - sp.x0 - gap, height: y1 - y0, rx: look.radius * unit };
+    const y0 = y0Of(sp.row ?? 0);
+    const box = { x: sp.x0 + gap / 2, y: y0, width: sp.x1 - sp.x0 - gap, height: y1Of(sp.row ?? 0) - y0, rx: look.radius * unit };
     if (k === active) {
       const el = document.createElementNS(SVG_NS, 'rect');
       for (const [key, v] of Object.entries({ ...box, fill: look.wash, 'fill-opacity': look.washOpacity })) el.setAttribute(key, v);
@@ -513,6 +561,7 @@ export function createInk(canvas) {
 
   function strokeRun(c, points, from, to, style, alpha) {
     const base = alpha * (style.dim ? INK.dimAlpha : 1);
+    const k = layout ? penOf(layout) / layout.unit : 1; // Slice 5T: her ink at her pen's size
     // A tap (or a stroke that never moved) shows as a round dot of ink, as thick
     // as her line, with the same glow (Slice 5O follow-up): a path from a point
     // to the same point is not painted at all.
@@ -525,8 +574,8 @@ export function createInk(canvas) {
         c.fillStyle = color;
         c.fill();
       };
-      if (style.glow) for (const layer of INK.glow) disc(layer.width, layer.color, base * layer.alpha);
-      disc(INK.core.width, INK.core.color, base);
+      if (style.glow) for (const layer of INK.glow) disc(layer.width * k, layer.color, base * layer.alpha);
+      disc(INK.core.width * k, INK.core.color, base);
       return;
     }
     c.beginPath();
@@ -538,13 +587,13 @@ export function createInk(canvas) {
       for (const layer of INK.glow) {
         c.globalAlpha = base * layer.alpha;
         c.strokeStyle = layer.color;
-        c.lineWidth = layer.width;
+        c.lineWidth = layer.width * k;
         c.stroke();
       }
     }
     c.globalAlpha = base;
     c.strokeStyle = INK.core.color;
-    c.lineWidth = INK.core.width;
+    c.lineWidth = INK.core.width * k;
     c.stroke();
   }
 
@@ -828,6 +877,13 @@ export function createFx(svg) {
       add('polyline', polyAttrs(pts, width * 2.2, FX.letter.glow), keys, { duration: ms, easing: 'ease-in-out' });
       add('polyline', polyAttrs(pts, width, FX.letter.color), keys, { duration: ms, easing: 'ease-in-out' });
     },
+    // Slice 5T: where a part she left out goes on her own letter: a dashed gold
+    // line that glows twice (pts in area px), drawn above her faint ink.
+    guide(pts, width, ms) {
+      const keys = [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }, { opacity: 0 }];
+      const dash = FX.outline.dash * layout.unit;
+      add('polyline', { ...polyAttrs(pts, width, FX.letter.color), 'stroke-dasharray': `${dash} ${dash * 0.8}` }, keys, { duration: ms, easing: 'ease-in-out' });
+    },
     // Jugnu's glowing trail along a stroke (pts in area px). set(f) shows the first
     // f (0..1) of it; fadeOut(ms) fades it away. clear() removes it too.
     trail(pts, width) {
@@ -899,7 +955,11 @@ export function modelCard(layout, offset, char) {
   const w = (char.width + 2 * CARD.pad) * k;
   const h = (TAIL_LINE + 2 * CARD.pad) * k;
   const x = layout.lineEnd - w;
-  const y = layout.top + (TAIL_LINE / 2) * unit - h / 2;
+  // Slice 5T: an Urdu letter's card stands level with the Urdu lines, inside the screen.
+  const urdu = char.script === 'urdu';
+  const y = urdu
+    ? Math.max(8, Math.min(layout.areaHeight - URDU_PLACE.bottom - h, layout.top + ((URDU_EXTENT.top + URDU_EXTENT.bottom) / 2) * unit - h / 2))
+    : layout.top + (TAIL_LINE / 2) * unit - h / 2;
   const origin = [x + CARD.pad * k, y + CARD.pad * k];
   const toMain = ([px, py]) => [
     (origin[0] - layout.originX) / unit - offset + px * CARD.scale,
@@ -912,7 +972,16 @@ export function modelCard(layout, offset, char) {
 // lines, the character box's x (`offset`) and, in the copy-it round (`copy`),
 // the model card, with the writing lines stopping short of it.
 export function writingLayout(w, h, char, copy = false) {
-  const full = computeLayout(w, h, char.width); // a wide character gets smaller lines (Slice 9B)
+  // Slice 5T: an Urdu letter at the Urdu frame's size (urduFrame), placed with
+  // its highest point just under the home button (urduLayout): the same in
+  // rounds 1 and 2. In the review copy round a letter too wide to copy beside
+  // the model card at that size is made smaller (fitUnit), and only then.
+  const urdu = char.script === 'urdu';
+  const full = urdu
+    // Rounds 1 and 2: her pen as on the tablet before (the English unit); a review copy scales it with the letter.
+    // On a short screen (a phone) a wide letter, centred, also stays clear of the music corner (top right).
+    ? (copy ? urduLayout(w, h, fitUnit(w, char.width)) : urduLayout(w, h, (w - (isShort(h) ? 2 * Math.max(BUTTONS_RIGHT, MUSIC_CORNER.w) : BUTTONS_RIGHT)) / (char.width + 2 * PAD_UNITS), computeLayout(w, h).unit))
+    : computeLayout(w, h, char.width); // a wide character gets smaller lines (Slice 9B)
   // Slice 5Q: on a short screen the model card ends left of the music corner (top right).
   if (copy && isShort(h)) full.lineEnd = Math.min(full.lineEnd, w - MUSIC_CORNER.w);
   if (!copy) {
@@ -924,15 +993,15 @@ export function writingLayout(w, h, char, copy = false) {
   return { layout, offset, card: modelCard(full, offset, char) };
 }
 
-// The round lights (index.html #rounds .rl), top right, in CSS px: at most three
-// (the practice page's fireflies), each `size` across with a `shadow` below.
+// The round lights (index.html #rounds .rl), top right, in CSS px: at most four
+// (Slice 5T: four, the letter practice page's fireflies), each `size` across with a `shadow` below.
 // tests/lights.test.js checks these against index.html, and that no letter's
 // model ink (Urdu marks above ک گ آ included) ever reaches them.
 // On a short screen (Slice 5Q) they stand one under another below music, in
 // the right-hand column (index.html: `shortTop` px down, `shortRight` px in),
 // so the top of the screen is all hers. Names and practice pages already stop
 // left of that column (MUSIC_CORNER.w).
-export const ROUND_LIGHTS = { top: 6, right: 28, shortTop: 118, shortRight: 42, size: 44, gap: 10, shadow: 4, most: 3 };
+export const ROUND_LIGHTS = { top: 6, right: 28, shortTop: 118, shortRight: 42, size: 44, gap: 10, shadow: 4, most: 4 }; // Slice 5T: a letter's practice page has 4 fireflies (was 3)
 // Their box on a screen `width` px wide (and `height` tall: a short screen
 // stacks them under music): { x0, x1, y0, y1 }.
 export function roundLightsBox(width, lights = ROUND_LIGHTS, height = Infinity) {
@@ -1216,86 +1285,5 @@ export function nameHelperMarks(letters, level, started = []) {
   return { ghost: [], dots: [] };
 }
 
-// ---------------------------------------------------------------------------
-// Slice 10E part 2: an Urdu letter's picture word, beside the letter on the
-// tracing page once she has finished it (and after a copy that counts in a
-// review). Pure maths: game.js puts the picture (data/finds.js URDU_OBJECTS) there.
-// Placed from the letter's own ink box, never from the guide lines (they change
-// in the next slice). height: px, at most; aspect: the find pictures' 200 x 240 box;
-// gap: px between the ink box and the picture; margin: px from the screen's
-// edges and the button column; belowLights: px under the round lights.
-export const WORD_PICTURE = { height: 220, minHeight: 120, gap: 36, margin: 16, belowLights: 10, aspect: 200 / 240 };
-
-// The letter's ink box in area px { x0, x1, y0, y1 }: every point of every
-// stroke (body, dots and small marks), padded by a start dot's radius so the
-// dots drawn on the track stay inside.
-export function inkBoxPx(char, layout, offset) {
-  const pts = char.strokes.flatMap((s) => s.points);
-  const toPx = letterToPx(layout, offset);
-  const px = pts.map(toPx);
-  const pad = START_DOT_RADIUS * layout.unit;
-  return {
-    x0: Math.min(...px.map((p) => p[0])) - pad,
-    x1: Math.max(...px.map((p) => p[0])) + pad,
-    y0: Math.min(...px.map((p) => p[1])) - pad,
-    y1: Math.max(...px.map((p) => p[1])) + pad,
-  };
-}
-
-// The card's letter's ink box in area px (the copy round's model card): the
-// same box, at the card's size and place.
-export function cardInkBoxPx(char, card) {
-  const px = char.strokes.flatMap((s) => s.points).map(([x, y]) => [card.origin[0] + x * card.k, card.origin[1] + y * card.k]);
-  const pad = START_DOT_RADIUS * card.k;
-  return {
-    x0: Math.min(...px.map((p) => p[0])) - pad,
-    x1: Math.max(...px.map((p) => p[0])) + pad,
-    y0: Math.min(...px.map((p) => p[1])) - pad,
-    y1: Math.max(...px.map((p) => p[1])) + pad,
-  };
-}
-
-// The side away from her first start dot: 'right' when it is in the left third
-// of the letter's ink box (ج چ ح خ ط ظ م), else 'left' (every other Urdu letter:
-// those that start right, and those that start near the middle, where the left
-// keeps it clear of her right hand).
-export const RIGHT_SIDE_START = 1 / 3;
-export function pictureSide(char) {
-  const xs = char.strokes.flatMap((s) => s.points.map((p) => p[0]));
-  const x0 = Math.min(...xs);
-  const wide = Math.max(...xs) - x0;
-  if (wide < 0.05) return 'left'; // ا: one upright line starts in its own middle
-  const share = (char.strokes[0].points[0][0] - x0) / wide;
-  return share < RIGHT_SIDE_START ? 'right' : 'left';
-}
-
-// Where the picture stands, in area px: { x, y, w, h, side }, or null when no
-// picture fits. Left: between the button column and the letter, level with the
-// middle of the letter. Right (her right hand works there): raised high, its
-// top level with the top of the letter (but under the round lights), so her
-// palm never rests on it. Below (a review, `box` the model card's letter: her
-// copy is done and counted): under that letter, in the middle. Always clear of `box`.
-// On a short screen (Slice 5Q) a picture on the right stays left of the right-hand column.
-export function wordPictureSpot({ box, side, width, height, look = WORD_PICTURE, lights = roundLightsBox(width, ROUND_LIGHTS, height) }) {
-  if (side === 'below') {
-    const h = Math.min(look.height, height - look.margin - (box.y1 + look.gap));
-    if (!(h >= look.minHeight)) return null;
-    const w = h * look.aspect;
-    const x = Math.min(width - look.margin - w, Math.max(BUTTONS_RIGHT + look.margin, (box.x0 + box.x1) / 2 - w / 2));
-    return { x, y: box.y1 + look.gap, w, h, side };
-  }
-  // Slice 5Q: on a short screen the right-hand column (music, the round lights) is not hers.
-  const rightEdge = isShort(height) ? width - MUSIC_CORNER.w : width - look.margin;
-  const room = side === 'left'
-    ? box.x0 - look.gap - (BUTTONS_RIGHT + look.margin)
-    : rightEdge - (box.x1 + look.gap);
-  const h = Math.min(look.height, room / look.aspect, height - 2 * look.margin);
-  if (!(h >= look.minHeight)) return null;
-  const w = h * look.aspect;
-  const x = side === 'left' ? box.x0 - look.gap - w : box.x1 + look.gap;
-  const lowest = height - look.margin - h;
-  const y = side === 'left'
-    ? Math.min(lowest, Math.max(look.margin, (box.y0 + box.y1) / 2 - h / 2))
-    : Math.min(lowest, Math.max(isShort(height) ? look.margin : lights.y1 + look.belowLights, box.y0));
-  return { x, y, w, h, side };
-}
+// Slice 5T: the picture word beside the letter (Slice 10E part 2, wordPictureSpot)
+// is gone: the find scene after the letter is its one letter-and-word activity.

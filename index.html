@@ -79,13 +79,6 @@
     /* Slice 10E part 2: an Urdu letter's picture word, beside the letter once she
        has finished it (src/render.js wordPictureSpot). Never takes taps: the whole
        screen stays writable. No text. It pops in once, then keeps still. */
-    #wordpic {
-      position: absolute;
-      pointer-events: none;
-    }
-    #wordpic svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    #wordpic.in { animation: wordpic-in 0.6s cubic-bezier(.3, 1.5, .5, 1) both; }
-    @keyframes wordpic-in { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
     #jugnu {
       position: absolute;
       left: 0;
@@ -421,7 +414,7 @@
     .sc-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; transform-origin: 0 0; }
     .sc-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
     .sc-obj, .sc-group { position: absolute; transform-origin: 50% 100%; touch-action: none; cursor: pointer; }
-    .sc-obj svg, .sc-group svg, .sc-ghost svg, .sc-mini svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .sc-obj svg, .sc-group svg, .sc-ghost svg { display: block; width: 100%; height: auto; overflow: visible; }
     .sc-obj svg, .sc-group svg { pointer-events: none; }
     .sc-obj.found { z-index: 2; pointer-events: none; filter: drop-shadow(0 0 12px #FFE066) drop-shadow(0 0 26px #FFD43B); }
     .sc-obj.gone, .sc-group.gone { opacity: 0; pointer-events: none; transition: opacity 0.4s; }
@@ -436,16 +429,20 @@
     /* Slice 10E: an Urdu picture's word, right to left in Noto Naskh Arabic. */
     .sc-word.ur { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; direction: rtl; line-height: 1.5; padding-bottom: 2px; }
     .sc-word.show { opacity: 1; }
-    .sc-dots { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; gap: 14px; pointer-events: none; }
-    .sc-dots i { box-sizing: border-box; width: 48px; height: 48px; border-radius: 50%; background: #EEF4FB; border: 5px solid #D6E6F5; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08); }
-    .sc-dots i.on { background: #FFD43B; border-color: #fff; box-shadow: 0 0 18px #FFD43B, 0 4px 0 rgba(0, 0, 0, 0.12); animation: lightup 0.5s ease; }
-    .sc-basket { position: absolute; right: 24px; top: 12px; z-index: 5; width: 140px; height: 140px; pointer-events: none; transform-origin: 50% 100%; }
-    .sc-basket > svg { position: relative; display: block; width: 140px; height: 140px; }
-    /* found objects sit in the basket: drawn first, so its front covers their lower half */
-    .sc-minis { position: absolute; left: -10px; right: -10px; top: 18px; display: flex; justify-content: center; align-items: flex-end; gap: 0; }
-    .sc-mini { width: 56px; }
+    /* Slice 5T: the find scene's card, top right, clear of every spot: her letter, big,
+       beside the grey shadows of the pictures to find; each found picture flies into its
+       shadow; at the end the card comes to the middle, big, with all its pictures. */
+    .sc-card { position: absolute; right: 24px; top: 12px; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 12px 20px; background: #fff; border: 5px solid #D6E6F5; border-radius: 28px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08); pointer-events: none; transform-origin: 100% 0; transition: transform 0.8s cubic-bezier(.3,1.3,.5,1), right 0.8s cubic-bezier(.3,1.3,.5,1), top 0.8s cubic-bezier(.3,1.3,.5,1); }
+    .sc-letter { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; font-size: 120px; line-height: 1; min-width: 96px; text-align: center; color: #1D2B8F; }
+    .sc-card.ur .sc-letter { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; font-size: 104px; line-height: 1.25; }
+    .sc-slots { display: flex; gap: 10px; align-items: flex-end; }
+    .sc-slot { width: 92px; }
+    .sc-slot svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .sc-shadow { filter: brightness(0); opacity: 0.16; }
+    .sc-slot.got .sc-got { animation: lightup 0.5s ease; }
     .sc-ghost { position: absolute; z-index: 6; pointer-events: none; transition: left 0.7s cubic-bezier(.3,.9,.3,1), top 0.7s cubic-bezier(.3,.9,.3,1), width 0.7s cubic-bezier(.3,.9,.3,1); }
-    .sc-done .sc-basket, .sc-done .sc-dots { filter: drop-shadow(0 0 16px #FFD43B); }
+    .sc-done .sc-card { border-color: #FFD43B; box-shadow: 0 0 24px #FFD43B, 0 6px 0 rgba(0, 0, 0, 0.1); }
+    .sc-card.show { right: 50%; top: 50%; transform-origin: 50% 50%; transform: translate(50%, -50%) scale(1.6); }
     .sc-done .buddy { animation-name: bob, glow; animation-duration: 2.6s, 1.4s; animation-iteration-count: infinite; }
     .view-find .buddy { z-index: 7; }
     .sc-veil { position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, 0.55); pointer-events: none; animation: view-in 0.6s ease-out both; }
@@ -872,6 +869,12 @@
          brings his own Jugnu), and the grown-up's line sits at the very top. */
       .view-play .buddy.at-left { display: none; }
       #note { top: 4px; }
+      /* Slice 5T: the find scene's card stays left of the music corner (MUSIC_CORNER.w), smaller. */
+      .sc-card { right: 132px; top: 6px; padding: 6px 12px; gap: 8px; border-width: 4px; border-radius: 20px; }
+      .sc-letter { font-size: 72px; min-width: 56px; }
+      .sc-card.ur .sc-letter { font-size: 62px; }
+      .sc-slot { width: 60px; }
+      .sc-card.show { transform: translate(50%, -50%) scale(1.4); }
       .gm-phone .od-band { stroke-width: 5; }
       /* Slice 5S: a game menu (the kinds, or one kind's sets) wraps onto up to 3
          rows of tiles at least 88 px, between the buttons and the music corner. */
@@ -922,7 +925,6 @@
     <svg id="lines" aria-hidden="true"></svg>
     <canvas id="ink"></canvas>
     <svg id="fx" aria-hidden="true"></svg>
-    <div id="wordpic" aria-hidden="true" hidden></div>
     <img id="jugnu" src="assets/jugnu.svg" alt="" draggable="false" hidden>
   </div>
   <div id="rounds" aria-hidden="true" hidden></div>
@@ -968,7 +970,7 @@
       } catch { /* none: every character stays faint */ }
       const { startShell } = await import('./src/screens.js');
       startShell({
-        shell: $('shell'), area: $('area'), lines: $('lines'), ink: $('ink'), fx: $('fx'), wordpic: $('wordpic'), jugnu: $('jugnu'), rounds: $('rounds'), note: $('note'),
+        shell: $('shell'), area: $('area'), lines: $('lines'), ink: $('ink'), fx: $('fx'), jugnu: $('jugnu'), rounds: $('rounds'), note: $('note'),
         home: $('home'), back: $('back'), showme: $('showme'), undo: $('undo'), music: $('music'), turn: $('turn'), next: $('nextpage'), switch: $('switch'),
         homeNote: $('homenote'),
       }, { manifest, params });

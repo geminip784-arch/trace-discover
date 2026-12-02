@@ -141,8 +141,8 @@ export function practicePage(char, tries, { screen: [w, h] = SCREENS[0], copyPla
   let guard = 0;
   while (!isPageDone(page) && guard++ < 12) {
     const k = page.space;
-    const strokes = planStrokes(char, copyPlan).map((s) => toSpace(s.kind === 'dot' ? [s.points[0]] : s.points, k, layout.step));
-    const result = step(r, 'judge', () => scoreSpace(strokes, char, k, layout.step, { others }));
+    const strokes = planStrokes(char, copyPlan).map((s) => toSpace(s.kind === 'dot' ? [s.points[0]] : s.points, k, layout.shifts));
+    const result = step(r, 'judge', () => scoreSpace(strokes, char, k, layout.shifts, { others }));
     if (!result) break;
     copies.push({ space: k, ok: result.ok, reason: result.reason });
     page = judgeSpace(page, { ok: result.ok }).state;

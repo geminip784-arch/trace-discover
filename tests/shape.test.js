@@ -176,7 +176,7 @@ test('common confusions fail as "looks like" the other one, and name the part sh
     assert.equal(r.lookalike, wrote, where);
     assert.equal(r.missing?.part ?? null, part, where);
     assert.equal(copyShow(r), 'beside', where); // her letter beside the model
-    assert.equal(copyNote(r), part ? `Almost! The ${part} is missing.` : `Almost! That looks like ${wrote}.`, where);
+    assert.equal(copyNote(r), part ? `Almost! Add the missing ${part}.` : `Almost! That looks like ${wrote}.`, where);
   }
 });
 
@@ -308,5 +308,5 @@ test('the tracing rounds: a short line for a wrong start, a wrong direction, off
 
 test('parts with plural names read right', () => {
   const r = { ok: false, reason: 'missing-stroke', missing: { part: 'bumps' } };
-  assert.equal(copyNote(r), 'Almost! The bumps are missing.');
+  assert.equal(copyNote(r), 'Almost! Add the missing bumps.');
 });

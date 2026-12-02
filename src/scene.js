@@ -5,7 +5,8 @@
 // character and on the left. Every tap on an object, a group or an item goes
 // into the attempt log as a "find" entry.
 
-import { PLACES, BASKET } from '../data/finds.js';
+import { PLACES } from '../data/finds.js';
+import { glyphOf } from './session.js';
 import {
   HINT_MS, WORD_MS, letterScene, numberScene, groupArt, groupWord, startCount, tapCount,
   startCountOn, tapTens, nextFrame, countStep, sceneFit, groupScale, countScale, COUNT_BOX, findLogEntry,
@@ -14,8 +15,8 @@ import { logAttempt, saveFind } from './storage.js';
 import { chime, letterChime, popSound, countTone, goldTone } from './audio.js';
 
 const FOUND_MS = 1500;   // a found object glows and plays before it flies
-const FLY_MS = 700;      // into the basket
-const DONE_MS = 2200;    // the last glow and chime, then back to the board
+const FLY_MS = 700;      // into the card (Slice 5T; was the basket)
+const SHOW_MS = 2800;    // Slice 5T: the card shows the letter with all its pictures, big, then back to the board
 const MOVE_MS = 800;     // the chosen group moves to the middle
 const COUNTED_MS = 2600; // the word shows, then back to the board
 
@@ -83,15 +84,34 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
   else playLetter();
 
   // ---- letters: find 3 (or 2) ----
+  // Slice 5T: the card in the top-right corner shows her letter, big, beside
+  // the grey shadows of the pictures to find (the basket and the lights before).
+  // Each picture she finds flies into its own shadow on the card. When all are
+  // found, the card comes to the middle and shows the letter with all its
+  // pictures for a moment, then back to the board. One letter-and-word
+  // activity: the tracing page no longer shows a picture beside the letter.
   function playLetter() {
     const goal = scene.targets; // 3, or 2 for a letter with only 2 pictures
-    const dots = document.createElement('div');
-    dots.className = 'sc-dots';
-    dots.innerHTML = '<i></i>'.repeat(goal);
-    const basket = document.createElement('div');
-    basket.className = 'sc-basket';
-    basket.innerHTML = `<div class="sc-minis"></div>${BASKET}`; // the basket in the top-right corner, clear of every spot
-    view.append(dots, basket);
+    const urdu = String(char).startsWith('ur-');
+    const card = document.createElement('div');
+    card.className = `sc-card${urdu ? ' ur' : ''}`;
+    if (urdu) card.dir = 'rtl'; // her letter first on the right, the pictures to its left
+    const big = document.createElement('div');
+    big.className = 'sc-letter';
+    big.textContent = glyphOf(char);
+    if (color) big.style.color = color;
+    const slots = document.createElement('div');
+    slots.className = 'sc-slots';
+    const targets = scene.items.filter((o) => o.right).slice(0, goal);
+    const slotOf = new Map(targets.map((o) => {
+      const slot = document.createElement('div');
+      slot.className = 'sc-slot';
+      slot.innerHTML = `<div class="sc-shadow">${o.art}</div>`;
+      slots.appendChild(slot);
+      return [o.id, slot];
+    }));
+    card.append(big, slots);
+    view.append(card); // in the top-right corner, clear of every spot
     let found = 0;
     let hint = null;
     const armHint = () => {
@@ -144,12 +164,14 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       if (found < goal) armHint();
       else if (hint) cancel(hint);
       const k = found;
-      later(() => flyToBasket(it, k), FOUND_MS);
+      later(() => flyToCard(it, k), FOUND_MS);
     }
 
-    function flyToBasket(it, k) {
+    // The found picture flies into its own shadow on the card.
+    function flyToCard(it, k) {
+      const slot = slotOf.get(it.id);
       const from = it.el.getBoundingClientRect();
-      const to = basket.getBoundingClientRect();
+      const to = slot.getBoundingClientRect();
       const ghost = document.createElement('div');
       ghost.className = 'sc-ghost';
       ghost.innerHTML = it.art;
@@ -157,24 +179,23 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       view.appendChild(ghost);
       it.el.classList.add('gone');
       void ghost.offsetWidth;
-      Object.assign(ghost.style, { left: `${to.left + to.width * 0.3}px`, top: `${to.top + to.height * 0.1}px`, width: `${to.width * 0.4}px` });
+      Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px` });
       popSound();
       later(() => {
         ghost.remove();
-        const mini = document.createElement('div');
-        mini.className = 'sc-mini';
-        mini.innerHTML = it.art;
-        basket.querySelector('.sc-minis').appendChild(mini);
-        replay(basket, 'wig');
-        dots.children[k - 1].classList.add('on');
+        slot.innerHTML = `<div class="sc-got">${it.art}</div>`;
+        slot.classList.add('got');
         if (k === goal) finish();
+        else replay(card, 'wig'); // the last one: the card comes to the middle instead
       }, FLY_MS);
     }
 
     function finish() {
       view.classList.add('sc-done');
       letterChime();
-      later(onDone, DONE_MS);
+      // The card comes to the middle: her letter with all the pictures she found.
+      later(() => card.classList.add('show'), 300);
+      later(onDone, SHOW_MS);
     }
 
     armHint();

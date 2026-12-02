@@ -69,13 +69,11 @@
 // A finished round, a judged copy and a stroke Jugnu drew are never undone.
 
 import {
-  drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
+  drawLines, linesFor, penOf, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
-  inkBoxPx, cardInkBoxPx, pictureSide, wordPictureSpot,
 } from './render.js';
-import { URDU_OBJECTS } from '../data/finds.js';
 import { trackSinglePointer } from './input.js';
-import { DEFAULTS, createLiveTracker } from './geometry.js';
+import { DEFAULTS, createLiveTracker, withPen } from './geometry.js';
 import {
   variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk, markRings,
 } from './variants.js';
@@ -92,11 +90,13 @@ import {
 } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
+import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { createDebugPanel, createCopyAttemptsButton } from './debug.js';
 import { canLoad, charFile } from './session.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
 // Width of Jugnu's glowing trail when he draws a stroke himself, in line units.
+const GUIDE_WIDTH = 0.045; // Slice 5T: where a part she left out goes on her letter (a dashed gold line)
 const TRAIL_WIDTH = 0.16;
 // Width of a guide line's gold glow when her lowercase letter is not where it belongs (Slice 9A), in line units.
 const LINE_GLOW_WIDTH = 0.03;
@@ -156,9 +156,6 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   const toPx = (p) => letterToPx(layout, offset)(p);
   const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl, avoid: markRings(char) }); // Slice 10G: clear of آ's madd
   const debug = debugOn ? createDebugPanel(strokes.length) : null;
-  // Slice 10E part 2: an Urdu letter's picture word (data/finds.js), or null.
-  const wordPicture = URDU_OBJECTS.find((o) => o.letter === char.id) ?? null;
-  let pictureOn = false; // shown once she has finished the letter; it stays for the rest of the sitting
   const removeCopyButton = debugOn ? createCopyAttemptsButton(() => readAttempts()) : null;
 
   setProfile(readProfile());
@@ -207,12 +204,14 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (alive) rescue.fail(step, e, recover);
   });
 
-  const stageCfg = () => DEFAULTS.stages[progress.stage];
+  // Slice 5T: the tolerances at her pen's size (withPen: an Urdu letter is drawn at its own scale, the pen as before).
+  let cfg = DEFAULTS;
+  const stageCfg = () => cfg.stages[progress.stage];
   // The stroke Jugnu demonstrates: the first unfinished one of the shown plan.
   const ref = () => planNow()[progress.current].points;
   const startDot = () => ref()[0];
   const home = () => restingSpot(layout, offset, undefined, rtl); // Slice 5O part 2: in the button column, under undo
-  const bandWidth = () => trackLook(progress.stage).band * layout.unit;
+  const bandWidth = () => trackLook(progress.stage).band * penOf(layout);
 
   // Delayed steps. While she traces, a touch-down cancels them all; while a
   // 'held' phase plays, a touch-down pauses them and her lift resumes them.
@@ -228,6 +227,23 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     timers.add(t);
   }
   const wait = (ms) => new Promise((resolve) => later(resolve, ms));
+
+  // Slice 5T: her touch during a demonstration stops it at once (src/demo-skip.js)
+  // and her stroke starts from that touch as soon as she may write.
+  let waiting = null; // her finger, down during a demonstration: its latest point
+  const demos = createDemoSkip(() => { jugnu.stop(); jugnu.restAt(home()); fx.clear(); });
+  // She may write now. A finger already down (it stopped a demonstration) starts
+  // its stroke once everything else this moment has run (a next stroke's set-up).
+  function toTrace() {
+    phase = 'trace';
+    if (!waiting) return;
+    queueMicrotask(() => {
+      if (!waiting || phase !== 'trace' || attempt || !alive) return;
+      const p = waiting;
+      waiting = null;
+      startStroke(p);
+    });
+  }
   function cancelLater() {
     for (const t of timers) clearTimeout(t.handle);
     timers.clear();
@@ -302,39 +318,15 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // the copy round, the model card, with the writing lines stopping short of it
     // (src/render.js writingLayout; tests/lights.test.js uses the same).
     ({ layout, offset, card } = writingLayout(w, h, char, isCopy()));
-    placePicture(w, h);
+    cfg = withPen(DEFAULTS, layout.unit, penOf(layout));
     redraw();
     ink.resize(layout, offset);
     fx.resize(layout, offset);
-    jugnu.resize(layout.unit);
+    jugnu.resize(penOf(layout));
   }
 
-  // ---- Slice 10E part 2: the picture word, beside the letter ----
-  // Placed from the letter's own ink box (src/render.js wordPictureSpot): on the
-  // side away from the first start dot; in a review, under the model card's letter.
-  function placePicture(w, h) {
-    const el = els.wordpic;
-    if (!el || !pictureOn) return;
-    const spot = wordPictureSpot({
-      box: card ? cardInkBoxPx(char, card) : inkBoxPx(char, layout, offset),
-      side: card ? 'below' : pictureSide(char),
-      width: w,
-      height: h,
-    });
-    el.hidden = !spot;
-    if (!spot) return;
-    Object.assign(el.style, { left: `${spot.x}px`, top: `${spot.y}px`, width: `${spot.w}px`, height: `${spot.h}px` });
-    el.dataset.side = spot.side;
-  }
-  // She has finished the letter (a round's last stroke, or a copy that counts).
-  function showPicture() {
-    const el = els.wordpic;
-    if (!el || !wordPicture || pictureOn) return;
-    pictureOn = true;
-    el.innerHTML = wordPicture.art;
-    el.classList.add('in');
-    placePicture(els.area.clientWidth || window.innerWidth, els.area.clientHeight || window.innerHeight);
-  }
+  // Slice 5T: the picture word beside the letter (Slice 10E part 2) is gone:
+  // the find scene after the letter is its one letter-and-word activity.
 
   // A stroke has just become the current one.
   // Stage 1: Jugnu flies it once, then perches at its start dot. Stage 2: Jugnu just
@@ -358,7 +350,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (reason === 'wrong-start') {
       const starts = new Map();
       for (const v of planCandidates(char, following)) starts.set(v.points[0].join(','), v.points[0]);
-      for (const p of starts.values()) fx.pulse(toPx(p), START_DOT_RADIUS * layout.unit, CONFIG.pulseMs);
+      for (const p of starts.values()) fx.pulse(toPx(p), START_DOT_RADIUS * penOf(layout), CONFIG.pulseMs);
     }
     if (demo) {
       // Demonstrations use the recorded order.
@@ -385,7 +377,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (letterDone) rescue.arm('assist', () => nextRound(finishRound(rp, { assisted: true }, rounds)));
     speak('assist');
     const pts = markPath(planNow()[k].points);
-    const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * layout.unit);
+    const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * penOf(layout));
     await jugnu.demo(pts, CONFIG.assistMs, CONFIG.hopMs, (f) => trail.set(f));
     if (!alive) return;
     trail.fadeOut(CONFIG.trailFadeMs);
@@ -393,7 +385,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     await wait(CONFIG.trailFadeMs);
     if (!alive) return;
     if (letterDone) return guard('round-end', endRound, () => nextRound(finishRound(rp, { assisted: true }, rounds)));
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -409,7 +401,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     updateDebug();
     speak('copy');
     if (!(await showOnCard(modelPaths()))) return;
-    phase = 'trace';
+    toTrace();
   }
 
   // The default plan: the model letter, the usual way (a dot as a tiny circle).
@@ -421,18 +413,25 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   async function showOnCard(paths, ms = CONFIG.copyDemoMs) {
     phase = 'held';
     const trails = [];
-    for (const path of paths) {
-      const pts = path.map(card.toMain);
-      const trail = fx.trail(pts.map(toPx), CARD_TRAIL_WIDTH * card.k);
-      trails.push(trail);
-      const flown = await jugnu.demo(pts, ms, CONFIG.hopMs, (f) => trail.set(f));
-      if (!alive || !flown) return false;
-      rescue.kick(); // a long showing is still moving on
+    const show = demos.begin(); // Slice 5T: her touch ends it at once, and it resolves true
+    try {
+      for (const path of paths) {
+        const pts = path.map(card.toMain);
+        const trail = fx.trail(pts.map(toPx), CARD_TRAIL_WIDTH * card.k);
+        trails.push(trail);
+        const flown = await jugnu.demo(pts, ms, CONFIG.hopMs, (f) => trail.set(f));
+        if (!alive) return false;
+        if (show.skipped) return true; // she is already writing
+        if (!flown) return false;
+        rescue.kick(); // a long showing is still moving on
+      }
+      for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
+      jugnu.hopTo(home(), CONFIG.hopMs);
+      await waitOrSkip(wait, Math.max(CONFIG.trailFadeMs, CONFIG.hopMs), show);
+      return alive;
+    } finally {
+      demos.end(show);
     }
-    for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
-    jugnu.hopTo(home(), CONFIG.hopMs);
-    await wait(Math.max(CONFIG.trailFadeMs, CONFIG.hopMs));
-    return alive;
   }
 
   // Her finger lifted in the copy round (src/copy.js copyStatus): judge now if
@@ -475,8 +474,15 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   async function hintCopy(path) {
     if (phase !== 'trace') return;
     copy.hinted = true; // this copy had Jugnu's help: it cannot move the helper up
+    // Slice 5T: a part left out (a Λ for A) is named, and a dashed gold guide
+    // shows where it goes on her letter, while Jugnu draws it on the card. Not judged.
+    const seen = scoreCopy(copy.strokes, char, { others });
+    if (seen.reason === 'missing-stroke' && seen.missing) {
+      showNote(copyNote(seen));
+      if (seen.missing.onHers) fx.guide(seen.missing.onHers.map(toPx), GUIDE_WIDTH * penOf(layout), CONFIG.copyReasonMs);
+    }
     if (!(await showOnCard([path]))) return;
-    phase = 'trace';
+    toTrace();
   }
 
   // Slice 5O part 2: before a reason shows, all her ink goes faint (it stays:
@@ -494,7 +500,11 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (!(await faintFirst())) return false;
     const how = copyShow(result);
     // A missing digit (Slice 9B) is several strokes: `paths`, all drawn.
-    if (how === 'part') return showOnCard((result.missing.paths ?? [result.missing.points]).map((pts) => markPath(pts)));
+    if (how === 'part') {
+      // Slice 5T: where it goes on her own letter, a dashed gold line, while Jugnu draws it on the model.
+      if (result.missing.onHers) fx.guide(result.missing.onHers.map(toPx), GUIDE_WIDTH * penOf(layout), CONFIG.copyReasonMs);
+      return showOnCard((result.missing.paths ?? [result.missing.points]).map((pts) => markPath(pts)));
+    }
     if (how === 'slow') return showOnCard(modelPaths(), CONFIG.copySlowMs);
     phase = 'held';
     const hers = boxOf(copy.strokes);
@@ -503,7 +513,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       const right = card ? card.lineEnd : layout.lineEnd;
       for (const y of positionLines(result.reason, char)) {
         const py = layout.top + y * layout.unit;
-        fx.partGlow([[layout.originX, py], [right, py]], LINE_GLOW_WIDTH * layout.unit, CONFIG.copyReasonMs);
+        fx.partGlow([[layout.originX, py], [right, py]], LINE_GLOW_WIDTH * penOf(layout), CONFIG.copyReasonMs);
       }
     }
     if (how === 'size' && hers) {
@@ -551,7 +561,6 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     if (result.ok) {
       // The copy passed: the round is finished and must move on.
       rescue.arm('copy-passed', () => nextRound(r, copy.strokes));
-      showPicture(); // a copy that counts: its picture comes
       chime();
       for (const pts of copy.strokes) fx.sparkle(pts.map(toPx), CONFIG.sparkleMs);
       await wait(CONFIG.sparkleMs);
@@ -577,7 +586,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       rescue.arm('copy-helped-out', () => nextRound(r, null));
       return afterRound(r, null);
     }
-    phase = 'trace';
+    toTrace();
   }
 
   // Every stroke of the round is done. If Jugnu drew one, the round starts
@@ -588,7 +597,6 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     undoList = EMPTY_UNDO;
     const r = finishRound(rp, { assisted: progress.assisted }, rounds);
     rescue.arm('round-end', () => nextRound(r));
-    showPicture(); // she has finished the letter: its picture comes, and stays
     redraw();
     // Direction coaches, never blocks: each stroke she traced the other way,
     // Jugnu now flies the usual way once.
@@ -598,11 +606,14 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       await wait(CONFIG.sparkleMs);
       if (!alive) return;
       showNote(traceNote('reversed'));
+      const show = demos.begin(); // Slice 5T: her touch ends it at once
       for (const pts of paths) {
         const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
-        if (!alive || !flown) return;
+        if (!alive || (!flown && !show.skipped)) { demos.end(show); return; }
+        if (show.skipped) break;
         rescue.kick();
       }
+      demos.end(show);
       jugnu.hopTo(home(), CONFIG.hopMs);
       await wait(CONFIG.hopMs);
       if (!alive) return;
@@ -643,7 +654,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     reversedStrokes = [];
     undoList = EMPTY_UNDO;
     applyLayout();
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -679,7 +690,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     letterChime();
     const model = strokes.map((s) => markPath(s.points));
     let lines = model.map((pts) => pts.map(toPx));
-    let width = LETTER_GLOW_WIDTH * layout.unit;
+    let width = LETTER_GLOW_WIDTH * penOf(layout);
     if (herLetter) lines = herLetter.map((pts) => pts.map(toPx));
     else if (card) {
       lines = model.map((pts) => pts.map(card.toMain).map(toPx));
@@ -744,9 +755,9 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     attempt = {
       candidates,
       // Each track both ways: going the other way along it counts too (Slice 5J part 2), so the glow stays.
-      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), progress.stage), createLiveTracker([...trackRef(v)].reverse(), progress.stage)]),
+      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), progress.stage, cfg), createLiveTracker([...trackRef(v)].reverse(), progress.stage, cfg)]),
       // Touch-down check: too far from every start dot she may use (or the far end of its stroke) and this stroke will not count.
-      startOk: startsOk(q, candidates, progress.stage),
+      startOk: startsOk(q, candidates, progress.stage, cfg),
       wrongWay: false,
       points: [q],
     };
@@ -764,7 +775,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // A dot (i, j) is scored as a tap at its place (scoreMark, Slice 9A).
     // Slice 5P: the same step as every tracing screen (progress.js traceLift).
     const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
-    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: scoreMark });
+    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: (c, r, st) => scoreMark(c, r, st, cfg), cfg });
     const { pick, result, counted, lift } = t;
     following = t.trace.following;
     if (counted && result.reason === 'wrong-start') sitting.wrongStarts += 1;
@@ -838,11 +849,12 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     onStart: (p) => {
       unlock();
       if (!layout || turned) return;
+      if (phase === 'held' && demos.skip()) { waiting = p; return; }
       if (phase === 'held') return hold();
       if (phase === 'trace') startStroke(p);
     },
     onMove: (points) => {
-      if (!attempt) return;
+      if (!attempt) { if (waiting && points.length) waiting = points[points.length - 1]; return; }
       const us = [];
       const styles = [];
       for (const p of points) {
@@ -854,6 +866,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       ink.add(us, styles);
     },
     onEnd: () => {
+      waiting = null;
       if (holding) {
         const resume = holding;
         holding = null;
@@ -873,8 +886,6 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   }, { signal: listening.signal });
 
   applyLayout();
-  // Back for round 2 on another visit: she finished the letter in round 1, so its picture is already there.
-  if (!review && rp.round > 0) showPicture();
   els.jugnu.hidden = false;
   jugnu.restAt(home());
   drawLights();
@@ -937,11 +948,6 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       if (els.note) { els.note.classList.remove('on'); els.note.hidden = true; }
       els.lines.replaceChildren();
       els.jugnu.hidden = true;
-      if (els.wordpic) {
-        els.wordpic.replaceChildren();
-        els.wordpic.classList.remove('in');
-        els.wordpic.hidden = true;
-      }
       if (els.rounds) {
         els.rounds.replaceChildren();
         els.rounds.hidden = true;

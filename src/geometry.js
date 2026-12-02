@@ -139,6 +139,21 @@ export function createLiveTracker(ref, stage = 1, cfg = DEFAULTS) {
 // `unit` px per line unit. Nothing is ever made narrower, and DEFAULTS itself is
 // never changed. Single letters do not use it.
 export const MIN_LEEWAY_PX = 45;
+// Slice 5T: the tolerances for a letter drawn `unit` px per line unit whose pen
+// (her ink, the track, the start dots) is `pen` px per line unit: every stage's
+// start radius, tolerance and dot radius keeps its size on screen in pen units
+// (an Urdu letter on ruled paper is drawn at its own scale, while what she
+// touches stays as before). DEFAULTS itself is unchanged; pen === unit changes nothing.
+export function withPen(cfg, unit, pen) {
+  if (!(pen > 0) || !(unit > 0) || pen === unit) return cfg;
+  const k = pen / unit;
+  const stages = {};
+  for (const [key, s] of Object.entries(cfg.stages)) {
+    stages[key] = { ...s, startRadius: s.startRadius * k, tolerance: s.tolerance * k, dotRadius: s.dotRadius * k };
+  }
+  return { ...cfg, stages };
+}
+
 export function withMinLeeway(cfg, unit, minPx = MIN_LEEWAY_PX) {
   const floor = minPx / unit;
   const stages = {};

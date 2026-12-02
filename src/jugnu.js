@@ -11,6 +11,8 @@ export const PERCH = [-0.11, -0.13];
 // to the top edge. On a dot this near the top (y below PERCH_TOP), Jugnu
 // perches below and to the left of it instead, so he stays on screen.
 export const PERCH_TOP = 0.15;
+// Slice 5T: px his picture keeps from the screen's top edge before he perches low instead.
+export const PERCH_SCREEN_TOP = 8;
 export const PERCH_LOW = [-0.22, 0.2];
 // Slice 10D: an Urdu letter (`rtl`) starts its strokes on the right and runs
 // left, so on its left Jugnu would sit on the letter: he perches below and to
@@ -20,8 +22,10 @@ export const PERCH_LOW = [-0.22, 0.2];
 // would put him on the madd's ring: then he perches below and beside the dot
 // (PERCH_CLEAR, mirrored for Urdu) instead. A mark's own start is not avoided.
 export const PERCH_CLEAR = [-0.24, 0.22];
-export const perchFor = (dot, rtl = false, avoid = []) => {
-  const [dx, dy] = dot[1] < PERCH_TOP ? PERCH_LOW : PERCH;
+// Slice 5T: `low` forces the low perch (the screen's top edge is near: an Urdu
+// letter now stands with its highest point just under the home button).
+export const perchFor = (dot, rtl = false, avoid = [], low = false) => {
+  const [dx, dy] = low || dot[1] < PERCH_TOP ? PERCH_LOW : PERCH;
   const usual = [dot[0] + (rtl ? -dx : dx), dot[1] + dy];
   const rings = avoid.filter((m) => Math.hypot(m.at[0] - dot[0], m.at[1] - dot[1]) > m.r);
   if (!rings.some((m) => boxMeetsRing(jugnuBox(usual), m))) return usual;
@@ -54,11 +58,20 @@ export const REST = { x: 64, below: 240 + 96 + 7 + 8, above: 16 + 96 + 8, edge: 
 // areaHeight) and its character box's x (`offset`): just under the undo button.
 // Like a start dot, it is where he perches beside: hopTo(spot) and restAt(spot)
 // put his tail at perchFor(spot), which is the place in the column.
+// Slice 5T: on a short screen (a phone held sideways, index.html at most 520 px
+// tall) home and back stay top left (8 and 112) and undo goes bottom left, so
+// he rests just under back instead (under undo he was on top of it).
+export const REST_SHORT = { below: 112 + 96 + 7 + 8, shortScreen: 520, columnRight: 16 + 96 + 8 };
 export function restingSpot(layout, offset, rest = REST, rtl = false) {
   const h = SIZE * layout.unit;
   const x = Math.max(rest.x, ANCHOR[0] * h + rest.edge);
-  const y = rest.below + ANCHOR[1] * h; // his tail, with his whole picture below undo
-  const tail = [(x - layout.originX) / layout.unit - offset, (y - layout.top) / layout.unit];
+  const short = rest === REST && layout.areaHeight <= REST_SHORT.shortScreen;
+  // A very short screen has no room for him between back and undo (bottom 8 px
+  // up, 96 px tall): he rests just right of the button column there.
+  const besideColumn = short && REST_SHORT.below + h > layout.areaHeight - (8 + 96 + 4);
+  const xs = besideColumn ? REST_SHORT.columnRight + ANCHOR[0] * h : x;
+  const y = (short ? REST_SHORT.below : rest.below) + ANCHOR[1] * h; // his tail, with his whole picture below undo (or, short, below back)
+  const tail = [(xs - layout.originX) / layout.unit - offset, (y - layout.top) / layout.unit];
   // That tail is the perch of this point (it lies below PERCH_TOP's band); mirrored for an Urdu letter.
   return [tail[0] - (rtl ? -PERCH[0] : PERCH[0]), tail[1] - PERCH[1]];
 }
@@ -83,6 +96,11 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
   let pausedTotal = 0; // ms spent paused, ever; a move subtracts what it saw
   let rewinds = 0;     // bumped by rewind(); a demonstrated stroke starts over when it sees a new value
   let demoRun = -1;    // Slice 5O: the run of the stroke being demonstrated now (undo waits for it), else -1
+  // Slice 5T: the move under way resolves false at once when it is stopped or
+  // replaced (before, its promise was left waiting, so a screen that awaited a
+  // demonstration her touch had stopped would never go on).
+  let settle = null;
+  const settleNow = () => { const s = settle; settle = null; s?.(false); };
 
   function place() {
     const [x, y] = toPx(pos);
@@ -102,7 +120,11 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
       lengths.push(lengths[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     }
     const total = lengths[lengths.length - 1];
-    return new Promise((resolve) => {
+    settleNow();
+    return new Promise((done) => {
+      const resolve = (v) => { if (settle === finish) settle = null; done(v); };
+      const finish = (v) => done(v);
+      settle = finish;
       if (myRun !== run) return resolve(false);
       if (total === 0 || ms <= 0) {
         pos = path[path.length - 1];
@@ -149,7 +171,13 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
     return [mid, to];
   }
 
-  const perchOf = (dot) => perchFor(dot, rtl, avoid);
+  // Slice 5T: where his usual perch would put his picture off the top of the
+  // screen, he perches below the dot instead.
+  const perchOf = (dot) => {
+    const usual = perchFor(dot, rtl, avoid);
+    const top = toPx([usual[0], jugnuBox(usual).y0])[1];
+    return top < PERCH_SCREEN_TOP ? perchFor(dot, rtl, avoid, true) : usual;
+  };
 
   return {
     resize(newUnit) {
@@ -171,6 +199,7 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
     hopTo(dot, ms) {
       const myRun = ++run;
       cancelAnimationFrame(raf);
+      settleNow();
       return moveAlong(hopPath(perchOf(dot)), ms, myRun);
     },
     // Fly along a stroke once (points in line units), then perch at its start dot.
@@ -179,6 +208,7 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
       const myRun = ++run;
       demoRun = myRun;
       cancelAnimationFrame(raf);
+      settleNow();
       if (!(await moveAlong([points[0]], hopMs, myRun))) return false;
       onProgress?.(0);
       if (!(await moveAlong(points.slice(1), ms, myRun, onProgress, true))) return false;
@@ -190,6 +220,7 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
     stop() {
       run++;
       cancelAnimationFrame(raf);
+      settleNow();
       this.resume();
     },
     pause() {

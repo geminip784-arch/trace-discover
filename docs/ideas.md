@@ -281,3 +281,12 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** A gentle "reaches up" check for tall letters in a copy (ا ل ط ظ to the top line, ک گ's slants above it), like the tail check. Left out on purpose.
 - **[later]** ج's head in the workbook starts with a tiny tick up into the bar. Ours starts on the bar itself; the tick is too small to trace, so it is left out.
 - **[later]** ب's bowl sits a hair above the bottom line (0.94); the workbook's rests on it. Not visible at tablet size.
+
+## Slice 5T: fixes from tablet testing
+
+- **[later]** u written as a cup (its stick left out) still passes sometimes (6 to 15 in 50 wobbly copies): the cup's own curve runs within a child's wobble of the stick's short tail. Catching it would need a narrower check that refuses real crude K, E and M copies. If it matters, a u-only rule (her ink must reach the grass line on the right after the cup) is the place to start.
+- **[later]** The parent lines now read "Almost! Add the missing bar." (was "The bar is missing."). The voice script (`data/voice-script.js`) follows by itself; any note clips already recorded on `voice.html` would need recording again.
+- **[later]** Dot Detective was left as it was. It draws letter bodies from the same character files, so the reshaped letters (wider ب family, tall ط ظ) show there too, made smaller only where its letter box needs it.
+- **[later]** From the calligraphy sheet, not changed in 5T: the tails there go a little deeper (س ص ق about 0.6–0.7 of an alif, ours about 0.4); م's head sits much higher (about 1.1 above the baseline, ours 0.49); ص's head nearly reaches the blue line (ours 0.65). Each would be a redraw on `glyphs.html`.
+- **[later]** ء written in two strokes with a very wobbly hand is refused 10 times in 100 (0 at a normal wobble), as before Slice 5T.
+

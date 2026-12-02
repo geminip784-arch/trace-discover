@@ -172,7 +172,7 @@ test('a wrong digit fails: it looks like another number, or a part of the digit 
         assert.equal(r.reason, 'looks-like', `${id} written as ${ds.join('')}`);
         const note = copyNote(r);
         // Either the number it makes ("That looks like 13.") or the part of her digit that is missing.
-        if (r.missing) assert.match(note, new RegExp(`^Almost! The .+ of the ${id[side]} (is|are) missing\\.$`), note);
+        if (r.missing) assert.match(note, new RegExp(`^Almost! Add the missing .+ of the ${id[side]}\\.$`), note);
         else assert.equal(note, `Almost! That looks like ${ds.join('')}.`);
         assert.equal(copyShow(r), 'beside');
       }
@@ -215,7 +215,7 @@ test('a missing digit fails: Jugnu draws the digit she left out', () => {
       // 11 as 1: either 1 is the one left out.
       if (l !== r) assert.equal(res.missing.digit, gone, `${id} as ${only}`);
       assert.equal(res.missing.part, id[res.missing.digit]);
-      assert.equal(copyNote(res), `Almost! The ${id[res.missing.digit]} is missing.`);
+      assert.equal(copyNote(res), `Almost! Add the missing ${id[res.missing.digit]}.`);
       assert.equal(copyShow(res), 'part');
       // The digit's strokes, where it stands in the number.
       const digit = load(id[res.missing.digit]);
@@ -229,12 +229,12 @@ test('a missing digit fails: Jugnu draws the digit she left out', () => {
 test('a part of a digit left out is named with its digit', () => {
   const r17 = judge('17', pts(load('17').strokes).slice(0, 3)); // no slant
   assert.equal(r17.reason, 'missing-stroke');
-  assert.equal(copyNote(r17), 'Almost! The slant of the 7 is missing.');
+  assert.equal(copyNote(r17), 'Almost! Add the missing slant of the 7.');
   assert.equal(copyShow(r17), 'part');
   const r14 = judge('14', pts(load('14').strokes).slice(0, 4)); // no bar
-  assert.equal(copyNote(r14), 'Almost! The bar of the 4 is missing.');
+  assert.equal(copyNote(r14), 'Almost! Add the missing bar of the 4.');
   // A plural part keeps its verb: "the bumps of the 3 are missing".
-  assert.equal(copyNote({ ok: false, reason: 'missing-stroke', missing: { part: 'bumps of the 3' } }), 'Almost! The bumps of the 3 are missing.');
+  assert.equal(copyNote({ ok: false, reason: 'missing-stroke', missing: { part: 'bumps of the 3' } }), 'Almost! Add the missing bumps of the 3.');
 });
 
 test('size: the whole number, and each digit, must be the right size', () => {

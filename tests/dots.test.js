@@ -161,7 +161,7 @@ test('written anywhere on the lines, and a little bigger, it still passes', () =
   assert.equal(scoreCopy(scale([lineOf(J), tap(dotOf(J))], 1.2, [0.5, 1]), J).ok, true);
 });
 
-test('no dot: "Almost! The dot is missing.", and Jugnu draws the dot on the model card', () => {
+test('no dot: "Almost! Add the missing dot.", and Jugnu draws the dot on the model card', () => {
   for (const char of [I, J]) {
     const r = scoreCopy([lineOf(char)], char);
     assert.equal(r.ok, false, char.id);
@@ -169,7 +169,7 @@ test('no dot: "Almost! The dot is missing.", and Jugnu draws the dot on the mode
     assert.equal(r.missing.part, 'dot');
     assert.deepEqual(r.missing.points, [dotOf(char)]);
     assert.equal(copyShow(r), 'part');
-    assert.equal(copyNote(r), 'Almost! The dot is missing.');
+    assert.equal(copyNote(r), 'Almost! Add the missing dot.');
   }
 });
 

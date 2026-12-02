@@ -74,7 +74,7 @@ const TILE_PICK_MS = 220;  // a bright character pops, then writing starts
 
 const JUGNU_IMG = '<img class="buddy" src="assets/jugnu.svg" alt="" draggable="false">';
 
-// els: { shell, area, lines, ink, fx, wordpic, jugnu, rounds, home, back, music, turn, switch, homeNote }
+// els: { shell, area, lines, ink, fx, jugnu, rounds, home, back, music, turn, switch, homeNote }
 // options: { manifest, params (URLSearchParams), now (Date) }
 // Slice 5Q: how long the "Add to Home Screen" line stays before it fades (ms).
 const HOME_NOTE_MS = 12000;

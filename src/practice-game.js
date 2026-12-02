@@ -40,11 +40,12 @@ import { createRescue } from './rescue.js';
 import { copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
-  practiceLayout, startPage, finishTrace, judgeSpace, nextPage, fireflies, practiceLogEntry, toSpace, scoreSpace, spaceStatus, isPageDone,
+  practiceLayout, startPage, finishTrace, judgeSpace, nextPage, fireflies, practiceLogEntry, toSpace, scoreSpace, spaceStatus, isPageDone, usualWayOnce,
 } from './practice.js';
 import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
+import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { loadChar, pauseAnimations } from './game.js';
 import { DUE_MARK, NEXT_PAGE } from './art.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
@@ -53,6 +54,7 @@ const TRAIL_WIDTH = 0.16;       // Jugnu's glowing trail, line units
 const LINE_GLOW_WIDTH = 0.03;   // a guide line's gold glow (lowercase line position)
 const LETTER_GLOW_WIDTH = 0.12; // the whole page's glow at the end
 const PART_GLOW_WIDTH = 0.09;   // the part she left out, glowing on space 1
+const GUIDE_WIDTH = 0.045;      // Slice 5T: where it goes on her letter (a dashed gold line)
 const PLAIN_INK = { dim: false, glow: true }; // her copies: always full and glowing
 const TRACE_STAGE = 1;          // space 1 is traced like round 1
 
@@ -69,6 +71,8 @@ export async function startPractice(els, { charId, manifest = [] }) {
   let layout = null;
   let cfg = DEFAULTS; // the stage tolerances with the 45 px floor, for this screen
   const toPx = (p) => letterToPx(layout, layout.offset)(p);
+  // Slice 5T: the character moved into space k (which may be on the second row).
+  const inSpaceChar = (c, k) => ({ ...c, strokes: c.strokes.map((st) => ({ ...st, points: toSpace(st.points, k, layout.shifts) })) });
   const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl, avoid: markRings(char) }); // Slice 10G: clear of آ's madd
   setProfile(readProfile());
 
@@ -122,6 +126,23 @@ export async function startPractice(els, { charId, manifest = [] }) {
     timers.add(t);
   }
   const wait = (ms) => new Promise((resolve) => later(resolve, ms));
+
+  // Slice 5T: her touch during a demonstration stops it at once (src/demo-skip.js)
+  // and her stroke starts from that touch as soon as she may write.
+  let waiting = null; // her finger, down during a demonstration: its latest point
+  const demos = createDemoSkip(() => { jugnu.stop(); jugnu.restAt(home()); fx.clear(); });
+  // She may write now. A finger already down (it stopped a demonstration) starts
+  // its stroke once everything else this moment has run (a next stroke's set-up).
+  function toTrace() {
+    phase = 'trace';
+    if (!waiting) return;
+    queueMicrotask(() => {
+      if (!waiting || phase !== 'trace' || attempt || !alive) return;
+      const p = waiting;
+      waiting = null;
+      startStroke(p);
+    });
+  }
   function cancelLater() {
     for (const t of timers) clearTimeout(t.handle);
     timers.clear();
@@ -168,7 +189,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     else drawStageTrack(els.lines, layout, pc, layout.offset, { stage: TRACE_STAGE, done: progress.done });
     // A space Jugnu wrote (after 3 failed copies): his letter stays there, lit gold.
     page.spaces.forEach((s, k) => {
-      if (k > 0 && s.done && s.helped) drawStageTrack(els.lines, layout, char, layout.offset + k * layout.step, { stage: TRACE_STAGE, done: allDone(char), markers: false });
+      if (k > 0 && s.done && s.helped) drawStageTrack(els.lines, layout, inSpaceChar(char, k), layout.offset, { stage: TRACE_STAGE, done: allDone(char), markers: false });
     });
   }
 
@@ -229,7 +250,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     await wait(CONFIG.trailFadeMs);
     if (!alive) return;
     if (letterDone) return guard('trace-end', endTrace, () => { page = finishTrace(page, { assisted: true }).state; moveOnPage(); });
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -246,11 +267,14 @@ export async function startPractice(els, { charId, manifest = [] }) {
       await wait(CONFIG.sparkleMs);
       if (!alive) return;
       showNote(traceNote('reversed'));
+      const show = demos.begin(); // Slice 5T: her touch ends it at once
       for (const pts of paths) {
         const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
-        if (!alive || !flown) return;
+        if (!alive || (!flown && !show.skipped)) { demos.end(show); return; }
+        if (show.skipped) break;
         rescue.kick();
       }
+      demos.end(show);
     }
     logAttempt(practiceLogEntry({ char: char.id, page: pageNo, space: 1, ok: !progress.assisted, helped: progress.assisted, done: true, trace }));
     page = r.state;
@@ -267,7 +291,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     redraw();
     speak('copy');
     if (!(await showOnModel(modelPaths()))) return;
-    phase = 'trace';
+    toTrace();
   }
 
   // Jugnu draws `paths` (page letter units), each leaving a glowing trail, then
@@ -275,17 +299,24 @@ export async function startPractice(els, { charId, manifest = [] }) {
   async function showOnModel(paths, ms = CONFIG.copyDemoMs) {
     phase = 'held';
     const trails = [];
-    for (const path of paths) {
-      const trail = fx.trail(path.map(toPx), TRAIL_WIDTH * layout.unit);
-      trails.push(trail);
-      const flown = await jugnu.demo(path, ms, CONFIG.hopMs, (f) => trail.set(f));
-      if (!alive || !flown) return false;
-      rescue.kick();
+    const show = demos.begin(); // Slice 5T: her touch ends it at once, and it resolves true
+    try {
+      for (const path of paths) {
+        const trail = fx.trail(path.map(toPx), TRAIL_WIDTH * layout.unit);
+        trails.push(trail);
+        const flown = await jugnu.demo(path, ms, CONFIG.hopMs, (f) => trail.set(f));
+        if (!alive) return false;
+        if (show.skipped) return true; // she is already writing
+        if (!flown) return false;
+        rescue.kick();
+      }
+      for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
+      jugnu.hopTo(home(), CONFIG.hopMs);
+      await waitOrSkip(wait, Math.max(CONFIG.trailFadeMs, CONFIG.hopMs), show);
+      return alive;
+    } finally {
+      demos.end(show);
     }
-    for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
-    jugnu.hopTo(home(), CONFIG.hopMs);
-    await wait(Math.max(CONFIG.trailFadeMs, CONFIG.hopMs));
-    return alive;
   }
 
   function endCopyStroke(a) {
@@ -293,7 +324,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     copy.strokes.push(a.points);
     copy.ids.push(id);
     undoList = pushUndo(undoList, { kind: 'copy', id });
-    const status = spaceStatus(copy.strokes, char, page.space, layout.step, { others });
+    const status = spaceStatus(copy.strokes, char, page.space, layout.shifts, { others });
     const { action, next, plan } = status;
     if (action === 'judge-now') judgeCopy();
     else if (action === 'judge-soon') later(judgeCopy, copyWaitFor(status)); // Urdu: longer while dots are to come (Slice 10C)
@@ -304,8 +335,23 @@ export async function startPractice(els, { charId, manifest = [] }) {
   async function hintCopy(path) {
     if (phase !== 'trace') return;
     copy.hinted = true;
+    showMissing(scoreSpace(copy.strokes, char, page.space, layout.shifts, { others }));
     if (!(await showOnModel([path]))) return;
-    phase = 'trace';
+    toTrace();
+  }
+
+  // Slice 5T: she stopped with a part left out (a Λ for A): the grown-up's line
+  // says which ("Almost! Add the missing bar.") and a dashed gold guide shows
+  // where it goes on her letter, while Jugnu draws it on space 1. Not judged.
+  function showMissing(result) {
+    if (result.reason !== 'missing-stroke' || !result.missing) return;
+    showNote(copyNote(result));
+    guideOnHers(result);
+  }
+  // The dashed gold guide on her letter: judging moved her letter into space 1, so it is moved back into her space.
+  function guideOnHers(result) {
+    const pts = result.missing?.onHers;
+    if (pts) fx.guide(toSpace(pts, page.space, layout.shifts).map(toPx), GUIDE_WIDTH * layout.unit, CONFIG.copyReasonMs);
   }
 
   // Slice 5O part 2: before a reason shows, all her ink goes faint (it stays:
@@ -322,14 +368,18 @@ export async function startPractice(els, { charId, manifest = [] }) {
     if (!(await faintFirst())) return false;
     const how = copyShow(result);
     const missing = result.missing ? (result.missing.paths ?? [result.missing.points]).map((pts) => markPath(pts)) : [];
-    if (how === 'part') return showOnModel(missing);
+    if (how === 'part') {
+      // Slice 5T: where it goes on her own letter, a dashed gold line, while Jugnu draws it on the model.
+      guideOnHers(result);
+      return showOnModel(missing);
+    }
     if (how === 'slow') return showOnModel(modelPaths(), CONFIG.copySlowMs);
     phase = 'held';
     const space = layout.spaces[page.space];
     const hers = boxOf(copy.strokes);
     if (how === 'lines') {
       for (const y of positionLines(result.reason, char)) {
-        const py = layout.top + y * layout.unit;
+        const py = layout.top + (y + space.row * layout.rowStep) * layout.unit; // Slice 5T: its own row's line
         fx.partGlow([[space.x0, py], [space.x1, py]], LINE_GLOW_WIDTH * layout.unit, CONFIG.copyReasonMs);
       }
     }
@@ -355,13 +405,16 @@ export async function startPractice(els, { charId, manifest = [] }) {
     phase = 'held';
     undoList = EMPTY_UNDO; // a judged copy is never undone
     const k = page.space;
-    const result = scoreSpace(copy.strokes, char, k, layout.step, { others });
+    const result = scoreSpace(copy.strokes, char, k, layout.shifts, { others });
+    // Slice 5T: the usual way is shown at most once per page.
+    const coach = usualWayOnce(page, result);
+    page = coach.page;
     const r = judgeSpace(page, { ok: result.ok });
     logAttempt(practiceLogEntry({
       char: char.id, page: pageNo, space: k + 1, ok: result.ok, helped: r.helpedOut, done: r.spaceDone,
       attempt: r.fails + (result.ok ? 1 : 0), copy: copyLogEntry({ char: char.id, result, attempt: r.fails + (result.ok ? 1 : 0), helped: r.helpedOut }),
     }));
-    showNote(copyNote(result));
+    showNote(coach.quiet ? null : copyNote(result));
     if (result.ok) {
       rescue.arm('copy-passed', () => { page = r.state; moveOnPage(); });
       chime();
@@ -369,8 +422,10 @@ export async function startPractice(els, { charId, manifest = [] }) {
       herCopies.push(...copy.strokes);
       await wait(CONFIG.sparkleMs);
       if (!alive) return;
-      // Habits are coached, never failed: Jugnu shows the usual way once, on space 1.
-      if (copyShow(result) !== 'none' && !(await showOnModel(modelPaths()))) return;
+      // Habits are coached, never failed: Jugnu shows the usual way on space 1,
+      // once per page (Slice 5T); a letter turned round is shown every time.
+      const show = copyShow(result);
+      if (show !== 'none' && !(show === 'usual-way' && !coach.show) && !(await showOnModel(modelPaths()))) return;
       page = r.state;
       return spaceDone(k, r.pageDone);
     }
@@ -390,13 +445,13 @@ export async function startPractice(els, { charId, manifest = [] }) {
       return spaceDone(k, r.pageDone);
     }
     redraw();
-    phase = 'trace';
+    toTrace();
   }
 
   // Jugnu writes the whole letter in space k; then it stays there, lit gold.
   async function jugnuWrites(k) {
     phase = 'held';
-    const paths = modelPaths().map((pts) => toSpace(pts, k, layout.step));
+    const paths = modelPaths().map((pts) => toSpace(pts, k, layout.shifts));
     const trails = [];
     for (const path of paths) {
       const trail = fx.trail(path.map(toPx), TRAIL_WIDTH * layout.unit);
@@ -429,7 +484,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
 
   function begin() {
     if (page.space === 0) {
-      phase = 'trace';
+      toTrace();
       return beginStroke();
     }
     return beginCopy();
@@ -446,7 +501,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     speak('letterDone');
     let lines = modelPaths().map((pts) => pts.map(toPx));
     page.spaces.forEach((s, k) => {
-      if (k > 0 && s.helped) lines = lines.concat(modelPaths().map((pts) => toSpace(pts, k, layout.step).map(toPx)));
+      if (k > 0 && s.helped) lines = lines.concat(modelPaths().map((pts) => toSpace(pts, k, layout.shifts).map(toPx)));
     });
     lines = lines.concat(herCopies.map((pts) => pts.map(toPx)));
     fx.letterGlow(lines, LETTER_GLOW_WIDTH * layout.unit, CONFIG.letterGlowMs);
@@ -626,7 +681,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
       logAttempt(undoLogEntry({ char: char.id, mode: 'copy', stroke: copy.strokes.length, extra }));
       // Nothing is judged until her next stroke; if she stopped part way, the hint still comes.
       if (copy.strokes.length > 0) {
-        const { action, next, plan } = spaceStatus(copy.strokes, char, page.space, layout.step, { others });
+        const { action, next, plan } = spaceStatus(copy.strokes, char, page.space, layout.shifts, { others });
         if (action === 'hint') later(() => hintCopy(markPath(planStrokes(char, plan)[next].points)), CONFIG.copyHintMs);
       }
       return true;
@@ -643,11 +698,12 @@ export async function startPractice(els, { charId, manifest = [] }) {
     onStart: (p) => {
       unlock();
       if (!layout || turned) return;
+      if (phase === 'held' && demos.skip()) { waiting = p; return; }
       if (phase === 'held') return hold();
       if (phase === 'trace') startStroke(p);
     },
     onMove: (points) => {
-      if (!attempt) return;
+      if (!attempt) { if (waiting && points.length) waiting = points[points.length - 1]; return; }
       const us = [];
       const styles = [];
       for (const p of points) {
@@ -659,6 +715,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
       ink.add(us, styles);
     },
     onEnd: () => {
+      waiting = null;
       if (holding) {
         const resume = holding;
         holding = null;

@@ -27,11 +27,12 @@ test('the limits are untouched: child templates, not a looser shape limit', () =
   assert.deepEqual(COPY_MATCH, {
     maxDistance: 1.2, coverRadius: 0.2, coverMin: 0.6, maxStretch: 1.5, closeCall: 0.35, closeKind: 1.1, inkRadius: 0.25, inkMin: 0.75, maxInk: 1.8,
     dotRadius: 0.22, dotShare: 0.4, // Slice 9A: the dot of i and j, checked on its own
+    maxGap: 0.17, mirrorMax: 0.95, bigGap: 0.4, // Slice 5T: a part whose ink stops short, or a long bare stretch, is missing (asked for: missing strokes never pass)
   });
   assert.deepEqual(COPY_SIZE, { min: 0.75, max: 1.25 });
 });
 
-test('the child-style templates: three for M, one each for N, W and B, (Slice 9A) one each for m and w, and (Slice 10G) the old tall ا آ ل ط ظ', () => {
+test('the child-style templates: three for M, one each for N, W and B, (Slice 9A) one each for m and w, and (Slice 10G) the old tall ا آ ل ط ظ, (Slice 5T) and their band-height shapes', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(CHILD_SHAPES).map(([id, list]) => [id, list.map((s) => s.name)])), {
     M: ['middle at 0.6', 'middle at 0.72', 'splayed, middle at 0.6'],
     N: ['short diagonal and right side'],
@@ -39,11 +40,12 @@ test('the child-style templates: three for M, one each for N, W and B, (Slice 9A
     m: ['pointed tops'],
     w: ['round bottoms'],
     B: ['small top bump, big bottom bump'],
-    'ur-alif': ['tall, from the sky line'],
-    'ur-alif-madd': ['tall alif'],
-    'ur-lam': ['tall, from the sky line'],
-    'ur-toe': ['tall stem, high loop'],
-    'ur-zoe': ['tall stem, high loop'],
+    // Slice 5T: and the band-height shapes of Slice 10G to 5T.
+    'ur-alif': ['tall, from the sky line', "from the band's top line"],
+    'ur-alif-madd': ['tall alif', 'short alif, madd on the top line'],
+    'ur-lam': ['tall, from the sky line', "from the band's top line"],
+    'ur-toe': ['tall stem, high loop', 'stem from the band'],
+    'ur-zoe': ['tall stem, high loop', 'stem from the band'],
   });
   assert.deepEqual(childShapes(char('A')), []);
 });

@@ -54,6 +54,9 @@ export const COPY_MATCH = {
   maxInk: 1.8,        // her ink may be at most this many times as long as the letter's lines (a scribble is longer)
   dotRadius: 0.22,    // Slice 9A: line units, once her letter is fitted: her dot this close to the dot of i or j counts
   dotShare: 0.4,      // a mark is a dot only if it is also no longer than this share of her longest stroke
+  maxGap: 0.17,       // Slice 5T: line units: a part whose ink stops further short of one of its ends is missing (her ink reaches DIRECTION.touch further: about 0.2 of bare line)
+  mirrorMax: 0.95,    // Slice 5T: $P distance: a letter read turned round must be at least this near
+  bigGap: 0.4,        // Slice 5T: line units: a stretch this long with none of her ink beside it is missing, whatever the other plans
 };
 
 // Look-alikes from the other board, compared too (a 5 written for S is caught).
@@ -347,21 +350,69 @@ function inkSamples(strokes) {
 // Points of two parts closer than this lie on both (line units).
 const OVERLAP = 0.02;
 
+// Slice 5T: the way a line runs near a point, judged locally (curves too: C,
+// S, O, the bowls of B and R, the Urdu curves). DIRECTION.window line units
+// either side of a point; two lines run "the same way" when the angle between
+// them (either way round) is at most DIRECTION.maxAngle degrees.
+export const DIRECTION = { window: 0.05, maxAngle: 45, along: 0.1, touch: 0.04 };
+const SAME_WAY = Math.cos((DIRECTION.maxAngle * Math.PI) / 180);
+
+// A path sampled every 0.02 line units, with the local way it runs at each
+// sample: [{ p, t }] (t a unit vector, or null for a single point).
+function withTangents(pts, window = DIRECTION.window) {
+  if (pts.length === 1) return [{ p: pts[0], t: null }];
+  const n = Math.max(2, Math.ceil(pathLength(pts) / 0.02) + 1);
+  const rs = resample(pts, n);
+  const k = Math.max(1, Math.round(window / 0.02));
+  return rs.map((p, i) => {
+    const a = rs[Math.max(0, i - k)];
+    const b = rs[Math.min(rs.length - 1, i + k)];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return { p, t: len > 1e-9 ? [(b[0] - a[0]) / len, (b[1] - a[1]) / len] : null };
+  });
+}
+
+// The nearest sample of a sampled path to q: { d, t }.
+function nearestSample(q, samples) {
+  let best = { d: Infinity, t: null };
+  for (const s of samples) {
+    const d = Math.hypot(q[0] - s.p[0], q[1] - s.p[1]);
+    if (d < best.d) best = { d, t: s.t };
+  }
+  return best;
+}
+
 // How much of each part her ink covers (0..1 each). Every bit of her ink
 // belongs to the part it is nearest, and only covers that part: so the slants
 // of an A do not cover its missing crossbar, though they pass close by its ends.
+// Slice 5T: "nearest" also asks that her ink run the same way as the part
+// there (DIRECTION, judged locally along curves): a part that runs across her
+// ink counts as `radius` further away. Before, a wobbly slant's ink at the bar's
+// height was given to the bar, and both ends covered 67% of a missing bar.
 // A point of a part is covered when ink belonging to it lies within `radius`.
 // ownOnly (lowercase, Slice 9A): a part's points that lie on another part (u's
 // stick runs back down over its cup) are left out, so each part is judged on
 // the ink only it can have.
-export function coverage(strokes, parts, radius = COPY_MATCH.coverRadius, { ownOnly = false } = {}) {
-  const ink = inkSamples(strokes);
+export function coverage(strokes, parts, radius = COPY_MATCH.coverRadius, opts = {}) {
+  return coverageDetail(strokes, parts, radius, opts).map((d) => d.share);
+}
+
+// coverage, with how far short of the part's ends her ink alongside it stops
+// (Slice 5T, line units): [{ share, gap }]. A part whose ink stops further
+// short than COPY_MATCH.maxGap is missing, however much of the rest is covered
+// (m with no first stick, read as an m turned round: its long arches are 88%
+// covered, but one end has no ink for 0.29 of a line).
+export function coverageDetail(strokes, parts, radius = COPY_MATCH.coverRadius, { ownOnly = false } = {}) {
+  const ink = strokes.flatMap((pts) => withTangents(pts));
+  const sampled = parts.map((ref) => withTangents(ref));
   const owned = parts.map(() => []);
-  for (const q of ink) {
+  for (const { p: q, t } of ink) {
     let best = -1;
     let bestD = Infinity;
-    parts.forEach((ref, i) => {
-      const d = nearestOnPath(q, ref).distance;
+    sampled.forEach((samples, i) => {
+      const near = nearestSample(q, samples);
+      const across = t && near.t && Math.abs(t[0] * near.t[0] + t[1] * near.t[1]) < SAME_WAY;
+      const d = near.d + (across ? radius : 0);
       if (d < bestD) { bestD = d; best = i; }
     });
     if (best >= 0) owned[best].push(q);
@@ -372,10 +423,48 @@ export function coverage(strokes, parts, radius = COPY_MATCH.coverRadius, { ownO
       const own = pts.filter((p) => parts.every((other, j) => j === i || nearestOnPath(p, other).distance > OVERLAP));
       if (own.length >= 2) pts = own;
     }
-    const mine = owned[i];
+    // Slice 5T: her ink covers a point of the part when it lies within `radius`
+    // of the part and runs alongside that point: its place along the part is
+    // at most DIRECTION.along from the point's. So ink that stops short (m with
+    // no first stick: the arches start halfway down) no longer covers the
+    // `radius` beyond its end.
+    const len = pathLength(ref);
+    const along = (q) => nearestOnPath(q, ref).progress * len;
+    const mine = owned[i].map((q) => ({ q, s: along(q) }));
     let covered = 0;
-    for (const p of pts) if (mine.some((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) <= radius)) covered += 1;
-    return covered / pts.length;
+    for (const p of pts) {
+      const sp = along(p);
+      if (mine.some(({ q, s }) => Math.abs(s - sp) <= DIRECTION.along && Math.hypot(p[0] - q[0], p[1] - q[1]) <= radius)) covered += 1;
+    }
+    // How far short of either end of the part her ink alongside it stops.
+    // How far in from each end of the part her ink starts to run beside it.
+    // Any of her ink counts here, owned or not, if it runs the same way close
+    // beside the part (9 in one stroke: the stem's top runs over the circle,
+    // whose part owns that ink). Walked in from the ends, so a part that comes
+    // back over itself (a's round and stick) is measured where it really ends.
+    // Her ink touches the part where it lies beside it: at its nearest point on
+    // the part, give or take DIRECTION.touch (so ink a little way off the end
+    // does not reach round to it).
+    const samples = sampled[i];
+    const step = samples.length > 1 ? len / (samples.length - 1) : 0;
+    const reach = step > 0 ? Math.round(DIRECTION.touch / step) : 0;
+    const touched = samples.map(() => false);
+    for (const { p: q, t } of ink) {
+      const ds = samples.map((sp) => Math.hypot(q[0] - sp.p[0], q[1] - sp.p[1]));
+      const d = Math.min(...ds);
+      if (d > radius) continue;
+      // Every place about as near as the nearest: a part that comes back over
+      // itself (p in one stroke runs down its stick and back up) is touched on both runs.
+      ds.forEach((e, j) => {
+        const sp = samples[j];
+        if (e > d + OVERLAP * 2 || (t && sp.t && Math.abs(t[0] * sp.t[0] + t[1] * sp.t[1]) < SAME_WAY)) return;
+        for (let k = Math.max(0, j - reach); k <= Math.min(samples.length - 1, j + reach); k++) touched[k] = true;
+      });
+    }
+    const first = touched.indexOf(true);
+    const lastHit = touched.lastIndexOf(true);
+    const gap = first < 0 ? len : Math.max(first, samples.length - 1 - lastHit) * step;
+    return { share: covered / pts.length, gap };
   });
 }
 
@@ -384,17 +473,39 @@ export function coverage(strokes, parts, radius = COPY_MATCH.coverRadius, { ownO
 // match.maxStretch allows), centre on centre, then moved to sit as close to
 // the character as it can. null when her letter has no height.
 export function fitToParts(strokes, char, cfg = DEFAULTS, match = COPY_MATCH) {
+  return fitPartsWith(strokes, char, cfg, match)?.strokes ?? null;
+}
+
+// fitToParts, with the fit itself: { strokes, back } where back(points) takes
+// points of the character back onto her letter, where she wrote it.
+function fitPartsWith(strokes, char, cfg = DEFAULTS, match = COPY_MATCH) {
   const ref = boxOf(linePoints(char.strokes));
   const hers = boxOf(strokes);
   if (!ref || !hers || Math.max(hers.w, hers.h) < cfg.minLength) return null;
   // Slice 5O part 3: fitted by the height when hers has next to no width (a
   // straight up-and-down line judged as a wide letter such as e), never by a width of almost 0.
-  const tall = ref.h >= ref.w || hers.w < cfg.minLength;
+  // Slice 5T: an Urdu letter is fitted by its height (its width then free within
+  // match.maxStretch): on the calligraphy sheet's proportions گ and ب are wider
+  // than tall, and fitting a squashed, wide copy by its width set گ's top slant on its lower one.
+  const urdu = String(char.id ?? '').startsWith('ur-') && hers.h >= cfg.minLength;
+  const tall = urdu || ref.h >= ref.w || hers.w < cfg.minLength;
   const ky = tall ? (hers.h > 0 ? ref.h / hers.h : 1) : ref.w / Math.max(hers.w, 1e-9);
   const wantX = hers.w > 1e-9 ? ref.w / hers.w : ky * match.maxStretch;
   const kx = Math.min(ky * match.maxStretch, Math.max(ky / match.maxStretch, wantX));
   const fitted = strokes.map((pts) => pts.map(([x, y]) => [ref.cx + (x - hers.cx) * kx, ref.cy + (y - hers.cy) * ky]));
-  return alignTo(fitted, linePoints(char.strokes));
+  const aligned = alignTo(fitted, linePoints(char.strokes));
+  const dx = aligned[0][0][0] - fitted[0][0][0];
+  const dy = aligned[0][0][1] - fitted[0][0][1];
+  const back = (points) => points.map(([x, y]) => [hers.cx + (x - dx - ref.cx) / kx, hers.cy + (y - dy - ref.cy) / ky]);
+  return { strokes: aligned, back };
+}
+
+// Slice 5T: where a part she left out goes on her own letter. `points` are the
+// part on `char` (the shape her letter was judged against); her strokes as she
+// wrote them (lines only). Returns the part in her strokes' own units, or null.
+export function partOnHers(strokes, char, points, cfg = DEFAULTS, match = COPY_MATCH) {
+  const fit = strokes.length ? fitPartsWith(strokes, char, cfg, match) : null;
+  return fit ? fit.back(points) : null;
 }
 
 // The share of her ink that lies near the character (any part of any plan),
@@ -439,13 +550,33 @@ export function partCoverage(strokes, char, cfg = DEFAULTS, match = COPY_MATCH) 
   const parts = [];
   for (let p = 0; p < planCount(char); p++) {
     const lines = planStrokes(char, p).filter((s) => s.kind === 'line');
-    const covered = coverage(laid, lines.map((s) => s.points), match.coverRadius, { ownOnly: char.case === 'lower' });
+    const covered = coverageDetail(laid, lines.map((s) => s.points), match.coverRadius, { ownOnly: char.case === 'lower' });
     planStrokes(char, p).forEach((s, k) => {
       if (s.kind !== 'line') return;
-      parts.push({ plan: p, stroke: k, part: s.part ?? null, points: s.points, coverage: covered[lines.indexOf(s)], length: pathLength(s.points) });
+      const d = covered[lines.indexOf(s)];
+      parts.push({ plan: p, stroke: k, part: s.part ?? null, points: s.points, coverage: d.share, gap: d.gap, length: pathLength(s.points) });
     });
   }
   return parts.sort((a, b) => a.coverage - b.coverage || a.length - b.length);
+}
+
+// Slice 5T: a part she left out: too little of it covered, or a long stretch
+// of it with none of her ink alongside.
+// A part's share covered is checked in every plan (as before); a part that
+// stops short (`gap`) only when no allowed plan is drawn whole: R in one stroke
+// skips the end of the two-stroke R's bump, and is still a whole R.
+export const partGone = (p, match = COPY_MATCH) => p.coverage < match.coverMin;
+export function goneFrom(parts, match = COPY_MATCH) {
+  const thin = parts.find((p) => partGone(p, match));
+  if (thin) return thin;
+  // A long stretch with no ink beside it (over match.bigGap) is missing in any plan.
+  const bare = parts.filter((p) => (p.gap ?? 0) > match.bigGap).sort((a, b) => b.gap - a.gap)[0];
+  if (bare) return bare;
+  const plans = [...new Set(parts.map((p) => p.plan))];
+  const short = (p) => (p.gap ?? 0) > match.maxGap;
+  if (plans.some((plan) => !parts.some((p) => p.plan === plan && short(p)))) return null;
+  // Every plan has a part that stops short: show the default plan's shortest-drawn part.
+  return parts.filter((p) => p.plan === Math.min(...plans) && short(p)).sort((a, b) => b.gap - a.gap)[0];
 }
 
 // The least covered part of `char` (any plan) by another model letter's lines,
@@ -543,12 +674,53 @@ function readPlan(fitted, pc, stage, cfg) {
   return { results, missing: done.map((d, i) => (d ? -1 : i)).filter((i) => i >= 0) };
 }
 
+// ---- the usual way, joined or split (Slice 5T) ----
+// A plan that is the default plan's own path, in the same order and the same
+// direction, only with the pen kept down (a in one stroke) or lifted on the way
+// (V in two), is the usual way too: it is never coached. Its line path is lined
+// up with the default's by dynamic time warping (order kept, so a reordered
+// plan stays far off) and its dots and marks come at the same places in the order.
+export const USUAL_FORM = { maxDistance: 0.03, samples: 96 };
+function warpDistance(a, b) {
+  const n = a.length;
+  const m = b.length;
+  let prev = new Float64Array(m + 1).fill(Infinity);
+  prev[0] = 0;
+  for (let i = 1; i <= n; i++) {
+    const row = new Float64Array(m + 1).fill(Infinity);
+    for (let j = 1; j <= m; j++) {
+      const d = Math.hypot(a[i - 1][0] - b[j - 1][0], a[i - 1][1] - b[j - 1][1]);
+      row[j] = d + Math.min(prev[j], row[j - 1], prev[j - 1]);
+    }
+    prev = row;
+  }
+  return prev[m] / (n + m);
+}
+const usualCache = new WeakMap();
+export function usualPlans(char, cfg = USUAL_FORM) {
+  if (usualCache.has(char)) return usualCache.get(char);
+  const path = (strokes) => strokes.filter((x) => x.kind === 'line').flatMap((x) => x.points);
+  const spots = (strokes) => strokes.map((x) => (x.kind === 'line' ? 'l' : `${x.kind}:${x.points[0]}`)).join(' ').replace(/l( l)*/g, 'l');
+  const base = planStrokes(char, 0);
+  const out = new Set([0]);
+  for (let p = 1; p < planCount(char); p++) {
+    const S = planStrokes(char, p);
+    if (spots(S) !== spots(base)) continue;
+    const a = path(S);
+    const b = path(base);
+    if (a.length === 0 || b.length === 0) continue;
+    if (warpDistance(resample(a, cfg.samples), resample(b, cfg.samples)) <= cfg.maxDistance) out.add(p);
+  }
+  usualCache.set(char, out);
+  return out;
+}
+
 // The plan her strokes follow best (most strokes that pass, then fewest
 // strokes extra or left out, then the earlier plan), and her habits in it.
 // Returns { plan, strokes: [per-stroke results], starts, directions, order, usual }:
 //   starts / directions: per stroke of hers, true when right
 //   order: 'usual' or 'different' (a stroke out of order, one extra or one left out)
-//   usual: the default plan, every start and direction right, in order
+//   usual: the default plan (or it joined or split, Slice 5T), every start and direction right, in order
 export function readHabits(fitted, char, stage = COPY_STAGE, cfg = DEFAULTS) {
   let best = null;
   for (let p = 0; p < planCount(char); p++) {
@@ -562,7 +734,8 @@ export function readHabits(fitted, char, stage = COPY_STAGE, cfg = DEFAULTS) {
   const directions = strokes.map((x) => x.directionOk === true);
   const different = strokes.some((x) => x.reason === 'wrong-order' || x.reason === 'extra-stroke') || best.missing.length > 0;
   const order = different ? 'different' : 'usual';
-  const usual = best.plan === 0 && order === 'usual' && starts.every(Boolean) && directions.every(Boolean);
+  // Slice 5T: the default plan joined or split (usualPlans) is the usual way too.
+  const usual = usualPlans(char).has(best.plan) && order === 'usual' && starts.every(Boolean) && directions.every(Boolean);
   return { plan: best.plan, strokes, starts, directions, order, usual };
 }
 
@@ -662,8 +835,15 @@ export function scoreCopy(strokes, char, { stage = COPY_STAGE, size = COPY_SIZE,
     return { ...out, reason: 'looks-like', lookalike, missing: least && least.coverage < match.coverMin ? strip(least, false, char) : null };
   }
   out.mirrored = best.mirrored && best.id === char.id;
-  const gone = parts.find((p) => p.coverage < match.coverMin);
-  if (gone) return { ...out, reason: 'missing-stroke', missing: best.child !== null && best.child !== undefined ? modelPart(gone, char) : strip(gone, out.mirrored, char) };
+  // Slice 5T: a letter read turned round must be a clear match (match.mirrorMax):
+  // a weak one let a B with no stem (a 3) pass as a B turned round.
+  if (out.mirrored && best.distance > match.mirrorMax) return { ...out, reason: 'unrecognized' };
+  const gone = goneFrom(parts, match);
+  if (gone) {
+    // Slice 5T: `onHers`, where the part goes on her own letter (a dashed gold guide).
+    const missing = best.child !== null && best.child !== undefined ? modelPart(gone, char) : strip(gone, out.mirrored, char);
+    return { ...out, reason: 'missing-stroke', missing: { ...missing, onHers: partOnHers(used, target, gone.points, cfg, match) } };
+  }
   // The dot of i and j: one of her marks near its place (turned round with a mirrored letter).
   const lost = missingDot(fit.extra, char, out.mirrored, match);
   if (lost) return { ...out, reason: 'missing-stroke', missing: lost };
@@ -760,8 +940,17 @@ function scoreUrdu(strokes, char, { stage, size, cfg, others, match, position })
     };
   }
   out.mirrored = best.mirrored;
-  const gone = partCoverage(used, target, cfg, match).find((p) => p.coverage < match.coverMin);
-  if (gone) return { ...out, reason: 'missing-stroke', missing: best.child !== null && best.child !== undefined ? modelPart(gone, char) : strip(gone, out.mirrored, char) };
+  if (out.mirrored && best.distance > match.mirrorMax) return { ...out, reason: 'unrecognized' }; // Slice 5T, as for every other letter
+  // Slice 5T: an old shape she may have learned (`legacy`: ا آ ل ط ظ before
+  // they followed the sheet) counts only as a clear match, as a letter turned
+  // round does: a weak one let ظ's loop alone pass as the old short-stemmed ظ.
+  const legacy = best.child !== null && best.child !== undefined && childShapes(charOf(best.id) ?? char)[best.child]?.legacy;
+  if (legacy && best.distance > match.mirrorMax) return { ...out, reason: 'unrecognized' };
+  const gone = goneFrom(partCoverage(used, target, cfg, match), match);
+  if (gone) {
+    const missing = best.child !== null && best.child !== undefined ? modelPart(gone, char) : strip(gone, out.mirrored, char);
+    return { ...out, reason: 'missing-stroke', missing: { ...missing, onHers: partOnHers(used, target, gone.points, cfg, match) } };
+  }
   // Her dots and marks: how many, and on top or not.
   const want = expectedMarks(char);
   const problem = compareMarks(hers, want, { tapForMark: tapCanBeMark(char, familyOf(char.id).map(charOf).filter(Boolean)) });
@@ -903,6 +1092,7 @@ export function scoreNumber(strokes, char, { stage = COPY_STAGE, size = COPY_SIZ
     // A digit too little to read on its own (17 with the 7's slant left out: a
     // flat bar): her whole number, laid over the model, shows the part she left out.
     if ((x.reason === 'no-letter' || x.reason === 'unrecognized') && shapeFail(rs[1 - bad]) === false) {
+      // (By its share covered only, as before Slice 5T: a scribbled digit stays 'unrecognized'.)
       const gone = partCoverage(used, char, cfg, match).find((p) => p.coverage < match.coverMin);
       if (gone) {
         const i = digitOfStroke(char, gone.plan, gone.stroke);
@@ -1057,17 +1247,23 @@ function readings(n, pc, gap) {
 function urduAwaitsDots(used, char, gap, cfg) {
   const { lines, dots, middling } = sortSmall(used);
   const want = expectedMarks(char);
-  if (dots.length + middling.length >= want.dots.length + want.marks.length || lines.length === 0) return false;
-  let best = null;
-  for (let p = 0; p < planCount(char); p++) {
-    const pc = planChar(char, p);
-    const body = { ...pc, anyOrder: undefined, strokes: pc.strokes.filter((s) => s.kind === 'line') };
-    for (const r of readings(lines.length, body, gap)) {
-      const error = readingError(lines, r.refs, cfg);
-      if (!best || error < best.error) best = { ...r, error };
+  // Her middling strokes read as marks, or (Slice 5T: ظ's loop beside its tall
+  // stem is small enough to be one) as part of the body.
+  const whole = (body, small) => {
+    if (small >= want.dots.length + want.marks.length || body.length === 0) return false;
+    let best = null;
+    for (let p = 0; p < planCount(char); p++) {
+      const pc = planChar(char, p);
+      const plan = { ...pc, anyOrder: undefined, strokes: pc.strokes.filter((s) => s.kind === 'line') };
+      for (const r of readings(body.length, plan, gap)) {
+        const error = readingError(body, r.refs, cfg);
+        if (!best || error < best.error) best = { ...r, error };
+      }
     }
-  }
-  return best !== null && best.error < Infinity && best.done.every(Boolean);
+    return best !== null && best.error < Infinity && best.done.every(Boolean);
+  };
+  return whole(lines, dots.length + middling.length)
+    || (middling.length > 0 && whole(used.filter((pts) => lines.includes(pts) || middling.includes(pts)), dots.length));
 }
 
 // After her lift, what the copy round does next:

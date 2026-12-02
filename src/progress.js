@@ -11,7 +11,7 @@ export const CONFIG = {
   failsForAssist: 5,      // fails in a row on the same stroke before Jugnu draws it himself
   letterGlowMs: 2000,     // the whole letter glows this long when it is complete
   fadeMs: 500,            // a failed stroke's ink fades out over this long
-  demoMs: 1500,           // Jugnu flies one stroke this slowly
+  demoMs: 750,            // Jugnu flies one stroke this slowly (Slice 5T: twice as fast, was 1500)
   assistMs: 2000,         // Jugnu draws a stroke himself (the assist) this slowly
   trailFadeMs: 600,       // after an assist, Jugnu's glowing trail fades over this long
   hopMs: 400,             // Jugnu hops to a start dot this fast
@@ -25,11 +25,11 @@ export const CONFIG = {
   copyDotWaitMs: 4000,    // Slice 10C, Urdu: her body is whole but dots or a mark are still to come: judge after this long (no hint)
   copyHintMs: 5000,       // fewer strokes than the letter needs: after this long Jugnu shows the next one on the card
   copyTries: 3,           // failed copies before the round counts as done with help
-  copyDemoMs: 1100,       // Jugnu draws one stroke of the model card this fast
+  copyDemoMs: 550,        // Jugnu draws one stroke of the model card this fast (Slice 5T: was 1100)
   copyFadeMs: 900,        // after a failed copy, her letter fades out over this long
   faintMs: 350,           // Slice 5O part 2: before a reason shows, her ink goes faint over this long
   // Slice 5J: why a copy failed is shown before her letter fades.
-  copySlowMs: 2200,       // not recognizable: Jugnu traces each stroke of the model this slowly
+  copySlowMs: 1100,       // not recognizable: Jugnu traces each stroke of the model this slowly (Slice 5T: was 2200)
   copyReasonMs: 2600,     // her letter beside the model, or the size outline, shows this long
   noteMs: 4000,           // a parent-facing line stays this long, then fades
 };

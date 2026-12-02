@@ -136,12 +136,12 @@ test('order habits are coached, never failed: the letters written right to left 
 // ---------------------------------------------------------------------------
 // Failing, with the letter named
 
-test('a missing letter fails, naming the letter: "Almost! The r is missing."', () => {
+test('a missing letter fails, naming the letter: "Almost! Add the missing r."', () => {
   const { result, note } = judge('Sara', 'Saa');
   assert.equal(result.ok, false);
   assert.equal(result.reason, 'missing-letter');
   assert.equal(result.letter, 2);
-  assert.equal(note, 'Almost! The r is missing.');
+  assert.equal(note, 'Almost! Add the missing r.');
   assert.equal(result.show.whole, true, 'Jugnu draws the whole r on the card');
   assert.equal(result.show.paths.length, load('r').strokes.length);
   const m = judge('Muhammad', 'Muhamad').result;
@@ -182,13 +182,13 @@ test('a capital in the wrong place fails with a clear reason, either way round',
   assert.equal(r.note, 'Almost! The s is a small letter.');
 });
 
-test('a missing part names its letter: "Almost! The dot of the i is missing."', () => {
+test('a missing part names its letter: "Almost! Add the missing dot of the i."', () => {
   const { letters, chars, ids } = nameSetup('Ali');
   const strokes = writeName('Ali').filter((pts) => pts.length > 1); // the dot of i left out
   const result = scoreName(strokes, letters, chars, { othersOf });
   assert.equal(result.reason, 'missing-stroke');
   assert.equal(result.letter, 2);
-  assert.equal(nameCopyNote(result, ids), 'Almost! The dot of the i is missing.');
+  assert.equal(nameCopyNote(result, ids), 'Almost! Add the missing dot of the i.');
   assert.equal(result.show.whole, false, 'Jugnu draws only the dot');
 });
 
@@ -232,8 +232,8 @@ test('every reason has a kind line that names the letter', () => {
   assert.equal(line('position-small'), 'Keep the r between the fence and the grass.');
   assert.equal(line('position-tail'), 'Let the tail of the r go below the grass.');
   assert.equal(line('unrecognized'), "Let's watch Jugnu write the r.");
-  assert.equal(line('looks-like', { letters: [{}, {}, { part: 'arch' }, {}] }), 'Almost! The arch of the r is missing.');
-  assert.equal(line('missing-stroke'), 'Almost! A line of the r is missing.');
+  assert.equal(line('looks-like', { letters: [{}, {}, { part: 'arch' }, {}] }), 'Almost! Add the missing arch of the r.');
+  assert.equal(line('missing-stroke'), 'Almost! Add the missing line of the r.');
   for (const reason of ['too-small', 'unrecognized', 'missing-letter', 'wrong-case']) assert.doesNotMatch(line(reason), /wrong|bad|error|fail/i);
 });
 

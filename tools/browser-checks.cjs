@@ -7,9 +7,14 @@
 //   node tools/browser-checks.cjs --unlocks  only Slice 5R's checks (level pips, the
 //                                            unlock switch); its screenshots go to
 //                                            docs/screenshots/slice-5r/
-//   node tools/browser-checks.cjs --picture-words  only Slice 10E part 2's checks (an
-//                                            Urdu letter's picture beside it); its
-//                                            screenshots go to docs/screenshots/slice-10e/
+//   node tools/browser-checks.cjs --slice-5t   only Slice 5T's checks (a Λ refused on
+//                                            the A practice page, 4 boxes, no repeated
+//                                            demonstration, the Urdu scale, the find
+//                                            scene card); screenshots in docs/screenshots/slice-5t/
+//   node tools/browser-checks.cjs --slice-5t-ruled  only the ruled-paper sheet (Urdu letters side by side)
+//   node tools/browser-checks.cjs --slice-5t-urdu  only its Urdu letter screenshots
+//                                            (BC_ROOT=<another copy of the app> BC_TAG=before
+//                                            takes them from that copy, for before and after)
 //   node tools/browser-checks.cjs --urdu-band  only Slice 10G's checks (the Urdu
 //                                            writing band, Jugnu clear of آ's madd); its
 //                                            screenshots go to docs/screenshots/slice-10g/
@@ -23,7 +28,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = process.env.BC_ROOT ? path.resolve(process.env.BC_ROOT) : path.join(__dirname, '..');
 const SHOTS = path.join(__dirname, 'shots');
 const SCREENS = [[1280, 626], [1280, 800]];
 const NAME = 'Mina'; // made up
@@ -109,7 +114,7 @@ function geometry(page, spec) {
     const w = area.clientWidth; const h = area.clientHeight;
     const load = async (id) => (await fetch(`/data/chars/${S.charFile(id)}.json`)).json();
     const centre = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
-    const out = (c, toPx, plan, dx = 0) => V.planStrokes(c, plan).map((s) => ({ kind: s.kind, part: s.part ?? null, pts: s.points.map(([x, y]) => toPx([x + dx, y])), centre: toPx([centre(s.points)[0] + dx, centre(s.points)[1]]) }));
+    const out = (c, toPx, plan, dx = 0, dy = 0) => V.planStrokes(c, plan).map((s) => ({ kind: s.kind, part: s.part ?? null, pts: s.points.map(([x, y]) => toPx([x + dx, y + dy])), centre: toPx([centre(s.points)[0] + dx, centre(s.points)[1] + dy]) }));
     if (spec.kind === 'trace' || spec.kind === 'copy') {
       const c = await load(spec.id);
       const { layout, offset } = R.writingLayout(w, h, c, spec.kind === 'copy');
@@ -118,7 +123,9 @@ function geometry(page, spec) {
     if (spec.kind === 'practice') {
       const c = await load(spec.id);
       const L = P.practiceLayout(w, h, c, undefined, { rtl: c.direction === 'rtl' });
-      return out(c, R.letterToPx(L, L.offset), spec.plan ?? 0, (spec.space ?? 0) * L.step);
+      // Slice 5T: a space may be on the second row (L.shifts); older copies have only L.step.
+      const [dx, dy] = L.shifts ? L.shifts[spec.space ?? 0] : [(spec.space ?? 0) * L.step, 0];
+      return out(c, R.letterToPx(L, L.offset), spec.plan ?? 0, dx, dy);
     }
     // her name: every letter, placed in slots
     const chars = await Promise.all(spec.letters.map(load));
@@ -149,8 +156,20 @@ async function main() {
     server.close();
     return report();
   }
-  if (process.argv.includes('--picture-words')) {
-    await pictureWordChecks(browser, base);
+  if (process.argv.includes('--slice-5t-ruled')) {
+    await ruledSheet(browser, base);
+    await browser.close();
+    server.close();
+    return report();
+  }
+  if (process.argv.includes('--slice-5t-urdu')) {
+    await urduScaleShots(browser, base);
+    await browser.close();
+    server.close();
+    return report();
+  }
+  if (process.argv.includes('--slice-5t')) {
+    await slice5tChecks(browser, base);
     await browser.close();
     server.close();
     return report();
@@ -227,7 +246,7 @@ async function main() {
     const note = await page.evaluate(() => document.getElementById('note').textContent);
     const tag = screen.join('x');
     if (screen === SCREENS[0]) await shot(page, '4-alif-madd-practice-space-1');
-    for (const k of [1, 2]) {
+    for (const k of [1, 2, 3]) { // Slice 5T: three blank boxes
       await waitForBox(page, k); // box k is done; Jugnu writes it on the guided box first
       const sk = await geometry(page, { kind: 'practice', id: 'ur-alif-madd', space: k });
       await draw(page, sk[0].pts);
@@ -238,7 +257,7 @@ async function main() {
     const done = await until(page, () => nextShown(page), 20000);
     if (screen === SCREENS[0]) await shot(page, '5-alif-madd-practice-done');
     const r = await rescues(page);
-    check(`آ practice page ${tag}: guided box, then box 2, then box 3, page done, no rescue`, done && r.length === 0 && !/glowing dot|other way/.test(note) && errors.length === 0, `note "${note}" ${JSON.stringify(r)}`);
+    check(`آ practice page ${tag}: guided box, then boxes 2, 3 and 4, page done, no rescue`, done && r.length === 0 && !/glowing dot|other way/.test(note) && errors.length === 0, `note "${note}" ${JSON.stringify(r)}`);
     await page.close();
   }
 
@@ -247,10 +266,10 @@ async function main() {
     const { page, errors } = await openApp(browser, base, `?practice=${id}`, SCREENS[0]);
     await page.waitForTimeout(2500);
     const boxes = await page.evaluate(() => [...document.querySelectorAll('.practice-spaces rect')].map((r) => Number(r.getAttribute('width')).toFixed(1)));
-    check(`practice page ${id}: three equal boxes`, boxes.length === 3 && new Set(boxes).size === 1, boxes.join(', '));
+    check(`practice page ${id}: four equal boxes`, boxes.length === 4 && new Set(boxes).size === 1, boxes.join(', ')); // Slice 5T
     await shot(page, `6-practice-boxes-${id}`);
     if (id === 'M') {
-      for (const k of [0, 1, 2]) {
+      for (const k of [0, 1, 2, 3]) {
         if (k > 0) await waitForBox(page, k);
         const s = await geometry(page, { kind: 'practice', id, space: k, plan: 2 });
         await draw(page, s[0].pts);
@@ -492,78 +511,218 @@ async function urduBandChecks(browser, base) {
     await page.close();
   }
 }
-const pictureBox = (page) => page.evaluate(() => {
-  const el = document.getElementById('wordpic');
-  if (el.hidden || !el.querySelector('svg')) return null;
-  const r = el.getBoundingClientRect();
-  return { x0: r.left, x1: r.right, y0: r.top, y1: r.bottom, side: el.dataset.side };
+// ---- Slice 5T ----
+// Screenshots go to this copy's docs/screenshots/slice-5t/ (also when BC_ROOT
+// serves another copy of the app, for the "before" pictures).
+const SHOTS_5T = path.join(__dirname, '..', 'docs', 'screenshots', 'slice-5t');
+const URDU_SHOTS = [['ur-alif', 'alif'], ['ur-alif-madd', 'alif-madd'], ['ur-be', 'be'], ['ur-lam', 'lam'], ['ur-toe', 'toe'], ['ur-meem', 'meem'], ['ur-jeem', 'jeem'], ['ur-bari-ye', 'bari-ye'], ['ur-seen', 'seen']];
+// The band's two lines (blue on top, green below) in CSS px: [top, bottom].
+const bandOf = (page) => page.evaluate(() => {
+  const ys = [...document.querySelectorAll('#lines > line')].map((l) => Number(l.getAttribute('y1')));
+  return ys.length >= 2 ? [ys[0], ys[1]] : null;
 });
-const inkBox = (strokes) => {
-  const pts = strokes.flatMap((s) => s.pts);
-  return { x0: Math.min(...pts.map((p) => p[0])), x1: Math.max(...pts.map((p) => p[0])), y0: Math.min(...pts.map((p) => p[1])), y1: Math.max(...pts.map((p) => p[1])) };
-};
-const apart = (a, b) => a.x1 <= b.x0 || b.x1 <= a.x0 || a.y1 <= b.y0 || b.y1 <= a.y0;
+const noteText = (page) => page.evaluate(() => { const n = document.getElementById('note'); return n && !n.hidden && n.classList.contains('on') ? n.textContent : ''; });
 
-async function pictureWordChecks(browser, base) {
-  fs.mkdirSync(SHOTS_10E, { recursive: true });
-  const cases = [['ur-alif-madd', 'left', 'alif-madd'], ['ur-be', 'left', 'be'], ['ur-tte', 'left', 'tte'], ['ur-jeem', 'right', 'jeem']];
-  for (const screen of SCREENS) {
-    for (const [id, side, name] of cases) {
+async function urduScaleShots(browser, base) {
+  fs.mkdirSync(SHOTS_5T, { recursive: true });
+  const tag = process.env.BC_TAG || 'after';
+  const bands = {};
+  for (const screen of [[1280, 800], [1280, 626]]) {
+    const k = screen.join('x');
+    for (const [id, name] of URDU_SHOTS) {
       const { page, errors } = await openApp(browser, base, `?char=${id}`, screen);
       await page.waitForTimeout(2500);
-      const strokes = await geometry(page, { kind: 'trace', id });
-      const before = await pictureBox(page);
-      await traceAll(page, strokes, 1);
-      await page.waitForTimeout(1500);
-      const after = await pictureBox(page);
-      const ink = inkBox(strokes);
-      const ok = !before && after && after.side === side && apart(after, ink) && after.x0 >= 136 && after.x1 <= screen[0] && after.y0 >= 0 && after.y1 <= screen[1];
-      check(`${id} ${screen.join('x')}: no picture in round 1; once finished, its picture on the ${side}, clear of the letter and the buttons`, ok && errors.length === 0, `${JSON.stringify({ before, after, ink })} ${errors.join('; ')}`);
-      // Round 2: the picture stays.
-      await until(page, async () => (await page.evaluate(() => document.querySelectorAll('#lines circle').length)) > 0, 8000);
-      await page.waitForTimeout(3500);
-      const kept = await pictureBox(page);
-      check(`${id} ${screen.join('x')}: the picture stays for round 2`, !!kept && Math.abs(kept.x0 - after.x0) < 1, JSON.stringify(kept));
-      if (screen[1] === 800 && id !== 'ur-jeem') await page.screenshot({ path: path.join(SHOTS_10E, `picture-${name}.png`) });
-      if (screen[1] === 800 && id === 'ur-jeem') await page.screenshot({ path: path.join(SHOTS_10E, `picture-${name}-right.png`) });
-      // Finishing round 2 still moves her on, with no rescue.
-      const r2 = await geometry(page, { kind: 'trace', id });
-      await traceAll(page, r2, 2);
-      const moved = await until(page, () => areaHidden(page), 15000);
-      const resc = await rescues(page);
-      check(`${id} ${screen.join('x')}: round 2 finishes and moves on, no rescue`, moved && resc.length === 0, JSON.stringify(resc));
-      await page.close();
-    }
-    // A review: the picture comes after a copy that counts, under the model card's letter.
-    {
-      const { page, errors } = await openApp(browser, base, '?debug=1&char=ur-be&review=1', screen);
-      // Her real saved data (every key but the test copies), to compare after the review.
-      const realKeys = () => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter((k) => !k.startsWith('test.')).sort().map((k) => [k, localStorage.getItem(k)])));
-      const realBefore = await realKeys();
-      await page.waitForTimeout(10000); // Jugnu first draws it on the model card; touches wait
-      const before = await pictureBox(page);
-      const strokes = await geometry(page, { kind: 'copy', id: 'ur-be' });
-      await traceAll(page, strokes, 3, 300);
-      const got = await until(page, async () => !!(await pictureBox(page)), 15000);
-      await page.waitForTimeout(700); // its pop-in
-      const after = await pictureBox(page);
-      if (screen[1] === 800) await page.screenshot({ path: path.join(SHOTS_10E, 'picture-be-review.png') });
-      check(`ur-be review ${screen.join('x')}: no picture before; after a copy that counts, under the model card`, !before && got && after?.side === 'below' && apart(after, inkBox(strokes)) && errors.length === 0, `${JSON.stringify(after)} ${errors.join('; ')}`);
-      // ?review=1 is test-only: once the review has finished and moved on, her real data is unchanged.
-      await until(page, () => areaHidden(page), 15000);
-      await page.waitForTimeout(500);
-      const realAfter = await realKeys();
-      const testKeys = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('test.')));
-      check(`ur-be review ${screen.join('x')}: ?debug=1&review=1 saves only to test keys; her real data is unchanged`, JSON.stringify(realAfter) === JSON.stringify(realBefore) && testKeys.length > 0, `test keys: ${testKeys.join(', ')}`);
-      await page.close();
-    }
-    // Without ?debug=1, ?review=1 does nothing: a normal practice (two round lights, no model card).
-    {
-      const { page, errors } = await openApp(browser, base, '?char=ur-be&review=1', screen);
-      await page.waitForTimeout(2500);
-      const lights = await page.evaluate(() => document.querySelectorAll('#rounds .rl').length);
-      check(`ur-be ${screen.join('x')}: ?review=1 without ?debug=1 opens a normal practice`, lights === 2 && errors.length === 0, `round lights ${lights}`);
+      const band = await bandOf(page);
+      // The letter's own height: its track's path, top to bottom (marks and dots included).
+      const tall = await page.evaluate(() => {
+        const bs = [...document.querySelectorAll('#lines polyline, #lines path')].map((e) => e.getBBox()).filter((b) => b.width + b.height > 0);
+        return bs.length ? Math.round(Math.max(...bs.map((b) => b.y + b.height)) - Math.min(...bs.map((b) => b.y))) : null;
+      });
+      bands[`${k} ${name}`] = band ? Math.round(band[1] - band[0]) : null;
+      bands[`${k} ${name} letter`] = tall;
+      bands[`${k} ${name} top`] = await page.evaluate(() => { const bs = [...document.querySelectorAll('#lines polyline')].map((e) => e.getBBox()); return bs.length ? Math.round(Math.min(...bs.map((b) => b.y))) : null; });
+      // The whole letter (its track and marks) on the screen.
+      const inside = await page.evaluate(() => {
+        const els = [...document.querySelectorAll('#lines path, #lines polyline, #lines circle')];
+        const r = els.map((e) => e.getBoundingClientRect()).filter((b) => b.width + b.height > 0);
+        return r.every((b) => b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth);
+      });
+      check(`${tag} ${k} ${id}: the letter fits on the screen`, inside && errors.length === 0, errors.join('; '));
+      await page.screenshot({ path: path.join(SHOTS_5T, `urdu-${tag}-${k}-${name}.png`) });
       await page.close();
     }
   }
+  for (const screen of [[1280, 800]]) {
+    const { page } = await openApp(browser, base, '?practice=ur-be', screen);
+    await page.waitForTimeout(5000);
+    await page.screenshot({ path: path.join(SHOTS_5T, `urdu-${tag}-practice-be.png`) });
+    await page.close();
+  }
+  console.log(`band height (${tag}):`, JSON.stringify(bands));
+  fs.writeFileSync(path.join(SHOTS_5T, `urdu-band-${tag}.json`), `${JSON.stringify(bands, null, 2)}\n`);
+  // Before and after side by side, when both are there.
+  for (const k of ['1280x800', '1280x626']) {
+    const have = URDU_SHOTS.every(([, n]) => ['before', 'after'].every((t) => fs.existsSync(path.join(SHOTS_5T, `urdu-${t}-${k}-${n}.png`))));
+    if (!have) continue;
+    const img = (f) => `data:image/png;base64,${fs.readFileSync(path.join(SHOTS_5T, f)).toString('base64')}`;
+    const before = JSON.parse(fs.readFileSync(path.join(SHOTS_5T, 'urdu-band-before.json'), 'utf8'));
+    const after = JSON.parse(fs.readFileSync(path.join(SHOTS_5T, 'urdu-band-after.json'), 'utf8'));
+    const rows = URDU_SHOTS.map(([id, n]) => `<tr><td>${n}<br><small>row ${before[`${k} ${n}`]} → ${after[`${k} ${n}`]} px<br>letter ${before[`${k} ${n} letter`]} → ${after[`${k} ${n} letter`]} px</small></td><td><img src="${img(`urdu-before-${k}-${n}.png`)}"></td><td><img src="${img(`urdu-after-${k}-${n}.png`)}"></td></tr>`).join('');
+    const page = await browser.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;font:600 22px sans-serif;background:#fff}table{border-collapse:collapse}td{padding:6px;text-align:center;vertical-align:middle}img{width:600px;border:1px solid #ccc}th{font-size:24px;padding:8px}small{font-weight:400;color:#555}</style><table><tr><th>${k}</th><th>Before (Slice 5T as first built)</th><th>After (tall letters, placed high)</th></tr>${rows}</table>`);
+    await page.screenshot({ path: path.join(SHOTS_5T, `urdu-before-after-${k}.png`), fullPage: true });
+    await page.close();
+  }
+}
+
+// The find scene's card: her letter beside the shadows; found pictures fly in; at the end, the letter with all of them.
+async function sceneCardShots(browser, base) {
+  for (const [id, name] of [['B', 'B'], ['ur-be', 'be']]) {
+    const { page, errors } = await openApp(browser, base, `?scene=${id}`, [1280, 800]);
+    await page.waitForTimeout(1500);
+    const start = await page.evaluate(() => ({
+      letter: document.querySelector('.sc-card .sc-letter')?.textContent ?? '',
+      shadows: document.querySelectorAll('.sc-card .sc-shadow').length,
+    }));
+    check(`${id} find scene: the card shows the letter and the shadows to find`, start.letter.length > 0 && start.shadows >= (id.startsWith('ur-') ? 1 : 2) && errors.length === 0, JSON.stringify(start)); // Urdu: one picture per letter (Slice 10E)
+    await page.screenshot({ path: path.join(SHOTS_5T, `scene-card-${name}-start.png`) });
+    // The pictures to find are the ones whose picture is a shadow on the card.
+    const targets = await page.evaluate(() => {
+      const shadows = [...document.querySelectorAll('.sc-card .sc-shadow')].map((s) => s.innerHTML);
+      return [...document.querySelectorAll('.sc-obj')].map((el, i) => ({ i, art: el.querySelector('svg, img')?.outerHTML ?? '' }))
+        .filter((o) => shadows.some((sh) => sh.includes(o.art) && o.art)).map((o) => o.i);
+    });
+    for (const [n, i] of targets.entries()) {
+      await page.evaluate((i) => document.querySelectorAll('.sc-obj')[i].click(), i);
+      await page.waitForTimeout(n === targets.length - 1 ? 2600 : 2400);
+      if (n === targets.length - 2) await page.screenshot({ path: path.join(SHOTS_5T, `scene-card-${name}-finding.png`) });
+    }
+    const end = await page.evaluate(() => ({ got: document.querySelectorAll('.sc-card .sc-slot.got').length, show: document.querySelector('.sc-card')?.classList.contains('show') }));
+    await page.screenshot({ path: path.join(SHOTS_5T, `scene-card-${name}-all-found.png`) });
+    check(`${id} find scene: every found picture is on the card, which comes to the middle`, end.got === targets.length && targets.length === start.shadows && end.show === true && errors.length === 0, JSON.stringify({ ...end, targets: targets.length }));
+    await page.close();
+  }
+}
+
+// Slice 5T (ruled paper): ا آ ب ت ل ط ک ج س ن ے side by side, each cropped from
+// its own screen at 1280 x 800 (one scale, one baseline: the crops line up),
+// right to left as Urdu is read; and single shots of ا, ب and ے.
+const RULED = [['ur-alif', 'ا'], ['ur-alif-madd', 'آ'], ['ur-be', 'ب'], ['ur-te', 'ت'], ['ur-lam', 'ل'], ['ur-toe', 'ط'], ['ur-kaf', 'ک'], ['ur-jeem', 'ج'], ['ur-seen', 'س'], ['ur-noon', 'ن'], ['ur-bari-ye', 'ے']];
+async function ruledSheet(browser, base) {
+  fs.mkdirSync(SHOTS_5T, { recursive: true });
+  const crops = [];
+  const sizes = {};
+  for (const [id, glyph] of RULED) {
+    const { page, errors } = await openApp(browser, base, `?char=${id}`, [1280, 800]);
+    await page.waitForTimeout(2500);
+    const box = await page.evaluate(() => {
+      const bs = [...document.querySelectorAll('#lines polyline, #lines circle')].map((e) => e.getBoundingClientRect()).filter((b) => b.width + b.height > 0);
+      const lines = [...document.querySelectorAll('#lines > line')].map((l) => Number(l.getAttribute('y1')));
+      return { x0: Math.min(...bs.map((b) => b.left)), x1: Math.max(...bs.map((b) => b.right)), lines };
+    });
+    const dot = await page.evaluate(() => { const bs = [...document.querySelectorAll('#lines polyline')].map((e) => e.getBBox()); return { top: Math.min(...bs.map((b) => b.y)), bottom: Math.max(...bs.map((b) => b.y + b.height)) }; });
+    sizes[glyph] = { row: Math.round(box.lines[1] - box.lines[0]), aboveBaseline: Math.round(box.lines[1] - dot.top), belowBaseline: Math.max(0, Math.round(dot.bottom - box.lines[1])) };
+    check(`${id}: blue and green lines, no error`, box.lines.length === 2 && errors.length === 0, errors.join('; '));
+    const x = Math.max(0, Math.floor(box.x0) - 20);
+    const file = path.join(SHOTS_5T, `ruled-crop-${id}.png`);
+    await page.screenshot({ path: file, clip: { x, y: 0, width: Math.min(1280 - x, Math.ceil(box.x1 - box.x0) + 40), height: 800 } });
+    crops.push({ file, glyph });
+    if (['ur-alif', 'ur-be', 'ur-bari-ye'].includes(id)) await page.screenshot({ path: path.join(SHOTS_5T, `ruled-${id.slice(3)}.png`) });
+    await page.close();
+  }
+  console.log('sizes (px at 1280x800):', JSON.stringify(sizes));
+  fs.writeFileSync(path.join(SHOTS_5T, 'ruled-sizes.json'), `${JSON.stringify(sizes, null, 2)}\n`);
+  const img = (f) => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`;
+  const cells = crops.map(({ file, glyph }) => `<figure><img src="${img(file)}"><figcaption>${glyph}<br><small>${sizes[glyph].aboveBaseline} px up${sizes[glyph].belowBaseline ? `, ${sizes[glyph].belowBaseline} down` : ''}</small></figcaption></figure>`).join('');
+  const page = await browser.newPage({ viewport: { width: 2400, height: 560 }, deviceScaleFactor: 1 });
+  await page.setContent(`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff;font:600 30px 'Noto Naskh Arabic',serif}main{display:inline-flex;flex-direction:row-reverse;align-items:flex-start;gap:0}figure{margin:0;text-align:center}img{height:480px;display:block}figcaption{padding:6px 0;font-size:34px}small{font:400 16px sans-serif;color:#555}</style><main>${cells}</main>`);
+  const width = await page.evaluate(() => document.querySelector('main').getBoundingClientRect().width);
+  await page.setViewportSize({ width: Math.ceil(width), height: 560 });
+  await page.screenshot({ path: path.join(SHOTS_5T, 'ruled-sheet-1280x800.png'), fullPage: true });
+  await page.close();
+  for (const { file } of crops) fs.unlinkSync(file);
+}
+
+async function slice5tChecks(browser, base) {
+  fs.mkdirSync(SHOTS_5T, { recursive: true });
+  await urduScaleShots(browser, base);
+  await ruledSheet(browser, base);
+  const screen = [1280, 800];
+  // 1. The A practice page refuses a Λ: the grown-up's line, Jugnu draws the bar, the guide on her letter.
+  {
+    const { page, errors } = await openApp(browser, base, '?practice=A', screen);
+    await page.waitForTimeout(3000);
+    await traceAll(page, await geometry(page, { kind: 'practice', id: 'A', space: 0 }));
+    await waitForBox(page, 1);
+    const legs = (await geometry(page, { kind: 'practice', id: 'A', space: 1 })).filter((s) => !/bar/.test(s.part ?? ''));
+    const wobble = (pts) => pts.map(([x, y], i) => [x + 4 * Math.sin(i / 3), y + 3 * Math.cos(i / 4)]);
+    for (const s of legs) { await draw(page, wobble(s.pts)); await page.waitForTimeout(500); }
+    let line = '';
+    await until(page, async () => { line = await noteText(page); return line.length > 0; }, 9000);
+    await page.waitForTimeout(400);
+    const lit1 = await lit(page);
+    await page.waitForTimeout(500); // the guide at its brightest
+    await page.screenshot({ path: path.join(SHOTS_5T, 'practice-A-refuses-lambda.png') });
+    check('A practice page: a Λ does not light a firefly', lit1 === 1, `${lit1} lit`);
+    check('A practice page: "Almost! Add the missing bar."', line === 'Almost! Add the missing bar.' && errors.length === 0, `${line} ${errors.join('; ')}`);
+    // The dashed gold guide lies between her two legs (space 2), at the bar's height.
+    const legsBox = { x0: Math.min(...legs.flatMap((l) => l.pts.map((q) => q[0]))), x1: Math.max(...legs.flatMap((l) => l.pts.map((q) => q[0]))) };
+    const guide = await page.evaluate(() => { const g = [...document.querySelectorAll('#fx polyline')].find((p) => p.getAttribute('stroke-dasharray')); if (!g) return null; const r = g.getBoundingClientRect(); return { x0: r.left, x1: r.right }; });
+    check('A practice page: the dashed gold guide shows where the bar goes, on her letter', !!guide && guide.x0 > legsBox.x0 && guide.x1 < legsBox.x1, JSON.stringify({ guide, legsBox }));
+    check('A practice page: no rescue', (await rescues(page)).length === 0);
+    await page.close();
+  }
+  // 2. The "a" practice page: 4 boxes; one-stroke a's are not coached; a different order is shown once only.
+  {
+    const { page, errors } = await openApp(browser, base, '?practice=a', screen);
+    await page.waitForTimeout(3000);
+    const boxes = await page.evaluate(() => document.querySelectorAll('.practice-spaces rect').length);
+    check('a practice page: 4 boxes', boxes === 4, `${boxes}`);
+    await traceAll(page, await geometry(page, { kind: 'practice', id: 'a', space: 0 }));
+    await waitForBox(page, 1);
+    const lines = [];
+    for (const [k, how] of [[1, 'one stroke'], [2, 'stick first'], [3, 'stick first']]) {
+      const plan = how === 'one stroke' ? 1 : 0;
+      let s = await geometry(page, { kind: 'practice', id: 'a', space: k, plan });
+      if (how === 'stick first') s = [s[1], s[0]];
+      for (const st of s) { await draw(page, st.pts); await page.waitForTimeout(300); }
+      await page.waitForTimeout(700);
+      lines.push(await noteText(page));
+      await waitForBox(page, k + 1);
+    }
+    check('a practice page: a one-stroke a gets no coaching', lines[0] === '', JSON.stringify(lines));
+    check('a practice page: the usual way is shown once on the page, not again', lines[1] === 'Well done! Here is the usual way.' && lines[2] === '', JSON.stringify(lines));
+    check('a practice page: all 4 fireflies', (await lit(page)) === 4 && errors.length === 0, errors.join('; '));
+    await page.screenshot({ path: path.join(SHOTS_5T, 'practice-a-four-boxes.png') });
+    await page.close();
+  }
+  // 3. A touch during a demonstration stops it and she writes at once.
+  {
+    const { page, errors } = await openApp(browser, base, '?practice=E', screen);
+    await page.waitForTimeout(3000);
+    await traceAll(page, await geometry(page, { kind: 'practice', id: 'E', space: 0 }));
+    await waitForBox(page, 1);
+    const e = await geometry(page, { kind: 'practice', id: 'E', space: 1 });
+    await draw(page, e[0].pts);
+    // The hint: after copyHintMs Jugnu starts drawing the next stroke on space 1.
+    const trails = () => page.evaluate(() => document.querySelectorAll('#fx polyline').length);
+    await until(page, async () => (await trails()) > 0, 9000);
+    await page.waitForTimeout(150);
+    const t0 = await trails();
+    await draw(page, e[1].pts);
+    await page.waitForTimeout(150);
+    const inked = await page.evaluate(() => document.querySelectorAll('#fx polyline').length);
+    check('a touch during Jugnu\'s hint ends it at once', t0 > 0 && inked === 0 && errors.length === 0, `trails ${t0} -> ${inked}`);
+    await page.close();
+  }
+  // 4. Urdu practice pages: 4 boxes, right to left (two rows on the tablet).
+  for (const [id, name] of [['ur-be', 'be'], ['ur-alif', 'alif'], ['ur-seen', 'seen']]) {
+    const { page, errors } = await openApp(browser, base, `?practice=${id}`, screen);
+    await page.waitForTimeout(5000);
+    const boxes = await page.evaluate(() => document.querySelectorAll('.practice-spaces rect').length);
+    check(`${id} practice page: 4 boxes`, boxes === 4 && errors.length === 0, `${boxes} ${errors.join('; ')}`);
+    await page.screenshot({ path: path.join(SHOTS_5T, `practice-urdu-${name}.png`) });
+    await page.close();
+  }
+  await sceneCardShots(browser, base);
 }

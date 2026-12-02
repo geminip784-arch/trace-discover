@@ -171,6 +171,24 @@ One pull request. The app works on any phone or tablet held sideways, in Chrome 
 - [ ] Every screen in the list passes the device check on every size, except what is listed as waiting for a decision
 - [ ] On an iPhone, tracing never scrolls, zooms or bounces the page
 
+### 5T — Fixes from tablet testing (Dec 1)
+One pull request.
+
+1. **Missing strokes never pass.** A Λ passed as A: a wobbly slant's ink at the bar's height was given to the bar, and both ends covered 67% of it. Now her ink counts for a part only where it runs the same way (judged locally along curves) and alongside it; a part whose ink stops short, or a long bare stretch, is missing; a letter read turned round must be a clear match. Line: "Almost! Add the missing bar.", with a dashed gold guide where it goes on her letter (also as a hint when she stops part way). Practice pages, reviews and name copies. `tests/missing-parts.test.js`: every multi-stroke character, every plan, each stroke left out, child-like hands. One known exception: u without its stick (its cup is within a wobble of a whole u; `docs/ideas.md`).
+2. **The usual way.** A one-stroke a, d, g or q was coached every time: only the two-stroke plan counted as the usual way. Now the default strokes joined or split count (`usualPlans`), the usual-way demonstration comes at most once per practice page, every demonstration is twice as fast, and her touch during one ends it at once (`src/demo-skip.js`; Jugnu's stopped moves now resolve). `tests/habits-5t.test.js`.
+3. **Four practice spaces.** The guided space and 3 blank ones, equal width, the letter centred, the same minimum box; one row of 4, or two rows of 2 when that gives the bigger letter. English and Urdu; her name's page keeps 3 screens.
+4. **Urdu on ruled paper (revised after review).** One scale and one baseline for every Urdu letter, on every screen, after a Pakistani calligraphy school's sheet: the blue line is the top of the tall letters (ا آ ل ط ظ ک گ, the alif's height), the green line the baseline, no middle line. Widths and proportions from the sheet (`SHEET` in `data/glyphs.js`; table in `docs/screenshots/slice-5t/urdu-proportions.md`), tails at today's depth. The scale is the largest at which the whole alphabet fits under the home button: ا 454 px and ب's body 205 px on 1280 x 800 (332 and 150 on 1280 x 626). آ's madd inside the top line. On the tracing rounds her pen, ink, start dots, Jugnu and tolerances stay as before (the pen: `withPen`, `penOf`); reviews and practice pages are smaller only where their room needs it. Old shapes stay accepted in copies (a clear match only). `tests/urdu-place.test.js`.
+5. **One letter-word activity.** The picture beside the Urdu letter is gone; the find scene's card shows the big letter beside the shadows of the pictures to find, each find flies into its shadow, and at the end the card shows the letter with all its pictures.
+
+6. **Found on the way:** on a phone held sideways Jugnu rested on the undo button after a demonstration (the faster demonstrations showed it in the device check); he now rests just under back there. The Galaxy Tab is unchanged.
+
+Screenshots: `docs/screenshots/slice-5t/` (`node tools/browser-checks.cjs --slice-5t`).
+
+**Done when:**
+- [ ] On the tablet, a Λ on the A practice page does not light a firefly, and the bar shows where it goes
+- [ ] A one-stroke a passes with no demonstration; a different order shows it once per page
+- [ ] Practice pages have 4 boxes; Urdu letters are bigger and stand on the same band
+
 ### 5S — Phone games and boards
 One pull request. On a phone held sideways every game piece and letter tile is at least 88 px; the Galaxy Tab and iPads stay exactly as they were (before and after screenshots, every game and board, compared picture for picture with a fixed "random" deal).
 

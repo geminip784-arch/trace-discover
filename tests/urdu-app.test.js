@@ -11,7 +11,7 @@ import {
 } from '../src/variants.js';
 import { perchFor, restingSpot, PERCH } from '../src/jugnu.js';
 import { practiceLayout, toSpace, inkSpan } from '../src/practice.js';
-import { cardMarkers, writingLayout, computeLayout, letterOffset, modelCard } from '../src/render.js';
+import { cardMarkers, writingLayout, computeLayout, letterOffset, modelCard, urduLayout, fitUnit } from '../src/render.js';
 import { traceNote } from '../src/notes.js';
 import { charFile, URDU, boardTileCount } from '../src/session.js';
 
@@ -137,17 +137,20 @@ test('game.js and practice-game.js tell Jugnu the letter\'s direction', () => {
 
 // ---- the practice page ----
 
-test('an Urdu practice page runs right to left: space 1 on the right, then 2 and 3 to its left', () => {
+test('an Urdu practice page runs right to left: space 1 on the right, then 2, 3 and 4 to its left', () => {
   for (const [w, h] of [[1280, 626], [1280, 800]]) {
     for (const id of ['ur-be', 'ur-suad', 'ur-alif']) {
       const char = C[id];
       const rtl = practiceLayout(w, h, char, undefined, { rtl: true });
       assert.ok(rtl.step < 0, id);
-      assert.ok(rtl.spaces[0].x0 > rtl.spaces[1].x0 && rtl.spaces[1].x0 > rtl.spaces[2].x0, id);
+      // Slice 5T: 4 spaces, right to left along each row (and on two rows, the top row first).
+      assert.ok(rtl.spaces[0].x0 > rtl.spaces[1].x0, id);
+      if (rtl.rows === 1) assert.ok(rtl.spaces[1].x0 > rtl.spaces[2].x0 && rtl.spaces[2].x0 > rtl.spaces[3].x0, id);
+      else assert.ok(rtl.spaces[2].x0 > rtl.spaces[3].x0 && rtl.spaces[2].row === 1, id);
       // Each space's letter (its ink) sits inside its space.
       const ink = inkSpan(char);
-      for (let k = 0; k < 3; k++) {
-        const px = toSpace([[ink[0], 0], [ink[1], 0]], k, rtl.step).map(([x]) => rtl.originX + (rtl.offset + x) * rtl.unit);
+      for (let k = 0; k < rtl.spaces.length; k++) {
+        const px = toSpace([[ink[0], 0], [ink[1], 0]], k, rtl.shifts).map(([x]) => rtl.originX + (rtl.offset + x) * rtl.unit);
         assert.ok(px[0] >= rtl.spaces[k].x0 - 1e-6 && px[1] <= rtl.spaces[k].x1 + 1e-6, `${id} space ${k + 1}`);
       }
       // The tolerance floor still applies: a line unit is never smaller than this.
@@ -172,7 +175,8 @@ test('on the card, dots side by side share one numbered marker; a mark is drawn 
 test('writingLayout is the game\'s own placement: the copy round\'s card sits where modelCard puts it', () => {
   const char = C['ur-gaf'];
   const { layout, offset, card } = writingLayout(1280, 626, char, true);
-  const full = computeLayout(1280, 626, char.width);
+  // Slice 5T: an Urdu letter at the Urdu frame's size, placed high (urduLayout), made smaller only to fit beside the card.
+  const full = urduLayout(1280, 626, fitUnit(1280, char.width), char);
   assert.equal(layout.lineEnd, modelCard(full, 0, char).lineEnd);
   const { toMain, ...where } = card;
   const { toMain: theirs, ...expected } = modelCard(full, offset, char);

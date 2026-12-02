@@ -36,11 +36,11 @@ export const COPY_NOTES = {
   'position-small': 'Keep it between the fence and the grass.',
 };
 
-// "Almost! The bar is missing." / "Almost! That looks like R."
-// A number's part (Slice 9B) is named with its digit: "the bumps of the 3 are missing".
-// Slice 10C: Urdu part names "teeth" and "left eye, tail" are plural too.
-const plural = (part) => { const own = part.split(' of the ')[0]; return / and |, /.test(own) || /s$/.test(own) || own === 'teeth'; };
-const missingLine = (part) => `Almost! The ${part} ${plural(part) ? 'are' : 'is'} missing.`;
+// "Almost! Add the missing bar." / "Almost! That looks like R."
+// A number's part (Slice 9B) is named with its digit: "Almost! Add the missing bumps of the 3."
+// Slice 5T: the line says what to do (it was "The bar is missing."), so it reads
+// the same for one part or many ("teeth", "left eye, tail").
+const missingLine = (part) => `Almost! Add the missing ${part}.`;
 const looksLine = (id) => `Almost! That looks like ${id}.`;
 const firstLine = (id) => `Almost! The ${id} comes first.`;
 
@@ -61,9 +61,9 @@ export function copyNote(result) {
   }
   const part = result.missing?.part;
   if (result.reason === 'looks-like') return part ? missingLine(part) : looksLine(result.lookalike);
-  if (result.reason === 'missing-stroke') return part ? missingLine(part) : 'Almost! A line is missing.';
-  // Numbers 10 to 20 (Slice 9B): "Almost! The 7 is missing." / "Almost! The 1 comes first."
-  if (result.reason === 'missing-digit') return part ? missingLine(part) : 'Almost! A number is missing.';
+  if (result.reason === 'missing-stroke') return part ? missingLine(part) : 'Almost! Add the missing line.';
+  // Numbers 10 to 20 (Slice 9B): "Almost! Add the missing 7." / "Almost! The 1 comes first."
+  if (result.reason === 'missing-digit') return part ? missingLine(part) : 'Almost! Add the missing number.';
   if (result.reason === 'swapped-digits') return firstLine(result.first);
   if (result.reason === 'dot-count') return dotCountLine(result.need ?? 0);
   if (result.reason === 'dot-side') return dotSideLine(result.side, result.need ?? 1);
@@ -129,7 +129,7 @@ export function nameCopyNote(result, ids) {
     case 'unfinished': return 'Here is the next letter.';
     case 'missing-letter': return missingLine(id);
     case 'looks-like': return part ? missingLine(`${part} of the ${id}`) : looksLine(result.lookalike);
-    case 'missing-stroke': return part ? missingLine(`${part} of the ${id}`) : `Almost! A line of the ${id} is missing.`;
+    case 'missing-stroke': return part ? missingLine(`${part} of the ${id}`) : `Almost! Add the missing line of the ${id}.`;
     case 'wrong-case': return /^[a-z]$/.test(id) ? `Almost! The ${id} is a small letter.` : `Almost! The ${id} is a capital letter.`;
     case 'too-small': return `Make the ${id} bigger.`;
     case 'too-big': return `Make the ${id} a little smaller.`;

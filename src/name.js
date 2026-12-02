@@ -206,7 +206,7 @@ export const wrapSlots = (slots, wrapped) => slots.map((sl, k) => {
 // origin } in px (k: px per card unit; origin: the card name's x = 0, y = 0).
 export const NAME_CARD = { pad: 0.16, gap: 0.06, max: 0.6, bottom: 20 };
 // Jugnu writes each stroke of her name on the card this fast in the copy round (ms).
-export const NAME_DEMO_MS = 700;
+export const NAME_DEMO_MS = 350; // Slice 5T: twice as fast (was 700)
 export function nameCopyLayout(w, h, width, fit = fitFor(h), card = NAME_CARD, rows = 1) {
   const layout = nameLayout(w, h, width, fit, rows);
   const { unit } = layout;

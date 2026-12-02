@@ -268,20 +268,21 @@ test('look-alikes that differ only in dots share one body, exactly', () => {
 // Slice 10G: the letters sit in her workbook's writing band (top line 0.5,
 // bottom line 1, src/render.js URDU_BAND): bodies fill it, tails drop below,
 // ا ل and ط's stem start on its top line, and only the madd and the slants of
-// ک گ go above it.
+// ک گ go above it. Slice 5T: ruled paper (see below).
 test('where the letters sit in the band', () => {
   const ys = (id) => bodyPoints(id).map(([, y]) => y);
   const top = (id) => Math.min(...ys(id));
   const bottom = (id) => Math.max(...ys(id));
-  // Tall: from the band's top line.
-  for (const id of ['ur-alif', 'ur-toe', 'ur-zoe', 'ur-lam']) assert.ok(Math.abs(top(id) - 0.5) < 0.01, `${id} starts on the top line (${top(id)})`);
-  // ک گ: their slants above the top line, below the sky line.
+  // Tall (Slice 5T, ruled paper): ا ل ط ظ from the blue line (0), the top of the
+  // tall letters, about twice a short body's height. 10G had them on the band's top line.
+  for (const id of ['ur-alif', 'ur-toe', 'ur-zoe', 'ur-lam']) assert.ok(Math.abs(top(id)) < 0.01, `${id} starts on the blue line (${top(id)})`);
+  // ک گ: their slants capped at the blue line.
   for (const id of ['ur-kaf', 'ur-gaf']) assert.ok(top(id) >= 0 && top(id) <= 0.16, `${id} top`);
-  // آ: a short alif inside the band.
-  assert.ok(top('ur-alif-madd') > 0.6 && top('ur-alif-madd') < 0.75, `آ's alif (${top('ur-alif-madd')})`);
-  for (const id of IDS) assert.ok(top(id) >= -1e-9, `${id}: nothing above the sky line`);
+  // آ (Slice 5T): the alif from just under the madd (clear of its tap ring) to the bottom line.
+  assert.ok(top('ur-alif-madd') > 0.3 && top('ur-alif-madd') < 0.4, `آ's alif (${top('ur-alif-madd')})`);
+  for (const id of IDS) assert.ok(top(id) >= -1e-9, `${id}: nothing above the blue line`);
   for (const id of IDS) for (const s of G(id).strokes.filter((st) => !isLine(st))) {
-    for (const [, y] of strokePath(s)) assert.ok(y >= -1e-9 && y <= 1.5, `${id}: its dots and marks stay between the sky and the tail line`);
+    for (const [, y] of strokePath(s)) assert.ok(y >= -1e-9 && y <= 1.5, `${id}: its dots and marks stay between the blue line and the tail line`);
   }
   // On the bottom line.
   for (const id of ['ur-alif', 'ur-alif-madd', 'ur-be', 'ur-te', 'ur-dal', 'ur-toe', 'ur-fe', 'ur-kaf', 'ur-chhoti-he', 'ur-bari-ye']) {
@@ -294,9 +295,9 @@ test('where the letters sit in the band', () => {
   }
   // Small: ء inside the band, just touching below the bottom line.
   assert.ok(top('ur-hamza') > 0.5 && bottom('ur-hamza') < 1.05);
-  // The madd sits on the top line.
+  // The madd sits just inside the top line, the blue line (Slice 5T).
   const madd = strokePath(G('ur-alif-madd').strokes[1]).map(([, y]) => y);
-  assert.ok(Math.min(...madd) < 0.5 && Math.max(...madd) > 0.4 && Math.max(...madd) < 0.5, 'the madd on the top line');
+  assert.ok(Math.min(...madd) > 0 && Math.max(...madd) < 0.15, 'the madd just inside the top line');
   // ط's loop is low: half the band high.
   assert.ok(Math.min(...strokePath(G('ur-toe').strokes[1]).map(([, y]) => y)) > 0.7, 'ط\'s loop half the band high');
 });
@@ -313,9 +314,9 @@ test('dots where her workbook puts them: ب below the band; ت ث ن and ج چ i
 
 // ---- where each stroke starts, and which way it runs ----
 
-test('alif runs from the band\'s top line straight down to the bottom line', () => {
+test('alif runs from the blue line (Slice 5T) straight down to the baseline', () => {
   const pts = strokePath(G('ur-alif').strokes[0]);
-  assert.deepEqual([first(pts)[1], last(pts)[1]], [0.5, 1]);
+  assert.deepEqual([first(pts)[1], last(pts)[1]], [0, 1]);
   assert.equal(first(pts)[0], last(pts)[0]);
 });
 
@@ -352,9 +353,9 @@ test('ے runs down to the left, then sweeps back to the right', () => {
   assert.ok(last(pts)[0] - leftmost[0] > 0.9);
 });
 
-test('ط (Slice 10G): the stem first, from the top line down; then the body from its foot to the right, round and back to the stem', () => {
+test('ط (Slice 10G): the stem first, from the top (Slice 5T: the alif line) down; then the body from its foot to the right, round and back to the stem', () => {
   const [stem, b] = G('ur-toe').strokes.map(strokePath);
-  assert.equal(first(stem)[1], 0.5);
+  assert.equal(first(stem)[1], 0);
   assert.ok(last(stem)[1] > 0.9, 'the stem reaches the grass line');
   assert.ok(dist(first(b), last(stem)) < 0.01, 'the body starts at the stem\'s foot');
   assert.ok(b[5][0] > first(b)[0], 'and runs to the right');

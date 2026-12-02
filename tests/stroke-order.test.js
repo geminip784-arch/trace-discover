@@ -21,8 +21,8 @@ test('every A to Z, 0 to 9, a to z, 10 to 20 and Urdu letter has a stroke list',
 test('each entry has a family, a width and strokes with words and a rough path', () => {
   for (const [id, c] of Object.entries(STROKE_ORDER)) {
     assert.ok(FAMILIES.includes(c.family), `${id} family ${c.family}`);
-    // Two digits (Slice 9B): up to 1.5. Urdu (Slice 10B): up to 1.6 (ص ض are the widest).
-    assert.ok(c.width > 0 && c.width <= (id.startsWith('ur-') ? 1.6 : id.length === 2 ? 1.5 : 1.2), `${id} width`);
+    // Two digits (Slice 9B): up to 1.5. Urdu (Slice 10B): up to 1.6; Slice 5T, on the calligraphy sheet's widths: up to 2.1 (ص ض are the widest).
+    assert.ok(c.width > 0 && c.width <= (id.startsWith('ur-') ? 2.1 : id.length === 2 ? 1.5 : 1.2), `${id} width`);
     assert.ok(c.strokes.length >= 1, id);
     for (const [k, s] of c.strokes.entries()) {
       assert.equal(typeof s.say, 'string', `${id} stroke ${k + 1}`);

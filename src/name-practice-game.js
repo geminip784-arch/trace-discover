@@ -50,11 +50,12 @@ import { CONFIG, initialState, strokeLogEntry, startNameRound, finishNameLetter,
 import { createRescue } from './rescue.js';
 import { traceNote, nameCopyNote } from './notes.js';
 import {
-  startPage, judgeSpace, nextPage, fireflies, nameScreenLayout, scoreNameScreen, finishNameTrace, namePracticeLogEntry, nameCardDemo,
+  startPage, judgeSpace, nextPage, fireflies, nameScreenLayout, NAME_PRACTICE, usualWayOnce, scoreNameScreen, finishNameTrace, namePracticeLogEntry, nameCardDemo,
 } from './practice.js';
 import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
+import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { loadChar, pauseAnimations } from './game.js';
 import { NAME_ID, placeInSlots, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows } from './name.js';
 import { nameCompareIds, afterTry } from './name-copy.js';
@@ -108,7 +109,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
   const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]));
   setProfile(readProfile());
 
-  let page = startPage();
+  let page = startPage(NAME_PRACTICE);
   let pageNo = 1;                     // pages this sitting (the log's `page`)
   const screen = () => Math.min(page.space, page.spaces.length - 1); // the screen on show (the last one once the page is done)
 
@@ -170,6 +171,23 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     timers.add(t);
   }
   const wait = (ms) => new Promise((resolve) => later(resolve, ms));
+
+  // Slice 5T: her touch during a demonstration stops it at once (src/demo-skip.js)
+  // and her stroke starts from that touch as soon as she may write.
+  let waiting = null; // her finger, down during a demonstration: its latest point
+  const demos = createDemoSkip(() => { jugnu.stop(); jugnu.restAt(home()); fx.clear(); });
+  // She may write now. A finger already down (it stopped a demonstration) starts
+  // its stroke once everything else this moment has run (a next stroke's set-up).
+  function toTrace() {
+    phase = 'trace';
+    if (!waiting) return;
+    queueMicrotask(() => {
+      if (!waiting || phase !== 'trace' || attempt || !alive) return;
+      const p = waiting;
+      waiting = null;
+      startStroke(p);
+    });
+  }
   function cancelLater() {
     for (const t of timers) clearTimeout(t.handle);
     timers.clear();
@@ -289,7 +307,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     await wait(CONFIG.trailFadeMs);
     if (!alive) return;
     if (letterDone) return guard('letter-end', endLetter, nextLetter);
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -311,7 +329,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       following = startPlans(cur());
       await wait(CONFIG.fadeMs);
       if (!alive) return;
-      phase = 'trace';
+      toTrace();
       return beginStroke();
     }
     // Slice 5P: the next letter's own strokes and plans, before anything is drawn.
@@ -325,7 +343,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     await wait(CONFIG.sparkleMs);
     if (!alive) return;
     if (f.roundDone) return endTrace();
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -342,7 +360,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     }
     progress = freshLetter();
     following = startPlans(cur());
-    phase = 'trace';
+    toTrace();
     beginStroke();
   }
 
@@ -389,11 +407,14 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       const paths = reversedStrokes;
       reversedStrokes = [];
       showNote(traceNote('reversed'));
+      const show = demos.begin(); // Slice 5T: her touch ends it at once
       for (const pts of paths) {
         const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
-        if (!alive || !flown) return;
+        if (!alive || (!flown && !show.skipped)) { demos.end(show); return; }
+        if (show.skipped) break;
         rescue.kick();
       }
+      demos.end(show);
       jugnu.hopTo(home(), CONFIG.hopMs);
       await wait(CONFIG.hopMs);
       if (!alive) return;
@@ -418,46 +439,35 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     const demo = nameCardDemo(page.space);
     if (demo && !(await showOnCard(namePaths(), demo.ms, demo))) return;
     if (!demo) jugnu.hopTo(home(), CONFIG.hopMs); // off the card (not a demonstration: her touch stops it)
-    phase = 'trace';
+    toTrace();
   }
-
-  // A skippable demonstration running now (screen 2's), or null: skip() ends it at once.
-  let cardShow = null;
 
   // Jugnu draws `paths` (the name's own units) on the model card, each leaving a
   // glowing trail; then the trails fade and he flies home. Resolves false if stopped.
-  // skippable: her touch ends it at once (skipCard), and it resolves true.
-  async function showOnCard(paths, ms = CONFIG.copyDemoMs, { hopMs = CONFIG.hopMs, skippable = false } = {}) {
+  // Slice 5T: every one of these is a demonstration her touch ends at once
+  // (src/demo-skip.js; before, only screen 2's): it then resolves true.
+  async function showOnCard(paths, ms = CONFIG.copyDemoMs, { hopMs = CONFIG.hopMs } = {}) {
     phase = 'held';
     const trails = [];
-    let skipped = false;
-    if (skippable) cardShow = { skip: () => { skipped = true; jugnu.stop(); } };
-    for (const path of paths) {
-      const pts = path.map(card.toMain);
-      const trail = fx.trail(pts.map(toPx), CARD_TRAIL_WIDTH * card.k);
-      trails.push(trail);
-      const flown = await jugnu.demo(pts, ms, hopMs, (f) => trail.set(f));
-      if (!alive) return false;
-      rescue.kick();
-      if (skipped) return true; // the card is finished: she is already writing
-      if (!flown) { cardShow = null; return false; }
+    const show = demos.begin();
+    try {
+      for (const path of paths) {
+        const pts = path.map(card.toMain);
+        const trail = fx.trail(pts.map(toPx), CARD_TRAIL_WIDTH * card.k);
+        trails.push(trail);
+        const flown = await jugnu.demo(pts, ms, hopMs, (f) => trail.set(f));
+        if (!alive) return false;
+        if (show.skipped) return true; // she is already writing
+        if (!flown) return false;
+        rescue.kick();
+      }
+      for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
+      jugnu.hopTo(home(), hopMs);
+      await waitOrSkip(wait, Math.max(CONFIG.trailFadeMs, hopMs), show);
+      return alive;
+    } finally {
+      demos.end(show);
     }
-    cardShow = null;
-    for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
-    jugnu.hopTo(home(), hopMs);
-    await wait(Math.max(CONFIG.trailFadeMs, hopMs));
-    return alive;
-  }
-
-  // Her touch during screen 2's demonstration: the card is finished at once
-  // (the model is already drawn on it; Jugnu's trails go) and her stroke starts.
-  function skipCard() {
-    const show = cardShow;
-    cardShow = null;
-    show.skip();
-    jugnu.restAt(home()); // at once, off the card
-    fx.clear();
-    phase = 'trace';
   }
 
   function endCopyStroke() {
@@ -474,7 +484,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     copy.hinted = true;
     glowSlot(result.letter, CONFIG.copyReasonMs); // Slice 5O part 4: where the next letter goes
     if (!(await showOnCard(result.show.paths.map((p) => markPath(p))))) return;
-    phase = 'trace';
+    toTrace();
   }
 
   // Slice 5O parts 3 and 4: letter k's slot glows gold on the lines (only that one).
@@ -532,10 +542,13 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     phase = 'held';
     const k = page.space;
     const result = judgeOnRows(copy.strokes, copy.locked, wrapped, (strokes, locked) => scoreNameScreen(strokes, flat, loaded, { othersOf, slots: flatSlots, locked }));
-    showNote(nameCopyNote(result, letters));
+    // Slice 5T: the usual way is shown at most once per page.
+    const coach = usualWayOnce(page, result);
+    showNote(coach.quiet ? null : nameCopyNote(result, letters));
     if (result.reason === 'unfinished') return hintName(result);
+    page = coach.page;
     undoList = EMPTY_UNDO; // a judged copy is never undone
-    const r = judgeSpace(page, { ok: result.ok });
+    const r = judgeSpace(page, { ok: result.ok }, NAME_PRACTICE);
     const tryNo = r.fails + (result.ok ? 1 : 0);
     logAttempt(namePracticeLogEntry({ page: pageNo, space: k + 1, ok: result.ok, helped: r.helpedOut, done: r.spaceDone, attempt: tryNo, result }));
     if (result.ok) {
@@ -546,7 +559,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       await wait(CONFIG.sparkleMs);
       if (!alive) return;
       // Habits coach, never fail: Jugnu writes those letters the usual way on the card.
-      if (!result.habits.usual) {
+      if (coach.show) {
         const paths = result.habits.coach.flatMap((i) => placed[i].strokes.map((s) => markPath(s.points)));
         if (paths.length && !(await showOnCard(paths, NAME_DEMO_MS))) return;
       }
@@ -586,7 +599,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     copy.rewrite = t.rewrite;
     copy.hinted = false;
     redraw(); // her slot to rewrite stays softly gold
-    phase = 'trace';
+    toTrace();
   }
 
   // Jugnu writes her whole name on the lines; then it stays there, lit gold.
@@ -630,7 +643,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
 
   function begin() {
     if (page.space === 0) {
-      phase = 'trace';
+      toTrace();
       return beginStroke();
     }
     return beginCopy();
@@ -662,7 +675,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     if (phase !== 'done' || !alive) return;
     popSound();
     if (els.next) els.next.hidden = true;
-    page = nextPage(page);
+    page = nextPage(page, NAME_PRACTICE);
     pageNo += 1;
     pageSaved = false;
     np = startNameRound(placed.length);
@@ -673,7 +686,6 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     reversedStrokes = [];
     copy = null;
     lastCopy = null;
-    cardShow = null;
     undoList = EMPTY_UNDO;
     ink.clear();
     fx.clear();
@@ -819,12 +831,12 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     onStart: (p) => {
       unlock();
       if (!layout || turned) return;
-      if (phase === 'held' && cardShow) skipCard(); // screen 2: finish the card, never pause Jugnu
+      if (phase === 'held' && demos.skip()) { waiting = p; return; }
       if (phase === 'held') return hold();
       if (phase === 'trace') startStroke(p);
     },
     onMove: (points) => {
-      if (!attempt) return;
+      if (!attempt) { if (waiting && points.length) waiting = points[points.length - 1]; return; }
       const us = [];
       const styles = [];
       for (const p of points) {
@@ -836,6 +848,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       ink.add(us, styles);
     },
     onEnd: () => {
+      waiting = null;
       if (holding) {
         const resume = holding;
         holding = null;

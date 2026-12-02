@@ -56,7 +56,8 @@ test('the writing lines leave room for her widest letter at 125%', () => {
 test('Slice 9B: only a character too wide to copy at 125% gets smaller lines (20 on the full screen)', () => {
   const smaller = [];
   for (const [w, h] of SCREENS) {
-    for (const id of MANIFEST) {
+    // Slice 5T: Urdu letters stand on their own ruled lines (urduLayout, tests/urdu-place.test.js).
+    for (const id of MANIFEST.filter((i) => !i.startsWith('ur-'))) {
       const { char } = cardFor(id, w, h);
       const plain = computeLayout(w, h);
       const fitted = computeLayout(w, h, char.width);
@@ -64,9 +65,7 @@ test('Slice 9B: only a character too wide to copy at 125% gets smaller lines (20
       else assert.deepEqual(fitted, plain, id);
     }
   }
-  // Slice 10D: the widest Urdu letters (س ش ص ض) too, on the full screen only.
-  assert.deepEqual(smaller, ['20 1280x800', 'ur-seen 1280x800', 'ur-sheen 1280x800', 'ur-suad 1280x800', 'ur-zuad 1280x800']);
-  for (const id of ['ur-suad', 'ur-zuad']) assert.ok(computeLayout(1280, 800, load(id).width).unit >= 0.8 * computeLayout(1280, 800).unit, `${id} stays big`);
+  assert.deepEqual(smaller, ['20 1280x800']);
   const twenty = computeLayout(1280, 800, load('20').width);
   assert.ok(Math.abs(twenty.unit - fitUnit(1280, load('20').width)) < 1e-9);
   assert.ok(twenty.unit > 0.85 * computeLayout(1280, 800).unit, `20 stays big: ${twenty.unit}`);

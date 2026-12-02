@@ -53,8 +53,9 @@ test('a dot is drawn round, as thick as her line, in her ink\'s colors, with its
   const dot = run.slice(run.indexOf('if (isDot(points, from, to))'), run.indexOf('c.beginPath();\n    c.moveTo'));
   assert.ok(dot.length > 0, 'a dot is handled before the line');
   assert.match(dot, /c\.arc\(x, y, width \/ 2, 0, Math\.PI \* 2\)/, 'round, its diameter the line\'s width');
-  assert.match(dot, /if \(style\.glow\) for \(const layer of INK\.glow\) disc\(layer\.width, layer\.color, base \* layer\.alpha\);/, 'the same glow layers');
-  assert.match(dot, /disc\(INK\.core\.width, INK\.core\.color, base\);/, 'the same core');
+  // Slice 5T: widths times her pen's share of the unit (k: 1 but on an Urdu letter drawn at its own scale).
+  assert.match(dot, /if \(style\.glow\) for \(const layer of INK\.glow\) disc\(layer\.width \* k, layer\.color, base \* layer\.alpha\);/, 'the same glow layers');
+  assert.match(dot, /disc\(INK\.core\.width \* k, INK\.core\.color, base\);/, 'the same core');
   // Its brightness is the stroke's own: dimmed off the path, faint while a reason
   // shows, fading after a failed copy (src/render.js alpha), so undo, faint and fade all work.
   assert.ok(run.indexOf('const base = alpha * (style.dim ? INK.dimAlpha : 1);') < run.indexOf('if (isDot('));
