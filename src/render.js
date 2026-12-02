@@ -74,12 +74,13 @@ export function urduExtent(char) {
 // 96, its shadow and a gap), and its lines and tails follow below; none starts
 // from the middle of the screen. If it does not fit above the bottom margin
 // it may start higher, up to just under the round lights (`topMin`), and only
-// then is it made smaller. A short screen (a phone) starts it `short` px down.
-export const URDU_PLACE = { top: 16 + 96 + 7 + 8, topMin: 60, bottom: 16, short: 12 };
+// then is it made smaller. A short screen (a phone) starts it `short` px (and `pad`) down.
+// On a short screen `pad` (line units) more keeps the start dot and the track's soft edge on the screen.
+export const URDU_PLACE = { top: 16 + 96 + 7 + 8, topMin: 60, bottom: 16, short: 12, pad: 0.12 };
 export function urduPlacement(height, ext, unit, place = URDU_PLACE) {
   const short = isShort(height);
-  const want = short ? place.short : place.top;
-  const least = short ? place.short : place.topMin;
+  const want = short ? place.short + place.pad * unit : place.top;
+  const least = short ? want : place.topMin;
   const tall = ext[1] - ext[0];
   const room = (y0) => height - place.bottom - y0;
   const y0 = tall * unit <= room(want) ? want : Math.max(least, height - place.bottom - tall * unit);
