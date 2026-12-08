@@ -8,6 +8,11 @@
 //   node tools/device-checks.cjs --tab-only     only the Galaxy Tab sizes (Chromium)
 //   node tools/device-checks.cjs --out <dir>    write screenshots there instead
 //   node tools/device-checks.cjs --no-webkit    skip Safari
+//   node tools/device-checks.cjs --webkit-in-chromium   where Playwright's WebKit is not
+//                                               installed: the Safari sizes run in Chromium
+//                                               instead (the layout check only, not Safari
+//                                               itself); their screenshots go to --out or a
+//                                               temporary folder, never over the Safari ones
 //   node tools/device-checks.cjs --only small-phone,ipad-mini   only those devices
 //   node tools/device-checks.cjs --screens home,name            only those screens
 //
@@ -248,11 +253,13 @@ async function main() {
   const engines = {};
   const summary = [];
   for (const dev of devices) {
-    if (!engines[dev.engine]) engines[dev.engine] = await (dev.engine === 'webkit' ? webkit : chromium).launch();
-    const browser = engines[dev.engine];
-    const dir = path.join(OUT, `${dev.id}-${dev.o}`);
+    const stand = dev.engine === 'webkit' && process.argv.includes('--webkit-in-chromium');
+    const engine = stand ? 'chromium' : dev.engine;
+    if (!engines[engine]) engines[engine] = await (engine === 'webkit' ? webkit : chromium).launch();
+    const browser = engines[engine];
+    const dir = stand && argOut < 0 ? path.join(require('os').tmpdir(), 'device-checks-webkit-in-chromium', `${dev.id}-${dev.o}`) : path.join(OUT, `${dev.id}-${dev.o}`);
     fs.mkdirSync(dir, { recursive: true });
-    const tag = `${dev.id}-${dev.o} ${dev.w}x${dev.h} ${dev.engine}`;
+    const tag = `${dev.id}-${dev.o} ${dev.w}x${dev.h} ${stand ? 'chromium (for webkit)' : dev.engine}`;
     const row = { tag, fails: [] };
     for (const s of screens) {
       const { ctx, page, errors } = await openApp(browser, base, dev, s.url ?? '', s.name);
