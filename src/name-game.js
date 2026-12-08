@@ -66,7 +66,7 @@ import {
   CONFIG, ROUNDS, COPY_STAGE, initialState, roundCount, stageForRound,
   startRounds, startReview, markHelp, isHelp, finishRound, roundLights, strokeLogEntry,
   startNameRound, finishNameLetter, finishCopy, starEarned, startHelper, applyHelperCopy,
-  traceLift, shownTraceChar,
+  traceLift, shownTraceChar, ladderLevel,
 } from './progress.js';
 import { createRescue } from './rescue.js';
 import { traceNote, nameCopyNote } from './notes.js';
@@ -78,9 +78,9 @@ import { createJugnu, restingSpot } from './jugnu.js';
 import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { createDebugPanel } from './debug.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, nameLayout, nameCopyLayout, placeInSlots, nameLogEntry, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows } from './name.js';
-import { scoreName, nameCompareIds, nameCopyLogEntry, afterTry } from './name-copy.js';
-import { refBox, POSITION_LINES } from './copy.js';
+import { NAME_ID, nameLayout, nameCopyLayout, placeInSlots, nameLogEntry, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows, unwrapStrokes } from './name.js';
+import { scoreName, nameCompareIds, nameCopyLogEntry, afterTry, nameWaitMs } from './name-copy.js';
+import { refBox, POSITION_LINES, modelOverHers } from './copy.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
 const TRAIL_WIDTH = 0.16;            // Jugnu's trail when he draws a stroke himself, line units
@@ -140,6 +140,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   let card = null;    // the copy round (reviews): the model card for this screen, else null
   let copy = null;    // the copy round (reviews): { strokes, ids, fails, hinted }
   let helper = startHelper(readHelper(NAME_ID));
+  let overHers = null; // Slice 5U, after a third miss: { open, paths } (paths[i]: letter i laid over hers, or null)
   const sitting = { failedCopies: 0, wrongStarts: 0, mirrored: 0 };
   const stage = () => (review ? COPY_STAGE : stageForRound(rp.round, rounds));
 
@@ -266,6 +267,23 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
       drawModelCard(els.lines, layout, card, nameChar, placed);
       drawNameSlots(els.lines, layout, layout.offset, slots, slotLook(helper.level), { focus: copy?.rewrite ?? null }); // Slice 5O parts 3 and 4
       drawCopyHelper(els.lines, layout, nameChar, layout.offset, { level: helper.level, marks: nameHelperMarks(placed, helper.level, started()) });
+      // Slice 5U: the help ladder in the slot of the letter she writes again
+      // (src/progress.js ladderLevel), never less help than her helper level.
+      const rw = copy?.rewrite;
+      const level = ladderLevel(copy?.fails ?? 0, helper.level);
+      if (rw !== null && rw !== undefined && placed[rw] && level < helper.level) {
+        drawCopyHelper(els.lines, layout, nameChar, layout.offset, { marks: nameHelperMarks([placed[rw]], level, []) });
+      }
+      // After a third miss: the letters Jugnu traced in gold over hers (or wrote in an empty slot).
+      if (overHers) {
+        placed.forEach((c, i) => {
+          if (!overHers.open.includes(i)) return;
+          const paths = overHers.paths[i];
+          let j = 0;
+          const gold = paths ? { ...c, strokes: c.strokes.map((st) => (st.kind === 'line' && paths[j] ? { ...st, points: paths[j++] } : st)) } : c;
+          drawStageTrack(els.lines, layout, gold, layout.offset, { stage: 1, done: gold.strokes.map(() => true), markers: false });
+        });
+      }
       return;
     }
     placed.forEach((c, i) => {
@@ -492,12 +510,30 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
 
   // ---- the copy-it round (reviews only, Slice 5K) ----
 
+  // Slice 5U: Jugnu traces `paths` (name units) on the lines, over her letters.
+  async function traceOver(paths) {
+    phase = 'held';
+    const trails = [];
+    for (const pts of paths) {
+      const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * layout.unit);
+      trails.push(trail);
+      const flown = await jugnu.demo(pts, CONFIG.assistMs, CONFIG.hopMs, (f) => trail.set(f));
+      if (!alive || !flown) return false;
+      rescue.kick();
+    }
+    for (const tr of trails) tr.fadeOut(CONFIG.trailFadeMs);
+    jugnu.hopTo(home(), CONFIG.hopMs);
+    await wait(Math.max(CONFIG.trailFadeMs, CONFIG.hopMs));
+    return alive;
+  }
+
   const namePaths = () => placed.flatMap((c) => c.strokes.map((s) => markPath(s.points)));
 
   async function beginCopy() {
     rescue.disarm(); // the next step is showing
     // locked[k]: her strokes of a letter that counted (Slice 5O part 4); rewrite: the letter she writes again now.
     copy = { strokes: [], ids: [], fails: 0, hinted: false, locked: placed.map(() => null), rewrite: null };
+    overHers = null;
     undoList = EMPTY_UNDO;
     progress = { ...progress, stage: COPY_STAGE };
     redraw();
@@ -539,7 +575,8 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     copy.ids.push(id);
     undoList = pushUndo(undoList, { kind: 'copy', id });
     if (helper.level < 3) redraw(); // level 1's first dot and level 2's dots go as she begins letters
-    later(judgeName, NAME_WAIT_MS);
+    // Slice 5U: a letter she has only begun (r's stem, then a pause, then its arch) waits longer.
+    later(judgeName, nameWaitMs(unwrapStrokes(copy.strokes, wrapped), flat, { short: NAME_WAIT_MS, long: CONFIG.copyHintMs }));
   }
 
   // She stopped before the last letters: Jugnu writes the next one on the card.
@@ -636,6 +673,22 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     // first that did not (from the left) is written again, in its slot.
     const t = afterTry(result, copy.strokes, copy.locked);
     if (!(await showWhy(result))) return;
+    if (r.helpedOut) {
+      // Slice 5U: the third miss counts with Jugnu's help. All her ink stays; he
+      // traces each letter still open in gold over hers, or writes it in its slot
+      // if she left it empty. Then her name glows, as she wrote it.
+      rescue.arm('copy-helped-out', () => nextRound(r));
+      ink.dimTo(1, CONFIG.faintMs);
+      const open = t.locked.map((g, i) => (g ? null : i)).filter((i) => i !== null);
+      const hersOf = (i) => (result.groups?.[i]?.length ? result.groups[i] : null);
+      overHers = { open, paths: placed.map((c, i) => (open.includes(i) && hersOf(i) ? modelOverHers(hersOf(i), c) : null)) };
+      lastGroups = placed.map((c, i) => t.locked[i] ?? hersOf(i) ?? c.strokes.map((st) => markPath(st.points)));
+      copy.rewrite = null;
+      speak('assist');
+      if (!(await traceOver(open.flatMap((i) => overHers.paths[i] ?? placed[i].strokes.map((st) => markPath(st.points)))))) return;
+      redraw();
+      return afterRound(r, true);
+    }
     // Only that letter fades (room for a fresh copy of it); the rest of her ink comes back.
     const fading = t.fade.map((s) => copy.ids[copy.strokes.indexOf(s)]);
     for (const id of fading) ink.fade(id, CONFIG.copyFadeMs);
@@ -646,11 +699,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     copy.locked = t.locked;
     copy.rewrite = t.rewrite;
     copy.hinted = false;
-    redraw(); // her slot to rewrite stays softly gold; the helper may have dropped a level
-    if (r.helpedOut) {
-      rescue.arm('copy-helped-out', () => nextRound(r));
-      return afterRound(r, null);
-    }
+    redraw(); // her slot to rewrite stays softly gold, with the ladder's help in it
     toTrace();
   }
 

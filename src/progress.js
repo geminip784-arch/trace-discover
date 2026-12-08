@@ -278,6 +278,17 @@ export function finishCopy(rp, { ok, fails = 0 }, cfg = CONFIG) {
 
 export const HELPER = { start: 1, top: 3, passesUp: 2, failsDown: 2 };
 
+// Slice 5U: the help ladder. In a box she writes in on her own (a practice
+// page's spaces 2 to 4, her name's screens 2 and 3 letter by letter, a review's
+// copy), help grows with each miss and never shrinks: after 1 miss the start
+// dots, after 2 the faint dotted letter (helper levels 2 and 1), never less than
+// the helper level she already has (`base`, reviews; 3: nothing, the practice
+// pages). The third miss counts, with Jugnu's help: her letter stays and he
+// traces the letter over it in gold (CONFIG.copyTries).
+export const LADDER = [3, 2, 1]; // the helper level after 0, 1 and 2 misses
+export const ladderLevel = (misses, base = HELPER.top, ladder = LADDER) =>
+  Math.min(base, ladder[Math.max(0, Math.min(misses, ladder.length - 1))]);
+
 // Where a character's helper stands: { level, passes, fails }. `saved` is what
 // storage gave back (or null); anything odd starts fresh at level 1.
 export function startHelper(saved, h = HELPER) {

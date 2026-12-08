@@ -543,6 +543,17 @@ export function partOnHers(strokes, char, points, cfg = DEFAULTS, match = COPY_M
   return fit ? fit.back(points) : null;
 }
 
+// Slice 5U: the letter laid over her own letter (her lines, as she wrote them):
+// each line of `char`'s default plan, where it goes on hers. Jugnu traces these
+// in gold when the third miss counts with his help, so her letter is never
+// erased. null when her letter has nothing to measure.
+export function modelOverHers(strokes, char, cfg = DEFAULTS, match = COPY_MATCH) {
+  const { lines } = splitMarks(usableStrokes(strokes, char, cfg), char, match);
+  const fit = lines.length ? fitPartsWith(lines, char, cfg, match) : null;
+  if (!fit) return null;
+  return char.strokes.filter((s) => s.kind === 'line').map((s) => fit.back(s.points));
+}
+
 // The share of her ink that lies near the character (any part of any plan),
 // once laid over it (fitToParts). A scribble leaves much of its ink far away.
 export function inkExplained(strokes, char, cfg = DEFAULTS, match = COPY_MATCH) {

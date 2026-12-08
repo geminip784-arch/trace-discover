@@ -80,10 +80,10 @@ import {
 import {
   CONFIG, ROUNDS, COPY_STAGE, initialState, roundCount, stageForRound,
   startRounds, startReview, markHelp, isHelp, finishRound, starEarned, roundLights, finishCopy,
-  startHelper, applyHelperCopy, strokeLogEntry, copyWaitFor, traceLift,
+  startHelper, applyHelperCopy, strokeLogEntry, copyWaitFor, traceLift, ladderLevel,
 } from './progress.js';
 import { createRescue } from './rescue.js';
-import { scoreCopy, copyStatus, copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines } from './copy.js';
+import { scoreCopy, copyStatus, copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines, modelOverHers } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
   logAttempt, readAttempts, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper, logRescue,
@@ -187,6 +187,10 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   let helper = startHelper(readHelper(char.id));
   // The plan her copy strokes read as so far, and its strokes she has drawn (the helper's dots follow it).
   let helperRead = { plan: 0, done: null };
+  // Slice 5U: the help ladder. Each failed copy in this round gives more help at
+  // once (start dots, then the dotted letter), never less than her helper level.
+  const shownLevel = () => ladderLevel(copy?.fails ?? 0, helper.level);
+  let overHers = null; // after a third miss: the letter Jugnu traced in gold over hers (letter units)
   // Rounds 1 and 2: strokes she traced the other way this round (reference paths, the usual way).
   let reversedStrokes = [];
   // Slice 5O: her strokes she may take back (src/undo.js), last on top.
@@ -285,7 +289,13 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     drawLines(els.lines, layout, linesFor(char));
     if (card) {
       drawModelCard(els.lines, layout, card, char);
-      drawCopyHelper(els.lines, layout, planChar(char, helperRead.plan), offset, { level: helper.level, done: helperRead.done });
+      if (overHers) {
+        let i = 0;
+        const gold = { ...char, strokes: char.strokes.map((st) => (st.kind === 'line' && overHers[i] ? { ...st, points: overHers[i++] } : st)) };
+        drawStageTrack(els.lines, layout, gold, offset, { stage: 1, done: gold.strokes.map(() => true), markers: false });
+        return;
+      }
+      drawCopyHelper(els.lines, layout, planChar(char, helperRead.plan), offset, { level: shownLevel(), done: helperRead.done });
       return;
     }
     drawStageTrack(els.lines, layout, planChar(char, shown().plan), offset, {
@@ -395,6 +405,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   async function beginCopy() {
     rescue.disarm(); // the next step is showing
     copy = { strokes: [], ids: [], fails: 0, hinted: false };
+    overHers = null;
     helperRead = { plan: 0, done: null };
     undoList = EMPTY_UNDO;
     redraw();
@@ -410,6 +421,23 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   // Jugnu draws `paths` (letter units of the card's letter) on the model card,
   // each leaving a glowing trail, then the trails fade and he flies home.
   // `ms` is how long each path takes. Resolves false if stopped.
+  // Slice 5U: Jugnu traces `paths` (letter units) on the lines, over her letter.
+  async function traceOver(paths) {
+    phase = 'held';
+    const trails = [];
+    for (const pts of paths) {
+      const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * penOf(layout));
+      trails.push(trail);
+      const flown = await jugnu.demo(pts, CONFIG.assistMs, CONFIG.hopMs, (f) => trail.set(f));
+      if (!alive || !flown) return false;
+      rescue.kick();
+    }
+    for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
+    jugnu.hopTo(home(), CONFIG.hopMs);
+    await wait(Math.max(CONFIG.trailFadeMs, CONFIG.hopMs));
+    return alive;
+  }
+
   async function showOnCard(paths, ms = CONFIG.copyDemoMs) {
     phase = 'held';
     const trails = [];
@@ -455,7 +483,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   function readCopy() {
     if (copy.strokes.length === 0) {
       helperRead = { plan: 0, done: null };
-      if (helper.level < 3) redraw();
+      if (shownLevel() < 3) redraw();
       return { action: 'none' };
     }
     const status = copyStatus(copy.strokes, char, { others });
@@ -465,7 +493,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // reading (only taps so far): the first stroke counts as begun.
     const all = planStrokes(char, plan).map(() => true);
     helperRead = action !== 'hint' ? { plan, done: all } : { plan, done: done ?? all.map((_, i) => i === 0) };
-    if (helper.level < 3) redraw();
+    if (shownLevel() < 3) redraw();
     return status;
   }
 
@@ -575,17 +603,25 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     updateDebug();
     speak('copyAgain');
     if (!(await showWhy(result))) return;
+    if (r.helpedOut) {
+      // Slice 5U: the third miss counts with Jugnu's help. Her letter stays, and
+      // he traces the letter over it in gold; then her own letter glows.
+      rescue.arm('copy-helped-out', () => nextRound(r, null));
+      ink.dimTo(1, CONFIG.faintMs);
+      const hers = copy.strokes;
+      overHers = modelOverHers(hers, char);
+      speak('assist');
+      if (overHers && !(await traceOver(overHers))) return;
+      redraw();
+      return afterRound(r, hers);
+    }
     for (const id of copy.ids) ink.fade(id, CONFIG.copyFadeMs);
     ink.dimTo(1, CONFIG.faintMs, ink.ids().filter((id) => !copy.ids.includes(id))); // the rest of her ink comes back
     copy.strokes = [];
     copy.ids = [];
     copy.hinted = false;
     helperRead = { plan: 0, done: null };
-    redraw(); // the helper may have dropped a level: her next try has more help at once
-    if (r.helpedOut) {
-      rescue.arm('copy-helped-out', () => nextRound(r, null));
-      return afterRound(r, null);
-    }
+    redraw(); // the ladder (and the helper) give her next try more help at once
     toTrace();
   }
 

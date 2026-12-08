@@ -435,7 +435,7 @@ test('the log entry says which letters were judged this time', () => {
 test('on screen: only that letter fades, the rest stay locked, and its slot stays softly gold until she rewrites it', () => {
   for (const file of ['src/name-game.js', 'src/name-practice-game.js']) {
     const s = src(file);
-    const j = s.slice(s.indexOf('async function judgeName('), s.indexOf('async function judgeName(') + 4000);
+    const j = s.slice(s.indexOf('async function judgeName('), s.indexOf('async function judgeName(') + 6000);
     assert.match(j, /const t = afterTry\(result, copy\.strokes, copy\.locked\);/, file);
     assert.match(j, /for \(const id of fading\) ink\.fade\(id, CONFIG\.copyFadeMs\);/, `${file}: only that letter fades`);
     assert.match(j, /copy\.locked = t\.locked;\s*copy\.rewrite = t\.rewrite;/, `${file}: the rest are locked`);
@@ -443,9 +443,10 @@ test('on screen: only that letter fades, the rest stay locked, and its slot stay
     assert.match(s, /glowSlot\(result\.letter, CONFIG\.copyReasonMs\); \/\/ Slice 5O part 4: where the next letter goes/, `${file}: the hint shows where the next letter goes`);
     assert.match(s, /placeInSlots\(loaded\)/, `${file}: the copy screens place letters in slots of the minimum width`);
   }
-  // Never stuck on the practice page: Jugnu writes only the letters still open.
+  // Never stuck on the practice page: Jugnu traces only the letters still open
+  // (Slice 5U: over hers, or in an empty slot).
   const practice = src('src/name-practice-game.js');
-  assert.match(practice, /if \(!\(await jugnuWrites\(open\)\)\) return;/);
-  assert.match(practice, /const paths = placed\.flatMap\(\(c, i\) => \(only && !only\.includes\(i\) \? \[\] :/);
+  assert.match(practice, /if \(!\(await jugnuWrites\(open, over\)\)\) return;/);
+  assert.match(practice, /const paths = placed\.flatMap\(\(c, i\) => \(only && !only\.includes\(i\) \? \[\] : over\[i\] \?\?/);
 });
 
