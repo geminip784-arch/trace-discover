@@ -190,6 +190,24 @@ Screenshots: `docs/screenshots/slice-5t/` (`node tools/browser-checks.cjs --slic
 - [ ] A one-stroke a passes with no demonstration; a different order shows it once per page
 - [ ] Practice pages have 4 boxes; Urdu letters are bigger and stand on the same band
 
+### 5U — Fair judging
+One pull request. From a video of her name's practice page: a two-stroke r (stem, then a short arch) was refused 4 or 5 times.
+
+1. **Why it was refused.** Order and direction never failed a copy (1999 in 2004 tries). The shape did: a short arch on a stem is nearer to l, i, I or 1 by the shape recognizer, and only 29% of realistic two-stroke r's passed. Plain 1, rounded y, open 4 and J with a top bar failed the same way.
+2. **Fair reading** (`src/copy.js` `fairReading`). When another letter is a little nearer, her copy still counts as the letter asked for if it has every part of it, her ink lies on it, and it has a part the other letter lacks (the r's arch) or sits where only it can (a lowercase letter on the lines). Never for a letter that is the same shape as the target, or turned into it. Now: r 90 to 100% (very small arches about 65%), plain 1, I with bars, J with a top bar, open 4; rounded y about 70% (the rest read as a g left open). New accepted shapes in `data/child-shapes.js` (`alt: true`, never shown).
+3. **Mirrors and wrong letters are unchanged.** Reversed b/d/p/q still read as the other letter; mirrored s, z, N, S, Z, 2, 3, 5, 7, 9 judge exactly as before (they pass, with "It faces the other way", as since 5J); r/n, h/n, u/v, a/d, i/l, b/h, c/e, o/a, U/V, M/N, E/F, P/R, O/Q and C/G written as the wrong letter still fail; scribbles still fail. A sweep of every board pair finds no new wrong-letter pass. `tests/fair-judging.test.js`.
+4. **Size.** 60 to 150% of the model counts, with a gentle line ("Well done! Next time, a little bigger."), except where size alone tells two letters apart (c/C, o/O, s/S, v/V, w/W, x/X, z/Z). `SIZE_HINT`, `sizeVerdict`.
+5. **More stroke orders when tracing:** D in one stroke, E and F top bar first, P and R stem and bump in one, f and 5 in the other common orders (`data/glyphs.js`). Direction stays strict.
+6. **The help ladder** (`src/progress.js` `ladderLevel`). In a free space, on her name's screens 2 and 3, and in reviews: after one miss the start dot, after two the dotted letter, and the third counts with Jugnu's help. Her letter is never erased then: it stays and Jugnu traces the letter over it in gold (`modelOverHers`). Reviews start from her helper level and never give less help. Tracing: Jugnu shows a stroke after 2 misses and draws it after 3 (was 3 and 4).
+7. **Her name waits for the arch.** When the letter she wrote last reads as only begun (r's stem), her name waits 5 s instead of 3 s before it is judged (`nameWaitMs`).
+8. **Her badge opens her name in one tap** (a review when it is due). A pencil chip on the badge was the first choice, but on her tablet's Chrome screen (1280 x 626) and on phones an 88 px chip would cover the toy box, Jugnu or a section; so, as agreed, after writing from the badge she comes to her name's finish screen, where the pencil tile glows and opens her name's practice page in one tap (once her name has its star). `tests/badge.test.js`.
+
+**Done when:**
+- [ ] Her name with a short-arch r (stem, lift, arch) passes on the practice page
+- [ ] A plain-stick 1, a rounded y and an open 4 pass on their practice pages; a b written for d does not
+- [ ] After two misses the dotted letter is there; the third ends with her letter staying and Jugnu's gold over it
+- [ ] Her badge opens her name in one tap
+
 ### 5S — Phone games and boards
 One pull request. On a phone held sideways every game piece and letter tile is at least 88 px; the Galaxy Tab and iPads stay exactly as they were (before and after screenshots, every game and board, compared picture for picture with a fixed "random" deal).
 

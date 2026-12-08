@@ -325,15 +325,16 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //   { type: 'turnPage' }                 board -> the book's other page (ABC only)
 //   { type: 'openChar', id, manifest, review } board -> write (faint characters: no change);
 //                                        review: true when the tile is due for review
-//   { type: 'openName', ready, review }  name -> write her name (ready: false, no name to write: no change);
+//   { type: 'openName', ready, review }  name or shelf (her badge, Slice 5U) -> write her name (ready: false, no name to write: no change);
 //                                        review: true when her name is due for review
 //   { type: 'togglePractice' }           board (ABC or 123) or the name book -> the same, with practice mode on, or off
 //   { type: 'openPractice', id, manifest, stars } board in practice mode -> practice (starred, bright tiles only)
-//   { type: 'openPractice', id: 'name', stars, ready } the name book in practice mode -> her name's practice page
+//   { type: 'openPractice', id: 'name', stars, ready } the name book in practice mode, or its finish screen
+//                                        after her badge (Slice 5U: { screen: 'name', finish: true }) -> her name's practice page
 //                                        (only with the name's star, and a name that can be written)
 //   { type: 'openScene' }                write -> find (the same char and book)
 //   { type: 'letterDone' }               write or find -> its board, on the letter's page (or the shelf);
-//                                        her name -> the name book; from Today -> the shelf (home)
+//                                        her name -> the name book (from her badge: its finish screen); from Today -> the shelf (home)
 //   { type: 'openToys' }                 shelf -> toys
 //   { type: 'openToday', due, manifest, nameOk } shelf -> write: the first of today's due
 //                                        letters (her name first) as a review, from: 'today';
@@ -383,7 +384,7 @@ export function navigate(state, event) {
       return boardState(state.book, pageNow(state), state.practice !== true);
     case 'openPractice': {
       if (screen === NAME_BOOK) {
-        if (state.practice !== true || event.id !== NAME_BOOK) return state;
+        if ((state.practice !== true && state.finish !== true) || event.id !== NAME_BOOK) return state;
         const tile = nameTile({ ready: event.ready === true, star: (event.stars ?? []).includes(NAME_BOOK), practice: true });
         return tile.pencil ? { screen: 'practice', char: NAME_BOOK, book: NAME_BOOK } : state;
       }
@@ -399,17 +400,23 @@ export function navigate(state, event) {
       const write = { screen: 'write', char: event.id, book: state.book };
       return event.review === true ? { ...write, review: true } : write;
     }
-    case 'openName':
-      if (screen !== NAME_BOOK || state.practice === true || event.ready !== true) return state;
+    case 'openName': {
+      // Slice 5U: her badge on the home meadow opens it in one tap, too.
+      const home = screen === 'shelf';
+      if ((screen !== NAME_BOOK && !home) || state.practice === true || event.ready !== true) return state;
       // review: true when her name is due for review today (Slice 9C part 2): the copy-it round alone.
-      return event.review === true ? { screen: 'write', char: NAME_BOOK, book: NAME_BOOK, review: true } : { screen: 'write', char: NAME_BOOK, book: NAME_BOOK };
+      const write = { screen: 'write', char: NAME_BOOK, book: NAME_BOOK, ...(event.review === true ? { review: true } : {}) };
+      return home ? { ...write, from: 'home' } : write;
+    }
     case 'openScene':
       if (screen !== 'write') return state;
       return state.from === 'today' ? { screen: 'find', char: state.char, book: state.book, from: 'today' } : { screen: 'find', char: state.char, book: state.book };
     case 'letterDone':
       if (screen !== 'write' && screen !== 'find') return state;
       if (state.from === 'today') return SHELF; // Slice H1: Today leads back home
-      if (state.book === NAME_BOOK) return { screen: NAME_BOOK };
+      // Slice 5U: from her badge, her name's finish screen: the name book with
+      // its pencil tile opening her name's practice page in one tap (once it has its star).
+      if (state.book === NAME_BOOK) return state.from === 'home' ? { screen: NAME_BOOK, finish: true } : { screen: NAME_BOOK };
       return state.book ? boardState(state.book, pageOf(state.char)) : SHELF;
     case 'openToys':
       return screen === 'shelf' ? { screen: 'toys' } : state;

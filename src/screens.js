@@ -398,6 +398,14 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const name = nameOf(readProfile().name);
     const todayId = todayLetter(due, manifest, name.ok);
     const me = childById(readChildren(), currentChild());
+    // Slice 5U: her badge opens her name in one tap once it can be written (its
+    // letters' files are there and it fits, as on the name book); until then, the name book.
+    let nameReady = false;
+    if (name.ok) {
+      Promise.all(name.letters.map((id) => loadChar(id, manifest))).then((chars) => {
+        nameReady = chars.every(Boolean) && nameFits(slotNameWidth(chars));
+      });
+    }
     const bg = document.createElement('img');
     bg.className = 'home-bg';
     bg.src = HOME_ART.background;
@@ -440,9 +448,11 @@ export function startShell(els, { manifest, params, now = new Date() }) {
         if (p.kind === 'jugnu') return cheer(pieces.jugnu);
         if (p.kind === 'sun') return twinkle(el);
         if (p.id === 'today' && !todayId) return cheer(pieces.jugnu); // nothing due today: Jugnu cheers, nothing else
+        // Slice 5U: her badge opens her name to write in one tap (a review when it is due).
         const next = p.id === 'today' ? { type: 'openToday', due, manifest, nameOk: name.ok }
           : p.kind === 'toys' ? { type: 'openToys' }
-            : { type: 'openBook', book: p.book };
+            : p.kind === 'avatar' && nameReady ? { type: 'openName', ready: true, review: due.includes(NAME_ID) }
+              : { type: 'openBook', book: p.book };
         busy = true;
         popSound();
         zoomInto(view, el);
@@ -637,7 +647,9 @@ export function startShell(els, { manifest, params, now = new Date() }) {
 
   // Slice 5L: the pencil tile turns the board's practice mode on or off. The
   // board is drawn again at once; leaving the board ends practice mode.
-  function pencilTile(on) {
+  // `tap` (Slice 5U, her name's finish screen): what the tile does instead of
+  // turning practice mode on; it returns false when it does nothing (then the toggle).
+  function pencilTile(on, tap = null) {
     const el = document.createElement('div');
     el.className = `tile bright pencil-tile${on ? ' on' : ''}`;
     el.setAttribute('role', 'button');
@@ -646,6 +658,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     el.addEventListener('click', () => {
       if (busy) return;
       popSound();
+      if (tap && tap() !== false) return;
       go(navigate(state, { type: 'togglePractice' }));
     });
     return el;
@@ -740,7 +753,16 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}
       <div class="board name-board${practice ? ' practice-mode' : ''}"><div class="name-tile tile faint" role="button" aria-label="name"></div></div>`;
     const tile = view.querySelector('.name-tile');
-    view.querySelector('.name-board').appendChild(pencilTile(practice));
+    let ready = false;
+    // Slice 5U: after writing her name from her badge, the pencil tile opens her
+    // name's practice page in one tap (once it has its star), and beckons.
+    const finish = state.finish === true && starred;
+    const pencil = pencilTile(practice, finish ? () => {
+      if (!ready) return false;
+      go(navigate(state, { type: 'openPractice', id: NAME_ID, stars: readStars(), ready: true }));
+      return true;
+    } : null);
+    view.querySelector('.name-board').appendChild(pencil);
     tile.style.setProperty('--c', '#B87A00');
     if (n.ok) {
       tile.style.setProperty('--len', n.word.length);
@@ -764,7 +786,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       mark.innerHTML = DUE_MARK;
       tile.appendChild(mark);
     }
-    let ready = false;
     const say = (reason) => showGameNote(nameNote(reason));
     if (!n.ok) say(n.reason);
     else {
@@ -776,6 +797,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
         ready = true;
         const t = nameTile({ ready, star: starred, practice });
         if (t.open) tile.classList.replace('faint', 'bright');
+        if (finish) pencil.classList.add('beckon');
         if (t.pencil) {
           const badge = document.createElement('span');
           badge.className = 'pencil-badge';

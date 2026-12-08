@@ -306,3 +306,11 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** On a phone (and a narrow window) the meadow drops the tree, logo and sun and sets the pieces in three rows. A phone-only arrangement that keeps a small tree could come with a later art slice.
 - **[later]** The shapes book is in `BOOKS` but not on the meadow until Slice 11; it will need a section object and a place in `DESIGN_BOXES`.
 - **[soon]** Found by H1's device check, and already on `main` before H1: on the iPad sizes (1180 x 820 and 1133 x 744, checked in Chromium because WebKit is not installed in the cloud machine) the 123 board's tiles are 80 to 85 px, under the 88 px rule. The board now holds 0 to 20 plus the pencil tile; its grid needs a second page or narrower gaps there. The Galaxy Tab and phones pass.
+
+## Slice 5U: fair judging
+
+- **[later]** Urdu dots written as a dash (two dots joined) or a caret (three dots as ^), as some workbooks teach. Not accepted yet (agreed: note only).
+- **[later]** A rounded y (like u with a tail) passes about 70% of the time; the rest are nearer to a g that was left open, and it is hard to tell them apart from the shape alone.
+- **[later]** A very small r arch (about a sixth of the line) passes about 65%, and an r whose stem rises almost to the sky line about half the time.
+- **[later]** Two older gaps, found while testing and the same before 5U: one wobbly, leaning, slightly small o is refused; q written in its third plan with a tiny wobble reads as another letter.
+- **[later]** If her real strokes are exported from the debug panel, add them to `tests/fair-judging.test.js` in place of the reconstructions.

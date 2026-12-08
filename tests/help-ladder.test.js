@@ -62,3 +62,12 @@ test('a half-written letter of her name waits longer before judging', () => {
     assert.equal(nameWaitMs(half, letters, opts), 5000, 'a letter half written: the longer pause');
   }
 });
+
+test('a passing copy a little small or big gets a kind word, never a diagnosis', async () => {
+  const { copyNote, nameCopyNote } = await import('../src/notes.js');
+  assert.equal(copyNote({ ok: true, sizeHint: 'too-small' }), 'Well done! Next time, a little bigger.');
+  assert.equal(copyNote({ ok: true, sizeHint: 'too-big' }), 'Well done! Next time, a little smaller.');
+  assert.equal(copyNote({ ok: true, sizeHint: null }), null);
+  assert.equal(copyNote({ ok: true, sizeHint: 'too-big', habits: { usual: false } }), 'Well done! Here is the usual way.');
+  assert.equal(nameCopyNote({ ok: true, letters: [{ result: { ok: true } }, { result: { ok: true, sizeHint: 'too-small' } }] }, ['S', 'a']), 'Well done! Next time, a little bigger.');
+});
