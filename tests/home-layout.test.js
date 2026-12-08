@@ -178,3 +178,32 @@ test('the old bookshelf is gone: no book covers, no shelf drawing, no toy-box bu
   assert.doesNotMatch(html, /\.toybox-btn|\.plank|\.over-shelf|book-open/);
   assert.match(screens, /function drawHome/);
 });
+
+test('her badge carries her name under it when she can write it, else the four little lines; always escaped', async () => {
+  const { badgeName } = await import('../src/art.js');
+  assert.match(badgeName('Sara'), />Sara<\/text>/);
+  assert.doesNotMatch(badgeName(''), /<text/);
+  assert.match(badgeName(''), /stroke-dasharray/); // the little lines
+  assert.doesNotMatch(badgeName('<b>'), /<b>/);
+  // A long name (8 letters, the longest the setup page takes) gets smaller letters, never wider than the badge.
+  assert.match(badgeName('Rosamund'), /font-size="37\.5"/);
+  // The badge piece is tall enough for the badge and the name, and still on the bottom row.
+  const b = DESIGN_BOXES.avatar;
+  assert.ok(b.h > b.w * 0.9 && b.y + b.h <= 800 - 16);
+  assert.match(read('src/screens.js'), /badgeName\(name\.ok \? name\.word : ''\)/);
+});
+
+test('the switch-child button: the children\'s clay animals ("us"), only with two or more, at most three', async () => {
+  const { usAvatars, US_MAX } = await import('../src/home-layout.js');
+  assert.equal(usAvatars([]), null);
+  assert.equal(usAvatars([{ animal: 'cat', color: '#E53935' }]), null);
+  assert.equal(usAvatars(undefined), null);
+  assert.deepEqual(usAvatars([{ animal: 'cat', color: 'a' }, { animal: 'owl', color: 'b' }]), [{ animal: 'cat', color: 'a' }, { animal: 'owl', color: 'b' }]);
+  const four = ['cat', 'dog', 'fox', 'owl'].map((animal) => ({ animal, color: '#000' }));
+  assert.equal(usAvatars(four).length, US_MAX);
+  assert.equal(US_MAX, 3);
+  // Clay art, never the flat drawing.
+  const screens = read('src/screens.js');
+  assert.match(screens, /usAvatars\(readChildren\(\)\.list\)/);
+  assert.doesNotMatch(screens, /els\.switch\.innerHTML = me \? ANIMAL_ART/);
+});

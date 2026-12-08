@@ -570,13 +570,29 @@ async function homeChecks(browser, base) {
     check(`home, her name due: her badge and Today glow (${glows.join(', ')}); Today opens her name`, glows.join() === 'avatar,today' && st === 'write' && errors.length === 0, `${st} ${errors.join('; ')}`);
     await page.close();
   }
-  // 7. Switch child: the button on the meadow, top left, goes back to the children's tiles.
+  // 7. Her badge carries her name under it (Mina), drawn in code.
   {
     const { page } = await openHome(browser, base, [W, H]);
-    const box = await page.evaluate(() => { const r = document.getElementById('switch').getBoundingClientRect(); return [r.left, r.top]; });
+    const nm = await page.evaluate(() => document.querySelector('.hp-avatar .badge-name text')?.textContent ?? null);
+    const one = await page.evaluate(() => document.getElementById('switch').hidden);
+    await page.screenshot({ path: path.join(SHOTS_H1, 'home-1280x800.png') });
+    check(`home, one child: her badge reads "${nm}"; no switch-child button`, nm === NAME && one);
+    await page.close();
+  }
+  // 8. Two or three children: switch child shows their clay animals, overlapping ("us"), top left; it goes back to the door.
+  for (const n of [2, 3]) {
+    const list = [{ id: 'c1', name: NAME, sayAs: '', animal: 'cat', color: '#E53935' }, { id: 'c2', name: 'Sara', sayAs: '', animal: 'owl', color: '#1E88E5' }, { id: 'c3', name: 'Zoya', sayAs: '', animal: 'fox', color: '#43A047' }].slice(0, n);
+    const { page, errors } = await openHome(browser, base, [W, H], { 'td.children': JSON.stringify({ next: n + 1, list }) });
+    // With two or more children the door shows at every open: Mina's tile, then the meadow.
+    if ((await screenOf(page)) === 'door') { await tap(page, `.kid-tile[aria-label="${NAME}"]`); await page.waitForTimeout(2400); }
+    const sw = await page.evaluate(() => { const b = document.getElementById('switch'); const r = b.getBoundingClientRect(); return { hidden: b.hidden, x: r.left, y: r.top, w: r.width, imgs: [...b.querySelectorAll('.us img')].map((i) => i.getAttribute('src').split('/').pop()), loaded: [...b.querySelectorAll('.us img')].every((i) => i.complete && i.naturalWidth > 0), svg: !!b.querySelector('svg') }; });
+    if (n === 2) await page.screenshot({ path: path.join(SHOTS_H1, 'home-two-children-switch.png') });
+    if (n === 3) await page.screenshot({ path: path.join(SHOTS_H1, 'home-three-children-switch.png'), clip: { x: 0, y: 0, width: 520, height: 260 } });
+    const want = ['avatar-cat.webp', 'avatar-owl.webp', 'avatar-fox.webp'].slice(0, n);
     await tap(page, '#switch');
     await page.waitForTimeout(600);
-    check(`home: switch child (top left, ${box}) goes back to the door`, (await screenOf(page)) === 'door' && box[1] <= 20);
+    check(`home, ${n} children: switch child shows ${sw.imgs.join(' + ')} (clay, overlapping, no flat drawing), 96 px top left; it goes to the door`,
+      !sw.hidden && sw.imgs.join() === want.join() && sw.loaded && !sw.svg && sw.w === 96 && sw.x === 16 && sw.y === 16 && (await screenOf(page)) === 'door' && errors.length === 0, `${JSON.stringify(sw)} ${errors.join('; ')}`);
     await page.close();
   }
 }

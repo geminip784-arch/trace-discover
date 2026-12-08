@@ -75,6 +75,16 @@ export const LOCK_BADGE = `<svg ${NS} viewBox="-20 -20 40 40" aria-hidden="true"
 const escapeText = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const LITTLE_LINES = '<g stroke-linecap="round"><line x1="40" y1="74" x2="100" y2="74" stroke="#5bb8ff" stroke-width="3"/><line x1="40" y1="92" x2="100" y2="92" stroke="#9aa0b8" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="40" y1="110" x2="100" y2="110" stroke="#4cc25a" stroke-width="3"/><line x1="40" y1="122" x2="100" y2="122" stroke="#b9834d" stroke-width="3.5"/></g>';
 
+// Slice H1: her name under her clay badge on the home meadow, as the old name
+// book's cover carried it: `word` is her name when she can write it (src/name.js
+// nameOf: a to z only; escaped all the same), otherwise the four little lines.
+// 200 x 48, dark blue letters with a white rim, readable on the grass.
+export function badgeName(word = '') {
+  if (!word) return `<svg ${NS} viewBox="30 60 80 70" aria-hidden="true">${LITTLE_LINES}</svg>`;
+  const size = Math.min(40, 300 / word.length);
+  return `<svg ${NS} viewBox="0 0 200 48" aria-hidden="true"><text x="100" y="${24 + size * 0.36}" text-anchor="middle" font-family="Fredoka, 'Baloo 2', system-ui, sans-serif" font-weight="600" font-size="${size}" fill="#1D2B8F" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${escapeText(word)}</text></svg>`;
+}
+
 // The four little lines on their own: the name tile's picture when there is no name to write.
 export const NAME_LINES = `<svg ${NS} viewBox="30 60 80 70" aria-hidden="true">${LITTLE_LINES}</svg>`;
 

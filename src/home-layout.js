@@ -53,10 +53,20 @@ export const HOME_ART = {
 // Her name book's badge: her chosen animal (src/children.js ANIMALS).
 export const avatarArt = (animal) => `assets/art/avatars/avatar-${animal}.webp`;
 
+// The switch-child button's picture (Slice H1): the children's clay animals,
+// small and overlapping, so it reads as "us", not as her. Only with two or more
+// children (null otherwise: the button is hidden); at most three, in the
+// children's own order. list: src/children.js readChildren().list.
+export const US_MAX = 3;
+export function usAvatars(list) {
+  if (!Array.isArray(list) || list.length < 2) return null;
+  return list.slice(0, US_MAX).map((c) => ({ animal: c.animal, color: c.color }));
+}
+
 // Every piece: `id`, `kind` and what a tap does.
 //   section  one of the five big objects across the meadow: opens its book (session.js BOOKS)
 //   button   a round clay button on the bottom row: opens its book, or Today
-//   avatar   her animal badge: her name book
+//   avatar   her animal badge with her name under it: her name book
 //   toys     the toy box: her shelf of finds
 //   jugnu    Jugnu: a cheer, nothing else
 //   sun      the sun: a twinkle, nothing else
@@ -104,7 +114,7 @@ export const DESIGN_BOXES = {
   games: { x: X0 + 3 * STEP, y: DOWN, ...S },
   stories: { x: X0 + 4 * STEP, y: UP, ...S },
   toys: { x: 140, y: ROW - 4, w: B, h: B + 4 },
-  avatar: { x: 280, y: ROW, w: B, h: B },
+  avatar: { x: 274, y: 636, w: 152, h: 148 }, // her badge (the top 74%) and her name under it
   drawing: { x: BX - 4 * B - 3 * 18, y: ROW, w: B, h: B },
   world: { x: BX - 3 * B - 2 * 18, y: ROW, w: B, h: B },
   deen: { x: BX - 2 * B - 18, y: ROW, w: B, h: B },

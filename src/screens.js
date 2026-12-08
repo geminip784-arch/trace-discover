@@ -26,14 +26,14 @@ import {
   enrolStars, pickToday, dueToday, recordPractice, recordReview, reviewLogEntry, isDay,
 } from './review.js';
 import { unlock, doorSound, popSound, chime, twinkleSound } from './audio.js';
-import { homeLayout, zoomInto as homeZoom, HOME_PIECES, HOME_ART, HOME_FOCAL, avatarArt, isTappable, ZOOM_MS } from './home-layout.js';
+import { homeLayout, zoomInto as homeZoom, HOME_PIECES, HOME_ART, HOME_FOCAL, avatarArt, usAvatars, isTappable, ZOOM_MS } from './home-layout.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
 import { startPractice } from './practice-game.js';
 import { startNamePractice } from './name-practice-game.js';
 import { NAME_ID, nameOf, slotNameWidth, nameFits } from './name.js';
-import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, LOCK_BADGE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
+import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, LOCK_BADGE, badgeName, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
 import { startScene } from './scene.js';
@@ -243,10 +243,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     document.body.dataset.game = screen === 'play' ? state.game : ''; // Slice 10F: level 3's undo sits under show me
     els.home.hidden = ['door', 'shelf', 'children'].includes(screen);
     if (els.switch) {
-      els.switch.hidden = screen !== 'shelf';
-      const me = childById(readChildren(), currentChild());
-      els.switch.innerHTML = me ? ANIMAL_ART[me.animal] : '';
-      els.switch.style.background = me?.color ?? '';
+      // Slice H1: only with two or more children; the children's clay animals, small and overlapping ("us").
+      const us = screen === 'shelf' ? usAvatars(readChildren().list) : null;
+      els.switch.hidden = !us;
+      els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : '';
     }
     els.back.hidden = !['games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective'].includes(screen);
     els.music.hidden = screen === 'door' || screen === 'children';
@@ -410,7 +410,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       el.className = `hp hp-${p.id} hp-${p.kind}`;
       el.dataset.piece = p.id;
       const src = p.kind === 'avatar' ? avatarArt(me?.animal ?? 'cat') : HOME_ART[p.id];
-      el.innerHTML = `<img src="${src}" alt="" draggable="false">`;
+      el.innerHTML = p.kind === 'avatar'
+        // Her clay badge with her name under it (the four little lines when it cannot be written yet).
+        ? `<span class="badge"><img src="${src}" alt="" draggable="false"></span><span class="badge-name">${badgeName(name.ok ? name.word : '')}</span>`
+        : `<img src="${src}" alt="" draggable="false">`;
       if (p.kind === 'avatar' && me?.color) el.style.setProperty('--c', me.color);
       if (isTappable(p)) {
         el.setAttribute('role', 'button');

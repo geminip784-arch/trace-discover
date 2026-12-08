@@ -232,9 +232,16 @@
     .gear .ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
     .gear .ring circle { fill: none; stroke: #FFD43B; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
     .gear.wiggle { animation: wiggle 0.6s ease; }
-    /* Home's switch-child button: the child's own picture on their color, top left (Slice H1). */
-    #switch { top: 16px; padding: 8px; border: 4px solid #fff; box-sizing: border-box; }
-    #switch svg { width: 100%; height: 100%; }
+    /* Home's switch-child button (Slice H1): with two or more children, their clay
+       animals, small and overlapping ("us"), on cream; top left. */
+    #switch { top: 16px; background: #FFF6E0; overflow: hidden; }
+    #switch .us { position: absolute; inset: 0; pointer-events: none; }
+    #switch .us img { position: absolute; width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, 0.3)); }
+    #switch .us-2 img:nth-child(1) { left: 10px; top: 24px; }
+    #switch .us-2 img:nth-child(2) { left: 36px; top: 22px; }
+    #switch .us-3 img:nth-child(1) { left: 8px; top: 36px; }
+    #switch .us-3 img:nth-child(2) { left: 38px; top: 36px; }
+    #switch .us-3 img:nth-child(3) { left: 23px; top: 10px; z-index: -1; }
 
     /* Slice H1: the home meadow (the screen is still 'shelf' inside the app).
        Each piece's box comes from src/home-layout.js (left, top, width, height
@@ -252,8 +259,13 @@
     .hp-jugnu > img { object-position: 50% 50%; filter: none; animation: bob 3.2s ease-in-out infinite; }
     .hp-button > img { object-position: 50% 50%; }
     /* Her animal badge: her own picture on her color, a white rim, like the switch-child button. */
-    .hp-avatar { border-radius: 50%; background: var(--c, #F9A825); border: 6px solid #fff; box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18); }
-    .hp-avatar > img { width: 74%; height: 74%; margin: 13%; object-position: 50% 50%; filter: none; }
+    .hp-avatar { display: flex; flex-direction: column; align-items: center; }
+    .hp-avatar .badge { height: 74%; aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; background: var(--c, #F9A825); border: 6px solid #fff; box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18); }
+    .hp-avatar .badge img { width: 74%; height: 74%; margin: 13%; display: block; object-fit: contain; pointer-events: none; }
+    .hp-avatar .badge-name { height: 26%; width: 100%; pointer-events: none; }
+    .hp-avatar .badge-name svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .hp-avatar.due .badge { animation: piece-due 2.8s ease-in-out infinite; }
+    .hp-avatar:active .badge { transform: translateY(4px); }
     .hp[role="button"]:active > img { transform: translateY(4px); }
     /* Jugnu's light: a soft warm glow behind him, slowly pulsing. */
     .home-glow { position: absolute; border-radius: 50%; pointer-events: none;
