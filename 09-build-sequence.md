@@ -22,6 +22,7 @@ What the app does today is in `docs/spec.md`.
 | 5E ✅ | The Drawing book: free paper, dot to dot in three levels, the eraser |
 | 5F ✅ | More games: match sets (letters, shadows, shapes), furniture to rooms, Sort it, Odd one out. Every capital and digit generated |
 | 5G ✅ | Docs and housekeeping; sound-first find pictures for every letter but U and X, the farm-garden, zoo and sea, and `finds.html` |
+| A1 ✅ | The art pipeline (dev only): 207 clay pictures cut out of the raw sheets in `art/incoming/` into `assets/art/` (3.5 MB of WebP), `art-review.html`, and a published site without raw art, docs or dev pages. Nothing on her screens changes yet |
 | 8A ✅ | Children's profiles: up to 6 children, each with their own progress; first-run setup, the children's tiles at the door, switch child, and the children page behind a 3-second lock |
 
 ---
@@ -219,6 +220,19 @@ Screenshots: `docs/screenshots/slice-5r/` (`node tools/browser-checks.cjs --unlo
 - [ ] Memory level 2 opens after 2 boards, level 3 after 2 more
 - [ ] Every locked level tile shows pips that fill as she plays, and a tap on it hops them and glows the open level
 - [ ] The switch opens every level for one child and leaves the others as they were
+
+### A1 — Art pipeline ✅
+Turns the raw clay art (`art/incoming/`, JPEG sheets and scenes) into app-ready pictures. Dev only: nothing she sees changes; a later swap slice puts the pictures on her screens.
+
+- `npm run art:setup` downloads the IS-Net cut-out model once (Apache-2.0; source and fingerprint in `tools/art/README.md`). `npm run art` finds each object on a sheet by its connected regions (it fails loudly if a sheet holds a different number of objects than listed), cuts it out with the model plus clean-up rules (handles and loops, dark openings, white objects on cream, contact shadows), recolours the variants to exactly #E53935, #42A5F5, #FDD835, #43A047, and writes WebP at about twice their size on screen, each within its budget.
+- Scenes and the home background stay whole at 16:9 (1920 x 1080) with a focal point each; the swap slice crops them on screen with `object-fit: cover`.
+- Jugnu: 5 poses, the front, side and back views, and a body with two wings for flying. His glow, the scene objects' outline and shadow (`SCENE_OBJECT_FILTER`), small buttons and the drawing book stay drawn in code.
+- `art-review.html` (dev page): every cut-out on checkerboard, dark and every scene, the sheets with numbered boxes, the hard cases, the outline and shadow switch, and an approved list.
+- GitHub Pages now publishes `_site/`, built by `tools/build-site.js` in a GitHub Actions workflow: no raw art, docs, tools, tests or dev pages.
+
+**Done when:**
+- [ ] Every picture on `art-review.html` looks clean on checkerboard, dark and the scenes
+- [ ] Pages Source is set to GitHub Actions, and the published app still opens and plays
 
 ### 8A — Children's profiles ✅
 One tablet, more than one child. Each child has a name (a to z, as the name book needs), one of 8 animal pictures and a color; up to 6 children. Two pull requests:

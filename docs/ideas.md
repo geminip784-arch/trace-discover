@@ -290,3 +290,10 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** From the calligraphy sheet, not changed in 5T: the tails there go a little deeper (س ص ق about 0.6–0.7 of an alif, ours about 0.4); م's head sits much higher (about 1.1 above the baseline, ours 0.49); ص's head nearly reaches the blue line (ours 0.65). Each would be a redraw on `glyphs.html`.
 - **[later]** ء written in two strokes with a very wobbly hand is refused 10 times in 100 (0 at a normal wobble), as before Slice 5T.
 
+
+## Slice A1: the art pipeline
+
+- **[later]** The repository grows with every slice's screenshots (about 130 MB) and the raw art (about 155 MB). They are no longer published, but every clone still downloads them. Git LFS, or moving old screenshots to a release, would keep clones small.
+- **[later]** If a future sheet cuts out badly with IS-Net, BiRefNet (MIT licence, also ONNX) is a stronger model to try; it is slower and about 900 MB.
+- **[later]** A few button holes and small gaps are filled cream rather than cut through (the clean-up keeps a gap when it cannot be sure). Not visible at app size.
+- **[later]** The held clay buttons and section tiles (`btn-*`, `section-*`) were cut out anyway; the plan says small controls stay drawn in code. Keep or drop them in the swap slice.

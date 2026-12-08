@@ -10,7 +10,9 @@ Full product spec: `docs/spec.md`. Scope and roadmap: `02-scope.md`. Build order
 - Guide lines and letter tracks: SVG. Her ink: one `<canvas>` layered on top.
 - Settings and progress: `localStorage`. Since Slice 8A every personal key is saved per child (`childStore` in `src/storage.js`); only the device settings in `SHARED_KEYS` (`src/children.js`) are shared. Audio clips only: IndexedDB.
 - Tests: Node's built-in runner: `npm test`. No test libraries.
-- Hosting: GitHub Pages (HTTPS). Installed on the tablet from Chrome as a home-screen web app (PWA).
+- Hosting: GitHub Pages (HTTPS). Installed on the tablet from Chrome as a home-screen web app (PWA). Since Slice A1, Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/pages.yml`: only `index.html`, `src/`, `data/` and `assets/`, without the dev pages and their modules (`SITE` in that file). A new dev page or dev-only module must be added there; `tests/site.test.js` checks the site.
+- Art pipeline (Slice A1, dev only): `npm run art:setup` (once: the cut-out model, outside the repository) and `npm run art` turn the raw art in `art/incoming/` into `assets/art/**.webp` and `assets/art/manifest.json`, from the list in `data/art-assets.js`. Code in `tools/art/` (`grid.js`, `matte.js`, `color.js`, `fit.js` are *pure* and tested; `model.js`, `cutout.js` use the two dev-only packages, `sharp` and `onnxruntime-node`). These packages are never loaded by the app or by `npm test`. The full record (sheets, boxes, clean-up reports) is `art/art-build.json`; the size report is `docs/art-size-report.md`. Review on `art-review.html`. Never hand-edit the WebP files; change the list or the pipeline and run `npm run art` again.
+- Images may be committed only under `art/incoming/` (raw art), `assets/` and `docs/screenshots/` (`tests/tracked-images.test.js`). Never commit the school workbook photos.
 
 ## Device facts (verified — design around them)
 - Neither tablet supports the S Pen. Input is a finger, or a thick-tipped capacitive stylus that the browser reports as an ordinary touch. Never branch on `pointerType === 'pen'`.
@@ -63,6 +65,7 @@ Full product spec: `docs/spec.md`. Scope and roadmap: `02-scope.md`. Build order
   - Find and count: `scene.js` (on screen), `finds.js` (*pure*: what a scene holds).
   - Games book: `games.js` (*pure*: every game's rules), `match.js`, `path.js`, `sort.js`, `odd.js`, `missing.js`, `memory.js`, `count.js` (each game on screen; Memory and Count, then pick the number since Slice 5N).
   - Drawing book: `drawing.js` (*pure*: levels and dots), `dots.js` (dot to dot on screen), `paper.js` (free drawing), `strokes.js` (crayon and eraser ink), `hold.js` (press-and-hold buttons).
+  - Dev pages: `art-review-page.js` for `art-review.html` (Slice A1), with the art list in `data/art-assets.js`.
   - Parent tools: `setup.js` (the children page: first run, the door's gear and `?setup=1`, Slice 8A), `recorder.js` and `recording.js` (*pure*) for `recorder.html`, `glyphs-page.js` and `glyph-points.js` (*pure*) for `glyphs.html`, `finds-page.js` for `finds.html`.
   - Data lives in `data/`: `chars/`, `glyphs.js`, `stroke-order.js`, `finds.js` (the find library and places), `find-art.js` (Slice 5G pictures and outdoor backdrops), `twemoji.js` (the Twemoji pictures, CC BY 4.0, written by `npm run twemoji`; Slice 5M), `credits.js` (the credits screen's text), `games.js`, `missing-cuts.js` (written by `npm run missing-cuts`), `drawings.js`, `child-shapes.js` (round 3's child-style templates).
 - When the slice is done: run `npm test`, then give me a numbered list of what to check on the tablet.

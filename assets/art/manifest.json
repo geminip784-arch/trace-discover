@@ -1,0 +1,1694 @@
+{
+ "note": "App-ready art (Slice A1). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
+ "totalBytes": 3673858,
+ "assets": [
+  {
+   "name": "avatar-cat",
+   "file": "assets/art/avatars/avatar-cat.webp",
+   "category": "avatar",
+   "width": 320,
+   "height": 292,
+   "bytes": 15778
+  },
+  {
+   "name": "avatar-dog",
+   "file": "assets/art/avatars/avatar-dog.webp",
+   "category": "avatar",
+   "width": 320,
+   "height": 228,
+   "bytes": 11836
+  },
+  {
+   "name": "avatar-rabbit",
+   "file": "assets/art/avatars/avatar-rabbit.webp",
+   "category": "avatar",
+   "width": 232,
+   "height": 320,
+   "bytes": 11498
+  },
+  {
+   "name": "avatar-bear",
+   "file": "assets/art/avatars/avatar-bear.webp",
+   "category": "avatar",
+   "width": 320,
+   "height": 281,
+   "bytes": 12930
+  },
+  {
+   "name": "avatar-owl",
+   "file": "assets/art/avatars/avatar-owl.webp",
+   "category": "avatar",
+   "width": 320,
+   "height": 302,
+   "bytes": 13992
+  },
+  {
+   "name": "avatar-fox",
+   "file": "assets/art/avatars/avatar-fox.webp",
+   "category": "avatar",
+   "width": 320,
+   "height": 315,
+   "bytes": 15556
+  },
+  {
+   "name": "avatar-elephant",
+   "file": "assets/art/avatars/avatar-elephant.webp",
+   "category": "avatar",
+   "width": 320,
+   "height": 211,
+   "bytes": 11058
+  },
+  {
+   "name": "avatar-fish",
+   "file": "assets/art/avatars/avatar-fish.webp",
+   "category": "avatar",
+   "width": 320,
+   "height": 299,
+   "bytes": 13842
+  },
+  {
+   "name": "egg",
+   "file": "assets/art/objects/egg.webp",
+   "category": "object",
+   "width": 303,
+   "height": 385,
+   "bytes": 4252
+  },
+  {
+   "name": "eraser",
+   "file": "assets/art/objects/eraser.webp",
+   "category": "object",
+   "width": 400,
+   "height": 284,
+   "bytes": 11354
+  },
+  {
+   "name": "elephant",
+   "file": "assets/art/objects/elephant.webp",
+   "category": "object",
+   "width": 400,
+   "height": 357,
+   "bytes": 17296
+  },
+  {
+   "name": "fan",
+   "file": "assets/art/objects/fan.webp",
+   "category": "object",
+   "width": 284,
+   "height": 400,
+   "bytes": 26292
+  },
+  {
+   "name": "flag",
+   "file": "assets/art/objects/flag.webp",
+   "category": "object",
+   "width": 327,
+   "height": 400,
+   "bytes": 12584
+  },
+  {
+   "name": "fork",
+   "file": "assets/art/objects/fork.webp",
+   "category": "object",
+   "width": 97,
+   "height": 400,
+   "bytes": 8324
+  },
+  {
+   "name": "frock",
+   "file": "assets/art/objects/frock.webp",
+   "category": "object",
+   "width": 400,
+   "height": 367,
+   "bytes": 14780
+  },
+  {
+   "name": "hat",
+   "file": "assets/art/objects/hat.webp",
+   "category": "object",
+   "width": 400,
+   "height": 225,
+   "bytes": 14130
+  },
+  {
+   "name": "heart",
+   "file": "assets/art/objects/heart.webp",
+   "category": "object",
+   "width": 368,
+   "height": 320,
+   "bytes": 8008
+  },
+  {
+   "name": "honey",
+   "file": "assets/art/objects/honey.webp",
+   "category": "object",
+   "width": 342,
+   "height": 397,
+   "bytes": 10178
+  },
+  {
+   "name": "ice-cream",
+   "file": "assets/art/objects/ice-cream.webp",
+   "category": "object",
+   "width": 193,
+   "height": 400,
+   "bytes": 10892
+  },
+  {
+   "name": "ink",
+   "file": "assets/art/objects/ink.webp",
+   "category": "object",
+   "width": 279,
+   "height": 345,
+   "bytes": 10556
+  },
+  {
+   "name": "insect",
+   "file": "assets/art/objects/insect.webp",
+   "category": "object",
+   "width": 358,
+   "height": 296,
+   "bytes": 10892
+  },
+  {
+   "name": "lamp",
+   "file": "assets/art/objects/lamp.webp",
+   "category": "object",
+   "width": 261,
+   "height": 400,
+   "bytes": 10648
+  },
+  {
+   "name": "lemon",
+   "file": "assets/art/objects/lemon.webp",
+   "category": "object",
+   "width": 338,
+   "height": 367,
+   "bytes": 10140
+  },
+  {
+   "name": "lunchbox",
+   "file": "assets/art/objects/lunchbox.webp",
+   "category": "object",
+   "width": 390,
+   "height": 380,
+   "bytes": 14204
+  },
+  {
+   "name": "teddy",
+   "file": "assets/art/objects/teddy.webp",
+   "category": "object",
+   "width": 306,
+   "height": 400,
+   "bytes": 18026
+  },
+  {
+   "name": "tiger",
+   "file": "assets/art/objects/tiger.webp",
+   "category": "object",
+   "width": 400,
+   "height": 307,
+   "bytes": 23550
+  },
+  {
+   "name": "tomato",
+   "file": "assets/art/objects/tomato.webp",
+   "category": "object",
+   "width": 357,
+   "height": 389,
+   "bytes": 10996
+  },
+  {
+   "name": "apple",
+   "file": "assets/art/objects/apple.webp",
+   "category": "object",
+   "width": 331,
+   "height": 384,
+   "bytes": 9946
+  },
+  {
+   "name": "ant",
+   "file": "assets/art/objects/ant.webp",
+   "category": "object",
+   "width": 400,
+   "height": 357,
+   "bytes": 21594
+  },
+  {
+   "name": "alligator",
+   "file": "assets/art/objects/alligator.webp",
+   "category": "object",
+   "width": 400,
+   "height": 204,
+   "bytes": 13224
+  },
+  {
+   "name": "ball",
+   "file": "assets/art/objects/ball.webp",
+   "category": "object",
+   "width": 364,
+   "height": 364,
+   "bytes": 9206
+  },
+  {
+   "name": "banana",
+   "file": "assets/art/objects/banana.webp",
+   "category": "object",
+   "width": 359,
+   "height": 381,
+   "bytes": 8212
+  },
+  {
+   "name": "bus",
+   "file": "assets/art/objects/bus.webp",
+   "category": "object",
+   "width": 400,
+   "height": 279,
+   "bytes": 18220
+  },
+  {
+   "name": "cat",
+   "file": "assets/art/objects/cat.webp",
+   "category": "object",
+   "width": 342,
+   "height": 400,
+   "bytes": 21672
+  },
+  {
+   "name": "cup",
+   "file": "assets/art/objects/cup.webp",
+   "category": "object",
+   "width": 372,
+   "height": 344,
+   "bytes": 9318
+  },
+  {
+   "name": "cake",
+   "file": "assets/art/objects/cake.webp",
+   "category": "object",
+   "width": 356,
+   "height": 386,
+   "bytes": 10088
+  },
+  {
+   "name": "dog",
+   "file": "assets/art/objects/dog.webp",
+   "category": "object",
+   "width": 377,
+   "height": 400,
+   "bytes": 18128
+  },
+  {
+   "name": "duck",
+   "file": "assets/art/objects/duck.webp",
+   "category": "object",
+   "width": 296,
+   "height": 400,
+   "bytes": 16592
+  },
+  {
+   "name": "drum",
+   "file": "assets/art/objects/drum.webp",
+   "category": "object",
+   "width": 400,
+   "height": 352,
+   "bytes": 21048
+  },
+  {
+   "name": "envelope",
+   "file": "assets/art/objects/envelope.webp",
+   "category": "object",
+   "width": 400,
+   "height": 288,
+   "bytes": 9426
+  },
+  {
+   "name": "fish",
+   "file": "assets/art/objects/fish.webp",
+   "category": "object",
+   "width": 380,
+   "height": 361,
+   "bytes": 10830
+  },
+  {
+   "name": "goat",
+   "file": "assets/art/objects/goat.webp",
+   "category": "object",
+   "width": 336,
+   "height": 400,
+   "bytes": 16480
+  },
+  {
+   "name": "gift",
+   "file": "assets/art/objects/gift.webp",
+   "category": "object",
+   "width": 390,
+   "height": 400,
+   "bytes": 18972
+  },
+  {
+   "name": "grapes",
+   "file": "assets/art/objects/grapes.webp",
+   "category": "object",
+   "width": 315,
+   "height": 400,
+   "bytes": 21452
+  },
+  {
+   "name": "horse",
+   "file": "assets/art/objects/horse.webp",
+   "category": "object",
+   "width": 364,
+   "height": 400,
+   "bytes": 17796
+  },
+  {
+   "name": "igloo",
+   "file": "assets/art/objects/igloo.webp",
+   "category": "object",
+   "width": 400,
+   "height": 339,
+   "bytes": 14242
+  },
+  {
+   "name": "jug",
+   "file": "assets/art/objects/jug.webp",
+   "category": "object",
+   "width": 345,
+   "height": 400,
+   "bytes": 17270
+  },
+  {
+   "name": "jellyfish",
+   "file": "assets/art/objects/jellyfish.webp",
+   "category": "object",
+   "width": 301,
+   "height": 400,
+   "bytes": 25228
+  },
+  {
+   "name": "juice",
+   "file": "assets/art/objects/juice.webp",
+   "category": "object",
+   "width": 277,
+   "height": 400,
+   "bytes": 14132
+  },
+  {
+   "name": "kite",
+   "file": "assets/art/objects/kite.webp",
+   "category": "object",
+   "width": 392,
+   "height": 400,
+   "bytes": 23174
+  },
+  {
+   "name": "key",
+   "file": "assets/art/objects/key.webp",
+   "category": "object",
+   "width": 206,
+   "height": 400,
+   "bytes": 14338
+  },
+  {
+   "name": "kettle",
+   "file": "assets/art/objects/kettle.webp",
+   "category": "object",
+   "width": 400,
+   "height": 395,
+   "bytes": 21434
+  },
+  {
+   "name": "lion",
+   "file": "assets/art/objects/lion.webp",
+   "category": "object",
+   "width": 392,
+   "height": 400,
+   "bytes": 24664
+  },
+  {
+   "name": "moon",
+   "file": "assets/art/objects/moon.webp",
+   "category": "object",
+   "width": 372,
+   "height": 400,
+   "bytes": 13760
+  },
+  {
+   "name": "mango",
+   "file": "assets/art/objects/mango.webp",
+   "category": "object",
+   "width": 400,
+   "height": 380,
+   "bytes": 15208
+  },
+  {
+   "name": "milk",
+   "file": "assets/art/objects/milk.webp",
+   "category": "object",
+   "width": 184,
+   "height": 400,
+   "bytes": 9366
+  },
+  {
+   "name": "nest",
+   "file": "assets/art/objects/nest.webp",
+   "category": "object",
+   "width": 400,
+   "height": 259,
+   "bytes": 18290
+  },
+  {
+   "name": "nut",
+   "file": "assets/art/objects/nut.webp",
+   "category": "object",
+   "width": 400,
+   "height": 325,
+   "bytes": 13864
+  },
+  {
+   "name": "net",
+   "file": "assets/art/objects/net.webp",
+   "category": "object",
+   "width": 400,
+   "height": 376,
+   "bytes": 27040
+  },
+  {
+   "name": "octopus",
+   "file": "assets/art/objects/octopus.webp",
+   "category": "object",
+   "width": 400,
+   "height": 356,
+   "bytes": 19556
+  },
+  {
+   "name": "orange",
+   "file": "assets/art/objects/orange.webp",
+   "category": "object",
+   "width": 383,
+   "height": 387,
+   "bytes": 10514
+  },
+  {
+   "name": "olive",
+   "file": "assets/art/objects/olive.webp",
+   "category": "object",
+   "width": 400,
+   "height": 362,
+   "bytes": 25036
+  },
+  {
+   "name": "pencil",
+   "file": "assets/art/objects/pencil.webp",
+   "category": "object",
+   "width": 292,
+   "height": 387,
+   "bytes": 7478
+  },
+  {
+   "name": "pear",
+   "file": "assets/art/objects/pear.webp",
+   "category": "object",
+   "width": 276,
+   "height": 400,
+   "bytes": 10822
+  },
+  {
+   "name": "parrot",
+   "file": "assets/art/objects/parrot.webp",
+   "category": "object",
+   "width": 274,
+   "height": 400,
+   "bytes": 14312
+  },
+  {
+   "name": "queen",
+   "file": "assets/art/objects/queen.webp",
+   "category": "object",
+   "width": 269,
+   "height": 362,
+   "bytes": 11988
+  },
+  {
+   "name": "quilt",
+   "file": "assets/art/objects/quilt.webp",
+   "category": "object",
+   "width": 395,
+   "height": 360,
+   "bytes": 19266
+  },
+  {
+   "name": "rabbit",
+   "file": "assets/art/objects/rabbit.webp",
+   "category": "object",
+   "width": 197,
+   "height": 400,
+   "bytes": 14300
+  },
+  {
+   "name": "ring",
+   "file": "assets/art/objects/ring.webp",
+   "category": "object",
+   "width": 281,
+   "height": 394,
+   "bytes": 11284
+  },
+  {
+   "name": "rainbow",
+   "file": "assets/art/objects/rainbow.webp",
+   "category": "object",
+   "width": 400,
+   "height": 241,
+   "bytes": 16882
+  },
+  {
+   "name": "sun",
+   "file": "assets/art/objects/sun.webp",
+   "category": "object",
+   "width": 400,
+   "height": 398,
+   "bytes": 17966
+  },
+  {
+   "name": "sock",
+   "file": "assets/art/objects/sock.webp",
+   "category": "object",
+   "width": 275,
+   "height": 399,
+   "bytes": 11132
+  },
+  {
+   "name": "star",
+   "file": "assets/art/objects/star.webp",
+   "category": "object",
+   "width": 400,
+   "height": 384,
+   "bytes": 14144
+  },
+  {
+   "name": "umbrella",
+   "file": "assets/art/objects/umbrella.webp",
+   "category": "object",
+   "width": 400,
+   "height": 342,
+   "bytes": 14406
+  },
+  {
+   "name": "umpire",
+   "file": "assets/art/objects/umpire.webp",
+   "category": "object",
+   "width": 245,
+   "height": 400,
+   "bytes": 16272
+  },
+  {
+   "name": "van",
+   "file": "assets/art/objects/van.webp",
+   "category": "object",
+   "width": 400,
+   "height": 266,
+   "bytes": 14250
+  },
+  {
+   "name": "vase",
+   "file": "assets/art/objects/vase.webp",
+   "category": "object",
+   "width": 301,
+   "height": 400,
+   "bytes": 22554
+  },
+  {
+   "name": "violin",
+   "file": "assets/art/objects/violin.webp",
+   "category": "object",
+   "width": 339,
+   "height": 400,
+   "bytes": 28786
+  },
+  {
+   "name": "watch",
+   "file": "assets/art/objects/watch.webp",
+   "category": "object",
+   "width": 251,
+   "height": 400,
+   "bytes": 11566
+  },
+  {
+   "name": "whale",
+   "file": "assets/art/objects/whale.webp",
+   "category": "object",
+   "width": 400,
+   "height": 315,
+   "bytes": 16054
+  },
+  {
+   "name": "worm",
+   "file": "assets/art/objects/worm.webp",
+   "category": "object",
+   "width": 400,
+   "height": 271,
+   "bytes": 14974
+  },
+  {
+   "name": "yoyo",
+   "file": "assets/art/objects/yoyo.webp",
+   "category": "object",
+   "width": 371,
+   "height": 382,
+   "bytes": 14372
+  },
+  {
+   "name": "yak",
+   "file": "assets/art/objects/yak.webp",
+   "category": "object",
+   "width": 400,
+   "height": 303,
+   "bytes": 19262
+  },
+  {
+   "name": "yogurt",
+   "file": "assets/art/objects/yogurt.webp",
+   "category": "object",
+   "width": 373,
+   "height": 359,
+   "bytes": 10550
+  },
+  {
+   "name": "zebra",
+   "file": "assets/art/objects/zebra.webp",
+   "category": "object",
+   "width": 352,
+   "height": 400,
+   "bytes": 21938
+  },
+  {
+   "name": "zip",
+   "file": "assets/art/objects/zip.webp",
+   "category": "object",
+   "width": 379,
+   "height": 400,
+   "bytes": 26058
+  },
+  {
+   "name": "butterfly",
+   "file": "assets/art/objects/butterfly.webp",
+   "category": "object",
+   "width": 400,
+   "height": 287,
+   "bytes": 24386
+  },
+  {
+   "name": "door",
+   "file": "assets/art/objects/door.webp",
+   "category": "object",
+   "width": 328,
+   "height": 400,
+   "bytes": 11820
+  },
+  {
+   "name": "dhol",
+   "file": "assets/art/objects/dhol.webp",
+   "category": "object",
+   "width": 400,
+   "height": 342,
+   "bytes": 27612
+  },
+  {
+   "name": "bear",
+   "file": "assets/art/objects/bear.webp",
+   "category": "object",
+   "width": 400,
+   "height": 335,
+   "bytes": 17508
+  },
+  {
+   "name": "car",
+   "file": "assets/art/objects/car.webp",
+   "category": "object",
+   "width": 400,
+   "height": 274,
+   "bytes": 16132
+  },
+  {
+   "name": "giraffe",
+   "file": "assets/art/objects/giraffe.webp",
+   "category": "object",
+   "width": 217,
+   "height": 400,
+   "bytes": 15588
+  },
+  {
+   "name": "sofa",
+   "file": "assets/art/objects/sofa.webp",
+   "category": "object",
+   "width": 400,
+   "height": 201,
+   "bytes": 11466
+  },
+  {
+   "name": "glasses",
+   "file": "assets/art/objects/glasses.webp",
+   "category": "object",
+   "width": 400,
+   "height": 165,
+   "bytes": 12478
+  },
+  {
+   "name": "balloon",
+   "file": "assets/art/objects/balloon.webp",
+   "category": "object",
+   "width": 193,
+   "height": 400,
+   "bytes": 9990
+  },
+  {
+   "name": "scissors",
+   "file": "assets/art/objects/scissors.webp",
+   "category": "object",
+   "width": 357,
+   "height": 400,
+   "bytes": 20956
+  },
+  {
+   "name": "cow",
+   "file": "assets/art/objects/cow.webp",
+   "category": "object",
+   "width": 400,
+   "height": 354,
+   "bytes": 22194
+  },
+  {
+   "name": "nose",
+   "file": "assets/art/objects/nose.webp",
+   "category": "object",
+   "width": 298,
+   "height": 365,
+   "bytes": 6156
+  },
+  {
+   "name": "chair",
+   "file": "assets/art/objects/chair.webp",
+   "category": "object",
+   "width": 262,
+   "height": 400,
+   "bytes": 20892
+  },
+  {
+   "name": "tea",
+   "file": "assets/art/objects/tea.webp",
+   "category": "object",
+   "width": 400,
+   "height": 294,
+   "bytes": 15632
+  },
+  {
+   "name": "strawberry",
+   "file": "assets/art/objects/strawberry.webp",
+   "category": "object",
+   "width": 268,
+   "height": 287,
+   "bytes": 9900
+  },
+  {
+   "name": "aubergine",
+   "file": "assets/art/objects/aubergine.webp",
+   "category": "object",
+   "width": 300,
+   "height": 353,
+   "bytes": 8146
+  },
+  {
+   "name": "carrot",
+   "file": "assets/art/objects/carrot.webp",
+   "category": "object",
+   "width": 343,
+   "height": 361,
+   "bytes": 9912
+  },
+  {
+   "name": "plum",
+   "file": "assets/art/objects/plum.webp",
+   "category": "object",
+   "width": 314,
+   "height": 327,
+   "bytes": 8502
+  },
+  {
+   "name": "crayon",
+   "file": "assets/art/objects/crayon.webp",
+   "category": "object",
+   "width": 330,
+   "height": 359,
+   "bytes": 8128
+  },
+  {
+   "name": "book",
+   "file": "assets/art/objects/book.webp",
+   "category": "object",
+   "width": 400,
+   "height": 333,
+   "bytes": 13636
+  },
+  {
+   "name": "tshirt",
+   "file": "assets/art/objects/tshirt.webp",
+   "category": "object",
+   "width": 400,
+   "height": 330,
+   "bytes": 12392
+  },
+  {
+   "name": "socks",
+   "file": "assets/art/objects/socks.webp",
+   "category": "object",
+   "width": 386,
+   "height": 366,
+   "bytes": 17228
+  },
+  {
+   "name": "scarf",
+   "file": "assets/art/objects/scarf.webp",
+   "category": "object",
+   "width": 325,
+   "height": 379,
+   "bytes": 21532
+  },
+  {
+   "name": "jeans",
+   "file": "assets/art/objects/jeans.webp",
+   "category": "object",
+   "width": 365,
+   "height": 353,
+   "bytes": 10934
+  },
+  {
+   "name": "chick",
+   "file": "assets/art/objects/chick.webp",
+   "category": "object",
+   "width": 298,
+   "height": 373,
+   "bytes": 10380
+  },
+  {
+   "name": "frog",
+   "file": "assets/art/objects/frog.webp",
+   "category": "object",
+   "width": 389,
+   "height": 344,
+   "bytes": 13392
+  },
+  {
+   "name": "pig",
+   "file": "assets/art/objects/pig.webp",
+   "category": "object",
+   "width": 390,
+   "height": 336,
+   "bytes": 11094
+  },
+  {
+   "name": "bee",
+   "file": "assets/art/objects/bee.webp",
+   "category": "object",
+   "width": 340,
+   "height": 339,
+   "bytes": 12200
+  },
+  {
+   "name": "bird",
+   "file": "assets/art/objects/bird.webp",
+   "category": "object",
+   "width": 400,
+   "height": 309,
+   "bytes": 15790
+  },
+  {
+   "name": "spider",
+   "file": "assets/art/objects/spider.webp",
+   "category": "object",
+   "width": 400,
+   "height": 232,
+   "bytes": 22578
+  },
+  {
+   "name": "tree",
+   "file": "assets/art/objects/tree.webp",
+   "category": "object",
+   "width": 282,
+   "height": 380,
+   "bytes": 7694
+  },
+  {
+   "name": "pink-heart",
+   "file": "assets/art/objects/pink-heart.webp",
+   "category": "object",
+   "width": 351,
+   "height": 305,
+   "bytes": 7000
+  },
+  {
+   "name": "spoon",
+   "file": "assets/art/objects/spoon.webp",
+   "category": "object",
+   "width": 343,
+   "height": 339,
+   "bytes": 6014
+  },
+  {
+   "name": "cookie",
+   "file": "assets/art/objects/cookie.webp",
+   "category": "object",
+   "width": 341,
+   "height": 340,
+   "bytes": 10166
+  },
+  {
+   "name": "flower",
+   "file": "assets/art/objects/flower.webp",
+   "category": "object",
+   "width": 244,
+   "height": 358,
+   "bytes": 8920
+  },
+  {
+   "name": "block",
+   "file": "assets/art/objects/block.webp",
+   "category": "object",
+   "width": 339,
+   "height": 332,
+   "bytes": 8534
+  },
+  {
+   "name": "clock",
+   "file": "assets/art/objects/clock.webp",
+   "category": "object",
+   "width": 356,
+   "height": 355,
+   "bytes": 13164
+  },
+  {
+   "name": "window",
+   "file": "assets/art/objects/window.webp",
+   "category": "object",
+   "width": 335,
+   "height": 335,
+   "bytes": 5834
+  },
+  {
+   "name": "roof",
+   "file": "assets/art/objects/roof.webp",
+   "category": "object",
+   "width": 400,
+   "height": 241,
+   "bytes": 10032
+  },
+  {
+   "name": "slice",
+   "file": "assets/art/objects/slice.webp",
+   "category": "object",
+   "width": 390,
+   "height": 289,
+   "bytes": 10944
+  },
+  {
+   "name": "button",
+   "file": "assets/art/objects/button.webp",
+   "category": "object",
+   "width": 339,
+   "height": 340,
+   "bytes": 10692
+  },
+  {
+   "name": "dice",
+   "file": "assets/art/objects/dice.webp",
+   "category": "object",
+   "width": 328,
+   "height": 329,
+   "bytes": 6628
+  },
+  {
+   "name": "tent",
+   "file": "assets/art/objects/tent.webp",
+   "category": "object",
+   "width": 400,
+   "height": 285,
+   "bytes": 12330
+  },
+  {
+   "name": "party-hat",
+   "file": "assets/art/objects/party-hat.webp",
+   "category": "object",
+   "width": 266,
+   "height": 346,
+   "bytes": 6616
+  },
+  {
+   "name": "phone",
+   "file": "assets/art/objects/phone.webp",
+   "category": "object",
+   "width": 215,
+   "height": 357,
+   "bytes": 4142
+  },
+  {
+   "name": "fridge",
+   "file": "assets/art/objects/fridge.webp",
+   "category": "object",
+   "width": 217,
+   "height": 359,
+   "bytes": 3762
+  },
+  {
+   "name": "ball-red",
+   "file": "assets/art/variants/ball-red.webp",
+   "category": "variant",
+   "width": 317,
+   "height": 317,
+   "bytes": 9354
+  },
+  {
+   "name": "ball-blue",
+   "file": "assets/art/variants/ball-blue.webp",
+   "category": "variant",
+   "width": 318,
+   "height": 316,
+   "bytes": 11162
+  },
+  {
+   "name": "ball-yellow",
+   "file": "assets/art/variants/ball-yellow.webp",
+   "category": "variant",
+   "width": 317,
+   "height": 317,
+   "bytes": 8410
+  },
+  {
+   "name": "ball-green",
+   "file": "assets/art/variants/ball-green.webp",
+   "category": "variant",
+   "width": 337,
+   "height": 340,
+   "bytes": 7916
+  },
+  {
+   "name": "car-red",
+   "file": "assets/art/variants/car-red.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 274,
+   "bytes": 17494
+  },
+  {
+   "name": "car-blue",
+   "file": "assets/art/variants/car-blue.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 274,
+   "bytes": 17374
+  },
+  {
+   "name": "car-yellow",
+   "file": "assets/art/variants/car-yellow.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 275,
+   "bytes": 17352
+  },
+  {
+   "name": "car-green",
+   "file": "assets/art/variants/car-green.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 274,
+   "bytes": 16244
+  },
+  {
+   "name": "balloon-red",
+   "file": "assets/art/variants/balloon-red.webp",
+   "category": "variant",
+   "width": 194,
+   "height": 400,
+   "bytes": 11220
+  },
+  {
+   "name": "balloon-blue",
+   "file": "assets/art/variants/balloon-blue.webp",
+   "category": "variant",
+   "width": 194,
+   "height": 400,
+   "bytes": 11940
+  },
+  {
+   "name": "balloon-yellow",
+   "file": "assets/art/variants/balloon-yellow.webp",
+   "category": "variant",
+   "width": 195,
+   "height": 400,
+   "bytes": 9802
+  },
+  {
+   "name": "balloon-green",
+   "file": "assets/art/variants/balloon-green.webp",
+   "category": "variant",
+   "width": 194,
+   "height": 400,
+   "bytes": 10056
+  },
+  {
+   "name": "sock-red",
+   "file": "assets/art/variants/sock-red.webp",
+   "category": "variant",
+   "width": 248,
+   "height": 360,
+   "bytes": 6742
+  },
+  {
+   "name": "sock-blue",
+   "file": "assets/art/variants/sock-blue.webp",
+   "category": "variant",
+   "width": 249,
+   "height": 359,
+   "bytes": 7276
+  },
+  {
+   "name": "sock-yellow",
+   "file": "assets/art/variants/sock-yellow.webp",
+   "category": "variant",
+   "width": 250,
+   "height": 360,
+   "bytes": 7708
+  },
+  {
+   "name": "sock-green",
+   "file": "assets/art/variants/sock-green.webp",
+   "category": "variant",
+   "width": 249,
+   "height": 358,
+   "bytes": 6544
+  },
+  {
+   "name": "tshirt-red",
+   "file": "assets/art/variants/tshirt-red.webp",
+   "category": "variant",
+   "width": 399,
+   "height": 335,
+   "bytes": 9350
+  },
+  {
+   "name": "tshirt-blue",
+   "file": "assets/art/variants/tshirt-blue.webp",
+   "category": "variant",
+   "width": 399,
+   "height": 334,
+   "bytes": 10328
+  },
+  {
+   "name": "tshirt-yellow",
+   "file": "assets/art/variants/tshirt-yellow.webp",
+   "category": "variant",
+   "width": 399,
+   "height": 335,
+   "bytes": 10048
+  },
+  {
+   "name": "tshirt-green",
+   "file": "assets/art/variants/tshirt-green.webp",
+   "category": "variant",
+   "width": 399,
+   "height": 335,
+   "bytes": 9274
+  },
+  {
+   "name": "cap-red",
+   "file": "assets/art/variants/cap-red.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 228,
+   "bytes": 11294
+  },
+  {
+   "name": "cap-blue",
+   "file": "assets/art/variants/cap-blue.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 301,
+   "bytes": 15460
+  },
+  {
+   "name": "cap-yellow",
+   "file": "assets/art/variants/cap-yellow.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 301,
+   "bytes": 15666
+  },
+  {
+   "name": "cap-green",
+   "file": "assets/art/variants/cap-green.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 299,
+   "bytes": 13038
+  },
+  {
+   "name": "cup-red",
+   "file": "assets/art/variants/cup-red.webp",
+   "category": "variant",
+   "width": 356,
+   "height": 359,
+   "bytes": 11174
+  },
+  {
+   "name": "cup-blue",
+   "file": "assets/art/variants/cup-blue.webp",
+   "category": "variant",
+   "width": 355,
+   "height": 357,
+   "bytes": 15132
+  },
+  {
+   "name": "cup-yellow",
+   "file": "assets/art/variants/cup-yellow.webp",
+   "category": "variant",
+   "width": 355,
+   "height": 359,
+   "bytes": 12140
+  },
+  {
+   "name": "cup-green",
+   "file": "assets/art/variants/cup-green.webp",
+   "category": "variant",
+   "width": 356,
+   "height": 357,
+   "bytes": 8970
+  },
+  {
+   "name": "crayon-red",
+   "file": "assets/art/variants/crayon-red.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 160,
+   "bytes": 11216
+  },
+  {
+   "name": "crayon-blue",
+   "file": "assets/art/variants/crayon-blue.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 162,
+   "bytes": 11582
+  },
+  {
+   "name": "crayon-yellow",
+   "file": "assets/art/variants/crayon-yellow.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 162,
+   "bytes": 10802
+  },
+  {
+   "name": "crayon-green",
+   "file": "assets/art/variants/crayon-green.webp",
+   "category": "variant",
+   "width": 400,
+   "height": 163,
+   "bytes": 10712
+  },
+  {
+   "name": "home-hive",
+   "file": "assets/art/homes/home-hive.webp",
+   "category": "home",
+   "width": 390,
+   "height": 409,
+   "bytes": 11338
+  },
+  {
+   "name": "home-pond",
+   "file": "assets/art/homes/home-pond.webp",
+   "category": "home",
+   "width": 478,
+   "height": 241,
+   "bytes": 12038
+  },
+  {
+   "name": "home-kennel",
+   "file": "assets/art/homes/home-kennel.webp",
+   "category": "home",
+   "width": 400,
+   "height": 387,
+   "bytes": 11190
+  },
+  {
+   "name": "home-bowl",
+   "file": "assets/art/homes/home-bowl.webp",
+   "category": "home",
+   "width": 381,
+   "height": 377,
+   "bytes": 11546
+  },
+  {
+   "name": "home-hutch",
+   "file": "assets/art/homes/home-hutch.webp",
+   "category": "home",
+   "width": 443,
+   "height": 425,
+   "bytes": 15160
+  },
+  {
+   "name": "home-barn",
+   "file": "assets/art/homes/home-barn.webp",
+   "category": "home",
+   "width": 421,
+   "height": 425,
+   "bytes": 13542
+  },
+  {
+   "name": "home-web",
+   "file": "assets/art/homes/home-web.webp",
+   "category": "home",
+   "width": 390,
+   "height": 427,
+   "bytes": 22328
+  },
+  {
+   "name": "furniture-bed",
+   "file": "assets/art/furniture/furniture-bed.webp",
+   "category": "furniture",
+   "width": 480,
+   "height": 379,
+   "bytes": 20934
+  },
+  {
+   "name": "furniture-stove",
+   "file": "assets/art/furniture/furniture-stove.webp",
+   "category": "furniture",
+   "width": 448,
+   "height": 480,
+   "bytes": 19416
+  },
+  {
+   "name": "furniture-bathtub",
+   "file": "assets/art/furniture/furniture-bathtub.webp",
+   "category": "furniture",
+   "width": 480,
+   "height": 356,
+   "bytes": 17282
+  },
+  {
+   "name": "basket",
+   "file": "assets/art/props/basket.webp",
+   "category": "prop",
+   "width": 410,
+   "height": 480,
+   "bytes": 28696
+  },
+  {
+   "name": "toybox",
+   "file": "assets/art/props/toybox.webp",
+   "category": "prop",
+   "width": 468,
+   "height": 480,
+   "bytes": 26050
+  },
+  {
+   "name": "jugnu-wave",
+   "file": "assets/art/jugnu/jugnu-wave.webp",
+   "category": "jugnu",
+   "width": 347,
+   "height": 480,
+   "bytes": 20552
+  },
+  {
+   "name": "jugnu-cheer",
+   "file": "assets/art/jugnu/jugnu-cheer.webp",
+   "category": "jugnu",
+   "width": 346,
+   "height": 480,
+   "bytes": 20018
+  },
+  {
+   "name": "jugnu-point",
+   "file": "assets/art/jugnu/jugnu-point.webp",
+   "category": "jugnu",
+   "width": 370,
+   "height": 480,
+   "bytes": 21982
+  },
+  {
+   "name": "jugnu-think",
+   "file": "assets/art/jugnu/jugnu-think.webp",
+   "category": "jugnu",
+   "width": 344,
+   "height": 480,
+   "bytes": 20368
+  },
+  {
+   "name": "jugnu-sleep",
+   "file": "assets/art/jugnu/jugnu-sleep.webp",
+   "category": "jugnu",
+   "width": 416,
+   "height": 480,
+   "bytes": 22376
+  },
+  {
+   "name": "jugnu-front",
+   "file": "assets/art/jugnu/jugnu-front.webp",
+   "category": "jugnu",
+   "width": 349,
+   "height": 480,
+   "bytes": 22130
+  },
+  {
+   "name": "jugnu-side",
+   "file": "assets/art/jugnu/jugnu-side.webp",
+   "category": "jugnu",
+   "width": 318,
+   "height": 480,
+   "bytes": 21002
+  },
+  {
+   "name": "jugnu-back",
+   "file": "assets/art/jugnu/jugnu-back.webp",
+   "category": "jugnu",
+   "width": 350,
+   "height": 480,
+   "bytes": 19650
+  },
+  {
+   "name": "jugnu-body",
+   "file": "assets/art/jugnu/jugnu-body.webp",
+   "category": "jugnu",
+   "width": 290,
+   "height": 480,
+   "bytes": 20018
+  },
+  {
+   "name": "jugnu-wing-left",
+   "file": "assets/art/jugnu/jugnu-wing-left.webp",
+   "category": "jugnu",
+   "width": 421,
+   "height": 480,
+   "bytes": 13720
+  },
+  {
+   "name": "jugnu-wing-right",
+   "file": "assets/art/jugnu/jugnu-wing-right.webp",
+   "category": "jugnu",
+   "width": 420,
+   "height": 480,
+   "bytes": 13864
+  },
+  {
+   "name": "home-tree",
+   "file": "assets/art/ui/home-tree.webp",
+   "category": "home-art",
+   "width": 699,
+   "height": 595,
+   "bytes": 32438
+  },
+  {
+   "name": "home-sun",
+   "file": "assets/art/ui/home-sun.webp",
+   "category": "home-art",
+   "width": 800,
+   "height": 646,
+   "bytes": 42344
+  },
+  {
+   "name": "logo-little-lanterns",
+   "file": "assets/art/ui/logo-little-lanterns.webp",
+   "category": "logo",
+   "width": 1280,
+   "height": 503,
+   "bytes": 82324
+  },
+  {
+   "name": "section-slate",
+   "file": "assets/art/ui/section-slate.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 535,
+   "bytes": 31212
+  },
+  {
+   "name": "section-takhti",
+   "file": "assets/art/ui/section-takhti.webp",
+   "category": "tile",
+   "width": 554,
+   "height": 600,
+   "bytes": 31794
+  },
+  {
+   "name": "section-abacus",
+   "file": "assets/art/ui/section-abacus.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 507,
+   "bytes": 60990
+  },
+  {
+   "name": "section-kite-lattu",
+   "file": "assets/art/ui/section-kite-lattu.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 517,
+   "bytes": 37662
+  },
+  {
+   "name": "section-storybook",
+   "file": "assets/art/ui/section-storybook.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 314,
+   "bytes": 40226
+  },
+  {
+   "name": "btn-drawing",
+   "file": "assets/art/ui/btn-drawing.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 598,
+   "bytes": 30394
+  },
+  {
+   "name": "btn-world",
+   "file": "assets/art/ui/btn-world.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 600,
+   "bytes": 31740
+  },
+  {
+   "name": "btn-mydeen",
+   "file": "assets/art/ui/btn-mydeen.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 599,
+   "bytes": 31282
+  },
+  {
+   "name": "btn-today",
+   "file": "assets/art/ui/btn-today.webp",
+   "category": "tile",
+   "width": 600,
+   "height": 599,
+   "bytes": 28922
+  },
+  {
+   "name": "scene-living",
+   "file": "assets/art/scenes/scene-living.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 74856,
+   "focal": {
+    "x": 0.5,
+    "y": 0.78
+   }
+  },
+  {
+   "name": "scene-kitchen",
+   "file": "assets/art/scenes/scene-kitchen.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 77280,
+   "focal": {
+    "x": 0.5,
+    "y": 0.78
+   }
+  },
+  {
+   "name": "scene-study",
+   "file": "assets/art/scenes/scene-study.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 77072,
+   "focal": {
+    "x": 0.5,
+    "y": 0.78
+   }
+  },
+  {
+   "name": "scene-bedroom",
+   "file": "assets/art/scenes/scene-bedroom.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 71272,
+   "focal": {
+    "x": 0.5,
+    "y": 0.78
+   }
+  },
+  {
+   "name": "scene-garden",
+   "file": "assets/art/scenes/scene-garden.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 54632,
+   "focal": {
+    "x": 0.5,
+    "y": 0.8
+   }
+  },
+  {
+   "name": "scene-zoo",
+   "file": "assets/art/scenes/scene-zoo.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 63798,
+   "focal": {
+    "x": 0.5,
+    "y": 0.8
+   }
+  },
+  {
+   "name": "scene-sea",
+   "file": "assets/art/scenes/scene-sea.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 51372,
+   "focal": {
+    "x": 0.5,
+    "y": 0.8
+   }
+  },
+  {
+   "name": "home-background",
+   "file": "assets/art/scenes/home-background.webp",
+   "category": "scene",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 49714,
+   "focal": {
+    "x": 0.5,
+    "y": 0.75
+   }
+  }
+ ]
+}

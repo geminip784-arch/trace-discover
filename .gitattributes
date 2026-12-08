@@ -1,0 +1,7 @@
+# Images are binary: never diffed or merged as text (Slice A1).
+*.jpg  binary -diff
+*.jpeg binary -diff
+*.png  binary -diff
+*.webp binary -diff
+*.woff2 binary -diff
+*.onnx binary -diff

@@ -7,6 +7,13 @@
     "glyphs": "node tools/make-glyphs.js",
     "missing-cuts": "node tools/missing-cuts.js",
     "crude-report": "node tools/crude-report.js",
-    "twemoji": "node tools/twemoji.js"
+    "twemoji": "node tools/twemoji.js",
+    "art": "node tools/art.js",
+    "art:setup": "node tools/art-setup.js",
+    "build-site": "node tools/build-site.js"
+  },
+  "devDependencies": {
+    "onnxruntime-node": "^1.31.1",
+    "sharp": "^0.35.6"
   }
 }
