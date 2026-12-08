@@ -13,7 +13,6 @@ import { computeLayout, letterToPx, TAIL_LINE } from '../src/render.js';
 import { startNameRound, finishNameLetter } from '../src/progress.js';
 import { navigate, startScreen, bookOf, tuneFor, BOOKS, NAME_BOOK, charFile } from '../src/session.js';
 import { nameNote, NAME_NOTES } from '../src/notes.js';
-import { bookCover } from '../src/art.js';
 import {
   resetName, readStars, saveStar, readRounds, saveRounds, readHelper, saveHelper, readReviews, saveReviews,
   readPracticeMore, savePracticeMore,
@@ -279,7 +278,7 @@ test('the name log entry: type name, with each letter\'s result', () => {
 // ---------------------------------------------------------------------------
 // The name book
 
-test('the name book stands first on the shelf and opens to her name', () => {
+test('the name book comes first (her badge on the meadow) and opens to her name', () => {
   assert.equal(BOOKS[0].id, NAME_BOOK);
   assert.equal(NAME_BOOK, NAME_ID);
   const shelf = { screen: 'shelf' };
@@ -299,16 +298,6 @@ test('the name book stands first on the shelf and opens to her name', () => {
   assert.equal(bookOf('name'), 'name');
   assert.deepEqual(startScreen({ today: '2026-11-16', lastVisit: '2026-11-16', char: 'name' }), { screen: 'write', char: 'name', book: 'name' });
   assert.equal(tuneFor('name'), 'board');
-});
-
-test('the cover carries her name; with none, the four little lines', () => {
-  const book = BOOKS[0];
-  assert.match(bookCover(book, { word: 'Sara' }), />Sara</);
-  const none = bookCover(book);
-  assert.doesNotMatch(none, /<text/);
-  assert.match(none, /stroke-dasharray/);
-  // Anything odd is escaped, never markup.
-  assert.doesNotMatch(bookCover(book, { word: '<b>' }), /<b>/);
 });
 
 test('one grey parent line for each reason the tile cannot open', () => {

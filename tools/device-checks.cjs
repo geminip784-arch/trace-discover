@@ -34,7 +34,7 @@ const OUT = argOut > 0 ? path.resolve(process.argv[argOut + 1]) : path.join(ROOT
 const NAME = 'Mina'; // made up
 const TARGET = 88;   // the smallest touch target, CSS px
 const MIN_UNIT = 64; // the smallest sky-to-grass distance on screen, CSS px: smaller and a letter is too small to trace
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
 
 // The sizes, in CSS px. `safari` sizes are what Safari shows with its bars;
 // the others are the full screen (installed home-screen app).
@@ -150,7 +150,7 @@ async function tap(page, selector) {
 }
 
 async function openGame(page, [kind, game]) {
-  if (!(await tap(page, '.book[aria-label="games"]'))) return false;
+  if (!(await tap(page, '.hp[aria-label="games"]'))) return false;
   if (!(await tap(page, `[data-kind="${kind}"]`))) return false;
   if (!(await tap(page, `[data-game="${game}"]`))) return false;
   await page.waitForTimeout(2500);
@@ -173,7 +173,7 @@ function measure(page) {
     const upright = turn && vis(turn);
     // Buttons and tiles she can tap: real buttons, role=button, and the menus' tiles.
     // Slice 5S: and the games' pieces she taps or drags.
-    const tapSel = 'button, [role="button"], .tile, .book, .next-tile, .gm-card, .gm-animal, .st-thing, .od-card, .mp-piece, .mm-card, .ct-tile';
+    const tapSel = 'button, [role="button"], .tile, .next-tile, .gm-card, .gm-animal, .st-thing, .od-card, .mp-piece, .mm-card, .ct-tile';
     const taps = upright ? [] : [...document.querySelectorAll(tapSel)]
       .filter((el) => vis(el) && !el.parentElement.closest(tapSel) && getComputedStyle(el).pointerEvents !== 'none')
       .filter((el) => !el.closest('[style*="z-index: 10"]')) // ?debug=1's grown-up panels
@@ -260,7 +260,7 @@ async function main() {
       // Upright, the turn picture covers everything: that picture is the screenshot.
       const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
       if (s.game && !upright) ok = await openGame(page, s.game);
-      if (s.book && !upright) ok = await tap(page, `.book[aria-label="${s.book}"]`);
+      if (s.book && !upright) ok = await tap(page, `.hp[aria-label="${s.book}"]`);
       // ?debug=1's own panels (grown-up tools) are not part of the layout.
       if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
       await page.waitForTimeout(s.wait ?? 600);

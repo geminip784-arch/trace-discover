@@ -232,53 +232,49 @@
     .gear .ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
     .gear .ring circle { fill: none; stroke: #FFD43B; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
     .gear.wiggle { animation: wiggle 0.6s ease; }
-    /* The shelf's switch-child button: the child's own picture on their color, under the toy box. */
-    #switch { top: 128px; padding: 8px; border: 4px solid #fff; box-sizing: border-box; }
+    /* Home's switch-child button: the child's own picture on their color, top left (Slice H1). */
+    #switch { top: 16px; padding: 8px; border: 4px solid #fff; box-sizing: border-box; }
     #switch svg { width: 100%; height: 100%; }
 
-    /* The bookshelf: seven books face-out on a wooden shelf against a warm wall. */
-    .view-shelf {
-      background-color: #FDE9C9;
-      background-image: radial-gradient(rgba(214, 150, 80, 0.16) 7px, transparent 8px);
-      background-size: 64px 64px;
-    }
-    .over-shelf { left: calc(50% - 60px); top: 6%; width: 120px; }
-    .shelf { position: absolute; left: 136px; right: 24px; bottom: 16%; }
-    .books {
-      --w: clamp(88px, calc((100vw - 160px - 6 * 16px) / 7), 150px);
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      gap: 16px;
-      position: relative;
-      z-index: 1;
-    }
-    .plank {
-      height: 26px;
-      margin: 0 -8px;
-      border-radius: 6px;
-      background: linear-gradient(#C98E55, #A9723F);
-      box-shadow: 0 10px 0 #8A5A2E, 0 18px 18px rgba(0, 0, 0, 0.18);
-    }
-    .book {
-      position: relative;
-      width: var(--w);
-      height: calc(var(--w) * 200 / 140);
-      perspective: 900px;
-      touch-action: none;
-      transition: transform 0.4s ease, opacity 0.4s ease;
-    }
-    .book .cover, .book .pages { position: absolute; inset: 0; border-radius: 8px; }
-    .book .cover { transform-origin: 0 50%; transition: transform 0.6s ease-in; filter: drop-shadow(0 6px 4px rgba(0, 0, 0, 0.2)); }
-    .book .cover svg { width: 100%; height: 100%; display: block; }
-    .book .pages { background: repeating-linear-gradient(#fff 0 10px, #F1E9DA 10px 12px); opacity: 0; }
-    .book.locked { opacity: 0.45; }
-    .book.wiggle { animation: wiggle 0.6s ease; }
+    /* Slice H1: the home meadow (the screen is still 'shelf' inside the app).
+       Each piece's box comes from src/home-layout.js (left, top, width, height
+       set in src/screens.js); the art fills it, standing on its bottom edge. */
+    .view-shelf { background: #BFE3F7; transition: transform 0.65s cubic-bezier(0.5, 0, 0.75, 0.4); } /* ZOOM_MS */
+    .home-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+    .hp { position: absolute; box-sizing: border-box; touch-action: none; transition: opacity 0.4s ease; }
+    .hp > img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; pointer-events: none; user-select: none;
+      filter: drop-shadow(0 6px 5px rgba(60, 40, 20, 0.22)); }
+    .hp[role="button"] { cursor: pointer; }
+    .hp-art { pointer-events: none; }
+    .hp-logo > img { object-position: 50% 50%; filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.18)); }
+    .hp-sun > img { object-position: 50% 50%; filter: none; }
+    .hp-tree > img { filter: drop-shadow(0 10px 8px rgba(40, 60, 20, 0.25)); }
+    .hp-jugnu > img { object-position: 50% 50%; filter: none; animation: bob 3.2s ease-in-out infinite; }
+    .hp-button > img { object-position: 50% 50%; }
+    /* Her animal badge: her own picture on her color, a white rim, like the switch-child button. */
+    .hp-avatar { border-radius: 50%; background: var(--c, #F9A825); border: 6px solid #fff; box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18); }
+    .hp-avatar > img { width: 74%; height: 74%; margin: 13%; object-position: 50% 50%; filter: none; }
+    .hp[role="button"]:active > img { transform: translateY(4px); }
+    /* Jugnu's light: a soft warm glow behind him, slowly pulsing. */
+    .home-glow { position: absolute; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 236, 140, 0.85) 0%, rgba(255, 214, 80, 0.45) 35%, rgba(255, 214, 80, 0) 70%);
+      animation: home-glow 2.6s ease-in-out infinite; }
+    @keyframes home-glow { 50% { transform: scale(1.18); opacity: 0.7; } }
+    /* Locked (Stories, World, My Deen): faded, with the small lock; a tap wiggles. */
+    .hp.locked > img { opacity: 0.5; filter: saturate(0.6); }
+    .hp .lock { position: absolute; right: 2%; bottom: 2%; width: max(30px, 24%); aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2)); }
+    .hp .lock svg { width: 100%; height: 100%; display: block; }
+    .hp.wiggle { animation: wiggle 0.6s ease; }
     @keyframes wiggle { 25% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
-    .book.opening { transform: translateY(-14px) scale(1.12); z-index: 2; }
-    .book.opening .pages { opacity: 1; }
-    .book.opening .cover { transform: rotateY(-150deg); }
-    .book-open .book:not(.opening), .book-open .over-shelf { opacity: 0.25; }
+    /* Due for review today: the gold glow and the firefly light, as the books had. */
+    .hp.due > img { animation: piece-due 2.8s ease-in-out infinite; }
+    .hp .due-mark { width: max(36px, 30%); height: auto; aspect-ratio: 1; top: -6px; left: -6px; }
+    /* Jugnu's cheer (a tap on him, or Today with nothing due) and the sun's twinkle. */
+    .hp-jugnu.cheering > img { animation: cheer 0.5s ease-in-out 3; }
+    .hp-sun.twinkle > img { animation: twinkle 0.9s ease; }
+    @keyframes twinkle { 30% { transform: rotate(-12deg) scale(1.1); filter: brightness(1.25) drop-shadow(0 0 22px #FFE066); } 65% { transform: rotate(8deg) scale(1.05); filter: brightness(1.15) drop-shadow(0 0 14px #FFE066); } }
+    /* Opening a piece: the meadow zooms into it and the rest fades (src/screens.js zoomInto). */
+    .view-shelf.zooming .hp:not(.zoom-target), .view-shelf.zooming .home-glow { opacity: 0; }
 
     /* A letter board: a cream board in a peach frame on a soft sky blue. */
     .view-board { background: #CFE9FB; }
@@ -393,8 +389,7 @@
     [dir=rtl] .due-mark { left: auto; right: -12px; }
     .due-mark svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 6px rgba(255, 212, 59, 0.9)); }
     @keyframes due-bob { 50% { transform: translateY(-4px); } }
-    .book.due { animation: book-due 2.8s ease-in-out infinite; }
-    @keyframes book-due {
+    @keyframes piece-due {
       0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.6)); }
       50% { filter: drop-shadow(0 0 14px #FFD43B) drop-shadow(0 0 30px rgba(255, 212, 59, 0.85)); }
     }
@@ -507,9 +502,6 @@
     .art .steam, .art .scoop2, .art .drops { opacity: 0; }
 
     /* ---- her shelf of finds (mockup4): planks, the newest 24, a tap wiggles one ---- */
-    .toybox-btn { position: absolute; left: 16px; top: 16px; width: 96px; height: 96px; padding: 6px; box-sizing: border-box; border-radius: 50%; background: #fff; box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18); touch-action: none; cursor: pointer; z-index: 3; }
-    .toybox-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); }
-    .toybox-btn svg { width: 100%; height: 100%; display: block; pointer-events: none; }
     .view-toys {
       background-color: #FDE9C9;
       background-image: radial-gradient(rgba(214, 150, 80, 0.16) 7px, transparent 8px);
@@ -857,11 +849,11 @@
        lights stand under it, one below another. Every button keeps its 96 px. */
     @media (max-height: 520px) {
       #home { top: 8px; }
-      #back, #switch { top: 112px; }
+      #back { top: 112px; }
+      #switch { top: 8px; }
       #undo, #showme { top: auto; bottom: 8px; }
       body[data-game="detective-3"] #undo { top: 112px; bottom: auto; left: auto; right: 16px; }
       #music { top: 8px; bottom: auto; left: auto; right: 16px; }
-      .toybox-btn { top: 8px; }
       #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
       .view-play .buddy.at-left { top: auto; bottom: 8px; left: 120px; width: 64px; }
       /* Slice 5S: a game's board fills the phone's play area (src/phone-layout.js):
@@ -885,38 +877,8 @@
          88 px tiles, a thin frame (4 px border + 6 px padding), and the music corner
          left empty by the grid itself. */
       .board.phone-board { left: 128px; right: 8px; top: 8px; bottom: 8px; border-width: 4px; padding: 6px; border-radius: 18px; }
-      /* The shelf: two rows of four books, each at least 88 px wide, between the
-         button column and the music corner; Jugnu rests in the free slot bottom left. */
-      .over-shelf { left: 20px; top: auto; bottom: 16px; width: 88px; }
-      .shelf { left: 128px; right: 124px; bottom: 12px; }
-      .books {
-        --gap: clamp(8px, calc((100vw - 252px - 4 * 88px) / 3), 16px);
-        --w: clamp(88px, min(calc((100vw - 252px - 3 * var(--gap)) / 4), calc((100vh - 64px) / 2 * 140 / 200)), 120px);
-        gap: 14px var(--gap);
-        flex-wrap: wrap;
-        max-width: calc(4 * var(--w) + 3 * var(--gap));
-        margin: 0 auto;
-      }
-      .books::before {
-        content: '';
-        position: absolute;
-        left: -8px;
-        right: -8px;
-        top: calc(var(--w) * 200 / 140);
-        height: 12px;
-        border-radius: 6px;
-        background: linear-gradient(#C98E55, #A9723F);
-        box-shadow: 0 5px 0 #8A5A2E;
-        z-index: -1;
-      }
-      .plank { height: 14px; }
     }
 
-    /* Portrait (not her setup, but keep it usable): the shelf uses the full width. */
-    @media (max-width: 900px) and (min-height: 521px) {
-      .shelf { left: 16px; right: 16px; }
-      .books { --w: clamp(72px, calc((100vw - 32px - 6 * 8px) / 7), 150px); gap: 8px; }
-    }
   </style>
 </head>
 <body>
@@ -934,7 +896,7 @@
   <button id="showme" class="btn" type="button" aria-label="Show me" hidden></button>
   <button id="undo" class="btn" type="button" aria-label="Undo" hidden disabled></button>
   <button id="music" class="btn" type="button" aria-label="Music" hidden></button>
-  <!-- Slice 8A: on the shelf, the child's own picture: back to the children's tiles. -->
+  <!-- Slice 8A: on the home meadow, the child's own picture: back to the children's tiles. -->
   <button id="switch" class="btn" type="button" aria-label="Switch child" hidden></button>
   <!-- Slice 5L: the practice page's big next-page tile (a picture only), shown when a page is done. -->
   <button id="nextpage" class="next-tile" type="button" aria-label="Next page" hidden></button>

@@ -197,3 +197,8 @@ export function goldTone() {
   setTimeout(() => tone(1568, 0.3, 'sine', 0.15), 100);
   setTimeout(() => tone(2093, 0.3, 'sine', 0.12), 200);
 }
+
+// Slice H1: the sun on the home meadow twinkles: three tiny high notes, soft.
+export function twinkleSound() {
+  [1319, 1760, 2349].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'sine', 0.07), i * 70));
+}
