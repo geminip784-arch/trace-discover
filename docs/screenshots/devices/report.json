@@ -8,11 +8,97 @@
     "fails": []
   },
   {
+    "tag": "ipad-10-landscape 1180x820 chromium (for webkit)",
+    "fails": [
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright is 85x85 (under 88)",
+      "b-num: div.tile.bright.pencil-tile is 85x85 (under 88)"
+    ]
+  },
+  {
+    "tag": "ipad-10-portrait 820x1180 chromium (for webkit)",
+    "fails": []
+  },
+  {
+    "tag": "ipad-mini-landscape 1133x744 chromium (for webkit)",
+    "fails": [
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright is 80x80 (under 88)",
+      "b-num: div.tile.bright.pencil-tile is 80x80 (under 88)"
+    ]
+  },
+  {
+    "tag": "ipad-mini-portrait 744x1133 chromium (for webkit)",
+    "fails": []
+  },
+  {
+    "tag": "large-phone-landscape 932x430 chromium (for webkit)",
+    "fails": []
+  },
+  {
+    "tag": "large-phone-landscape-safari 932x370 chromium (for webkit)",
+    "fails": []
+  },
+  {
     "tag": "large-phone-landscape-android 915x412 chromium",
     "fails": []
   },
   {
+    "tag": "large-phone-portrait 430x932 chromium (for webkit)",
+    "fails": []
+  },
+  {
+    "tag": "small-phone-landscape 667x375 chromium (for webkit)",
+    "fails": []
+  },
+  {
+    "tag": "small-phone-landscape-safari 667x330 chromium (for webkit)",
+    "fails": []
+  },
+  {
     "tag": "small-phone-landscape-android 640x360 chromium",
+    "fails": []
+  },
+  {
+    "tag": "small-phone-portrait 375x667 chromium (for webkit)",
     "fails": []
   }
 ]
