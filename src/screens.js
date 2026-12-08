@@ -243,10 +243,13 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     document.body.dataset.game = screen === 'play' ? state.game : ''; // Slice 10F: level 3's undo sits under show me
     els.home.hidden = ['door', 'shelf', 'children'].includes(screen);
     if (els.switch) {
-      // Slice H1: only with two or more children; the children's clay animals, small and overlapping ("us").
-      const us = screen === 'shelf' ? usAvatars(readChildren().list) : null;
-      els.switch.hidden = !us;
-      els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : '';
+      // Slice H1: on the meadow, always (a grown-up's way to the door and its gear).
+      // Two or more children: their clay animals, small and overlapping ("us");
+      // one child: a small code-drawn front door.
+      els.switch.hidden = screen !== 'shelf';
+      const us = usAvatars(readChildren().list);
+      els.switch.classList.toggle('one', !us);
+      els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : ICONS.door;
     }
     els.back.hidden = !['games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective'].includes(screen);
     els.music.hidden = screen === 'door' || screen === 'children';

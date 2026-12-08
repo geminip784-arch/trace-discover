@@ -55,8 +55,8 @@ export const avatarArt = (animal) => `assets/art/avatars/avatar-${animal}.webp`;
 
 // The switch-child button's picture (Slice H1): the children's clay animals,
 // small and overlapping, so it reads as "us", not as her. Only with two or more
-// children (null otherwise: the button is hidden); at most three, in the
-// children's own order. list: src/children.js readChildren().list.
+// children (null otherwise: the button then shows a small front door, ICONS.door);
+// at most three, in the children's own order. list: src/children.js readChildren().list.
 export const US_MAX = 3;
 export function usAvatars(list) {
   if (!Array.isArray(list) || list.length < 2) return null;

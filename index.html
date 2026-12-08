@@ -232,9 +232,12 @@
     .gear .ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
     .gear .ring circle { fill: none; stroke: #FFD43B; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
     .gear.wiggle { animation: wiggle 0.6s ease; }
-    /* Home's switch-child button (Slice H1): with two or more children, their clay
-       animals, small and overlapping ("us"), on cream; top left. */
+    /* Home's switch-child button (Slice H1), top left: with two or more children,
+       their clay animals, small and overlapping ("us"), on cream; with one child,
+       a small front door (the way to the door and its gear). */
     #switch { top: 16px; background: #FFF6E0; overflow: hidden; }
+    #switch.one { background: #fff; }
+    #switch.one svg { width: 72px; height: 72px; }
     #switch .us { position: absolute; inset: 0; pointer-events: none; }
     #switch .us img { position: absolute; width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, 0.3)); }
     #switch .us-2 img:nth-child(1) { left: 10px; top: 24px; }

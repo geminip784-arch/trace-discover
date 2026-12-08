@@ -37,6 +37,10 @@ export const DOOR = `<svg ${NS} viewBox="0 0 120 204" preserveAspectRatio="none"
 const icon = (inner) => `<svg ${NS} viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
 export const ICONS = {
   home: icon('<polygon points="32,10 8,32 16,32 16,52 48,52 48,32 56,32" fill="#FF6B6B" stroke="#C93A3A" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="36" width="12" height="16" rx="3" fill="#FFE3A3"/>'),
+  // Slice H1: the front door, for the switch-child button when there is one child
+  // (it leads a grown-up to the door and its gear): an arched wooden door, two
+  // panels and a gold knob, on a stone step.
+  door: icon('<rect x="12" y="52" width="40" height="6" rx="2" fill="#B0A69A"/><path d="M16 52 V24 a16 16 0 0 1 32 0 V52 Z" fill="#B8733A" stroke="#7A4A20" stroke-width="3" stroke-linejoin="round"/><path d="M21 30 a11 11 0 0 1 22 0 V34 H21 Z" fill="#9A5C2A"/><rect x="21" y="38" width="22" height="10" rx="2" fill="#9A5C2A"/><circle cx="41" cy="44" r="2.8" fill="#FFD43B" stroke="#C99A00" stroke-width="1.2"/>'),
   back: icon('<path d="M40 14 L20 32 L40 50" fill="none" stroke="#2A2370" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'),
   musicOn: icon('<path d="M14 24 H24 L36 14 V50 L24 40 H14 Z" fill="#2A2370"/><path d="M44 22 q8 10 0 20 M50 16 q14 16 0 32" stroke="#2A2370" stroke-width="5" fill="none" stroke-linecap="round"/>'),
   // Slice 5J part 2: "show me" in the games: Jugnu with a play mark.

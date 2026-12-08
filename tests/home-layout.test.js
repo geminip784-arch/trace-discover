@@ -193,7 +193,7 @@ test('her badge carries her name under it when she can write it, else the four l
   assert.match(read('src/screens.js'), /badgeName\(name\.ok \? name\.word : ''\)/);
 });
 
-test('the switch-child button: the children\'s clay animals ("us"), only with two or more, at most three', async () => {
+test('the switch-child button: the children\'s clay animals ("us") with two or more, at most three; a door with one', async () => {
   const { usAvatars, US_MAX } = await import('../src/home-layout.js');
   assert.equal(usAvatars([]), null);
   assert.equal(usAvatars([{ animal: 'cat', color: '#E53935' }]), null);
@@ -206,4 +206,7 @@ test('the switch-child button: the children\'s clay animals ("us"), only with tw
   const screens = read('src/screens.js');
   assert.match(screens, /usAvatars\(readChildren\(\)\.list\)/);
   assert.doesNotMatch(screens, /els\.switch\.innerHTML = me \? ANIMAL_ART/);
+  // One child: the button still shows on the meadow, with the front door (never hidden for want of children).
+  assert.match(screens, /els\.switch\.hidden = screen !== 'shelf';/);
+  assert.match(screens, /: ICONS\.door;/);
 });
