@@ -160,7 +160,7 @@ export const spaceStatus = (strokes, char, k, step, opts = {}) => copyStatus(inS
 // The state: { space (the one she is on now; 3 when the page is done),
 // spaces: [{ done, helped, fails }] }.
 //   done    the space is finished (its firefly is lit)
-//   helped  Jugnu helped: in space 1 he drew a stroke (after 5 misses on it, as
+//   helped  Jugnu helped: in space 1 he drew a stroke (after 3 misses on it, as
 //           in round 1); in space 2 or 3 he wrote the letter after 3 failed copies
 //   fails   failed copies in this space so far
 
@@ -261,8 +261,8 @@ export function practiceLogEntry({ char, page, space, ok, helped = false, done =
 // one above (startPage, judgeSpace, nextPage, fireflies): its spaces are the
 // three screens, so the 3 firefly lights span them.
 //   screen 1  her name traced letter by letter, like the name's round 1
-//             (src/progress.js finishNameLetter: Jugnu demonstrates after 3
-//             misses on a stroke and draws it after 5; then only that letter
+//             (src/progress.js finishNameLetter: Jugnu demonstrates after 2
+//             misses on a stroke and draws it after 3; then only that letter
 //             is traced again, once). Done with help when Jugnu drew any stroke.
 //   screens 2 and 3  the lines are empty and her name stands on the model card
 //             above them, as in the name's copy round (nameCopyLayout); she

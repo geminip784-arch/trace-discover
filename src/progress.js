@@ -7,8 +7,8 @@ import { startPlans, advancePlans, pickCandidate, planChar } from './variants.js
 // Every number the game's pacing uses. Tune them by watching her.
 export const CONFIG = {
   firstStage: 1,          // a character starts here
-  failsForDemo: 3,        // fails in a row on the same stroke before Jugnu demonstrates it
-  failsForAssist: 5,      // fails in a row on the same stroke before Jugnu draws it himself
+  failsForDemo: 2,        // fails in a row on the same stroke before Jugnu demonstrates it (Slice 5U: was 3)
+  failsForAssist: 3,      // fails in a row on the same stroke before Jugnu draws it himself (Slice 5U: was 5; never more than 3 tries)
   letterGlowMs: 2000,     // the whole letter glows this long when it is complete
   fadeMs: 500,            // a failed stroke's ink fades out over this long
   demoMs: 750,            // Jugnu flies one stroke this slowly (Slice 5T: twice as fast, was 1500)
@@ -122,7 +122,7 @@ export const shownTraceChar = (trace, char) => planChar(char, traceIsFor(trace, 
 // One lift while tracing. points: her stroke (letter units); candidates: what
 // planCandidates gave at touch-down; startOk: the touch-down check (startsOk).
 // Returns { trace, pick, result, counted, lift }. A passed stroke keeps the
-// plans it fits (advancePlans); after 5 misses Jugnu draws the shown plan's
+// plans it fits (advancePlans); after 3 misses (Slice 5U) Jugnu draws the shown plan's
 // stroke, so from then on she follows that plan.
 export function traceLift(trace, char, { points, candidates, startOk = true, score, cfg }) {
   const stage = trace.progress.stage;

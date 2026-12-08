@@ -16,8 +16,8 @@
 //   round 2  the thinner track; only the next start dot of the letter she traces now
 // Each letter's strokes are scored exactly as a single letter's (any allowed plan,
 // a stroke traced the other way counts and is coached), and each letter lights
-// up gold when it is done. Never stuck: Jugnu demonstrates after 3 misses on a
-// stroke and draws it after 5; then only that letter is traced again, once
+// up gold when it is done. Never stuck: Jugnu demonstrates after 2 misses on a
+// stroke and draws it after 3 (Slice 5U); then only that letter is traced again, once
 // (src/progress.js finishNameLetter). Any help means no gold star.
 //
 // Leeway: smaller lines would make the tolerances narrower on screen, so every

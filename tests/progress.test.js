@@ -9,8 +9,8 @@ const tap = (s) => applyLift(s, { ok: false, counted: false });
 
 test('the config holds the pacing numbers', () => {
   assert.equal(CONFIG.firstStage, 1);
-  assert.equal(CONFIG.failsForDemo, 3);
-  assert.equal(CONFIG.failsForAssist, 5);
+  assert.equal(CONFIG.failsForDemo, 2); // Slice 5U: was 3
+  assert.equal(CONFIG.failsForAssist, 3); // Slice 5U: was 5
   assert.equal(CONFIG.goodEvery, 2);
   assert.equal(CONFIG.letterGlowMs, 2000);
   assert.equal(CONFIG.fadeMs, 500);
@@ -66,24 +66,25 @@ test('a pass resets the fail streak', () => {
   assert.equal(s.streak, 0);
 });
 
-test('3 fails in a row: demo, the stage stays, the streak carries on', () => {
-  const s = fail(fail(initialState(2)));
+// Slice 5U: never more than 3 tries: Jugnu demonstrates after 2 misses and draws it after 3.
+test('2 fails in a row: demo, the stage stays, the streak carries on', () => {
+  const s = fail(initialState(2));
   const r = applyLift(s, { ok: false });
   assert.equal(r.demo, true);
   assert.equal(r.assist, false);
   assert.equal(r.state.stage, 1);
-  assert.equal(r.state.streak, 3);
+  assert.equal(r.state.streak, 2);
 });
 
-test('fails 3 and 4 demonstrate; fail 5 is the assist: the stroke is done, assisted, streak reset', () => {
+test('fail 2 demonstrates; fail 3 is the assist: the stroke is done, assisted, streak reset', () => {
   let s = initialState(2);
   const flags = [];
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= 3; i++) {
     const r = applyLift(s, { ok: false });
     flags.push([r.demo, r.assist]);
     s = r.state;
   }
-  assert.deepEqual(flags, [[false, false], [false, false], [true, false], [true, false], [false, true]]);
+  assert.deepEqual(flags, [[false, false], [true, false], [false, true]]);
   assert.equal(s.current, 1);
   assert.ok(isStrokeDone(s, 0));
   assert.equal(s.streak, 0);
@@ -93,30 +94,30 @@ test('fails 3 and 4 demonstrate; fail 5 is the assist: the stroke is done, assis
 test('an assist on the last stroke completes the letter', () => {
   let s = pass(initialState(2));
   let r;
-  for (let i = 0; i < 5; i++) { r = applyLift(s, { ok: false }); s = r.state; }
+  for (let i = 0; i < 3; i++) { r = applyLift(s, { ok: false }); s = r.state; }
   assert.equal(r.assist, true);
   assert.equal(r.letterDone, true);
 });
 
-test('a pass after fails resets the streak, so the assist needs 5 new fails', () => {
+test('a pass after fails resets the streak, so the assist needs 3 new fails', () => {
   let s = initialState(3);
-  for (let i = 0; i < 4; i++) s = fail(s);
+  for (let i = 0; i < 2; i++) s = fail(s);
   s = pass(s);
   assert.equal(s.streak, 0);
-  for (let i = 0; i < 4; i++) s = fail(s);
+  for (let i = 0; i < 2; i++) s = fail(s);
   assert.equal(applyLift(s, { ok: false }).assist, true);
 });
 
 test('a stroke too short to count never adds to the streak or triggers the assist', () => {
   let s = initialState(2);
-  for (let i = 0; i < 4; i++) s = fail(s);
+  for (let i = 0; i < 2; i++) s = fail(s);
   for (let i = 0; i < 10; i++) {
     const r = tap(s);
     assert.equal(r.assist, false);
     assert.equal(r.demo, false);
     assert.equal(r.state, s);
   }
-  assert.equal(s.streak, 4);
+  assert.equal(s.streak, 2);
   assert.equal(applyLift(s, { ok: false }).assist, true);
 });
 

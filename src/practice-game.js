@@ -1,8 +1,8 @@
 // practice-game.js — the practice page on screen (Slice 5L), for one letter or number.
 // The rules (src/practice.js): one set of four lines with three spaces side by side.
 //   Space 1: the dotted letter to trace, with numbered start dots and arrows, like
-//            round 1. Jugnu flies each stroke first; after 3 misses on a stroke he
-//            shows it again, after 5 he draws it (the space then counts as done,
+//            round 1. Jugnu flies each stroke first; after 2 misses on a stroke he
+//            shows it again, after 3 he draws it (the space then counts as done,
 //            with help; nothing starts again). It stays on the page as her model.
 //   Spaces 2 and 3: blank. Jugnu writes the letter on space 1 once, then she writes
 //            it on her own, judged like the copy-it round (src/copy.js), with the

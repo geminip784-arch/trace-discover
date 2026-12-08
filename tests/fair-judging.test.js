@@ -83,8 +83,8 @@ test('the rule that rejected it: before Slice 5U a short-arch r was nearer l by 
   }
 });
 
-test('Mirha with a short-arch r, by the letter slots, passes', () => {
-  const ids = nameOf('Mirha').letters;
+test('Sara with a short-arch r, by the letter slots, passes', () => {
+  const ids = nameOf('Sara').letters;
   const chars = ids.map(char);
   const letters = placeLetters(chars);
   const k = ids.indexOf('r');

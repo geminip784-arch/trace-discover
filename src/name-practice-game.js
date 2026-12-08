@@ -5,8 +5,8 @@
 //   Screen 1: her name traced letter by letter, like the name's round 1 (the
 //             full track; the letter she traces now has its numbered start dot
 //             and arrow, and Jugnu flies each of its strokes first). Never stuck
-//             as in round 1: Jugnu demonstrates after 3 misses on a stroke and
-//             draws it after 5; then only that letter is traced again, once.
+//             as in round 1: Jugnu demonstrates after 2 misses on a stroke and
+//             draws it after 3; then only that letter is traced again, once.
 //   Screens 2 and 3: the lines are empty and her name stands on the model card
 //             above them, as in the name's copy round. On screen 2 Jugnu writes
 //             it once on the card, faster than in the copy round; a touch
