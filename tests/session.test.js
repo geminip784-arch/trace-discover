@@ -143,10 +143,12 @@ test('gridFor picks the column count with the biggest tiles', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The bookshelf
+// The books (on the home meadow since Slice H1)
 
-test('eight books in order, her name first; name, ABC, 123, Urdu, Games and Drawing open, the rest locked', () => {
-  assert.deepEqual(BOOKS.map((b) => b.id), ['name', 'abc', 'num', 'urdu', 'shapes', 'games', 'drawing', 'stories']); // Slice 9C: her name first
+test('ten books, her name first; name, ABC, 123, Urdu, Games and Drawing open, the rest locked', () => {
+  assert.deepEqual(BOOKS.map((b) => b.id), ['name', 'abc', 'num', 'urdu', 'shapes', 'games', 'drawing', 'stories', 'world', 'deen']); // Slice 9C: her name first; Slice H1: World and My Deen
+  assert.equal(isBookOpen('world'), false);
+  assert.equal(isBookOpen('deen'), false);
   assert.deepEqual(BOOKS.filter((b) => b.open).map((b) => b.id), ['name', 'abc', 'num', 'urdu', 'games', 'drawing']); // Slice 5E opens Drawing
   assert.equal(isBookOpen('shapes'), false);
   assert.equal(isBookOpen('nope'), false);

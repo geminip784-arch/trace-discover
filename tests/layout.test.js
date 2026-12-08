@@ -59,8 +59,9 @@ function assertClear(label, box, w, h, lights = roundLightsBox(w, ROUND_LIGHTS, 
 test('index.html: the short-screen rules use SHORT_SCREEN, and music, the lights and the boards match MUSIC_CORNER', () => {
   assert.equal(SHORT_SCREEN, 520);
   assert.match(HTML, /@media \(max-height: 520px\) \{/);
-  // Portrait's own rules never reach a short screen.
-  assert.match(HTML, /@media \(max-width: 900px\) and \(min-height: 521px\)/);
+  // Slice H1: the bookshelf's own portrait rule went with the shelf (the meadow
+  // is placed by src/home-layout.js on every size); nothing else had one.
+  assert.doesNotMatch(HTML, /\.books \{/);
   const short = HTML.slice(HTML.indexOf('@media (max-height: 520px) {'));
   assert.match(short, /#music \{ top: 8px; bottom: auto; left: auto; right: 16px; \}/);
   // Music (8 px down, 16 px in, 96 across) lies inside the corner box, with room round it.

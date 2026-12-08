@@ -37,6 +37,10 @@ export const DOOR = `<svg ${NS} viewBox="0 0 120 204" preserveAspectRatio="none"
 const icon = (inner) => `<svg ${NS} viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
 export const ICONS = {
   home: icon('<polygon points="32,10 8,32 16,32 16,52 48,52 48,32 56,32" fill="#FF6B6B" stroke="#C93A3A" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="36" width="12" height="16" rx="3" fill="#FFE3A3"/>'),
+  // Slice H1: the front door, for the switch-child button when there is one child
+  // (it leads a grown-up to the door and its gear): an arched wooden door, two
+  // panels and a gold knob, on a stone step.
+  door: icon('<rect x="12" y="52" width="40" height="6" rx="2" fill="#B0A69A"/><path d="M16 52 V24 a16 16 0 0 1 32 0 V52 Z" fill="#B8733A" stroke="#7A4A20" stroke-width="3" stroke-linejoin="round"/><path d="M21 30 a11 11 0 0 1 22 0 V34 H21 Z" fill="#9A5C2A"/><rect x="21" y="38" width="22" height="10" rx="2" fill="#9A5C2A"/><circle cx="41" cy="44" r="2.8" fill="#FFD43B" stroke="#C99A00" stroke-width="1.2"/>'),
   back: icon('<path d="M40 14 L20 32 L40 50" fill="none" stroke="#2A2370" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'),
   musicOn: icon('<path d="M14 24 H24 L36 14 V50 L24 40 H14 Z" fill="#2A2370"/><path d="M44 22 q8 10 0 20 M50 16 q14 16 0 32" stroke="#2A2370" stroke-width="5" fill="none" stroke-linecap="round"/>'),
   // Slice 5J part 2: "show me" in the games: Jugnu with a play mark.
@@ -67,48 +71,26 @@ export const DUE_MARK = `<svg ${NS} viewBox="0 0 40 40" aria-hidden="true">
   <circle cx="17" cy="19" r="3" fill="#FFF8D6"/>
 </svg>`;
 
-// The small padlock on a locked book.
-const LOCK = '<g transform="translate(70 170)"><circle r="20" fill="#fff" opacity=".95"/><path d="M-8 -2 V-8 a8 8 0 0 1 16 0 V-2" fill="none" stroke="#6B6F7B" stroke-width="4" stroke-linecap="round"/><rect x="-11" y="-3" width="22" height="16" rx="3" fill="#6B6F7B"/><circle cy="4" r="2.6" fill="#fff"/></g>';
+// Slice H1: the small padlock on a locked object of the home meadow (as on the
+// old shelf's locked books): a white disc with a grey lock. 40 x 40.
+export const LOCK_BADGE = `<svg ${NS} viewBox="-20 -20 40 40" aria-hidden="true"><circle r="20" fill="#fff" opacity=".95"/><path d="M-8 -2 V-8 a8 8 0 0 1 16 0 V-2" fill="none" stroke="#6B6F7B" stroke-width="4" stroke-linecap="round"/><rect x="-11" y="-3" width="22" height="16" rx="3" fill="#6B6F7B"/><circle cy="4" r="2.6" fill="#fff"/></svg>`;
 
-// What sits in each cover's white circle (centre 70, 92; radius 46). Text is the
-// characters themselves (allowed on child screens); the rest are pictures.
-// Her name's book (Slice 9C): `word` is her name, already checked to be a to z only
-// (src/name.js nameOf); without one, the four little writing lines.
+// Her name (escaped) and the four little writing lines, for her name card and tile.
 const escapeText = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const LITTLE_LINES = '<g stroke-linecap="round"><line x1="40" y1="74" x2="100" y2="74" stroke="#5bb8ff" stroke-width="3"/><line x1="40" y1="92" x2="100" y2="92" stroke="#9aa0b8" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="40" y1="110" x2="100" y2="110" stroke="#4cc25a" stroke-width="3"/><line x1="40" y1="122" x2="100" y2="122" stroke="#b9834d" stroke-width="3.5"/></g>';
 
+// Slice H1: her name under her clay badge on the home meadow, as the old name
+// book's cover carried it: `word` is her name when she can write it (src/name.js
+// nameOf: a to z only; escaped all the same), otherwise the four little lines.
+// 200 x 48, dark blue letters with a white rim, readable on the grass.
+export function badgeName(word = '') {
+  if (!word) return `<svg ${NS} viewBox="30 60 80 70" aria-hidden="true">${LITTLE_LINES}</svg>`;
+  const size = Math.min(40, 300 / word.length);
+  return `<svg ${NS} viewBox="0 0 200 48" aria-hidden="true"><text x="100" y="${24 + size * 0.36}" text-anchor="middle" font-family="Fredoka, 'Baloo 2', system-ui, sans-serif" font-weight="600" font-size="${size}" fill="#1D2B8F" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${escapeText(word)}</text></svg>`;
+}
+
 // The four little lines on their own: the name tile's picture when there is no name to write.
 export const NAME_LINES = `<svg ${NS} viewBox="30 60 80 70" aria-hidden="true">${LITTLE_LINES}</svg>`;
-
-function symbol(book, word = '') {
-  const latin = (t, c, size) => `<text x="70" y="${92 + size * 0.36}" text-anchor="middle" font-family="Fredoka, 'Baloo 2', system-ui, sans-serif" font-weight="600" font-size="${size}" fill="${c}">${t}</text>`;
-  switch (book.id) {
-    case 'name': return word ? latin(escapeText(word), book.spine, Math.min(32, 168 / word.length)) : LITTLE_LINES;
-    case 'abc': return latin('ABC', book.spine, 32);
-    case 'num': return latin('123', book.spine, 34);
-    case 'urdu': return `<text x="70" y="104" text-anchor="middle" direction="rtl" font-family="'Noto Naskh Arabic', 'Noto Sans Arabic', serif" font-weight="700" font-size="38" fill="${book.spine}">آ ب</text>`;
-    case 'shapes': return '<circle cx="50" cy="80" r="13" fill="#8E24AA"/><polygon points="90,64 104,88 76,88" fill="#F9A825"/><rect x="58" y="94" width="24" height="24" rx="3" fill="#1E88E5"/>';
-    case 'games': return '<g transform="rotate(-10 70 92)"><rect x="44" y="66" width="52" height="52" rx="11" fill="#FB8C00"/><g fill="#fff"><circle cx="57" cy="79" r="5.5"/><circle cx="83" cy="79" r="5.5"/><circle cx="70" cy="92" r="5.5"/><circle cx="57" cy="105" r="5.5"/><circle cx="83" cy="105" r="5.5"/></g></g>';
-    case 'drawing': return '<g transform="rotate(40 70 92)"><rect x="61" y="56" width="18" height="50" rx="3" fill="#00897B"/><rect x="61" y="66" width="18" height="7" fill="#fff" opacity=".7"/><polygon points="61,106 79,106 70,124" fill="#FFD9A8"/><polygon points="66,116 74,116 70,124" fill="#00897B"/></g>';
-    case 'stories': return '<path d="M70 76 C60 68 46 68 38 72 V112 C46 108 60 108 70 116 C80 108 94 108 102 112 V72 C94 68 80 68 70 76 Z" fill="#EC407A"/><path d="M70 76 V116" stroke="#fff" stroke-width="3"/><path d="M46 82 H62 M46 92 H62 M78 82 H94 M78 92 H94" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>';
-    default: return '';
-  }
-}
-
-// One book standing face-out, 140 x 200: a solid cover, a darker spine on the
-// left, a white circle holding its symbol, and a lock when it is closed.
-export function bookCover(book, { word = '' } = {}) {
-  return `<svg ${NS} viewBox="0 0 140 200" aria-hidden="true">
-  <rect x="0" y="0" width="140" height="200" rx="10" fill="${book.color}"/>
-  <rect x="0" y="0" width="22" height="200" rx="8" fill="${book.spine}"/>
-  <rect x="14" y="0" width="8" height="200" fill="${book.spine}"/>
-  <rect x="30" y="12" width="100" height="5" rx="2.5" fill="#fff" opacity=".35"/>
-  <rect x="30" y="183" width="100" height="5" rx="2.5" fill="#fff" opacity=".35"/>
-  <circle cx="76" cy="92" r="46" fill="#fff"/>
-  <g transform="translate(6 0)">${symbol(book, word)}</g>
-  ${book.open ? '' : LOCK}
-</svg>`;
-}
 
 // The tablet is upright: Jugnu beside a tablet that turns onto its side, over
 // and over, with a green arrow showing the way. No text. 600 x 400; the classes

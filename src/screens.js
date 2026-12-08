@@ -1,4 +1,4 @@
-// screens.js — the app shell: front door, bookshelf, letter boards, the games
+// screens.js — the app shell: front door, home meadow (Slice H1), letter boards, the games
 // book and its games (match.js, path.js), the Drawing book (dots.js, paper.js),
 // the writing screen around game.js,
 // the find and count scene after it (scene.js) and her shelf of finds. session.js decides where each
@@ -8,7 +8,7 @@
 // float on the left.
 
 import {
-  BOARDS, BOOKS, BOARD_BOX, boardTiles, boardSpace, boardGrid, localDay,
+  BOARDS, isBookOpen, todayLetter, BOARD_BOX, boardTiles, boardSpace, boardGrid, localDay,
   startScreen, navigate, tuneFor, bookOf, tileColorOf, REVIEW_ORDER, booksWithDue, pageNow, pageSwitch, NAME_BOOK,
   hasPencil, nameTile, hasDetective, DETECTIVE_LEVELS,
 } from './session.js';
@@ -25,19 +25,19 @@ import { createHold } from './hold.js';
 import {
   enrolStars, pickToday, dueToday, recordPractice, recordReview, reviewLogEntry, isDay,
 } from './review.js';
-import { unlock, doorSound, popSound } from './audio.js';
+import { unlock, doorSound, popSound, chime, twinkleSound } from './audio.js';
+import { homeLayout, zoomInto as homeZoom, HOME_PIECES, HOME_ART, HOME_FOCAL, avatarArt, usAvatars, isTappable, ZOOM_MS } from './home-layout.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
 import { startPractice } from './practice-game.js';
 import { startNamePractice } from './name-practice-game.js';
 import { NAME_ID, nameOf, slotNameWidth, nameFits } from './name.js';
-import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, bookCover, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
+import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, LOCK_BADGE, badgeName, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
 import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
-import { TOYBOX } from '../data/finds.js';
 import { GAME_KINDS, kindStars, gameTile, gameGlow, kindOf, menuRows, COUNT_GAMES } from './games.js';
 import { setNote, nameNote, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
 import { MENU, KIND_MENU } from '../data/games.js';
@@ -67,9 +67,9 @@ const GAME_COLORS = {
 // The first step's tiles: each kind of game's frame color.
 const KIND_COLORS = { match: '#1E88E5', path: '#43A047', sort: '#E8590C', odd: '#C2185B', missing: '#5E35B1', memory: '#3949AB' };
 
-const DOOR_OPEN_MS = 1100; // the door swings open, then the bookshelf
+const DOOR_OPEN_MS = 1100; // the door swings open, then the home meadow
 const TILES_AWAY_MS = 450; // Slice 8A: the other children's tiles fade, then the door opens
-const BOOK_OPEN_MS = 650;  // a book's cover opens, then its screen
+const CHEER_MS = 1500;     // Slice H1: Jugnu's cheer pose on the meadow, then his wave again
 const TILE_PICK_MS = 220;  // a bright character pops, then writing starts
 
 const JUGNU_IMG = '<img class="buddy" src="assets/jugnu.svg" alt="" draggable="false">';
@@ -158,9 +158,12 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   };
   showMusicIcon();
   setMusicOn(musicOn);
+  // Slice H1: the meadow's art is fetched once, now, so home appears whole
+  // (and Jugnu's cheer pose is ready the moment he cheers).
+  for (const src of Object.values(HOME_ART)) Object.assign(new Image(), { src });
 
   els.home.addEventListener('click', () => go(navigate(state, { type: 'home' })));
-  // Slice 8A: the shelf's switch-child button (the child's own picture) goes back to the tiles.
+  // Slice 8A: home's switch-child button (the child's own picture) goes back to the tiles.
   els.switch?.addEventListener('click', () => {
     if (busy) return;
     popSound();
@@ -240,10 +243,13 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     document.body.dataset.game = screen === 'play' ? state.game : ''; // Slice 10F: level 3's undo sits under show me
     els.home.hidden = ['door', 'shelf', 'children'].includes(screen);
     if (els.switch) {
+      // Slice H1: on the meadow, always (a grown-up's way to the door and its gear).
+      // Two or more children: their clay animals, small and overlapping ("us");
+      // one child: a small code-drawn front door.
       els.switch.hidden = screen !== 'shelf';
-      const me = childById(readChildren(), currentChild());
-      els.switch.innerHTML = me ? ANIMAL_ART[me.animal] : '';
-      els.switch.style.background = me?.color ?? '';
+      const us = usAvatars(readChildren().list);
+      els.switch.classList.toggle('one', !us);
+      els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : ICONS.door;
     }
     els.back.hidden = !['games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective'].includes(screen);
     els.music.hidden = screen === 'door' || screen === 'children';
@@ -264,7 +270,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     els.shell.appendChild(view);
     if (screen === 'door') drawDoor(view);
     else if (screen === 'children') drawChildren(view);
-    else if (screen === 'shelf') drawShelf(view);
+    else if (screen === 'shelf') drawHome(view);
     else if (screen === 'board') drawBoard(view, extra.newStar);
     else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar);
     else if (screen === 'games') drawGames(view, extra.newGameStar);
@@ -379,40 +385,130 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     });
   }
 
-  // ---- the bookshelf ----
-  function drawShelf(view) {
-    view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy over-shelf')}
-      <div class="toybox-btn" role="button" aria-label="Toy box">${TOYBOX}</div>
-      <div class="shelf"><div class="books"></div><div class="plank"></div></div>`;
-    view.querySelector('.toybox-btn').addEventListener('click', () => {
-      if (busy) return;
-      popSound();
-      go(navigate(state, { type: 'openToys' }));
-    });
-    const row = view.querySelector('.books');
-    const glowing = booksWithDue(dueNow()); // a book holding one of today's reviews glows
-    for (const book of BOOKS) {
+  // ---- the home meadow (Slice H1; it replaces the bookshelf, and the screen keeps its name 'shelf') ----
+  // The A1 clay art on the meadow background: the five sections, the four round
+  // buttons, her animal badge (her name book), the toy box (her finds), the tree
+  // with Jugnu, the logo and the sun. Where each goes: src/home-layout.js. A
+  // locked piece is faded with a small lock and wiggles; a piece holding one of
+  // today's due letters glows and carries the firefly light; opening one zooms
+  // into it, then its screen opens as before.
+  function drawHome(view) {
+    const due = dueNow();
+    const glowing = booksWithDue(due);
+    const name = nameOf(readProfile().name);
+    const todayId = todayLetter(due, manifest, name.ok);
+    const me = childById(readChildren(), currentChild());
+    const bg = document.createElement('img');
+    bg.className = 'home-bg';
+    bg.src = HOME_ART.background;
+    bg.alt = '';
+    bg.draggable = false;
+    bg.style.objectPosition = `${HOME_FOCAL.x * 100}% ${HOME_FOCAL.y * 100}%`;
+    const glow = document.createElement('div');
+    glow.className = 'home-glow'; // Jugnu's light, drawn in code, behind him
+    view.append(bg, glow);
+    const pieces = {};
+    for (const p of HOME_PIECES) {
       const el = document.createElement('div');
-      el.className = `book${book.open ? '' : ' locked'}${book.open && glowing.includes(book.id) ? ' due' : ''}`;
-      el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', book.id);
-      // Her name's book (Slice 9C) carries her name on its cover, when it is one she can write.
-      const word = book.id === NAME_BOOK ? nameOf(readProfile().name).word : '';
-      el.innerHTML = `<div class="pages"></div><div class="cover">${bookCover(book, { word })}</div>`;
+      el.className = `hp hp-${p.id} hp-${p.kind}`;
+      el.dataset.piece = p.id;
+      const src = p.kind === 'avatar' ? avatarArt(me?.animal ?? 'cat') : HOME_ART[p.id];
+      el.innerHTML = p.kind === 'avatar'
+        // Her clay badge with her name under it (the four little lines when it cannot be written yet).
+        ? `<span class="badge"><img src="${src}" alt="" draggable="false"></span><span class="badge-name">${badgeName(name.ok ? name.word : '')}</span>`
+        : `<img src="${src}" alt="" draggable="false">`;
+      if (p.kind === 'avatar' && me?.color) el.style.setProperty('--c', me.color);
+      if (isTappable(p)) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', p.book ?? p.id);
+      }
+      const locked = p.book ? !isBookOpen(p.book) : false;
+      const isDue = !locked && (p.id === 'today' ? !!todayId
+        : p.kind === 'avatar' ? name.ok && due.includes(NAME_ID)
+          : p.book ? glowing.includes(p.book) : false);
+      if (locked) {
+        el.classList.add('locked');
+        el.insertAdjacentHTML('beforeend', `<span class="lock">${LOCK_BADGE}</span>`);
+      }
+      if (isDue) {
+        el.classList.add('due');
+        el.insertAdjacentHTML('beforeend', `<span class="due-mark">${DUE_MARK}</span>`);
+      }
       el.addEventListener('click', () => {
         if (busy) return;
-        if (!book.open) return wiggle(el);
+        if (locked) return wiggle(el);
+        if (p.kind === 'jugnu') return cheer(pieces.jugnu);
+        if (p.kind === 'sun') return twinkle(el);
+        if (p.id === 'today' && !todayId) return cheer(pieces.jugnu); // nothing due today: Jugnu cheers, nothing else
+        const next = p.id === 'today' ? { type: 'openToday', due, manifest, nameOk: name.ok }
+          : p.kind === 'toys' ? { type: 'openToys' }
+            : { type: 'openBook', book: p.book };
         busy = true;
         popSound();
-        el.classList.add('opening');
-        view.classList.add('book-open');
+        zoomInto(view, el);
         setTimeout(() => {
           busy = false;
-          go(navigate(state, { type: 'openBook', book: book.id }));
-        }, BOOK_OPEN_MS);
+          go(navigate(state, next));
+        }, ZOOM_MS);
       });
-      row.appendChild(el);
+      pieces[p.id] = el;
+      view.appendChild(el);
     }
+    placeHome(view);
+  }
+
+  // Each piece in its box for this screen size (again after a resize).
+  function placeHome(view) {
+    const { boxes } = homeLayout(innerWidth, innerHeight);
+    for (const el of view.querySelectorAll('.hp')) {
+      const box = boxes[el.dataset.piece];
+      el.hidden = !box;
+      if (!box) continue;
+      Object.assign(el.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+    }
+    const j = boxes.jugnu;
+    const glow = view.querySelector('.home-glow');
+    if (glow && j) {
+      const r = Math.max(j.w, j.h) * 0.75;
+      Object.assign(glow.style, { left: `${j.x + j.w / 2 - r}px`, top: `${j.y + j.h / 2 - r}px`, width: `${2 * r}px`, height: `${2 * r}px` });
+    }
+  }
+  window.addEventListener('resize', () => {
+    const view = els.shell.querySelector('.view-shelf');
+    if (view && state.screen === 'shelf' && !busy) placeHome(view);
+  });
+
+  // The meadow grows from the tapped piece's centre (about as long as the old
+  // book opening), the other pieces fade; then the screen changes.
+  function zoomInto(view, el) {
+    const r = el.getBoundingClientRect();
+    const z = homeZoom({ x: r.left, y: r.top, w: r.width, h: r.height }, innerWidth, innerHeight);
+    view.style.transformOrigin = `${z.ox}px ${z.oy}px`;
+    el.classList.add('zoom-target');
+    view.classList.add('zooming');
+    void view.offsetWidth; // start the transition from scale 1
+    view.style.transform = `scale(${z.scale})`;
+  }
+
+  // Jugnu cheers for a moment (a tap on him, or Today with nothing due): his
+  // cheer pose with a hop and a soft chime, then his wave again. Nothing else.
+  function cheer(el) {
+    if (!el) return;
+    const img = el.querySelector('img');
+    clearTimeout(el._cheer);
+    img.src = HOME_ART.jugnuCheer;
+    wiggle(el, 'cheering');
+    chime();
+    el._cheer = setTimeout(() => {
+      img.src = HOME_ART.jugnu;
+      el.classList.remove('cheering');
+    }, CHEER_MS);
+  }
+
+  // The sun twinkles: a little spin and sparkle, three tiny notes. Nothing else.
+  function twinkle(el) {
+    wiggle(el, 'twinkle');
+    twinkleSound();
   }
 
   // A locked book or a faint character: a little wiggle, nothing else.

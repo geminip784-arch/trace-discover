@@ -157,7 +157,7 @@ export const BOARD_ORDER = Object.values(BOARDS).flatMap((b) => b.tiles.map((t) 
 // first (Slice 9C part 2), then every board's characters.
 export const REVIEW_ORDER = ['name', ...BOARD_ORDER];
 
-// The books that hold at least one of today's due letters (they glow on the shelf).
+// The books that hold at least one of today's due letters (their objects glow on the home meadow).
 export const booksWithDue = (due) => [...new Set(due.map(bookOf).filter(Boolean))];
 
 // The file name of a character: data/chars/<charFile(id)>.json. Lowercase
@@ -209,11 +209,14 @@ export const boardGrid = (book, n, w, h, gap = 12) => (BOARDS[book]?.cols
   ? gridForCols(n, BOARDS[book].cols, w, h, gap) : gridFor(n, w, h, gap));
 
 // ---------------------------------------------------------------------------
-// The bookshelf
+// The books on the home meadow (Slice H1; the screen is still called 'shelf'
+// inside the app: docs/ideas.md)
 
-// Books in shelf order, left to right. `open: false` books are faint with a
-// lock: a tap makes them wiggle and does nothing else.
-// Slice 9C: her name's book stands first.
+// Every book, and whether it opens. `open: false` books are faded with a small
+// lock: a tap makes them wiggle and does nothing else. Where each one sits on
+// the meadow (and its picture) is src/home-layout.js. The shapes book is not on
+// the meadow until Slice 11; World and My Deen (Slice H1) are not built yet.
+// Slice 9C: her name's book comes first (her animal badge on the meadow).
 export const NAME_BOOK = 'name';
 export const BOOKS = [
   { id: NAME_BOOK, color: '#F9A825', spine: '#B87A00', open: true },
@@ -224,6 +227,8 @@ export const BOOKS = [
   { id: 'games', color: '#FB8C00', spine: '#B86400', open: true },
   { id: 'drawing', color: '#00897B', spine: '#005B52', open: true },
   { id: 'stories', color: '#EC407A', spine: '#B02A59', open: false },
+  { id: 'world', color: '#29B6F6', spine: '#0277BD', open: false },
+  { id: 'deen', color: '#FFCA28', spine: '#C79100', open: false },
 ];
 
 export const isBookOpen = (id) => BOOKS.some((b) => b.id === id && b.open);
@@ -246,11 +251,11 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 // A screen state is { screen, book?, char? }:
 //   door   the house front with one tile per child (Slice 8A): the first visit
 //          of the day, every fresh open with 2 or more children, ?door=1, or
-//          the shelf's switch-child button
+//          home's switch-child button
 //   children the children page for a parent (Slice 8A part 2), from the door's
 //          gear (after its press-and-hold lock). first: true on the first run,
 //          before any child has a name: it can only be left once every child has one
-//   shelf  the bookshelf (home)
+//   shelf  the home meadow (Slice H1; it was the bookshelf, and keeps its name here)
 //   board  a letter board: book is 'abc', 'num' or 'urdu'; page is 'lower' on the
 //          ABC book's lowercase page (Slice 9A), otherwise left out (the first page)
 //   games  the games book. Step 1 (no kind): a tile per kind of game. Step 2
@@ -260,11 +265,12 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   dots   one dot-to-dot picture: level 1, 2 or 3 and picture ('house', 'car-building', ...)
 //   paper  the free-drawing page
 //   write  the tracing game for char; book is the board she returns to (or null);
-//          review: true for a review (one copy-it round, src/review.js)
+//          review: true for a review (one copy-it round, src/review.js);
+//          from: 'today' when the Today button opened it (Slice H1): she goes back home after it
 //   find   the find or count scene after the last round of char (same book)
 //   name   her name's book (Slice 9C): one tile with her name. Writing her name
 //          is { screen: 'write', char: 'name', book: 'name' }
-//   toys   her shelf of finds, from the toy box on the bookshelf
+//   toys   her shelf of finds, from the toy box on the meadow
 //   practice the practice page for char (Slice 5L), from a board in practice
 //          mode (practice: true on the board's state); book is that board
 
@@ -327,8 +333,11 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //                                        (only with the name's star, and a name that can be written)
 //   { type: 'openScene' }                write -> find (the same char and book)
 //   { type: 'letterDone' }               write or find -> its board, on the letter's page (or the shelf);
-//                                        her name -> the name book
+//                                        her name -> the name book; from Today -> the shelf (home)
 //   { type: 'openToys' }                 shelf -> toys
+//   { type: 'openToday', due, manifest, nameOk } shelf -> write: the first of today's due
+//                                        letters (her name first) as a review, from: 'today';
+//                                        nothing due (or none that loads): no change
 //   { type: 'openKind', kind }           games step 1 -> step 2 (that kind's sets)
 //   { type: 'openGame', game }           games step 2 -> play (only that kind's sets)
 //   { type: 'gameDone' }                 play -> games step 2 (the game's kind)
@@ -395,13 +404,20 @@ export function navigate(state, event) {
       // review: true when her name is due for review today (Slice 9C part 2): the copy-it round alone.
       return event.review === true ? { screen: 'write', char: NAME_BOOK, book: NAME_BOOK, review: true } : { screen: 'write', char: NAME_BOOK, book: NAME_BOOK };
     case 'openScene':
-      return screen === 'write' ? { screen: 'find', char: state.char, book: state.book } : state;
+      if (screen !== 'write') return state;
+      return state.from === 'today' ? { screen: 'find', char: state.char, book: state.book, from: 'today' } : { screen: 'find', char: state.char, book: state.book };
     case 'letterDone':
       if (screen !== 'write' && screen !== 'find') return state;
+      if (state.from === 'today') return SHELF; // Slice H1: Today leads back home
       if (state.book === NAME_BOOK) return { screen: NAME_BOOK };
       return state.book ? boardState(state.book, pageOf(state.char)) : SHELF;
     case 'openToys':
       return screen === 'shelf' ? { screen: 'toys' } : state;
+    case 'openToday': {
+      if (screen !== 'shelf') return state;
+      const id = todayLetter(event.due ?? [], event.manifest ?? [], event.nameOk === true);
+      return id ? { screen: 'write', char: id, book: bookOf(id), review: true, from: 'today' } : state;
+    }
     case 'openKind':
       return screen === 'games' && !state.kind && Object.hasOwn(GAME_KINDS, event.kind ?? '') ? { screen: 'games', kind: event.kind } : state;
     case 'openGame':
@@ -434,6 +450,18 @@ export function navigate(state, event) {
     default:
       return state;
   }
+}
+
+// Slice H1: the letter the Today button opens: the first of today's due
+// letters (in their order: her name first, src/review.js) that can be written
+// now (her name only when nameOk; a letter only when its file is in the
+// manifest), or null.
+export function todayLetter(due, manifest, nameOk) {
+  for (const id of due) {
+    if (id === NAME_BOOK) { if (nameOk) return id; continue; }
+    if (bookOf(id) && canLoad(id, manifest)) return id;
+  }
+  return null;
 }
 
 // Which background tune plays on a screen: none at the door; a calm, quiet one while she writes.

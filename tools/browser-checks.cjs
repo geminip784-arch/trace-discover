@@ -4,6 +4,10 @@
 //
 //   node tools/browser-checks.cjs            the checks, screenshots in tools/shots/
 //   node tools/browser-checks.cjs --fuzz-all random strokes on every character (slow)
+//   node tools/browser-checks.cjs --home     only Slice H1's checks (the home meadow:
+//                                            routes, locked wiggles, the due glow, Today,
+//                                            her badge, the toy box); screenshots in
+//                                            docs/screenshots/slice-h1/
 //   node tools/browser-checks.cjs --unlocks  only Slice 5R's checks (level pips, the
 //                                            unlock switch); its screenshots go to
 //                                            docs/screenshots/slice-5r/
@@ -32,7 +36,7 @@ const ROOT = process.env.BC_ROOT ? path.resolve(process.env.BC_ROOT) : path.join
 const SHOTS = path.join(__dirname, 'shots');
 const SCREENS = [[1280, 626], [1280, 800]];
 const NAME = 'Mina'; // made up
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
 
 function serve() {
   return new Promise((resolve) => {
@@ -174,6 +178,13 @@ async function main() {
     server.close();
     return report();
   }
+  if (process.argv.includes('--home')) {
+    await homeChecks(browser, base);
+    await browser.close();
+    server.close();
+    return report();
+  }
+  await homeChecks(browser, base);
   await unlockChecks(browser, base);
   if (process.argv.includes('--unlocks')) {
     await browser.close();
@@ -358,7 +369,7 @@ const tap = (page, sel) => page.evaluate((sel) => document.querySelector(sel).cl
 async function toMenu(page, book, kind) {
   await tap(page, '.kid-tile');
   await page.waitForTimeout(2200);
-  await tap(page, `.book[aria-label="${book}"]`);
+  await tap(page, `.hp[aria-label="${book}"]`);
   await page.waitForTimeout(2200);
   if (kind) { await tap(page, `[data-kind="${kind}"]`); await page.waitForTimeout(1200); }
 }
@@ -435,12 +446,160 @@ async function unlockChecks(browser, base) {
     const { page } = await openApp(browser, base, '', SCREENS[0], { 'td.children': kids, 'td.child.c2.unlockAll': 'on' });
     await tap(page, `.kid-tile[aria-label="${who === 'c1' ? NAME : 'Sara'}"]`);
     await page.waitForTimeout(2200);
-    await tap(page, '.book[aria-label="games"]');
+    await tap(page, '.hp[aria-label="games"]');
     await page.waitForTimeout(2200);
     await tap(page, '[data-kind="memory"]');
     await page.waitForTimeout(1200);
     const got = await pipsOf(page, '.gm-tile');
     check(`switch on for Sara only: ${who}'s Memory tiles ${got.join(' ')}`, got.join() === want);
+    await page.close();
+  }
+}
+
+// Slice H1: the home meadow. Every piece routes where it should, the locked
+// ones wiggle (and stay home), a due letter makes its section and Today glow,
+// Today with and without due letters, her badge and the toy box, the sun and
+// Jugnu. Screenshots in docs/screenshots/slice-h1/.
+const SHOTS_H1 = path.join(ROOT, 'docs', 'screenshots', 'slice-h1');
+const todayIs = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+async function openHome(browser, base, size, seed = {}) {
+  const day = todayIs();
+  const opened = await openApp(browser, base, '', size, { 'td.lastVisit': day, 'td.child.c1.lastVisit': day, 'td.a2hsSeen': 'yes', ...seed });
+  await opened.page.waitForTimeout(800); // the meadow's art
+  return opened;
+}
+const screenOf = (page) => page.evaluate(() => document.body.dataset.screen);
+async function homeChecks(browser, base) {
+  fs.mkdirSync(SHOTS_H1, { recursive: true });
+  const [W, H] = [1280, 800];
+  // 1. The meadow at 1280 x 800, on a phone, and in Chrome on the tablet: every picture loaded, no error.
+  for (const [size, name] of [[[W, H], 'home-1280x800'], [[667, 375], 'home-phone-667x375'], [[1280, 626], 'home-1280x626-chrome']]) {
+    const { page, errors } = await openHome(browser, base, size);
+    const art = await page.evaluate(() => [...document.querySelectorAll('.view-shelf img')].filter((i) => !i.closest('[hidden]')).map((i) => [i.getAttribute('src'), i.complete && i.naturalWidth > 0]));
+    const missing = art.filter(([, ok]) => !ok).map(([src]) => src);
+    const pieces = await page.evaluate(() => [...document.querySelectorAll('.hp')].filter((e) => !e.hidden).map((e) => e.dataset.piece));
+    check(`home ${size.join('x')}: ${pieces.length} pieces, every picture loaded, no error`, (await screenOf(page)) === 'shelf' && missing.length === 0 && pieces.length >= 12 && errors.length === 0, `${missing.join(', ')} ${errors.join('; ')}`);
+    await page.screenshot({ path: path.join(SHOTS_H1, `${name}.png`) });
+    await page.close();
+  }
+  // 2. Every open piece routes where it should (after the zoom).
+  const routes = [
+    ['abc', 'board', '.tile[aria-label="A"]'], ['urdu', 'board', '.tile[aria-label="ur-be"]'], ['num', 'board', '.tile[aria-label="7"]'],
+    ['games', 'games', '[data-kind="match"]'], ['drawing', 'drawing', '.view-drawing'], ['name', 'name', '.name-tile'], ['toys', 'toys', '.finds'],
+  ];
+  for (const [label, screen, sel] of routes) {
+    const { page, errors } = await openHome(browser, base, [W, H]);
+    await tap(page, `.hp[aria-label="${label}"]`);
+    await page.waitForTimeout(200);
+    const zooming = await page.evaluate(() => !!document.querySelector('.view-shelf.zooming .zoom-target'));
+    await page.waitForTimeout(1000);
+    const got = await screenOf(page);
+    const there = await page.evaluate((sel) => !!document.querySelector(sel), sel);
+    check(`home: ${label} zooms in, then opens ${screen}`, zooming && got === screen && there && errors.length === 0, `${got} ${errors.join('; ')}`);
+    if (label === 'abc') {
+      await tap(page, '#home');
+      await page.waitForTimeout(800);
+      check('home: the home button on a board comes back to the meadow', (await screenOf(page)) === 'shelf');
+    }
+    await page.close();
+  }
+  // 3. Locked: Stories, World and My Deen wiggle, carry the lock and stay home.
+  for (const label of ['stories', 'world', 'deen']) {
+    const { page, errors } = await openHome(browser, base, [W, H]);
+    await tap(page, `.hp[aria-label="${label}"]`);
+    await page.waitForTimeout(220);
+    const felt = await page.evaluate((l) => { const e = document.querySelector(`.hp[aria-label="${l}"]`); return { wig: e.classList.contains('wiggle'), lock: !!e.querySelector('.lock svg'), locked: e.classList.contains('locked') }; }, label);
+    if (label === 'stories') await page.screenshot({ path: path.join(SHOTS_H1, 'home-locked-tap-stories.png') });
+    await page.waitForTimeout(900);
+    check(`home: locked ${label} wiggles, shows its lock, stays home`, felt.wig && felt.lock && felt.locked && (await screenOf(page)) === 'shelf' && errors.length === 0, JSON.stringify(felt));
+    await page.close();
+  }
+  // 4. Nothing due: no glow; Today makes Jugnu cheer and nothing else. A tap on Jugnu: the same. The sun twinkles.
+  {
+    const { page, errors } = await openHome(browser, base, [W, H]);
+    const glows = await page.evaluate(() => [...document.querySelectorAll('.hp.due')].map((e) => e.dataset.piece));
+    await tap(page, '.hp[aria-label="today"]');
+    await page.waitForTimeout(300);
+    const cheer = await page.evaluate(() => ({ src: document.querySelector('.hp-jugnu img').getAttribute('src'), on: document.querySelector('.hp-jugnu').classList.contains('cheering') }));
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: path.join(SHOTS_H1, 'home-today-nothing-due-cheer.png') });
+    await page.waitForTimeout(1400);
+    const after = await page.evaluate(() => document.querySelector('.hp-jugnu img').getAttribute('src'));
+    check('home, nothing due: no glow; Today makes Jugnu cheer, then wave again; still home', glows.length === 0 && cheer.on && /jugnu-cheer/.test(cheer.src) && /jugnu-wave/.test(after) && (await screenOf(page)) === 'shelf' && errors.length === 0, `${glows} ${JSON.stringify(cheer)} ${after}`);
+    await tap(page, '.hp[aria-label="jugnu"]');
+    await page.waitForTimeout(200);
+    const j = await page.evaluate(() => document.querySelector('.hp-jugnu img').getAttribute('src'));
+    await tap(page, '.hp[aria-label="sun"]');
+    await page.waitForTimeout(200);
+    const sun = await page.evaluate(() => document.querySelector('.hp-sun').classList.contains('twinkle'));
+    check('home: a tap on Jugnu makes him cheer; a tap on the sun twinkles it; neither goes anywhere', /jugnu-cheer/.test(j) && sun && (await screenOf(page)) === 'shelf');
+    // Jugnu and the sun never cover a section: the middle of every section reaches the section itself.
+    const hits = await page.evaluate(() => [...document.querySelectorAll('.hp-section')].map((e) => {
+      const r = e.getBoundingClientRect();
+      return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.hp') === e;
+    }));
+    check('home: every section takes its own taps', hits.every(Boolean), hits.join());
+    await page.close();
+  }
+  // 5. A due letter (ب, from an old review): the Urdu section and Today glow with the firefly light; Today opens its review.
+  {
+    const due = { 'td.child.c1.stars': JSON.stringify(['ur-be']), 'td.child.c1.reviews': JSON.stringify({ enrolled: true, letters: { 'ur-be': { step: 0, due: '2026-01-01' } }, graduated: [] }) };
+    const { page, errors } = await openHome(browser, base, [W, H], due);
+    const glows = await page.evaluate(() => [...document.querySelectorAll('.hp.due')].map((e) => `${e.dataset.piece}${e.querySelector('.due-mark svg') ? '+light' : ''}`));
+    await page.screenshot({ path: path.join(SHOTS_H1, 'home-due-letter-glowing.png') });
+    check(`home, ب due: Urdu and Today glow with the firefly light (${glows.join(', ')})`, glows.join() === 'urdu+light,today+light' && errors.length === 0, errors.join('; '));
+    await tap(page, '.hp[aria-label="today"]');
+    await page.waitForTimeout(1200);
+    const st = await page.evaluate(() => ({ screen: document.body.dataset.screen, area: !document.getElementById('area').hidden }));
+    await page.waitForTimeout(2000);
+    await page.screenshot({ path: path.join(SHOTS_H1, 'today-opens-review.png') });
+    check('home, ب due: Today zooms in and opens ب\'s review (the copy round)', st.screen === 'write' && st.area && errors.length === 0, JSON.stringify(st));
+    await tap(page, '#home');
+    await page.waitForTimeout(900);
+    check('home: from the review, home comes back to the meadow', (await screenOf(page)) === 'shelf');
+    await page.close();
+  }
+  // 6. Her name due: her badge glows too (her name first).
+  {
+    const due = { 'td.child.c1.stars': JSON.stringify(['name']), 'td.child.c1.reviews': JSON.stringify({ enrolled: true, letters: { name: { step: 0, due: '2026-01-01' } }, graduated: [] }) };
+    const { page, errors } = await openHome(browser, base, [W, H], due);
+    const glows = await page.evaluate(() => [...document.querySelectorAll('.hp.due')].map((e) => e.dataset.piece));
+    await tap(page, '.hp[aria-label="today"]');
+    await page.waitForTimeout(1200);
+    const st = await page.evaluate(() => document.body.dataset.screen);
+    check(`home, her name due: her badge and Today glow (${glows.join(', ')}); Today opens her name`, glows.join() === 'avatar,today' && st === 'write' && errors.length === 0, `${st} ${errors.join('; ')}`);
+    await page.close();
+  }
+  // 7. One child: her badge carries her name under it (Mina, drawn in code); the
+  // switch-child button shows a small front door and goes to the door (and its gear).
+  {
+    const { page, errors } = await openHome(browser, base, [W, H]);
+    const nm = await page.evaluate(() => document.querySelector('.hp-avatar .badge-name text')?.textContent ?? null);
+    const sw = await page.evaluate(() => { const b = document.getElementById('switch'); const r = b.getBoundingClientRect(); return { hidden: b.hidden, one: b.classList.contains('one'), door: !!b.querySelector('svg'), imgs: b.querySelectorAll('img').length, x: r.left, y: r.top, w: r.width }; });
+    await page.screenshot({ path: path.join(SHOTS_H1, 'home-1280x800.png') });
+    await page.screenshot({ path: path.join(SHOTS_H1, 'home-one-child-door-button.png'), clip: { x: 0, y: 0, width: 520, height: 260 } });
+    await tap(page, '#switch');
+    await page.waitForTimeout(600);
+    const door = await screenOf(page);
+    const gear = await page.evaluate(() => !!document.querySelector('.gear'));
+    check(`home, one child: her badge reads "${nm}"; switch child shows the door (96 px, top left) and goes to the door with its gear`,
+      nm === NAME && !sw.hidden && sw.one && sw.door && sw.imgs === 0 && sw.w === 96 && sw.x === 16 && sw.y === 16 && door === 'door' && gear && errors.length === 0, `${JSON.stringify(sw)} ${door} ${errors.join('; ')}`);
+    await page.close();
+  }
+  // 8. Two or three children: switch child shows their clay animals, overlapping ("us"), top left; it goes back to the door.
+  for (const n of [2, 3]) {
+    const list = [{ id: 'c1', name: NAME, sayAs: '', animal: 'cat', color: '#E53935' }, { id: 'c2', name: 'Sara', sayAs: '', animal: 'owl', color: '#1E88E5' }, { id: 'c3', name: 'Zoya', sayAs: '', animal: 'fox', color: '#43A047' }].slice(0, n);
+    const { page, errors } = await openHome(browser, base, [W, H], { 'td.children': JSON.stringify({ next: n + 1, list }) });
+    // With two or more children the door shows at every open: Mina's tile, then the meadow.
+    if ((await screenOf(page)) === 'door') { await tap(page, `.kid-tile[aria-label="${NAME}"]`); await page.waitForTimeout(2400); }
+    const sw = await page.evaluate(() => { const b = document.getElementById('switch'); const r = b.getBoundingClientRect(); return { hidden: b.hidden, one: b.classList.contains('one'), x: r.left, y: r.top, w: r.width, imgs: [...b.querySelectorAll('.us img')].map((i) => i.getAttribute('src').split('/').pop()), loaded: [...b.querySelectorAll('.us img')].every((i) => i.complete && i.naturalWidth > 0), svg: !!b.querySelector('svg') }; });
+    if (n === 2) await page.screenshot({ path: path.join(SHOTS_H1, 'home-two-children-switch.png') });
+    if (n === 3) await page.screenshot({ path: path.join(SHOTS_H1, 'home-three-children-switch.png'), clip: { x: 0, y: 0, width: 520, height: 260 } });
+    const want = ['avatar-cat.webp', 'avatar-owl.webp', 'avatar-fox.webp'].slice(0, n);
+    await tap(page, '#switch');
+    await page.waitForTimeout(600);
+    check(`home, ${n} children: switch child shows ${sw.imgs.join(' + ')} (clay, overlapping, no flat drawing), 96 px top left; it goes to the door`,
+      !sw.hidden && !sw.one && sw.imgs.join() === want.join() && sw.loaded && !sw.svg && sw.w === 96 && sw.x === 16 && sw.y === 16 && (await screenOf(page)) === 'door' && errors.length === 0, `${JSON.stringify(sw)} ${errors.join('; ')}`);
     await page.close();
   }
 }

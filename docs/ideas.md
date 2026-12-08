@@ -297,3 +297,12 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** If a future sheet cuts out badly with IS-Net, BiRefNet (MIT licence, also ONNX) is a stronger model to try; it is slower and about 900 MB.
 - **[later]** A few button holes and small gaps are filled cream rather than cut through (the clean-up keeps a gap when it cannot be sure). Not visible at app size.
 - **[later]** The held clay buttons and section tiles (`btn-*`, `section-*`) were cut out anyway; the plan says small controls stay drawn in code. Keep or drop them in the swap slice.
+
+## Slice H1: the home meadow
+
+- **[later]** Rename the screen `'shelf'` to `'home'` inside the app (`src/session.js`, `src/screens.js`, `index.html`'s `.view-shelf`, the music tune name, about 50 test lines). Nothing she sees changes; kept for now to keep the slice small.
+- **[later]** The approved mockup image (`docs/mockups/home-base-mockup.png`) was not in the repository when H1 was built; the layout follows the agreed plan (tree as the hero on the left, sections in a zigzag across the meadow, the bottom row of round buttons). Each piece's place is one line in `src/home-layout.js` (`DESIGN_BOXES`), so matching the picture later is a small change.
+- **[later]** Her animal shows twice on the meadow: the small switch-child button (top left, code-drawn, for a grown-up) and her clay badge (her name book). If that confuses her, the switch button could show a "people" picture instead.
+- **[later]** On a phone (and a narrow window) the meadow drops the tree, logo and sun and sets the pieces in three rows. A phone-only arrangement that keeps a small tree could come with a later art slice.
+- **[later]** The shapes book is in `BOOKS` but not on the meadow until Slice 11; it will need a section object and a place in `DESIGN_BOXES`.
+- **[soon]** Found by H1's device check, and already on `main` before H1: on the iPad sizes (1180 x 820 and 1133 x 744, checked in Chromium because WebKit is not installed in the cloud machine) the 123 board's tiles are 80 to 85 px, under the 88 px rule. The board now holds 0 to 20 plus the pencil tile; its grid needs a second page or narrower gaps there. The Galaxy Tab and phones pass.
