@@ -38,6 +38,11 @@ import {
 
 // Her letter's size, as a share of the model's height.
 export const COPY_SIZE = { min: 0.75, max: 1.25 };
+// Slice 5U: a letter a bit off that size (60% to 150%) still counts, with a
+// gentle hint for the grown-up (result.sizeHint), unless its size is the only
+// thing that makes it another letter (SIZE_TWINS: c and C, o and O...). Outside
+// this band, or for those letters, the size is a miss as before (COPY_SIZE).
+export const SIZE_HINT = { min: 0.6, max: 1.5 };
 // The habit check reads her strokes at the last stage's tolerances.
 export const COPY_STAGE = 3;
 
@@ -57,6 +62,23 @@ export const COPY_MATCH = {
   maxGap: 0.17,       // Slice 5T: line units: a part whose ink stops further short of one of its ends is missing (her ink reaches DIRECTION.touch further: about 0.2 of bare line)
   mirrorMax: 0.95,    // Slice 5T: $P distance: a letter read turned round must be at least this near
   bigGap: 0.4,        // Slice 5T: line units: a stretch this long with none of her ink beside it is missing, whatever the other plans
+};
+
+// Slice 5U: a fair reading. When another character is nearer by shape, the
+// target still wins if her ink has every part of the target (some plan or
+// child shape), the target accounts for her ink (FAIR.ink), its own shape is
+// within FAIR.maxDistance, and her ink has no part that the other character
+// has and the target lacks. So a short-armed r is not "an l" (l has nothing r
+// lacks), while an n written for r is still an n (her ink has n's second leg).
+// Never for the target turned round (mirror images judge exactly as before)
+// or for letters that turn into each other (TURNED: b d p q, n u, m w).
+export const FAIR = {
+  maxDistance: 2.0, // $P distance: the target's own shape must be at least this near
+  ink: 0.85,        // at least this share of her ink lies along the target (inkExplained)
+  tries: 3,         // the target's nearest few templates are tried, in order
+  near: 0.1,        // line units: her ink this close to the nearer character's lines is that character's
+  left: 0.12,       // at least this share of her ink must lie further from it (r's arch, beside l's stick)
+  tie: 0.05,        // $P distance: characters this near the nearer one are read as its twins
 };
 
 // Look-alikes from the other board, compared too (a 5 written for S is caught).
@@ -79,6 +101,19 @@ export const SAME_SHAPE = [
   ['C', 'c'], ['S', 's'], ['U', 'u'], ['V', 'v'], ['W', 'w'], ['X', 'x'], ['Z', 'z'], ['P', 'p'],
 ];
 export const sameShape = (a, b) => a === b || SAME_SHAPE.some((g) => g.includes(a) && g.includes(b));
+// Slice 5U: characters whose size is the only difference from another (c and
+// C, o, O and 0, i l I...): their size stays a miss outside COPY_SIZE (no hint).
+export const SIZE_TWINS = new Set(SAME_SHAPE.flat());
+
+// Slice 5U: what her size means: { reason, hint }. reason 'too-small' or
+// 'too-big' is a miss; hint is the same words when it still counts (SIZE_HINT).
+export function sizeVerdict(ratio, id, size = COPY_SIZE, hint = SIZE_HINT) {
+  const r = Math.round(ratio * 1e6) / 1e6;
+  if (r >= size.min && r <= size.max) return { reason: null, hint: null };
+  const word = r < size.min ? 'too-small' : 'too-big';
+  if (!SIZE_TWINS.has(id) && r >= hint.min && r <= hint.max) return { reason: null, hint: word };
+  return { reason: word, hint: null };
+}
 
 export const isLower = (id) => /^[a-z]$/.test(id);
 
@@ -812,6 +847,19 @@ export function scoreCopy(strokes, char, { stage = COPY_STAGE, size = COPY_SIZE,
     const turned = ranked.find((t) => turnedInto(t.id) && !t.mirrored);
     if (turned && turned.distance - best.distance <= match.closeCall) best = turned;
   }
+  // Slice 5U: a fair reading (FAIR): the target, when it accounts for all her ink with all its parts.
+  if (!sameShape(best.id, char.id) && !turnedInto(best.id)) {
+    const fair = fairReading(used, char, best, ranked, shapeOf, cfg, match);
+    if (fair) { best = fair; out.fair = true; }
+  }
+  // Slice 5U: a child shape (an accepted form, data/child-shapes.js) never wins
+  // over a nearby character whose every part she drew, with a part the shape lacks
+  // (a g is not a rounded y: her ink has the top of g's round).
+  if (best.id === char.id && !best.mirrored && isAltShape(char, best)) {
+    const rival = ranked.find((t) => !sameShape(t.id, char.id) && !t.mirrored && t.distance - best.distance <= match.closeCall
+      && rivalBeats(used, shapeOf(best), shapeOf(t), cfg, match));
+    if (rival) best = rival;
+  }
   out.match = best;
   // Her letter is judged part by part against the shape it is nearest: the
   // character (turned round if mirrored) or one of its child shapes.
@@ -847,11 +895,86 @@ export function scoreCopy(strokes, char, { stage = COPY_STAGE, size = COPY_SIZE,
   // The dot of i and j: one of her marks near its place (turned round with a mirrored letter).
   const lost = missingDot(fit.extra, char, out.mirrored, match);
   if (lost) return { ...out, reason: 'missing-stroke', missing: lost };
-  if (!fit.sizeOk) return { ...out, reason: fit.size < size.min ? 'too-small' : 'too-big' };
+  const sized = sizeVerdict(fit.size, char.id, size);
+  if (sized.reason) return { ...out, reason: sized.reason };
   // Lowercase: where it sits on the lines (her lines as she wrote them, not fitted).
   const placed = checkPosition(used, char, position);
   if (placed) return { ...out, reason: placed };
-  return { ...out, ok: true };
+  return { ...out, ok: true, sizeHint: sized.hint };
+}
+
+// ---- a fair reading (Slice 5U) ----
+
+// A child shape added as an accepted form (Slice 5U: `alt: true`).
+const isAltShape = (char, t) => t.child !== null && t.child !== undefined && childShapes(char)[t.child]?.alt === true;
+
+// Her ink has every part of `have` and, among them, a part that `lack` does
+// not have (lack's lines, as they stand or laid over `have`, cover less than
+// match.coverMin of it). Both are shapes (characters).
+function extraDrawn(used, have, lack, cfg, match) {
+  if (!have || !lack) return false;
+  const mine = partCoverage(used, have, cfg, match);
+  if (mine.length === 0 || goneFrom(mine, match)) return false;
+  const lackLines = linePoints(lack.strokes);
+  const all = planStrokes(have, 0);
+  const base = all.filter((s) => s.kind === 'line');
+  const asIs = coverage(lackLines, base.map((s) => s.points));
+  const laid = partCoverage(lackLines, have, cfg, match);
+  return base.some((s, i) => {
+    const k = all.indexOf(s);
+    const l = laid.find((x) => x.plan === 0 && x.stroke === k);
+    const lacks = Math.max(asIs[i], l ? l.coverage : 0) < match.coverMin;
+    const drawn = mine.find((x) => x.plan === 0 && x.stroke === k);
+    return lacks && drawn !== undefined && drawn.coverage >= match.coverMin;
+  });
+}
+
+// Does `rival` account for her ink better than `own`? Her ink has every part
+// of the rival, with one `own` lacks. A lowercase rival must also sit on the
+// lines as she wrote (a p's tail below the grass line, an l above the fence).
+function rivalBeats(used, own, rival, cfg, match) {
+  if (!own || !rival) return false;
+  if (isLower(rival.id) && checkPosition(used, rival)) return false;
+  return extraDrawn(used, rival, own, cfg, match);
+}
+
+// The target's template that reads her letter fairly (FAIR), or null. `best`:
+// the nearer other character. Only the target the right way round.
+function fairReading(used, char, best, ranked, shapeOf, cfg, match, fair = FAIR) {
+  const rival = shapeOf(best);
+  if (!rival) return null;
+  // A lowercase rival that does not sit on the lines as she wrote (a p with no
+  // tail), when the target does: where it sits is what tells them apart.
+  // Every character of the rival's shape counts (l, I and i: a stick at x-height is still an i).
+  // So does any character drawn as near as it (1 as a plain stick).
+  const twins = [...new Set(ranked.filter((t) => sameShape(t.id, best.id) || t.distance <= best.distance + fair.tie).map((t) => t.id))]
+    .filter((id) => !sameShape(id, char.id));
+  const misplaced = (id) => {
+    const t = ranked.find((x) => x.id === id);
+    const c = t && shapeOf({ ...t, child: null, mirrored: false });
+    if (c === null || c === undefined) return false;
+    if (isLower(id)) return checkPosition(used, c) !== null;
+    // For a lowercase target, a capital (or digit) twin stands from the sky line, as a tall letter does.
+    return isLower(char.id) && checkPosition(used, { id: 'l' }) !== null;
+  };
+  const placed = twins.length > 0 && twins.every(misplaced) && checkPosition(used, char) === null;
+  // Otherwise the nearer character must leave a real piece of her ink unexplained.
+  if (!placed && 1 - inkExplained(used, rival, cfg, { ...match, inkRadius: fair.near }) < fair.left) return null;
+  const own = ranked.filter((t) => t.id === char.id && !t.mirrored && t.distance <= fair.maxDistance).slice(0, fair.tries);
+  for (const t of own) {
+    const shape = shapeOf(t);
+    if (goneFrom(partCoverage(used, shape, cfg, match), match)) continue;
+    if (inkExplained(used, shape, cfg, match) < fair.ink || inkRatio(used, shape, cfg, match) > match.maxInk) continue;
+    // Her ink has a part the nearer character lacks (r's arch, which l has not).
+    // Two shapes that cover each other (U and V, M and N) are left to the nearest, as before.
+    if (!placed && !extraDrawn(used, shape, rival, cfg, match)) continue;
+    // And her ink and the target's lines lie closer together, both ways, than
+    // hers and the nearer character's (a wobbly stick stretched wide is not an r).
+    if (chamfer(used, shape, cfg, match) > chamfer(used, rival, cfg, match)) continue;
+    if (rivalBeats(used, shape, rival, cfg, match)) return null;
+    return t;
+  }
+  return null;
 }
 
 // ---- Urdu (Slice 10C) ----
@@ -963,10 +1086,12 @@ function scoreUrdu(strokes, char, { stage, size, cfg, others, match, position })
     }
     return { ...out, reason: problem.reason, need: problem.need ?? null, side: problem.side ?? null, missing: marksToShow(problem, want) };
   }
-  if (!fit.sizeOk && !legacySizeOk(used, char, size, cfg)) return { ...out, reason: fit.size < size.min ? 'too-small' : 'too-big' };
+  // Slice 5U: a bit off the size counts, with a hint (sizeVerdict).
+  const sized = fit.sizeOk || legacySizeOk(used, char, size, cfg) ? { reason: null, hint: null } : sizeVerdict(fit.size, char.id, size);
+  if (sized.reason) return { ...out, reason: sized.reason };
   const placed = checkPosition(used, char, position);
   if (placed) return { ...out, reason: placed };
-  return { ...out, ok: true };
+  return { ...out, ok: true, sizeHint: sized.hint };
 }
 
 // Slice 10G: a copy the size of a letter's old tall shape (data/child-shapes.js,
@@ -1105,11 +1230,13 @@ export function scoreNumber(strokes, char, { stage = COPY_STAGE, size = COPY_SIZ
     const lookalike = x.lookalike && /^\d$/.test(x.lookalike) ? (bad === 0 ? `${x.lookalike}${r}` : `${l}${x.lookalike}`) : x.lookalike;
     return { ...out, reason: x.reason, lookalike, missing: digitPart(x.missing, bad, char), match: x.match };
   }
-  if (!fit.sizeOk) return { ...out, reason: fit.size < size.min ? 'too-small' : 'too-big', match: numberMatch(null, 0) };
+  const sized = sizeVerdict(fit.size, char.id, size); // Slice 5U: a bit off the size counts, with a hint
+  if (sized.reason) return { ...out, reason: sized.reason, match: numberMatch(null, 0) };
   const small = rs.find((x) => !x.ok);
   if (small) return { ...out, reason: small.reason, match: small.match };
   out.mirrored = rs.some((x) => x.mirrored);
-  return { ...out, ok: true, match: numberMatch(out, Math.max(...rs.map((x) => x.match?.distance ?? 0))) };
+  const sizeHint = sized.hint ?? rs.find((x) => x.sizeHint)?.sizeHint ?? null;
+  return { ...out, ok: true, sizeHint, match: numberMatch(out, Math.max(...rs.map((x) => x.match?.distance ?? 0))) };
 }
 
 // The line-position reason for her lowercase letter ('position-tail',
@@ -1326,6 +1453,8 @@ export function copyLogEntry({ char, result, attempt, helped = false, helper = n
     lookalike: result.lookalike,
     missing: result.missing ? { plan: result.missing.plan, stroke: result.missing.stroke, part: result.missing.part } : null,
     mirrored: result.mirrored,
+    sizeHint: result.sizeHint ?? null, // Slice 5U: it counted, a bit off the size ('too-small' or 'too-big')
+    fair: result.fair === true,         // Slice 5U: it counted by the fair reading (another character was nearer by shape)
     // Urdu (Slice 10C): her dots and marks, on top or not; null for other letters.
     dots: result.dots ?? null,
     // Habits: never pass or fail, only coached.

@@ -104,6 +104,61 @@ export const CHILD_SHAPES = {
       part('bottom bump', [...line([m, 0.42], [0.42, 0.42]), ...arc(0.42, 0.71, 0.29, 0.29, -90, 90), ...line([0.42, 1], [m, 1])]),
     ] },
   ],
+  // Slice 5U: accepted forms. Common ways children are taught or write these,
+  // other than the model (`alt: true`): a fair reading never lets one of them
+  // win over a character whose every part she drew (src/copy.js rivalBeats).
+  // Jugnu's model and demonstrations stay as they are.
+  r: [
+    // The arch short (a third of the model's), from part-way up the stick.
+    { name: 'short arch', alt: true, strokes: [
+      part('stick', line([m, 0.5], [m, 1])),
+      part('shoulder', arc(0.21, 0.72, 0.13, 0.19, 180, 305)),
+    ] },
+    // The stick up past the fence line (toward the sky line), the arch as the model's.
+    { name: 'tall stick', alt: true, strokes: [
+      part('stick', line([m, 0.32], [m, 1])),
+      part('shoulder', arc(0.29, 0.75, 0.21, 0.24, 180, 315)),
+    ] },
+  ],
+  y: [
+    // Rounded: a u with a tail (the right arm runs on down and curls left).
+    { name: 'rounded, like u with a tail', alt: true, strokes: [
+      part('left arm', [...line([m, 0.5], [m, 0.78]), ...arc(0.33, 0.78, 0.25, 0.22, 180, 90)]),
+      part('right arm and tail', [...line([0.58, 0.5], [0.58, 1.28]), ...arc(0.36, 1.28, 0.22, 0.2, 0, 150)]),
+    ] },
+  ],
+  4: [
+    // Open at the top: down and across (an L), then the long stem.
+    { name: 'open, slanted', alt: true, strokes: [
+      part('slant', line([0.3, 0], [m, 0.68])),
+      part('bar', line([m, 0.68], [0.6, 0.68])),
+      part('stem', line([0.46, 0.3], [0.46, 1])),
+    ] },
+    { name: 'open, upright', alt: true, strokes: [
+      part('slant', line([m, 0], [m, 0.68])),
+      part('bar', line([m, 0.68], [0.6, 0.68])),
+      part('stem', line([0.46, 0], [0.46, 1])),
+    ] },
+  ],
+  1: [
+    // A plain stick, no flag.
+    { name: 'plain stick', alt: true, strokes: [part('stem', line([0.3, 0], [0.3, 1]))] },
+  ],
+  J: [
+    // With a bar on top.
+    { name: 'with a top bar', alt: true, strokes: [
+      part('top bar', line([0.36, 0], [0.8, 0])),
+      part('hook', [...line([0.58, 0], [0.58, 0.75]), ...arc(0.33, 0.75, 0.25, 0.24, 0, 180)]),
+    ] },
+  ],
+  I: [
+    // With bars on top and bottom.
+    { name: 'with bars', alt: true, strokes: [
+      part('top bar', line([-0.14, 0], [0.3, 0])),
+      part('stem', line([m, 0], [m, 1])),
+      part('bottom bar', line([-0.14, 1], [0.3, 1])),
+    ] },
+  ],
   // Urdu (Slice 10G). Her school workbook writes ا ل and ط's stem from the
   // band's top line, and آ with a short alif; the app's letters followed it.
   // Before that they were twice as tall, and she may have learned them so:

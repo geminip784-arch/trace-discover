@@ -239,9 +239,11 @@ test('a part of a digit left out is named with its digit', () => {
 
 test('size: the whole number, and each digit, must be the right size', () => {
   const all = pts(load('17').strokes);
-  assert.equal(judge('17', move(all, 0.2, 0.3, 0.6)).reason, 'too-small');
-  assert.equal(judge('17', move(all, -0.1, -0.2, 1.4)).reason, 'too-big');
-  assert.equal(copyNote(judge('17', move(all, 0.2, 0.3, 0.6))), 'Make it bigger.');
+  // Slice 5U: beyond 60% to 150% (between, it counts with a hint).
+  assert.equal(judge('17', move(all, 0.2, 0.3, 0.55)).reason, 'too-small');
+  assert.equal(judge('17', move(all, -0.1, -0.2, 1.6)).reason, 'too-big');
+  assert.equal(copyNote(judge('17', move(all, 0.2, 0.3, 0.55))), 'Make it bigger.');
+  assert.equal(judge('17', move(all, -0.1, -0.2, 1.4)).sizeHint, 'too-big');
   // The 7 small beside a full-size 1.
   const tiny7 = [...pts(load('1').strokes), ...move(pts(load('7').strokes), numberShift('17'), 0.45, 0.55)];
   const r = judge('17', tiny7);

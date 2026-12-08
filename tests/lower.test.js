@@ -162,9 +162,12 @@ test('size is the model\'s own height: small 0.5, tall and tail 1; width may sti
   // A wide m, as tall as the model, passes; a narrow e too.
   assert.equal(judge('m', lines('m').map((p) => p.map(([x, y]) => [x * 1.4, y]))).ok, true);
   assert.equal(judge('e', lines('e').map((p) => p.map(([x, y]) => [x * 0.7, y]))).ok, true);
-  // A small letter half as tall again is too big; a tall one at 70% is too small.
-  assert.equal(judge('a', scaleAt(lines('a'), 1.4, [0.08, 1])).reason, 'too-big');
-  assert.equal(judge('h', scaleAt(lines('h'), 0.7, [0.08, 1])).reason, 'too-small');
+  // A small letter much taller is too big; a tall one at 55% is too small.
+  // Slice 5U: between 60% and 150% it counts, with a hint (a at 1.4, h at 0.72).
+  assert.equal(judge('a', scaleAt(lines('a'), 1.6, [0.08, 1])).reason, 'too-big');
+  assert.equal(judge('h', scaleAt(lines('h'), 0.55, [0.08, 1])).reason, 'too-small');
+  assert.equal(judge('a', scaleAt(lines('a'), 1.4, [0.08, 1])).sizeHint, 'too-big');
+  assert.equal(judge('h', scaleAt(lines('h'), 0.72, [0.08, 1])).sizeHint, 'too-small'); // (lower than this, h no longer rises above the fence: position-tall)
 });
 
 // ---- l and I ----

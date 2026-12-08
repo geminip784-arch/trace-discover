@@ -67,7 +67,9 @@ function drawnOver(strokes, k) {
 // stick's short tail, so a u written as a cup cannot be told from a whole u.
 // Closing it would refuse real crude K, E and M copies (tests/crude.test.js).
 // Written up in docs/ideas.md.
-const KNOWN_LEAKS = [/^u plan \d+ without stick/];
+const KNOWN_LEAKS = [/^u plan \d+ without stick/,
+  // Slice 5U: a 1 written as a plain stick is accepted (approved), alone and in 10 to 19.
+  /^1\d? plan \d+ without flag/];
 // Complete copies the judge already refused before Slice 5T at this wobble
 // (B in one stroke: the same crude B as tests/crude.test.js KNOWN_FAIL).
 // ء in two strokes at the heaviest wobble: 10 in 100 refused, before Slice 5T too (docs/ideas.md).

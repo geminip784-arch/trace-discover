@@ -94,9 +94,10 @@ test('a correct letter with a gentle wobble still passes', () => {
   }
 });
 
+// Slice 5U: 60% to 150% of the size counts with a hint (SIZE_HINT); beyond it is a miss.
 test('too small fails', () => {
   const char = load('H');
-  for (const k of [0.3, 0.6, 0.74]) {
+  for (const k of [0.3, 0.5, 0.59]) {
     const r = scoreCopy(copyOf(char, { k }), char);
     assert.equal(r.ok, false);
     assert.equal(r.reason, 'too-small', String(k));
@@ -107,10 +108,19 @@ test('too small fails', () => {
 
 test('too big fails', () => {
   const char = load('H');
-  for (const k of [1.26, 1.5, 2]) {
+  for (const k of [1.51, 1.7, 2]) {
     const r = scoreCopy(copyOf(char, { k }), char);
     assert.equal(r.ok, false);
     assert.equal(r.reason, 'too-big', String(k));
+  }
+});
+
+test('Slice 5U: a bit too small or too big counts, with a hint', () => {
+  const char = load('H');
+  for (const [k, hint] of [[0.6, 'too-small'], [0.74, 'too-small'], [0.8, null], [1.26, 'too-big'], [1.5, 'too-big']]) {
+    const r = scoreCopy(copyOf(char, { k }), char);
+    assert.equal(r.ok, true, String(k));
+    assert.equal(r.sizeHint, hint, String(k));
   }
 });
 
