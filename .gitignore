@@ -1,1 +1,5 @@
 tools/shots/
+
+# Slice A1: dev-only packages for `npm run art`, and the built site (made by GitHub Actions)
+node_modules/
+_site/

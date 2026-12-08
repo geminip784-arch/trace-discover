@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art review — Little Lanterns (dev only)</title>
+<style>
+  :root { --ink: #2a2540; --muted: #6b6680; --line: #e4dfd2; --ok: #2e7d32; --warn: #c25e00; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: #faf7f0; }
+  header { position: sticky; top: 0; z-index: 5; background: #fffdf8; border-bottom: 1px solid var(--line); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  header h1 { font-size: 17px; margin: 0 12px 0 0; }
+  header .totals { color: var(--muted); }
+  header label { display: inline-flex; gap: 6px; align-items: center; }
+  select, button { font: inherit; padding: 4px 8px; }
+  main { padding: 16px; }
+  h2 { font-size: 16px; margin: 26px 0 10px; }
+  h2 small { font-weight: normal; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .card.approved { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+  .card h3 { margin: 0 0 6px; font-size: 14px; display: flex; justify-content: space-between; gap: 8px; }
+  .previews { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .pv { position: relative; aspect-ratio: 1; border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .checker { background: #fff repeating-conic-gradient(#d9d9d9 0 25%, #fff 0 50%) 0 0 / 16px 16px; }
+  .checker img { max-width: 88%; max-height: 88%; }
+  .on-scene { background-size: cover; background-position: center 78%; align-items: flex-end; }
+  .on-scene img { max-width: 52%; max-height: 52%; margin-bottom: 9%; }
+  .meta { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .over { color: var(--warn); font-weight: 700; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; border: 1px solid #0002; }
+  .approve { font-size: 12.5px; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 9px; background: #efe9da; color: var(--muted); white-space: nowrap; }
+  .sheet { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 14px; }
+  .sheet .frame { position: relative; }
+  .sheet img { width: 100%; display: block; }
+  .sheet svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scene-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .scene-row figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .scene-row figcaption { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .scene-full { position: relative; }
+  .scene-full img { width: 100%; display: block; }
+  .focal { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 3px solid #e53935; border-radius: 50%; background: #fff8; }
+  .crop21 { aspect-ratio: 2 / 1; width: 100%; object-fit: cover; display: block; }
+  .place { position: relative; aspect-ratio: 16 / 9; background-size: cover; border-radius: 8px; overflow: hidden; }
+  .place img { position: absolute; transform: translate(-50%, -100%); }
+  .places { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 12px; }
+  .places figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+  .places figcaption { font-size: 13px; margin-top: 6px; }
+  .rig { display: flex; gap: 30px; align-items: center; flex-wrap: wrap; }
+  .rig .stage { position: relative; width: 260px; height: 300px; }
+  .rig .stage img { position: absolute; }
+  @keyframes flapL { from { transform: rotate(14deg); } to { transform: rotate(-18deg); } }
+  @keyframes flapR { from { transform: rotate(-14deg); } to { transform: rotate(18deg); } }
+  .glow { position: absolute; border-radius: 50%; background: radial-gradient(circle, #fff6b0 0%, #ffe36e88 35%, #ffd84000 70%); animation: pulse 1.6s ease-in-out infinite alternate; }
+  @keyframes pulse { from { opacity: .55; transform: scale(.9); } to { opacity: 1; transform: scale(1.08); } }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Art review <span class="tag">dev only, not published</span></h1>
+  <span class="totals" id="totals"></span>
+  <label>Show <select id="view">
+    <option value="all">Everything</option>
+    <option value="hard">Hard cases</option>
+    <option value="placement">On scenes (outline / shadow check)</option>
+    <option value="sheets">Grid sheets with numbered boxes</option>
+    <option value="scenes">Scenes and focal points</option>
+    <option value="jugnu">Jugnu</option>
+  </select></label>
+  <label>Category <select id="category"><option value="">all</option></select></label>
+  <label>Scene behind <select id="scene"></select></label>
+  <label><input type="checkbox" id="filter" checked> Outline + shadow on scenes</label>
+  <span id="approvedCount" class="tag"></span>
+  <button id="copy" type="button">Copy approved list</button>
+</header>
+<main id="main">Loading…</main>
+<script type="module" src="src/art-review-page.js"></script>
+</body>
+</html>
