@@ -289,8 +289,9 @@ test('the name book comes first (her badge on the meadow) and opens to her name'
   assert.equal(navigate(book, { type: 'openName' }), book);
   const write = navigate(book, { type: 'openName', ready: true });
   assert.deepEqual(write, { screen: 'write', char: 'name', book: 'name' });
-  // Only from the name book.
-  assert.equal(navigate(shelf, { type: 'openName', ready: true }), shelf);
+  // From the name book, or (Slice 5U) her badge on the meadow in one tap; no other screen.
+  assert.deepEqual(navigate(shelf, { type: 'openName', ready: true }), { ...write, from: 'home' });
+  assert.equal(navigate({ screen: 'board', book: 'abc' }, { type: 'openName', ready: true }).screen, 'board');
   // Done: back to the name book; back and home: the shelf.
   assert.deepEqual(navigate(write, { type: 'letterDone' }), { screen: 'name' });
   assert.deepEqual(navigate(book, { type: 'back' }), shelf);

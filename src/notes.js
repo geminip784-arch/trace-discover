@@ -34,7 +34,13 @@ export const COPY_NOTES = {
   'position-tail': 'Let the tail go below the grass.',
   'position-tall': 'Make the stick reach up high.',
   'position-small': 'Keep it between the fence and the grass.',
+  // Slice 5U: a passing copy a little small or big (60 to 150% of the model): it counts, with a gentle word.
+  'hint-too-small': 'Well done! Next time, a little bigger.',
+  'hint-too-big': 'Well done! Next time, a little smaller.',
 };
+
+// Slice 5U: the size hint of a passing copy (src/copy.js sizeVerdict), or null.
+const sizeHintLine = (hint) => (hint ? COPY_NOTES[`hint-${hint}`] ?? null : null);
 
 // "Almost! Add the missing bar." / "Almost! That looks like R."
 // A number's part (Slice 9B) is named with its digit: "Almost! Add the missing bumps of the 3."
@@ -57,7 +63,7 @@ const markLine = (part) => `Almost! It needs ${MARK_NAMES[part] ?? 'the little m
 export function copyNote(result) {
   if (result.ok) {
     if (result.mirrored) return COPY_NOTES.mirrored;
-    return result.habits?.usual === false ? COPY_NOTES['usual-way'] : null;
+    return result.habits?.usual === false ? COPY_NOTES['usual-way'] : sizeHintLine(result.sizeHint);
   }
   const part = result.missing?.part;
   if (result.reason === 'looks-like') return part ? missingLine(part) : looksLine(result.lookalike);
@@ -121,7 +127,7 @@ export const nameNote = (reason) => NAME_NOTES[reason] ?? null;
 export function nameCopyNote(result, ids) {
   if (result.ok) {
     if (result.mirrored) return COPY_NOTES.mirrored;
-    return result.habits?.usual === false ? COPY_NOTES['usual-way'] : null;
+    return result.habits?.usual === false ? COPY_NOTES['usual-way'] : sizeHintLine(result.letters?.find((x) => x.result?.sizeHint)?.result.sizeHint);
   }
   const id = ids[result.letter];
   const part = result.letters?.[result.letter]?.part;

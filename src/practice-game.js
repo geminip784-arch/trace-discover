@@ -1,8 +1,8 @@
 // practice-game.js — the practice page on screen (Slice 5L), for one letter or number.
 // The rules (src/practice.js): one set of four lines with three spaces side by side.
 //   Space 1: the dotted letter to trace, with numbered start dots and arrows, like
-//            round 1. Jugnu flies each stroke first; after 3 misses on a stroke he
-//            shows it again, after 5 he draws it (the space then counts as done,
+//            round 1. Jugnu flies each stroke first; after 2 misses on a stroke he
+//            shows it again, after 3 he draws it (the space then counts as done,
 //            with help; nothing starts again). It stays on the page as her model.
 //   Spaces 2 and 3: blank. Jugnu writes the letter on space 1 once, then she writes
 //            it on her own, judged like the copy-it round (src/copy.js), with the
@@ -28,19 +28,19 @@
 
 import {
   drawLines, linesFor, drawStageTrack, drawPracticeSpaces, createInk, createFx, letterToPx, pxToLetter,
-  START_DOT_RADIUS, trackLook, markPath, INK,
+  START_DOT_RADIUS, trackLook, markPath, INK, copyHelperMarks, drawCopyHelper,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import {
   variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk, markRings,
 } from './variants.js';
-import { CONFIG, copyWaitFor, initialState, strokeLogEntry, traceLift, shownTraceChar } from './progress.js';
+import { CONFIG, copyWaitFor, initialState, strokeLogEntry, traceLift, shownTraceChar, ladderLevel } from './progress.js';
 import { createRescue } from './rescue.js';
-import { copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines } from './copy.js';
+import { copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines, modelOverHers } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
-  practiceLayout, startPage, finishTrace, judgeSpace, nextPage, fireflies, practiceLogEntry, toSpace, scoreSpace, spaceStatus, isPageDone, usualWayOnce,
+  practiceLayout, startPage, finishTrace, judgeSpace, nextPage, fireflies, practiceLogEntry, toSpace, scoreSpace, spaceStatus, isPageDone, usualWayOnce, inSpace,
 } from './practice.js';
 import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
@@ -86,6 +86,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
   let trace = { misses: 0, wrongStarts: 0, reversed: 0 }; // space 1, for the log
   let copy = null;              // spaces 2 and 3: { strokes, ids, hinted }
   let herCopies = [];           // her passed copies on this page (page units), for the glow at the end
+  let overHers = [];            // Slice 5U: per space, the letter Jugnu traced in gold over hers (page units), or undefined
   let goodStrokes = 0;
   let undoList = EMPTY_UNDO;    // Slice 5O: her strokes she may take back, last on top
   let phase = 'trace';          // 'trace' | 'held' | 'done' (as game.js)
@@ -187,11 +188,30 @@ export async function startPractice(els, { charId, manifest = [] }) {
     const pc = shownTraceChar(traceNow(), char);
     if (page.spaces[0].done) drawStageTrack(els.lines, layout, pc, layout.offset, { stage: TRACE_STAGE, done: allDone(pc), markers: false });
     else drawStageTrack(els.lines, layout, pc, layout.offset, { stage: TRACE_STAGE, done: progress.done });
-    // A space Jugnu wrote (after 3 failed copies): his letter stays there, lit gold.
+    // A space that counted with Jugnu's help (after 3 failed copies): his letter
+    // stays there, lit gold: over hers (Slice 5U: her letter is never erased), or
+    // in the space when she had nothing there to trace over.
     page.spaces.forEach((s, k) => {
-      if (k > 0 && s.done && s.helped) drawStageTrack(els.lines, layout, inSpaceChar(char, k), layout.offset, { stage: TRACE_STAGE, done: allDone(char), markers: false });
+      if (!(k > 0 && s.done && s.helped)) return;
+      const over = overHers[k] ? goldChar(inSpaceChar(char, k), overHers[k]) : inSpaceChar(char, k);
+      drawStageTrack(els.lines, layout, over, layout.offset, { stage: TRACE_STAGE, done: allDone(over), markers: false });
     });
+    // Slice 5U: the help ladder in the space she writes in now (src/progress.js ladderLevel).
+    const k = page.space;
+    if (k > 0 && k < page.spaces.length && !page.spaces[k].done && copy) {
+      const level = ladderLevel(page.spaces[k].fails);
+      if (level < 3) {
+        const m = copyHelperMarks(char, level, null);
+        const marks = { ghost: m.ghost.map((pts) => toSpace(pts, k, layout.shifts)), dots: m.dots.map((d) => ({ ...d, at: toSpace([d.at], k, layout.shifts)[0] })) };
+        drawCopyHelper(els.lines, layout, char, layout.offset, { marks });
+      }
+    }
   }
+  // The letter in a space with its line strokes laid over hers (dots stay in place).
+  const goldChar = (c, paths) => {
+    let i = 0;
+    return { ...c, strokes: c.strokes.map((st) => (st.kind === 'line' && paths[i] ? { ...st, points: paths[i++] } : st)) };
+  };
 
   function applyLayout() {
     const w = els.area.clientWidth || window.innerWidth;
@@ -431,27 +451,34 @@ export async function startPractice(els, { charId, manifest = [] }) {
     }
     speak('copyAgain');
     if (!(await showWhy(result))) return;
-    for (const id of copy.ids) ink.fade(id, CONFIG.copyFadeMs);
-    ink.dimTo(1, CONFIG.faintMs, ink.ids().filter((id) => !copy.ids.includes(id))); // the rest of her ink comes back
-    copy = { strokes: [], ids: [], hinted: false };
     page = r.state;
     if (r.helpedOut) {
       rescue.arm('copy-helped-out', moveOnPage);
-      // Never stuck: Jugnu writes it in her space, and it counts as done, with help.
-      await wait(CONFIG.copyFadeMs);
-      if (!alive) return;
+      // Never stuck (Slice 5U): the third miss counts with Jugnu's help. Her
+      // letter stays, and he traces the letter over it in gold.
+      ink.dimTo(1, CONFIG.faintMs);
+      const over = modelOverHers(inSpace(copy.strokes, k, layout.shifts), char);
+      if (over) overHers[k] = over.map((pts) => toSpace(pts, k, layout.shifts));
+      herCopies.push(...copy.strokes);
+      copy = { strokes: [], ids: [], hinted: false };
       speak('assist');
-      if (!(await jugnuWrites(k))) return;
+      if (!(await jugnuWrites(k, overHers[k]))) return;
       return spaceDone(k, r.pageDone);
     }
+    // Misses 1 and 2: her letter fades so she can write a fresh one, and the
+    // ladder's help appears in the space (the start dots, then the dotted letter).
+    for (const id of copy.ids) ink.fade(id, CONFIG.copyFadeMs);
+    ink.dimTo(1, CONFIG.faintMs, ink.ids().filter((id) => !copy.ids.includes(id))); // the rest of her ink comes back
+    copy = { strokes: [], ids: [], hinted: false };
     redraw();
     toTrace();
   }
 
   // Jugnu writes the whole letter in space k; then it stays there, lit gold.
-  async function jugnuWrites(k) {
+  // `over` (Slice 5U): the letter laid over hers, traced there instead.
+  async function jugnuWrites(k, over = null) {
     phase = 'held';
-    const paths = modelPaths().map((pts) => toSpace(pts, k, layout.shifts));
+    const paths = over ?? modelPaths().map((pts) => toSpace(pts, k, layout.shifts));
     const trails = [];
     for (const path of paths) {
       const trail = fx.trail(path.map(toPx), TRAIL_WIDTH * layout.unit);
@@ -501,7 +528,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     speak('letterDone');
     let lines = modelPaths().map((pts) => pts.map(toPx));
     page.spaces.forEach((s, k) => {
-      if (k > 0 && s.helped) lines = lines.concat(modelPaths().map((pts) => toSpace(pts, k, layout.shifts).map(toPx)));
+      if (k > 0 && s.helped) lines = lines.concat((overHers[k] ?? modelPaths().map((pts) => toSpace(pts, k, layout.shifts))).map((pts) => pts.map(toPx)));
     });
     lines = lines.concat(herCopies.map((pts) => pts.map(toPx)));
     fx.letterGlow(lines, LETTER_GLOW_WIDTH * layout.unit, CONFIG.letterGlowMs);
@@ -555,6 +582,7 @@ export async function startPractice(els, { charId, manifest = [] }) {
     trace = { misses: 0, wrongStarts: 0, reversed: 0 };
     copy = null;
     herCopies = [];
+    overHers = [];
     undoList = EMPTY_UNDO;
     ink.clear();
     fx.clear();

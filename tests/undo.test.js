@@ -175,10 +175,10 @@ test('a letter copy is judged at once only when it passes; otherwise it waits, w
   assert.match(status, /used\.length >= mostStrokes\(char\)\) return \{ action: 'judge-soon'/);
 });
 
-test('her name is never judged at once: every stroke starts the 3-second wait, with undo there', () => {
+test('her name is never judged at once: every stroke starts the 3-second wait (longer for a letter only begun, Slice 5U), with undo there', () => {
   for (const file of ['src/name-game.js', 'src/name-practice-game.js']) {
     const end = body(src(file), 'endCopyStroke');
-    assert.match(end, /later\(judgeName, NAME_WAIT_MS\);/, file);
+    assert.match(end, /later\(judgeName, nameWaitMs\(unwrapStrokes\(copy\.strokes, wrapped\), flat, \{ short: NAME_WAIT_MS, long: CONFIG\.copyHintMs \}\)\);/, file);
     assert.ok(!/judgeName\(\)/.test(end), `${file}: never judged straight from her lift`);
   }
 });

@@ -162,14 +162,18 @@ test('no glyph uses anyOrder: T and X in either order are two stroke plans', () 
 // The plans agreed for Slice 5J: each character's plans, as part names.
 const AGREED_PLANS = {
   B: [['stem', 'bumps'], ['stem', 'top bump', 'bottom bump']],
-  E: [['stem', 'top bar', 'middle bar', 'bottom bar'], ['stem and bottom bar', 'top bar', 'middle bar']],
+  E: [['stem', 'top bar', 'middle bar', 'bottom bar'], ['stem and bottom bar', 'top bar', 'middle bar'], ['top, stem and bottom', 'middle bar']], // Slice 5U: and the C-shaped one
+  // Slice 5U: one-stroke D, P and R (down, back up, round); F's top bar and stem in one; f and 5 bar or flag first.
+  D: [['stem', 'curve'], ['stem and curve']],
+  F: [['stem', 'top bar', 'middle bar'], ['top bar and stem', 'middle bar']],
+  P: [['stem', 'bump'], ['stem and bump']],
   G: [['curve', 'bar'], ['curve and bar']],
   H: [['stem', 'right stem', 'bar'], ['stem', 'bar', 'right stem']],
   K: [['stem', 'arm', 'leg'], ['stem', 'arm and leg']],
   L: [['stem', 'foot'], ['stem and foot']],
   M: [['stem', 'slants and right stem'], ['stem', 'first slant', 'second slant', 'right stem'], ['zigzag']],
   N: [['stem', 'slant and right side'], ['stem', 'slant', 'right side'], ['zigzag']],
-  R: [['stem', 'bump', 'leg'], ['stem', 'bump and leg']],
+  R: [['stem', 'bump', 'leg'], ['stem', 'bump and leg'], ['stem, bump and leg']],
   T: [['stem', 'top bar'], ['top bar', 'stem']],
   V: [['slants'], ['first slant', 'second slant']],
   W: [['zigzag'], ['first V', 'second V']],
@@ -187,7 +191,8 @@ const AGREED_PLANS = {
   b: [['stick', 'round'], ['stick and round']],
   d: [['round', 'tall stick'], ['round and stick']],
   e: [['bar and curve'], ['bar', 'curve']],
-  f: [['hook and stick', 'bar']],
+  f: [['hook and stick', 'bar'], ['bar', 'hook and stick']],
+  5: [['stem and belly', 'flag'], ['flag', 'stem and belly']], // Slice 5U: the flag first
   g: [['round', 'stick and tail'], ['round and tail']],
   h: [['stick', 'arch'], ['stick and arch']],
   i: [['stick', 'dot'], ['dot', 'stick']],
@@ -258,7 +263,11 @@ const BOTTOM_UP = { M: 2, N: 2 };
 // Lowercase one-go plans (Slice 9A) run back up over part of a stick ("down,
 // back up, and round"): also on purpose, checked by hand below.
 // u's cup runs up its right side and the stick comes back down it (the default does too).
-const BACK_UP = { a: 1, b: 1, d: 1, g: 1, h: 1, m: 2, n: 1, p: 1, q: 1, r: 1, u: 1, y: 1 };
+const BACK_UP = { a: 1, b: 1, d: 1, g: 1, h: 1, m: 2, n: 1, p: 1, q: 1, r: 1, u: 1, y: 1,
+  // Slice 5U: D, P and R in one stroke run back up the stem.
+  D: 1, P: 1, R: 2 };
+// Slice 5U: E's and F's top bar drawn in one go with the stem, from the bar's right end in (on purpose).
+const TOP_IN = { E: 2, F: 1 };
 
 test('no plan runs a part the other way: each plan stroke follows the default ink forwards', () => {
   // B's default stroke runs back along the middle to the stem and out again, so
@@ -270,7 +279,7 @@ test('no plan runs a part the other way: each plan stroke follows the default in
     const plans = plansOf(GLYPHS[id]).map((p) => p.map(strokePath));
     const ink = plans[0];
     for (let p = 1; p < plans.length; p++) {
-      if (BOTTOM_UP[id] === p || BACK_UP[id] === p) continue;
+      if (BOTTOM_UP[id] === p || BACK_UP[id] === p || TOP_IN[id] === p) continue;
       for (const [k, pts] of plans[p].entries()) {
         // Walk along the plan stroke: the nearest default stroke's progress must not run backwards.
         const sample = resample(pts, 24);
@@ -553,6 +562,15 @@ test('sticks are straight: every stick part is a single vertical line', () => {
       const [[x0], [x1]] = st.pieces[0].points;
       assert.equal(x0, x1, `${id}: ${st.part} is upright`);
     }
+  }
+});
+
+test("Slice 5U: E's and F's top bar and stem in one go start at the top bar's right end and turn down the stem", () => {
+  for (const [id, p] of Object.entries(TOP_IN)) {
+    const pts = strokePath(plansOf(GLYPHS[id])[p][0]);
+    const top = plansOf(GLYPHS[id])[0].map(strokePath).find((x, i) => plansOf(GLYPHS[id])[0][i].part === 'top bar');
+    assert.ok(dist(pts[0], top.at(-1)) < 1e-9, `${id} starts at the top bar's right end`);
+    assert.ok(dist(pts[1], [MARGIN, 0]) < 1e-9 && dist(pts[2], [MARGIN, 1]) < 1e-9, `${id} turns down the stem`);
   }
 });
 

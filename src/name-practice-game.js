@@ -5,8 +5,8 @@
 //   Screen 1: her name traced letter by letter, like the name's round 1 (the
 //             full track; the letter she traces now has its numbered start dot
 //             and arrow, and Jugnu flies each of its strokes first). Never stuck
-//             as in round 1: Jugnu demonstrates after 3 misses on a stroke and
-//             draws it after 5; then only that letter is traced again, once.
+//             as in round 1: Jugnu demonstrates after 2 misses on a stroke and
+//             draws it after 3; then only that letter is traced again, once.
 //   Screens 2 and 3: the lines are empty and her name stands on the model card
 //             above them, as in the name's copy round. On screen 2 Jugnu writes
 //             it once on the card, faster than in the copy round; a touch
@@ -39,14 +39,14 @@
 
 import {
   drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, START_DOT_RADIUS, trackLook, markPath,
-  drawModelCard, CARD, INK, drawNameSlots,
+  drawModelCard, CARD, INK, drawNameSlots, nameHelperMarks, drawCopyHelper,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import {
   variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk,
 } from './variants.js';
-import { CONFIG, initialState, strokeLogEntry, startNameRound, finishNameLetter, traceLift, shownTraceChar } from './progress.js';
+import { CONFIG, initialState, strokeLogEntry, startNameRound, finishNameLetter, traceLift, shownTraceChar, ladderLevel } from './progress.js';
 import { createRescue } from './rescue.js';
 import { traceNote, nameCopyNote } from './notes.js';
 import {
@@ -57,9 +57,9 @@ import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from '.
 import { createJugnu, restingSpot } from './jugnu.js';
 import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, placeInSlots, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows } from './name.js';
-import { nameCompareIds, afterTry } from './name-copy.js';
-import { refBox, POSITION_LINES } from './copy.js';
+import { NAME_ID, placeInSlots, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows, unwrapStrokes } from './name.js';
+import { nameCompareIds, afterTry, nameWaitMs } from './name-copy.js';
+import { refBox, POSITION_LINES, modelOverHers } from './copy.js';
 import { DUE_MARK, NEXT_PAGE } from './art.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
@@ -229,10 +229,25 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     drawLines(els.lines, layout);
     if (card) {
       drawModelCard(els.lines, layout, card, nameChar, placed);
-      drawNameSlots(els.lines, layout, layout.offset, slots, 'outline', { focus: copy?.rewrite ?? null }); // Slice 5O parts 3 and 4: no helper here
-      // A screen Jugnu wrote (after 3 failed copies): his name stays on the lines, lit gold.
+      drawNameSlots(els.lines, layout, layout.offset, slots, 'outline', { focus: copy?.rewrite ?? null }); // Slice 5O parts 3 and 4
+      // A screen that counted with Jugnu's help (after 3 failed copies): the letters
+      // still open are lit gold, traced over hers (Slice 5U: never erased), or
+      // written in their slots where she had nothing; the letters she got right stay hers.
       const s = page.spaces[screen()];
-      if (s.done && s.helped) placed.forEach((c, i) => (s.mine?.[i] ? null : drawStageTrack(els.lines, layout, c, layout.offset, { stage: TRACE_STAGE, done: allDone(c), markers: false }))); // the letters Jugnu wrote; hers stay hers
+      if (s.done && s.helped) {
+        placed.forEach((c, i) => {
+          if (s.mine?.[i]) return;
+          const over = s.over?.[i] ? goldChar(c, s.over[i]) : c;
+          drawStageTrack(els.lines, layout, over, layout.offset, { stage: TRACE_STAGE, done: allDone(over), markers: false });
+        });
+      }
+      // Slice 5U: the help ladder in the slot of the letter she writes again
+      // (src/progress.js ladderLevel): its start dot after one miss, then its dotted letter.
+      const rw = copy?.rewrite;
+      if (!s.done && rw !== null && rw !== undefined && placed[rw]) {
+        const level = ladderLevel(s.fails);
+        if (level < 3) drawCopyHelper(els.lines, layout, nameChar, layout.offset, { marks: nameHelperMarks([placed[rw]], level, []) });
+      }
       return;
     }
     placed.forEach((c, i) => {
@@ -243,6 +258,12 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
       else drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => false), markers: false });
     });
   }
+
+  // A letter with its line strokes laid over hers (dots stay in place).
+  const goldChar = (c, paths) => {
+    let i = 0;
+    return { ...c, strokes: c.strokes.map((st) => (st.kind === 'line' && paths[i] ? { ...st, points: paths[i++] } : st)) };
+  };
 
   function applyLayout() {
     const w = els.area.clientWidth || window.innerWidth;
@@ -475,7 +496,8 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     copy.strokes.push(attemptPoints);
     copy.ids.push(id);
     undoList = pushUndo(undoList, { kind: 'copy', id });
-    later(judgeName, NAME_WAIT_MS);
+    // Slice 5U: a letter she has only begun (r's stem, then a pause, then its arch) waits longer.
+    later(judgeName, nameWaitMs(unwrapStrokes(copy.strokes, wrapped), flat, { short: NAME_WAIT_MS, long: CONFIG.copyHintMs }));
   }
 
   // She stopped before the last letters: Jugnu writes the next one on the card.
@@ -574,18 +596,19 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     page = r.state;
     if (r.helpedOut) {
       rescue.arm('copy-helped-out', moveOnPage);
-      // Never stuck: every letter still open fades, and Jugnu writes just those, each
-      // in its slot; the letters she got right stay hers. The screen counts as done, with help.
-      for (const id of copy.ids) ink.fade(id, CONFIG.copyFadeMs);
-      ink.dimTo(1, CONFIG.faintMs, ink.ids().filter((id) => !copy.ids.includes(id)));
+      // Never stuck (Slice 5U): the third miss counts with Jugnu's help. All her
+      // ink stays; he traces each letter still open in gold over hers, or writes
+      // it in its slot if she left it empty. The letters she got right stay hers.
+      ink.dimTo(1, CONFIG.faintMs);
       const open = t.locked.map((g, i) => (g ? null : i)).filter((i) => i !== null);
+      const hersOf = (i) => (result.groups?.[i]?.length ? result.groups[i] : null);
+      const over = placed.map((c, i) => (open.includes(i) && hersOf(i) ? modelOverHers(hersOf(i), c) : null));
       page.spaces[k].mine = t.locked.map(Boolean);
+      page.spaces[k].over = over;
+      lastCopy = placed.map((_, i) => t.locked[i] ?? hersOf(i));
       copy = { strokes: [], ids: [], hinted: false, locked: t.locked, rewrite: null };
-      await wait(CONFIG.copyFadeMs);
-      if (!alive) return;
       speak('assist');
-      lastCopy = null;
-      if (!(await jugnuWrites(open))) return;
+      if (!(await jugnuWrites(open, over))) return;
       return screenDone(k, r.pageDone);
     }
     // Only that letter fades (room for a fresh copy of it); the rest of her ink comes back.
@@ -604,10 +627,11 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
 
   // Jugnu writes her whole name on the lines; then it stays there, lit gold.
   // `only`: the letters he writes (Slice 5O part 4: those still open), else all.
-  async function jugnuWrites(only = null) {
+  // `over[i]` (Slice 5U): letter i laid over hers, traced there instead.
+  async function jugnuWrites(only = null, over = []) {
     phase = 'held';
     const trails = [];
-    const paths = placed.flatMap((c, i) => (only && !only.includes(i) ? [] : c.strokes.map((s) => markPath(s.points))));
+    const paths = placed.flatMap((c, i) => (only && !only.includes(i) ? [] : over[i] ?? c.strokes.map((s) => markPath(s.points))));
     for (const path of paths) {
       const trail = fx.trail(path.map(toPx), TRAIL_WIDTH * layout.unit);
       trails.push(trail);
@@ -661,7 +685,7 @@ export async function startNamePractice(els, { letters, manifest = [] }) {
     speak('letterDone');
     const groups = lastCopy;
     placed.forEach((c, i) => {
-      const lines = groups?.[i] ?? c.strokes.map((s) => markPath(s.points));
+      const lines = groups?.[i] ?? page.spaces.at(-1).over?.[i] ?? c.strokes.map((s) => markPath(s.points));
       later(() => fx.letterGlow(lines.map((pts) => pts.map(toPx)), LETTER_GLOW_WIDTH * layout.unit, CONFIG.letterGlowMs), i * NAME_GLOW_STEP_MS);
     });
     jugnu.hopTo(home(), CONFIG.hopMs);

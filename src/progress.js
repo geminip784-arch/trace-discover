@@ -7,8 +7,8 @@ import { startPlans, advancePlans, pickCandidate, planChar } from './variants.js
 // Every number the game's pacing uses. Tune them by watching her.
 export const CONFIG = {
   firstStage: 1,          // a character starts here
-  failsForDemo: 3,        // fails in a row on the same stroke before Jugnu demonstrates it
-  failsForAssist: 5,      // fails in a row on the same stroke before Jugnu draws it himself
+  failsForDemo: 2,        // fails in a row on the same stroke before Jugnu demonstrates it (Slice 5U: was 3)
+  failsForAssist: 3,      // fails in a row on the same stroke before Jugnu draws it himself (Slice 5U: was 5; never more than 3 tries)
   letterGlowMs: 2000,     // the whole letter glows this long when it is complete
   fadeMs: 500,            // a failed stroke's ink fades out over this long
   demoMs: 750,            // Jugnu flies one stroke this slowly (Slice 5T: twice as fast, was 1500)
@@ -122,7 +122,7 @@ export const shownTraceChar = (trace, char) => planChar(char, traceIsFor(trace, 
 // One lift while tracing. points: her stroke (letter units); candidates: what
 // planCandidates gave at touch-down; startOk: the touch-down check (startsOk).
 // Returns { trace, pick, result, counted, lift }. A passed stroke keeps the
-// plans it fits (advancePlans); after 5 misses Jugnu draws the shown plan's
+// plans it fits (advancePlans); after 3 misses (Slice 5U) Jugnu draws the shown plan's
 // stroke, so from then on she follows that plan.
 export function traceLift(trace, char, { points, candidates, startOk = true, score, cfg }) {
   const stage = trace.progress.stage;
@@ -277,6 +277,17 @@ export function finishCopy(rp, { ok, fails = 0 }, cfg = CONFIG) {
 // level starts both counts again. Shape judging never depends on the level.
 
 export const HELPER = { start: 1, top: 3, passesUp: 2, failsDown: 2 };
+
+// Slice 5U: the help ladder. In a box she writes in on her own (a practice
+// page's spaces 2 to 4, her name's screens 2 and 3 letter by letter, a review's
+// copy), help grows with each miss and never shrinks: after 1 miss the start
+// dots, after 2 the faint dotted letter (helper levels 2 and 1), never less than
+// the helper level she already has (`base`, reviews; 3: nothing, the practice
+// pages). The third miss counts, with Jugnu's help: her letter stays and he
+// traces the letter over it in gold (CONFIG.copyTries).
+export const LADDER = [3, 2, 1]; // the helper level after 0, 1 and 2 misses
+export const ladderLevel = (misses, base = HELPER.top, ladder = LADDER) =>
+  Math.min(base, ladder[Math.max(0, Math.min(misses, ladder.length - 1))]);
 
 // Where a character's helper stands: { level, passes, fails }. `saved` is what
 // storage gave back (or null); anything odd starts fresh at level 1.

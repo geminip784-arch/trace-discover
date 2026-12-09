@@ -178,6 +178,12 @@ async function main() {
     server.close();
     return report();
   }
+  if (process.argv.includes('--slice-5u')) {
+    await slice5uChecks(browser, base);
+    await browser.close();
+    server.close();
+    return report();
+  }
   if (process.argv.includes('--home')) {
     await homeChecks(browser, base);
     await browser.close();
@@ -482,10 +488,10 @@ async function homeChecks(browser, base) {
     await page.screenshot({ path: path.join(SHOTS_H1, `${name}.png`) });
     await page.close();
   }
-  // 2. Every open piece routes where it should (after the zoom).
+  // 2. Every open piece routes where it should (after the zoom). Slice 5U: her badge opens her name to write in one tap.
   const routes = [
     ['abc', 'board', '.tile[aria-label="A"]'], ['urdu', 'board', '.tile[aria-label="ur-be"]'], ['num', 'board', '.tile[aria-label="7"]'],
-    ['games', 'games', '[data-kind="match"]'], ['drawing', 'drawing', '.view-drawing'], ['name', 'name', '.name-tile'], ['toys', 'toys', '.finds'],
+    ['games', 'games', '[data-kind="match"]'], ['drawing', 'drawing', '.view-drawing'], ['name', 'write', '#area:not([hidden]) #lines *'], ['toys', 'toys', '.finds'],
   ];
   for (const [label, screen, sel] of routes) {
     const { page, errors } = await openHome(browser, base, [W, H]);
@@ -800,6 +806,86 @@ async function ruledSheet(browser, base) {
   await page.screenshot({ path: path.join(SHOTS_5T, 'ruled-sheet-1280x800.png'), fullPage: true });
   await page.close();
   for (const { file } of crops) fs.unlinkSync(file);
+}
+
+// Slice 5U: fair judging and the help ladder, on the practice page (screenshots in docs/screenshots/slice-5u/).
+const SHOTS_5U = path.join(__dirname, '..', 'docs', 'screenshots', 'slice-5u');
+// Points in letter units -> area px, in practice space k of character id.
+function practicePx(page, id, k, strokes) {
+  return page.evaluate(async ({ id, k, strokes }) => {
+    const R = await import('/src/render.js');
+    const S = await import('/src/session.js');
+    const P = await import('/src/practice.js');
+    const area = document.getElementById('area');
+    const c = await (await fetch(`/data/chars/${S.charFile(id)}.json`)).json();
+    const L = P.practiceLayout(area.clientWidth, area.clientHeight, c, undefined, { rtl: c.direction === 'rtl' });
+    const [dx, dy] = L.shifts[k];
+    const toPx = R.letterToPx(L, L.offset);
+    return strokes.map((pts) => pts.map(([x, y]) => toPx([x + dx, y + dy])));
+  }, { id, k, strokes });
+}
+const arcPts = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => {
+  const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
+  return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
+});
+// Her ink's pixels inside an area-px box (the ink canvas).
+function inkIn(page, box) {
+  return page.evaluate((b) => {
+    const cv = document.getElementById('ink');
+    const r = cv.getBoundingClientRect();
+    const sx = cv.width / r.width;
+    const d = cv.getContext('2d').getImageData(Math.round(b.x0 * sx), Math.round(b.y0 * sx), Math.round((b.x1 - b.x0) * sx), Math.round((b.y1 - b.y0) * sx)).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n += 1;
+    return n;
+  }, box);
+}
+const helperMarks = (page) => page.evaluate(() => ({ dots: document.querySelectorAll('#lines .copy-dot').length, ghost: document.querySelectorAll('#lines .copy-ghost').length }));
+
+async function slice5uChecks(browser, base) {
+  fs.mkdirSync(SHOTS_5U, { recursive: true });
+  const screen = [1280, 800];
+  // 1. The ladder on the L practice page: an O written three times in box 2.
+  {
+    const { page, errors } = await openApp(browser, base, '?practice=L', screen);
+    await page.waitForTimeout(3000);
+    await traceAll(page, await geometry(page, { kind: 'practice', id: 'L', space: 0 }));
+    await waitForBox(page, 1);
+    const [ring] = await practicePx(page, 'L', 1, [arcPts(0.3, 0.5, 0.25, 0.42, -90, 270, 40)]);
+    const box = { x0: Math.min(...ring.map((p) => p[0])) - 10, x1: Math.max(...ring.map((p) => p[0])) + 10, y0: Math.min(...ring.map((p) => p[1])) - 10, y1: Math.max(...ring.map((p) => p[1])) + 10 };
+    const seen = [];
+    for (let miss = 1; miss <= 3; miss++) {
+      await draw(page, ring);
+      await until(page, async () => (await noteText(page)).length > 0, 9000);
+      if (miss < 3) await page.waitForTimeout(4500);
+      else { await until(page, async () => (await lit(page)) >= 2, 20000); await page.waitForTimeout(300); }
+      const m = await helperMarks(page);
+      seen.push({ miss, ...m, lit: await lit(page), lights: await page.evaluate(() => [...document.querySelectorAll('#rounds .rl')].map((e) => e.className).join('/')), ink: await inkIn(page, box) });
+      await page.screenshot({ path: path.join(SHOTS_5U, `ladder-L-miss-${miss}.png`) });
+    }
+    const [a, b, c] = seen;
+    check('5U ladder: after 1 miss the start dot, no dotted letter', a.dots >= 1 && a.ghost === 0 && a.lit === 1, JSON.stringify(a));
+    check('5U ladder: after 2 misses the dotted letter', b.ghost >= 1 && b.lit === 1, JSON.stringify(b));
+    check('5U ladder: the 3rd miss counts with help, her letter stays', c.lit === 2 && c.ink > 200, JSON.stringify(c));
+    check('5U ladder: no rescue, no error', (await rescues(page)).length === 0 && errors.length === 0, errors.join('; '));
+    await page.close();
+  }
+  // 2. The r practice page: a short-arch r in two strokes (stem, a pause, then the arch) lights box 2.
+  {
+    const { page, errors } = await openApp(browser, base, '?practice=r', screen);
+    await page.waitForTimeout(3000);
+    await traceAll(page, await geometry(page, { kind: 'practice', id: 'r', space: 0 }));
+    await waitForBox(page, 1);
+    const [stem, arch] = await practicePx(page, 'r', 1, [[[0.08, 0.5], [0.08, 0.75], [0.08, 1]], arcPts(0.21, 0.72, 0.13, 0.19, 180, 305)]);
+    const fine = (pts) => pts.flatMap((p, i) => (i === 0 ? [p] : Array.from({ length: 6 }, (_, j) => [pts[i - 1][0] + ((p[0] - pts[i - 1][0]) * (j + 1)) / 6, pts[i - 1][1] + ((p[1] - pts[i - 1][1]) * (j + 1)) / 6])));
+    await draw(page, fine(stem));
+    await page.waitForTimeout(1500); // she pauses before the arch
+    await draw(page, arch);
+    const ok = await until(page, async () => (await lit(page)) >= 2, 12000);
+    await page.screenshot({ path: path.join(SHOTS_5U, 'practice-r-short-arch.png') });
+    check('5U: a short-arch r (stem, pause, arch) counts on its practice page', ok && errors.length === 0, `${await lit(page)} lit ${errors.join('; ')}`);
+    await page.close();
+  }
 }
 
 async function slice5tChecks(browser, base) {

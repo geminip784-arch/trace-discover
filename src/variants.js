@@ -67,7 +67,7 @@ export const MARK = { size: 0.55, reach: 0.08, drawn: 0.1 }; // line units
 // small stroke in its ring counts, as for every mark; from round 2 (stage 2) a
 // single tap no longer does: her mark must be a small drawn stroke, at least
 // MARK.drawn long ('mark-tap' otherwise, which counts as a miss, so Jugnu still
-// helps after 5). The madd and the dots stay taps. Keyed by the stroke's part.
+// helps after 3). The madd and the dots stay taps. Keyed by the stroke's part.
 export const DRAWN_MARKS = ['small ṭ'];
 export function markRef(points, part = null) {
   const ref = [...points];

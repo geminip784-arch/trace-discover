@@ -35,7 +35,7 @@
 // written roughly in their boxes always go by the boxes.
 
 import {
-  scoreCopy, recognize, usableStrokes, splitMarks, boxOf, compareIds, sameShape, isLower, COPY_MATCH,
+  scoreCopy, recognize, usableStrokes, splitMarks, boxOf, compareIds, sameShape, isLower, copyStatus, COPY_MATCH,
 } from './copy.js';
 
 export const NAME_COPY = {
@@ -442,6 +442,23 @@ export function afterTry(result, strokes, locked = null) {
   for (const o of result.overlap ?? []) if (o.unclear && o.start === rewrite && strokes[o.stroke]) fade.add(strokes[o.stroke]);
   if (rewrite !== null && rewrite !== undefined) now[rewrite] = null;
   return { locked: now, rewrite, fade: [...fade] };
+}
+
+// Slice 5U: how long to wait after her lift before her name is judged. A stem
+// and then, after a pause, the arch (r in two strokes) must not be judged as a
+// stick: when the letter her last stroke went into reads as only the start of
+// that letter (src/copy.js copyStatus 'hint'), the wait is `long`, else `short`.
+// `strokes`: hers on one row (name units); `letters`: placed (placeLetters).
+export function nameWaitMs(strokes, letters, { short, long }) {
+  if (strokes.length === 0) return short;
+  const slotted = assignBySlots(strokes, letters);
+  const k = slotted.strokes.at(-1).letter;
+  const c = letters[k];
+  const back = (pts) => pts.map(([x, y]) => [x - c.x, y]);
+  const move = (list) => list.map((st) => ({ ...st, points: back(st.points) }));
+  const own = { ...c, strokes: move(c.strokes), ...(c.plans ? { plans: c.plans.map((pl) => ({ ...pl, strokes: move(pl.strokes) })) } : {}) };
+  const status = copyStatus((slotted.groups[k] ?? []).map(back), own);
+  return status.action === 'hint' ? long : short;
 }
 
 // Her strokes for letter k (for the size outline and the line glow), or [].

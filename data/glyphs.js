@@ -167,12 +167,20 @@ export const GLYPHS = {
   D: { strokes: [
     S.stem,
     stroke('curve', 'sky', 'grass', line([m, 0], [std - 0.5, 0]), arc(std - 0.5, 0.5, 0.5, 0.5, -90, 90), line([std - 0.5, 1], [m, 1])),
+  ], plans: [
+    // Slice 5U: in one stroke: down the stem, back up it, then round.
+    [stroke('stem and curve', 'sky', 'grass', line([m, 0], [m, 1], [m, 0], [std - 0.5, 0]), arc(std - 0.5, 0.5, 0.5, 0.5, -90, 90), line([std - 0.5, 1], [m, 1]))],
   ] },
   E: { strokes: [S.stem, S.eTop, S.eMid, S.eLow], plans: [
     // An L in one go first, then the top and middle bars.
     [merge('stem and bottom bar', S.stem, S.eLow), S.eTop, S.eMid],
+    // Slice 5U: the top bar, down the stem and the bottom bar in one go, then the middle bar.
+    [stroke('top, stem and bottom', 'sky', 'grass', line([nar, 0], [m, 0], [m, 1], [nar, 1])), S.eMid],
   ] },
-  F: { strokes: [S.stem, S.eTop, S.eMid] },
+  F: { strokes: [S.stem, S.eTop, S.eMid], plans: [
+    // Slice 5U: the top bar and the stem in one go (from the bar's right end), then the middle bar.
+    [stroke('top bar and stem', 'sky', 'grass', line([nar, 0], [m, 0], [m, 1])), S.eMid],
+  ] },
   G: { strokes: [
     // Round like C, carrying on up to the fence on the right, then the bar.
     S.gCurve,
@@ -222,7 +230,10 @@ export const GLYPHS = {
   O: { strokes: [
     stroke('circle', 'sky', 'sky', arc(oc, 0.5, R, R, -90, -450)),
   ] },
-  P: { strokes: [S.stem, S.rBump] },
+  P: { strokes: [S.stem, S.rBump], plans: [
+    // Slice 5U: in one stroke: down the stem, back up it, then the bump.
+    [stroke('stem and bump', 'sky', 'fence', line([m, 0], [m, 1], [m, 0], [bLow, 0]), arc(bLow, 0.25, bump, bump, -90, 90), line([bLow, 0.5], [m, 0.5]))],
+  ] },
   Q: { strokes: [
     stroke('circle', 'sky', 'sky', arc(oc, 0.5, R, R, -90, -450)),
     // Tail along the 45 degree line from the centre, from inside the circle out to the grass line.
@@ -236,6 +247,9 @@ export const GLYPHS = {
     // The bump runs straight into the leg: its way back stops where the leg leaves.
     [S.stem, stroke('bump and leg', 'sky', 'grass',
       line([m, 0], [bLow, 0]), arc(bLow, 0.25, bump, bump, -90, 90), line([bLow, 0.5], [rLegX, 0.5], [std, 1]))],
+    // Slice 5U: in one stroke: down the stem, back up it, the bump and the leg.
+    [stroke('stem, bump and leg', 'sky', 'grass',
+      line([m, 0], [m, 1], [m, 0], [bLow, 0]), arc(bLow, 0.25, bump, bump, -90, 90), line([bLow, 0.5], [rLegX, 0.5], [std, 1]))],
   ] },
   S: { strokes: [
     // Two half-height ovals, the lower one the upper turned round.
@@ -303,6 +317,10 @@ export const GLYPHS = {
   5: { strokes: [
     stroke('stem and belly', 'sky', null, line([fiveTop[0], 0], fiveTop), arc(fiveCx, five.cy, five.r, five.r, five.start, five.end)),
     stroke('flag', 'sky', 'sky', line([fiveTop[0], 0], [nar, 0])),
+  ], plans: [
+    // Slice 5U: the flag first, then the stem and belly.
+    [stroke('flag', 'sky', 'sky', line([fiveTop[0], 0], [nar, 0])),
+      stroke('stem and belly', 'sky', null, line([fiveTop[0], 0], fiveTop), arc(fiveCx, five.cy, five.r, five.r, five.start, five.end))],
   ] },
   6: { strokes: [
     // Down the left side of a tall oval, then round a circle at the bottom.
@@ -432,7 +450,9 @@ export const LOWERCASE = {
   e: { strokes: [merge('bar and curve', L.eBar, L.eCurve)], plans: [
     [L.eBar, L.eCurve],
   ] },
-  f: { strokes: [L.fHook, L.fBar] },
+  f: { strokes: [L.fHook, L.fBar], plans: [
+    [L.fBar, L.fHook], // Slice 5U: the bar first
+  ] },
   g: { strokes: [L.aRound, L.gTail], plans: [
     [stroke('round and tail', null, null, lRound(), line([lx, ly], [lx, 0.5], [lx, tl - lr]), arc(lc, tl - lr, lr, lr, 0, 180))],
   ] },

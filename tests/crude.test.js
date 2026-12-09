@@ -40,6 +40,13 @@ test('the child-style templates: three for M, one each for N, W and B, (Slice 9A
     m: ['pointed tops'],
     w: ['round bottoms'],
     B: ['small top bump, big bottom bump'],
+    // Slice 5U: accepted forms (alt).
+    r: ['short arch', 'tall stick'],
+    y: ['rounded, like u with a tail'],
+    4: ['open, slanted', 'open, upright'],
+    1: ['plain stick'],
+    J: ['with a top bar'],
+    I: ['with bars'],
     // Slice 5T: and the band-height shapes of Slice 10G to 5T.
     'ur-alif': ['tall, from the sky line', "from the band's top line"],
     'ur-alif-madd': ['tall alif', 'short alif, madd on the top line'],
@@ -124,6 +131,8 @@ test('a child-style letter with a part left out still fails; a part it names is 
         // model B too (its bumps start and end on the stem line, so they cover
         // it). Parked in docs/ideas.md.
         if (id === 'B' && shape.strokes[drop].part === 'stem') continue;
+        // Slice 5U: an accepted form's extra bar is optional: without it, it is the model letter (J, I).
+        if (shape.alt && /bar/.test(shape.strokes[drop].part) && ['J', 'I'].includes(id)) continue;
         assert.equal(r.ok, false, `${id} ${shape.name} without its ${shape.strokes[drop].part}`);
         if (r.missing?.plan !== null && r.missing?.plan !== undefined) assert.deepEqual(r.missing.points, modelPoints(id, r.missing), `${id}: shown as the model part`);
       }
