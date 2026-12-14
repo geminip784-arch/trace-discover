@@ -1,0 +1,729 @@
+// practice-pages.js — the practice pages on screen, for a letter or number
+// (English or Urdu) and for her name. The rules are in src/practice.js:
+//   page 1  guided tracing as round 1 (dotted letters, start dots, arrows), letter by letter
+//   page 2  a faint dotted guide with one start dot per letter; done once her ink covers it
+//   page 3  free writing: the writing lines and a small model above them; done when she taps done
+// Her name's review (startFreeWriting) is page 3 alone, with one firefly.
+//
+// Her page is hers until she taps the next-page tile:
+//   - every stroke she makes stays where she put it, anywhere on the screen, at
+//     full strength (a stroke off the track on page 1 is shown dim, as in round 1,
+//     and stays). Undo takes away her last stroke only.
+//   - nothing moves, resizes or clears while she is on a page. Her ink is kept
+//     in the page's own units, and when the screen changes size the whole page
+//     is scaled and centred as one (src/practice.js fitPage).
+//   - a finished page stays (star, glow, the next tile) until she taps next.
+// Jugnu never corrects her. On page 1 he flies each stroke before she traces it
+// and, after 2 misses on a stroke, shows that same stroke again. "Show me"
+// (pages 1 and 2, only when she taps it) has him draw the page's whole letter or
+// name from its first stroke on the layer under her ink (#demo); the trail fades
+// away when he has finished. Her touch ends a demonstration at once.
+//
+// Extra practice: nothing here reads or saves stars, rounds, reviews, helper
+// levels or the practice-more list. It adds 'practice' entries (and page 1's
+// strokes, marked in: 'practice') to the attempt log, and each finished page 3
+// adds to that character's page count and sticker.
+
+import {
+  drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
+  START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
+} from './render.js';
+import { trackSinglePointer } from './input.js';
+import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
+import { variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk, markRings } from './variants.js';
+import { CONFIG, initialState, strokeLogEntry, startNameRound, finishNameLetter, traceLift, shownTraceChar } from './progress.js';
+import { createRescue } from './rescue.js';
+import { traceNote } from './notes.js';
+import {
+  startPractice as firstPage, finishPage, nextPage, canShowMe, canFinishFree, fireflies, guidePoints, coverage,
+  coverageReach, COVERAGE, freeLines, fitPage, practiceLogEntry, PAGE_ONE_RULES,
+} from './practice.js';
+import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
+import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
+import { createJugnu, practiceRest } from './jugnu.js';
+import { createDemoSkip } from './demo-skip.js';
+import { loadChar, pauseAnimations } from './game.js';
+import { NAME_ID, spaceLetters, placeLetters, nameLayout, nameCopyLayout, nameRows, wrapName, fitFor, NAME_CARD, NAME_DEMO_MS } from './name.js';
+import { DUE_MARK, NEXT_PAGE, STAR } from './art.js';
+import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
+
+const TRAIL_WIDTH = 0.16;          // Jugnu's glowing trail when he shows the letter, line units
+const LETTER_GLOW_WIDTH = 0.12;    // a letter's glow when page 1 has it traced, line units
+const LETTER_GLOW_MS = 900;
+const PLAIN_INK = { dim: false, glow: true }; // pages 2 and 3: her ink always full and glowing
+const TRACE_STAGE = 1;             // page 1 is traced like round 1
+// The done button (index.html #done, page 3) and the tick on it.
+export const DONE_TICK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34 L27 47 L51 19" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// The practice pages for one character (`id`) or her name (`id` NAME_ID, `letters` its character ids).
+// els: { area, lines, demo, ink, fx, jugnu, rounds, note, next, showme, done }.
+// Returns { stop(), pause(), resume(), undo(), canUndo(), showMe() }.
+export function startPractice(els, { id, letters = [id], manifest = [] }) {
+  return run(els, { id, letters, manifest, review: false });
+}
+
+// Her name's review (Slice 5K's copy-it round, now free writing): page 3 alone.
+// onDone({ id, star: false, helped: false, failedCopies: 0, wrongStarts: 0, mirrored: 0, review: true })
+// once she has tapped done and then the next tile.
+export function startFreeWriting(els, { id = NAME_ID, letters, manifest = [], onDone = () => {} }) {
+  return run(els, { id, letters, manifest, review: true, onDone });
+}
+
+const STUB = { stop() {}, pause() {}, resume() {}, undo: () => false, canUndo: () => false, showMe: () => false };
+
+async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
+  const loaded = await Promise.all(letters.map((c) => loadChar(c, manifest)));
+  if (letters.length === 0 || loaded.some((c) => !c)) return STUB;
+  const isName = id === NAME_ID;
+  const rtl = !isName && loaded[0].direction === 'rtl'; // an Urdu letter: Jugnu perches to the right of start dots
+  // The letters in the page's units: her name spaced (no letter crowds the next)
+  // and, on a small screen, on two rows (chosen once, for the whole sitting).
+  const flat = isName ? spaceLetters(loaded) : placeLetters(loaded);
+  const wrapped = wrapName(flat, isName ? nameRows(window.innerWidth, window.innerHeight, flat) : 1);
+  const placed = wrapped.letters;
+  const width = wrapped.width;
+  const model = { id, width, script: loaded[0].script, direction: loaded[0].direction, strokes: placed.flatMap((c) => c.strokes) };
+
+  const ink = createInk(els.ink);
+  const under = createFx(els.demo ?? els.fx); // Jugnu's trails and glows: under her ink
+  let layout = null;
+  let offset = 0;
+  let base = null;            // this page's own layout: { layout, offset, w, h }
+  let cfg = DEFAULTS;         // the stage tolerances with the 45 px floor, for this screen
+  const toPx = (p) => letterToPx(layout, offset)(p);
+  const jugnu = createJugnu(els.jugnu, (p) => (layout ? toPx(p) : [0, 0]), { rtl, avoid: isName ? [] : markRings(loaded[0]) });
+  setProfile(readProfile());
+
+  let state = review ? { page: 3, done: false } : firstPage();
+  let setNo = 1;              // sets of pages this sitting (the log's `page`)
+  let phase = 'trace';        // 'trace' | 'held' | 'done'
+  let alive = true;
+  let attempt = null;
+  let holding = null;
+  let turned = null;
+  let undoList = EMPTY_UNDO;
+  let mine = [];              // her strokes on this page: { id, points (page units) }
+
+  // Page 1: letter by letter, as round 1.
+  let np = startNameRound(placed.length);
+  const cur = () => placed[np.letter];
+  const freshLetter = () => ({ ...initialState(cur().strokes.length), stage: TRACE_STAGE });
+  let progress = freshLetter();
+  let following = startPlans(cur());
+  const planNow = () => planStrokes(cur(), following[0].plan);
+  let trace = { misses: 0, wrongStarts: 0, reversed: 0 };
+  let reversedStrokes = [];
+  let goodStrokes = 0;
+  const traceNow = () => ({ id: cur()?.id, index: cur()?.index ?? null, progress, following });
+
+  // Slice 5P: the stuck-screen safety net, between page 1's letters.
+  const rescue = createRescue({
+    about: () => ({ screen: isName ? 'name-practice' : 'practice', char: id, plan: following[0]?.plan ?? 0 }),
+    record: logRescue,
+  });
+  const guard = (step, fn, recover) => Promise.resolve().then(fn).catch((e) => {
+    if (alive) rescue.fail(step, e, recover);
+  });
+
+  const score = (child, ref, st) => scoreMark(child, ref, st, cfg);
+  const ref = () => planNow()[progress.current].points;
+  const startDot = () => ref()[0];
+  const home = () => practiceRest(layout, offset, rtl);
+  const bandWidth = () => trackLook(TRACE_STAGE).band * layout.unit;
+  const allDone = (c) => c.strokes.map(() => true);
+
+  // ---- delayed steps (as game.js) ----
+  const timers = new Set();
+  function later(fn, ms) {
+    const t = { fn, remaining: ms, due: 0, handle: 0 };
+    t.arm = () => {
+      t.due = performance.now() + t.remaining;
+      t.handle = setTimeout(() => { timers.delete(t); fn(); }, t.remaining);
+    };
+    t.arm();
+    timers.add(t);
+  }
+  const wait = (ms) => new Promise((resolve) => later(resolve, ms));
+  function cancelLater() {
+    for (const t of timers) clearTimeout(t.handle);
+    timers.clear();
+  }
+  function pauseLater() {
+    const now = performance.now();
+    for (const t of timers) {
+      clearTimeout(t.handle);
+      t.remaining = Math.max(0, t.due - now);
+    }
+  }
+  const resumeLater = () => { for (const t of timers) t.arm(); };
+
+  // Her touch during a demonstration ends it at once (src/demo-skip.js); her
+  // stroke starts from that touch as soon as she may write.
+  let waiting = null;
+  const demos = createDemoSkip(() => { jugnu.stop(); jugnu.restAt(home()); under.clear(); });
+  function toTrace() {
+    phase = 'trace';
+    if (!waiting) return;
+    queueMicrotask(() => {
+      if (!waiting || phase !== 'trace' || attempt || !alive) return;
+      const p = waiting;
+      waiting = null;
+      startStroke(p);
+    });
+  }
+
+  // ---- the fireflies (top right): one per page ----
+  function drawLights(lit = -1) {
+    if (!els.rounds) return;
+    const kinds = review ? [state.done ? 'done' : 'now'] : fireflies(state);
+    els.rounds.replaceChildren(...kinds.map((kind, i) => {
+      const el = document.createElement('i');
+      el.className = `rl ff ${kind}${i === lit ? ' lit' : ''}`;
+      el.innerHTML = DUE_MARK;
+      return el;
+    }));
+    els.rounds.hidden = false;
+  }
+
+  // ---- the parent-facing line (page 1 only: why a stroke did not count) ----
+  let noteTimer = 0;
+  function showNote(text) {
+    if (!els.note) return;
+    clearTimeout(noteTimer);
+    if (!text) return void els.note.classList.remove('on');
+    els.note.textContent = text;
+    els.note.hidden = false;
+    els.note.classList.add('on');
+    noteTimer = setTimeout(() => els.note.classList.remove('on'), CONFIG.noteMs);
+  }
+
+  // ---- the buttons ----
+  let star = null; // page 3's star, once she has tapped done
+  function showButtons() {
+    const done = phase === 'done';
+    document.body.dataset.sheet = String(state.page);
+    if (els.showme) els.showme.hidden = !canShowMe(state) || done;
+    if (els.done) els.done.hidden = !canFinishFree(state) || done;
+    if (els.next) els.next.hidden = !done;
+  }
+
+  // ---- drawing the page ----
+  function redraw() {
+    if (state.page === 3) {
+      drawLines(els.lines, layout, freeLines(placed));
+      drawModelCard(els.lines, layout, layout.card, model, placed);
+      return;
+    }
+    drawLines(els.lines, layout, isName ? undefined : linesFor(loaded[0]));
+    if (state.page === 2) {
+      // A faint dotted guide of every letter, and each letter's first start dot.
+      const ghost = placed.flatMap((c) => c.strokes.map((s) => markPath(s.points)));
+      const dots = placed.map((c) => ({ at: c.strokes[0].points[0], label: null }));
+      drawCopyHelper(els.lines, layout, model, offset, { marks: { ghost, dots } });
+      return;
+    }
+    placed.forEach((c, i) => {
+      const opts = { stage: TRACE_STAGE };
+      if (np.done[i] || state.done) drawStageTrack(els.lines, layout, c, offset, { ...opts, done: allDone(c), markers: false });
+      else if (i === np.letter) drawStageTrack(els.lines, layout, shownTraceChar(traceNow(), c), offset, { ...opts, done: progress.done });
+      else drawStageTrack(els.lines, layout, c, offset, { ...opts, done: c.strokes.map(() => false), markers: false });
+    });
+  }
+
+  // The page's own layout, for a w x h screen.
+  function pageLayout(w, h) {
+    if (state.page === 3) {
+      const L = nameCopyLayout(w, h, width, fitFor(h), NAME_CARD, wrapped.rows);
+      return { layout: L, offset: L.offset };
+    }
+    if (isName) {
+      const L = nameLayout(w, h, width, fitFor(h), wrapped.rows);
+      return { layout: L, offset: L.offset };
+    }
+    const { layout: L, offset: o } = writingLayout(w, h, loaded[0], false);
+    return { layout: L, offset: o };
+  }
+
+  // A page is laid out once, when it starts; later sizes scale it as one
+  // (fitPage), so her ink never moves against the lines. Until she has written
+  // on it (and while the tablet is upright) it is simply laid out afresh.
+  function applyLayout() {
+    const w = els.area.clientWidth || window.innerWidth;
+    const h = els.area.clientHeight || window.innerHeight;
+    const fresh = !base || (mine.length === 0 && !attempt && !jugnu.demoing() && phase !== 'done') || isUpright(base.w, base.h);
+    if (fresh && !isUpright(w, h)) base = { ...pageLayout(w, h), w, h };
+    if (!base) base = { ...pageLayout(w, h), w, h };
+    layout = fitPage(base.layout, base.w, base.h, w, h);
+    offset = base.offset;
+    cfg = withMinLeeway(DEFAULTS, layout.unit);
+    redraw();
+    ink.resize(layout, offset);
+    under.resize(layout, offset);
+    jugnu.resize(layout.unit);
+    if (star) placeStar();
+  }
+
+  // ---- page 1: traced letter by letter, like round 1 ----
+
+  function beginStroke() {
+    rescue.disarm(); // the next start dot is showing
+    redraw();
+    if (np.letter === 0 && progress.done.every((d) => !d)) speak('start');
+    jugnu.demo(markPath(ref()), CONFIG.demoMs, CONFIG.hopMs);
+  }
+
+  function react(reason, demo, tried) {
+    showNote(traceNote(reason));
+    if (reason === 'wrong-start') {
+      const starts = new Map();
+      for (const v of planCandidates(cur(), following)) starts.set(v.points[0].join(','), v.points[0]);
+      for (const p of starts.values()) under.pulse(toPx(p), START_DOT_RADIUS * layout.unit, CONFIG.pulseMs);
+    }
+    if (demo) {
+      // After 2 misses on a stroke: Jugnu shows that stroke (the one she is on) again.
+      speak('wrongDirection');
+      jugnu.demo(markPath(ref()), CONFIG.demoMs, CONFIG.hopMs);
+    } else if (reason === 'wrong-start') {
+      speak('wrongStart');
+      jugnu.hopTo(startDot(), CONFIG.hopMs);
+    } else {
+      jugnu.hopTo(tried[0], CONFIG.hopMs);
+      under.glowPath(markPath(tried).map(toPx), bandWidth(), CONFIG.trackGlowMs);
+    }
+  }
+
+  // A letter's last stroke is done: it lights up and the next letter starts.
+  async function endLetter() {
+    phase = 'held';
+    undoList = EMPTY_UNDO; // a finished letter stays finished
+    const i = np.letter;
+    const f = finishNameLetter(np, { assisted: false });
+    np = f.state;
+    rescue.arm('letter-end', nextLetter);
+    if (!f.roundDone) {
+      progress = freshLetter();
+      following = startPlans(cur());
+    }
+    redraw();
+    letterChime();
+    under.letterGlow(placed[i].strokes.map((s) => markPath(s.points).map(toPx)), LETTER_GLOW_WIDTH * layout.unit, LETTER_GLOW_MS);
+    await wait(CONFIG.sparkleMs);
+    if (!alive) return;
+    if (f.roundDone) return endTrace();
+    toTrace();
+    beginStroke();
+  }
+
+  // The safety net's way on after a letter: the next letter, or the page is done.
+  function nextLetter() {
+    if (!alive || phase === 'done') return;
+    cancelLater();
+    jugnu.stop();
+    if (np.letter >= placed.length) return pageDone();
+    progress = freshLetter();
+    following = startPlans(cur());
+    toTrace();
+    beginStroke();
+  }
+
+  // Page 1 is traced: strokes she traced the other way are flown the usual way once.
+  async function endTrace() {
+    phase = 'held';
+    rescue.arm('trace-end', pageDone);
+    if (reversedStrokes.length > 0) {
+      const paths = reversedStrokes;
+      reversedStrokes = [];
+      showNote(traceNote('reversed'));
+      const show = demos.begin();
+      for (const pts of paths) {
+        const flown = await jugnu.demo(pts, CONFIG.demoMs, CONFIG.hopMs);
+        if (!alive || (!flown && !show.skipped)) { demos.end(show); return; }
+        if (show.skipped) break;
+        rescue.kick();
+      }
+      demos.end(show);
+    }
+    pageDone();
+  }
+
+  // ---- a page is finished: it stays as it is until she taps the next tile ----
+
+  function pageDone() {
+    if (!alive || phase === 'done') return;
+    cancelLater();
+    rescue.disarm();
+    phase = 'done';
+    state = finishPage(state);
+    undoList = EMPTY_UNDO;
+    const reach = coverageReach(layout.unit);
+    logAttempt(practiceLogEntry({
+      char: id,
+      page: setNo,
+      sheet: state.page,
+      strokes: mine.length,
+      covered: state.page === 2 ? coverage(mine.map((s) => s.points), guidePoints(placed), reach) : null,
+      trace: state.page === 1 ? trace : null,
+      review,
+    }));
+    if (state.page === 3 && !review) savePracticePage(id);
+    drawLights(review ? 0 : state.page - 1);
+    letterChime();
+    speak('letterDone');
+    redraw();
+    if (state.page === 3) showStar();
+    else {
+      for (const s of mine) under.sparkle([toPx(s.points[0])], CONFIG.sparkleMs);
+    }
+    showButtons();
+    if (els.next) {
+      // Jugnu perches on top of the next tile (left column), out of her writing.
+      const box = els.next.getBoundingClientRect();
+      jugnu.hopTo(pxToLetter({ x: box.left + box.width / 2, y: box.top - 4 }, layout, offset), CONFIG.hopMs);
+    }
+  }
+
+  // Page 3's star: a big gold star at the top right, under the fireflies. It
+  // never takes a touch and stays until she taps the next tile.
+  function showStar() {
+    star = document.createElement('div');
+    star.className = 'page-star';
+    star.innerHTML = STAR;
+    document.body.appendChild(star);
+    placeStar();
+  }
+  function placeStar() {
+    if (!star || !layout) return;
+    const r = els.rounds?.getBoundingClientRect();
+    star.style.top = `${Math.round((r && r.height ? r.bottom : 56) + 8)}px`;
+  }
+  function dropStar() {
+    star?.remove();
+    star = null;
+  }
+
+  // The next tile: the next page (after page 3, page 1 again). Her name's
+  // review ends here instead.
+  function freshSheet() {
+    if (phase !== 'done' || !alive) return;
+    popSound();
+    if (review) {
+      alive = false;
+      cleanUp();
+      onDone({ id, star: false, helped: false, failedCopies: 0, wrongStarts: 0, mirrored: 0, review: true });
+      return;
+    }
+    if (state.page === 3) setNo += 1;
+    state = nextPage(state);
+    mine = [];
+    undoList = EMPTY_UNDO;
+    np = startNameRound(placed.length);
+    progress = freshLetter();
+    following = startPlans(cur());
+    trace = { misses: 0, wrongStarts: 0, reversed: 0 };
+    reversedStrokes = [];
+    goodStrokes = 0;
+    dropStar();
+    ink.clear();
+    under.clear();
+    showNote(null);
+    base = null;
+    applyLayout();
+    drawLights();
+    begin();
+  }
+
+  function begin() {
+    toTrace(); // before the buttons: they follow the phase
+    showButtons();
+    jugnu.restAt(home());
+    if (state.page === 1) return beginStroke();
+    speak('start');
+  }
+
+  // ---- "show me" (pages 1 and 2, only when she taps it) ----
+  // Jugnu draws this page's whole letter (or her whole name) from its first
+  // stroke, leaving a glowing trail on the layer under her ink, then the trail
+  // fades away. Nothing she has written is touched, and nothing is scored.
+  async function showMe() {
+    if (!alive || !canShowMe(state) || phase !== 'trace' || attempt || holding || turned) return false;
+    phase = 'held';
+    cancelLater();
+    hush();
+    under.clear();
+    jugnu.stop();
+    const paths = placed.flatMap((c) => c.strokes.map((s) => markPath(s.points)));
+    const ms = isName ? NAME_DEMO_MS : CONFIG.demoMs;
+    const show = demos.begin();
+    const trails = [];
+    for (const path of paths) {
+      const trail = under.trail(path.map(toPx), TRAIL_WIDTH * layout.unit);
+      trails.push(trail);
+      const flown = await jugnu.demo(path, ms, CONFIG.hopMs, (f) => trail.set(f));
+      if (!alive) return true;
+      if (show.skipped || !flown) break;
+    }
+    demos.end(show);
+    if (!show.skipped) {
+      for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
+      jugnu.hopTo(home(), CONFIG.hopMs);
+    }
+    if (phase === 'held') toTrace();
+    return true;
+  }
+
+  // ---- her finger ----
+
+  function styleFor(q) {
+    const states = attempt.trackers.map((t) => t.update(q));
+    const on = states.filter((s) => s.onPath);
+    if (on.length > 0 && on.every((s) => s.wrongWay)) attempt.wrongWay = true;
+    return { dim: !attempt.startOk || on.length === 0, glow: !attempt.wrongWay };
+  }
+
+  const toPage = (p) => {
+    const q = pxToLetter(p, layout, offset);
+    return { u: { x: q[0], y: q[1] }, q };
+  };
+
+  function hold() {
+    hush();
+    ink.settle();
+    jugnu.pause();
+    pauseLater();
+    rescue.pause();
+    const playAnimations = pauseAnimations();
+    holding = () => {
+      playAnimations();
+      jugnu.resume();
+      resumeLater();
+      rescue.resume();
+    };
+  }
+
+  function startStroke(p) {
+    hush();
+    const { u, q } = toPage(p);
+    if (state.page > 1) {
+      // On her own: no track to follow, so her ink is always full.
+      jugnu.stop();
+      attempt = { free: true, points: [q] };
+      ink.begin(u, PLAIN_INK);
+      return;
+    }
+    cancelLater();
+    ink.settle();
+    jugnu.restAt(startDot());
+    const candidates = planCandidates(cur(), following);
+    attempt = {
+      candidates,
+      trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), TRACE_STAGE, cfg), createLiveTracker([...trackRef(v)].reverse(), TRACE_STAGE, cfg)]),
+      startOk: startsOk(q, candidates, TRACE_STAGE, cfg),
+      wrongWay: false,
+      points: [q],
+    };
+    ink.begin(u, styleFor(q));
+  }
+
+  function endStroke() {
+    const a = attempt;
+    attempt = null;
+    const inkId = ink.end();
+    mine.push({ id: inkId, points: a.points });
+    if (a.free) {
+      undoList = pushUndo(undoList, { kind: 'free', id: inkId });
+      if (state.page === 2 && coverage(mine.map((s) => s.points), guidePoints(placed), coverageReach(layout.unit)) >= COVERAGE.share) {
+        chime();
+        return pageDone();
+      }
+      return;
+    }
+    // Page 1: the same step as every tracing screen (progress.js traceLift),
+    // without Jugnu drawing a stroke for her (PAGE_ONE_RULES).
+    const letter = cur();
+    const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes, trace: { ...trace } };
+    const t = traceLift(traceNow(), letter, { points: a.points, candidates: a.candidates, startOk: a.startOk, score, cfg, rules: PAGE_ONE_RULES });
+    const { pick, result, counted, lift } = t;
+    following = t.trace.following;
+    if (counted && result.reason === 'wrong-start') trace.wrongStarts += 1;
+    if (counted && !result.ok) trace.misses += 1;
+    const variant = result.ok ? variantLabel(pick.variant) : 'none';
+    if (result.ok && result.reversed) {
+      reversedStrokes.push(pick.variant.points);
+      trace.reversed += 1;
+    }
+    logAttempt({ ...strokeLogEntry({ char: letter.id, stage: TRACE_STAGE, pick, result, variant, counted, assisted: false }), in: 'practice', of: id, letter: np.letter, page: setNo });
+    progress = lift.state;
+    if (result.ok) {
+      chime();
+      under.sparkle(markPath(pick.variant.points).map(toPx), CONFIG.sparkleMs);
+      if (lift.letterDone) return guard('letter-end', endLetter, nextLetter);
+      undoList = pushUndo(undoList, { kind: 'trace', id: inkId, snap });
+      goodStrokes += 1;
+      if (goodStrokes % CONFIG.goodEvery === 0) speak('good');
+      redraw();
+      later(beginStroke, CONFIG.sparkleMs);
+      return;
+    }
+    // A stroke that did not count stays where she drew it (dim where it left the track).
+    undoList = pushUndo(undoList, { kind: 'miss', id: inkId, snap });
+    react(result.reason, lift.demo, pick.variant.points);
+  }
+
+  // ---- undo: her last stroke only ----
+
+  const undoAllowed = () => canUndo({
+    list: undoList, phase, drawing: attempt !== null || holding !== null, demoing: jugnu.demoing(), paused: turned !== null, alive,
+  });
+
+  function undo() {
+    if (!undoAllowed()) return false;
+    const { entry, list } = popUndo(undoList);
+    undoList = list;
+    hush();
+    ink.remove(entry.id);
+    mine = mine.filter((s) => s.id !== entry.id);
+    const extra = { in: 'practice', of: id, page: setNo, sheet: state.page };
+    if (entry.kind === 'free') {
+      logAttempt(undoLogEntry({ char: id, mode: 'free', stroke: mine.length, extra }));
+      return true;
+    }
+    cancelLater();
+    showNote(null);
+    ({ progress, following, goodStrokes, trace } = entry.snap);
+    reversedStrokes = entry.snap.reversedStrokes;
+    logAttempt(undoLogEntry({ char: cur().id, mode: 'trace', stroke: undoList.length, extra: { ...extra, letter: np.letter } }));
+    if (entry.kind === 'trace') beginStroke();
+    return true;
+  }
+
+  // ---- page 3: done ----
+  function finishFree() {
+    if (!alive || !canFinishFree(state) || phase !== 'trace' || attempt || turned) return;
+    popSound();
+    pageDone();
+  }
+
+  const stopTracking = trackSinglePointer(els.area, {
+    onStart: (p) => {
+      unlock();
+      if (!layout || turned || !alive) return;
+      if (phase === 'held' && demos.skip()) { waiting = p; return; }
+      if (phase === 'held') return hold();
+      if (phase === 'trace') startStroke(p);
+    },
+    onMove: (points) => {
+      if (!attempt) { if (waiting && points.length) waiting = points[points.length - 1]; return; }
+      const us = [];
+      const styles = [];
+      for (const p of points) {
+        const { u, q } = toPage(p);
+        attempt.points.push(q);
+        us.push(u);
+        styles.push(attempt.free ? PLAIN_INK : styleFor(q));
+      }
+      ink.add(us, styles);
+    },
+    onEnd: () => {
+      waiting = null;
+      if (holding) {
+        const resume = holding;
+        holding = null;
+        resume();
+        return;
+      }
+      if (attempt) endStroke();
+    },
+  });
+
+  const listening = new AbortController();
+  let resizePending = false;
+  window.addEventListener('resize', () => {
+    if (resizePending) return;
+    resizePending = true;
+    requestAnimationFrame(() => { resizePending = false; if (alive) applyLayout(); });
+  }, { signal: listening.signal });
+  if (els.next) {
+    els.next.innerHTML = NEXT_PAGE;
+    els.next.hidden = true;
+    els.next.addEventListener('click', freshSheet, { signal: listening.signal });
+  }
+  if (els.done) {
+    els.done.innerHTML = DONE_TICK;
+    els.done.addEventListener('click', finishFree, { signal: listening.signal });
+  }
+
+  applyLayout();
+  els.jugnu.hidden = false;
+  drawLights();
+  begin();
+
+  function pause() {
+    if (turned || !alive) return;
+    if (holding) {
+      const h = holding;
+      holding = null;
+      h();
+    }
+    if (attempt) {
+      // Her finger was down when the tablet turned: what she drew so far stays, as a stroke.
+      endStroke();
+    }
+    hush();
+    ink.settle();
+    jugnu.pause();
+    pauseLater();
+    rescue.pause();
+    const playAnimations = pauseAnimations();
+    turned = () => {
+      playAnimations();
+      jugnu.rewind();
+      jugnu.resume();
+      resumeLater();
+      rescue.resume();
+    };
+  }
+
+  function resume() {
+    if (!turned) return;
+    const carryOn = turned;
+    turned = null;
+    if (alive) carryOn();
+  }
+
+  function cleanUp() {
+    rescue.stop();
+    stopTracking();
+    listening.abort();
+    cancelLater();
+    hush();
+    jugnu.stop();
+    under.clear();
+    ink.clear();
+    dropStar();
+    clearTimeout(noteTimer);
+    delete document.body.dataset.sheet;
+    if (els.note) { els.note.classList.remove('on'); els.note.hidden = true; }
+    if (els.next) els.next.hidden = true;
+    if (els.showme) els.showme.hidden = true;
+    if (els.done) els.done.hidden = true;
+    els.lines.replaceChildren();
+    els.jugnu.hidden = true;
+    if (els.rounds) {
+      els.rounds.replaceChildren();
+      els.rounds.hidden = true;
+    }
+  }
+
+  return {
+    pause,
+    resume,
+    undo,
+    canUndo: undoAllowed,
+    showMe: () => { showMe(); return true; },
+    stop() {
+      if (!alive) return;
+      alive = false;
+      cleanUp();
+    },
+  };
+}
