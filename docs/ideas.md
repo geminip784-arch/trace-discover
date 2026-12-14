@@ -314,3 +314,9 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** A very small r arch (about a sixth of the line) passes about 65%, and an r whose stem rises almost to the sky line about half the time.
 - **[later]** Two older gaps, found while testing and the same before 5U: one wobbly, leaning, slightly small o is refused; q written in its third plan with a tiny wobble reads as another letter.
 - **[later]** If her real strokes are exported from the debug panel, add them to `tests/fair-judging.test.js` in place of the reconstructions.
+
+## The practice pages (the boxes replaced)
+
+- **[soon]** On a phone held sideways (a short screen) the practice pages' "show me" and done buttons sit at the bottom beside undo, where a large letter (some Urdu letters, long names on page 3) can reach under them. The left column has no room for a fourth button there. Her tablet is not affected (`tests/layout.test.js` checks tall screens). A later fix could make the phone layout leave room at the bottom, or move undo, show me and done into one row.
+- **[later]** Page 2's check (`COVERAGE.share`, 0.7) was chosen by reasoning, not with her. If page 2 feels too easy or too hard on the tablet, tune that one number.
+- **[later]** Her name's review is free writing and always counts as clean, so her name moves along the 1, 3, 7, 21-day schedule without a check. If a parent wants it judged again, a gentle page-2 style coverage check could be used, never the old letter boxes.
