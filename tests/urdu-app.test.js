@@ -10,7 +10,8 @@ import {
   MARK, markRef, isMarkRef, markCentre, markReach, spotOf,
 } from '../src/variants.js';
 import { perchFor, restingSpot, PERCH } from '../src/jugnu.js';
-import { practiceLayout, toSpace, inkSpan } from '../src/practice.js';
+import { nameCopyLayout, placeLetters, wrapName, fitFor, NAME_CARD } from '../src/name.js';
+import { freeLines } from '../src/practice.js';
 import { cardMarkers, writingLayout, computeLayout, letterOffset, modelCard, urduLayout, fitUnit } from '../src/render.js';
 import { traceNote } from '../src/notes.js';
 import { charFile, URDU, boardTileCount } from '../src/session.js';
@@ -125,40 +126,30 @@ test('his resting place in the button column is the same spot for an Urdu letter
   assert.ok(Math.abs(ltrTail[0] - rtlTail[0]) < 1e-9 && Math.abs(ltrTail[1] - rtlTail[1]) < 1e-9);
 });
 
-test('game.js and practice-game.js tell Jugnu the letter\'s direction', () => {
-  for (const file of ['src/game.js', 'src/practice-game.js']) {
-    const s = read(file);
-    assert.match(s, /const rtl = char\.direction === 'rtl';/, file);
-    // Slice 10G: and the rings of its marks, to perch clear of آ's madd.
-    assert.match(s, /createJugnu\(els\.jugnu, \(p\) => \(layout \? toPx\(p\) : \[0, 0\]\), \{ rtl, avoid: markRings\(char\) \}\)/, file);
-  }
-  assert.match(read('src/practice-game.js'), /practiceLayout\(w, h, char, undefined, \{ rtl \}\)/);
+test('game.js and the practice pages tell Jugnu the letter\'s direction', () => {
+  const s = read('src/game.js');
+  assert.match(s, /const rtl = char\.direction === 'rtl';/);
+  // Slice 10G: and the rings of its marks, to perch clear of آ's madd.
+  assert.match(s, /createJugnu\(els\.jugnu, \(p\) => \(layout \? toPx\(p\) : \[0, 0\]\), \{ rtl, avoid: markRings\(char\) \}\)/);
+  const p = read('src/practice-pages.js');
+  assert.match(p, /const rtl = !isName && loaded\[0\]\.direction === 'rtl';/);
+  assert.match(p, /createJugnu\(els\.jugnu, \(p\) => \(layout \? toPx\(p\) : \[0, 0\]\), \{ rtl, avoid: isName \? \[\] : markRings\(loaded\[0\]\) \}\)/);
 });
 
-// ---- the practice page ----
+// ---- the practice pages ----
 
-test('an Urdu practice page runs right to left: space 1 on the right, then 2, 3 and 4 to its left', () => {
+test('an Urdu practice page: pages 1 and 2 as its rounds, page 3 on the two-line band, never tiny', () => {
+  assert.match(read('src/practice-pages.js'), /writingLayout\(w, h, loaded\[0\], false\)/, 'pages 1 and 2: the rounds\' own layout');
   for (const [w, h] of [[1280, 626], [1280, 800]]) {
     for (const id of ['ur-be', 'ur-suad', 'ur-alif']) {
       const char = C[id];
-      const rtl = practiceLayout(w, h, char, undefined, { rtl: true });
-      assert.ok(rtl.step < 0, id);
-      // Slice 5T: 4 spaces, right to left along each row (and on two rows, the top row first).
-      assert.ok(rtl.spaces[0].x0 > rtl.spaces[1].x0, id);
-      if (rtl.rows === 1) assert.ok(rtl.spaces[1].x0 > rtl.spaces[2].x0 && rtl.spaces[2].x0 > rtl.spaces[3].x0, id);
-      else assert.ok(rtl.spaces[2].x0 > rtl.spaces[3].x0 && rtl.spaces[2].row === 1, id);
-      // Each space's letter (its ink) sits inside its space.
-      const ink = inkSpan(char);
-      for (let k = 0; k < rtl.spaces.length; k++) {
-        const px = toSpace([[ink[0], 0], [ink[1], 0]], k, rtl.shifts).map(([x]) => rtl.originX + (rtl.offset + x) * rtl.unit);
-        assert.ok(px[0] >= rtl.spaces[k].x0 - 1e-6 && px[1] <= rtl.spaces[k].x1 + 1e-6, `${id} space ${k + 1}`);
-      }
+      assert.ok(writingLayout(w, h, char).layout.unit >= 140, `${id} ${w}x${h} pages 1 and 2`);
+      const flat = placeLetters([char]);
+      const L = nameCopyLayout(w, h, wrapName(flat, 1).width, fitFor(h), NAME_CARD, 1);
       // The tolerance floor still applies: a line unit is never smaller than this.
-      assert.ok(rtl.unit >= 140, `${id} ${w}x${h}: ${rtl.unit}`);
+      assert.ok(L.unit >= 140, `${id} ${w}x${h} page 3: ${L.unit}`);
+      assert.deepEqual(freeLines(flat).map((l) => l.color), ['#5bb8ff', '#4cc25a'], `${id}: the band (blue top, green bottom)`);
     }
-    // English pages are as before: left to right.
-    const e = practiceLayout(w, h, load('E').width);
-    assert.ok(e.step > 0 && e.spaces[0].x0 < e.spaces[1].x0);
   }
 });
 

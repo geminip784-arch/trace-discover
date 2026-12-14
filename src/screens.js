@@ -30,9 +30,8 @@ import { homeLayout, zoomInto as homeZoom, HOME_PIECES, HOME_ART, HOME_FOCAL, av
 import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
-import { startPractice } from './practice-game.js';
-import { startNamePractice } from './name-practice-game.js';
-import { NAME_ID, nameOf, slotNameWidth, nameFits } from './name.js';
+import { startPractice, startFreeWriting } from './practice-pages.js';
+import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
 import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, LOCK_BADGE, badgeName, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
@@ -171,7 +170,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   });
   els.back.addEventListener('click', () => go(navigate(state, { type: 'back' })));
   // Slice 5J part 2: Jugnu shows the current set again; the game decides what, and never moves for her.
-  els.showme?.addEventListener('click', () => { if (state.screen === 'play') game?.showMe?.(); });
+  // The practice pages (pages 1 and 2): he shows the page's letter or name, only when she taps it.
+  els.showme?.addEventListener('click', () => { if (state.screen === 'play' || state.screen === 'practice') game?.showMe?.(); });
   // Slice 5O: undo one stroke on the writing screens; the game decides whether it may.
   els.undo?.addEventListener('click', () => {
     if (isWriting() && game?.undo?.()) popSound();
@@ -403,7 +403,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     let nameReady = false;
     if (name.ok) {
       Promise.all(name.letters.map((id) => loadChar(id, manifest))).then((chars) => {
-        nameReady = chars.every(Boolean) && nameFits(slotNameWidth(chars));
+        nameReady = chars.every(Boolean) && nameFits(spacedNameWidth(chars));
       });
     }
     const bg = document.createElement('img');
@@ -793,7 +793,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       Promise.all(n.letters.map((id) => loadChar(id, manifest))).then((chars) => {
         if (state !== mine) return;
         if (chars.some((c) => !c)) return; // a letter file is missing: stays faint
-        if (!nameFits(slotNameWidth(chars))) return say('too-long'); // as the copy screens write it (Slice 5O follow-up)
+        if (!nameFits(spacedNameWidth(chars))) return say('too-long'); // as the copy screens write it (Slice 5O follow-up)
         ready = true;
         const t = nameTile({ ready, star: starred, practice });
         if (t.open) tile.classList.replace('faint', 'bright');
@@ -1153,14 +1153,14 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     }
   }
 
-  // Slice 5L: the practice page. Extra practice: it never touches stars,
-  // reviews, helper levels or the practice-more list. She leaves with back or home.
+  // The practice pages (src/practice-pages.js): extra practice. They never touch
+  // stars, reviews, helper levels or the practice-more list. She leaves with back or home.
   async function startPracticePage() {
     const mine = state;
-    // Slice 5L part 3: her name's practice page, with the playing child's own name.
+    // Her name's practice pages, with the playing child's own name.
     const running = state.char === NAME_ID
-      ? await startNamePractice(els, { letters: nameOf(readProfile().name).letters, manifest })
-      : await startPractice(els, { charId: state.char, manifest });
+      ? await startPractice(els, { id: NAME_ID, letters: nameOf(readProfile().name).letters, manifest })
+      : await startPractice(els, { id: state.char, manifest });
     if (state !== mine) running.stop();
     else {
       game = running;
@@ -1172,25 +1172,24 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     }
   }
 
-  // Her name (Slice 9C): rounds 1 and 2, the star and her name card; a review is the copy-it round.
+  // Her name (Slice 9C): rounds 1 and 2, the star and her name card. A review is
+  // free writing (src/practice-pages.js startFreeWriting): the writing lines and
+  // her name's model above them, no judging; she taps done, gets a star, then the next tile.
   async function startNameWriting(mine) {
     const n = nameOf(readProfile().name);
-    const running = await startNameGame(els, {
-      letters: n.ok ? n.letters : [],
-      manifest,
-      debugOn,
-      review: state.review === true,
-      // As for a letter: a review never adds or takes a star. Her name card goes on her shelf of finds.
-      onDone: (done) => {
-        if (state !== mine) return;
-        const isReview = state.review === true;
-        const newStar = !isReview && done.star ? NAME_ID : null;
-        if (newStar) saveStar(NAME_ID);
-        recordSitting(done, isReview);
-        saveNameCard();
-        go(navigate(state, { type: 'letterDone' }), { newStar });
-      },
-    });
+    const isReview = state.review === true;
+    // As for a letter: a review never adds or takes a star. Her name card goes on her shelf of finds.
+    const onDone = (done) => {
+      if (state !== mine) return;
+      const newStar = !isReview && done.star ? NAME_ID : null;
+      if (newStar) saveStar(NAME_ID);
+      recordSitting(done, isReview);
+      saveNameCard();
+      go(navigate(state, { type: 'letterDone' }), { newStar });
+    };
+    const running = isReview
+      ? await startFreeWriting(els, { id: NAME_ID, letters: n.ok ? n.letters : [], manifest, onDone })
+      : await startNameGame(els, { letters: n.ok ? n.letters : [], manifest, debugOn, onDone });
     if (state !== mine) running.stop();
     else {
       game = running;

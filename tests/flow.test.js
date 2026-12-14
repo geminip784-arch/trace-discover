@@ -1,5 +1,5 @@
 // Run: node --test tests/flow.test.js
-// Slice 5P: the four tracing screens really use the shared steps that
+// Slice 5P: the tracing screens (the practice pages' page 1 since the boxes went) really use the shared steps that
 // tests/screens-sim.js drives (so the every-plan and fuzz tests cover them),
 // and each has the stuck-screen safety net wired to every finished letter,
 // round, space and page. Plus the safety net itself (src/rescue.js) and its log.
@@ -12,7 +12,7 @@ import {
 import { readRescues, logRescue, RESCUES_KEY } from '../src/storage.js';
 import { SHARED_KEYS } from '../src/children.js';
 
-const SCREEN_FILES = ['src/game.js', 'src/name-game.js', 'src/practice-game.js', 'src/name-practice-game.js'];
+const SCREEN_FILES = ['src/game.js', 'src/name-game.js', 'src/practice-pages.js'];
 
 test('every tracing screen traces through the shared step, with dots and marks judged at their place', () => {
   for (const file of SCREEN_FILES) {
@@ -28,7 +28,7 @@ test('every tracing screen traces through the shared step, with dots and marks j
 });
 
 test('the name screens never draw a letter with another letter\'s plan', () => {
-  for (const file of ['src/name-game.js', 'src/name-practice-game.js']) {
+  for (const file of ['src/name-game.js', 'src/practice-pages.js']) {
     const src = read(file);
     assert.match(src, /shownTraceChar\(traceNow\(\), c\)/, file);
     assert.doesNotMatch(src, /planChar\(c, shown\(\)\.plan\)/, file);
@@ -37,15 +37,15 @@ test('the name screens never draw a letter with another letter\'s plan', () => {
     const reset = end.indexOf('if (!f.roundDone) {');
     assert.ok(reset > 0 && reset < end.lastIndexOf('redraw();'), file);
   }
-  assert.match(read('src/practice-game.js'), /shownTraceChar\(traceNow\(\), char\)/);
 });
 
 test('every screen arms the safety net when something finishes and disarms it at the next start dot', () => {
+  assert.match(read('src/practice-pages.js'), /function pageDone\(\) \{[^}]*rescue\.disarm\(\);/, 'a finished page is never rescued on');
   const steps = {
     'src/game.js': ['round-end', 'letter-glow', 'copy-passed', 'assist'],
-    'src/name-game.js': ['letter-end', 'round-end', 'name-glow', 'copy-passed', 'assist'],
-    'src/practice-game.js': ['trace-end', 'space-done', 'page-glow', 'copy-passed', 'assist'],
-    'src/name-practice-game.js': ['letter-end', 'trace-end', 'screen-done', 'page-glow', 'copy-passed', 'assist'],
+    'src/name-game.js': ['letter-end', 'round-end', 'name-glow', 'assist'],
+    // A finished practice page is never moved on: it stays until she taps the next tile.
+    'src/practice-pages.js': ['letter-end', 'trace-end'],
   };
   for (const [file, names] of Object.entries(steps)) {
     const src = read(file);
@@ -53,7 +53,7 @@ test('every screen arms the safety net when something finishes and disarms it at
     assert.match(src, /record: logRescue/, file);
     for (const n of names) assert.match(src, new RegExp(`rescue\\.arm\\('${n}'`), `${file}: ${n}`);
     assert.match(src, /function beginStroke\(\) \{\n {4}rescue\.disarm\(\);/, file);
-    assert.match(src, /async function beginCopy\(\) \{\n {4}rescue\.disarm\(\);/, file);
+    if (file === 'src/game.js') assert.match(src, /async function beginCopy\(\) \{\n {4}rescue\.disarm\(\);/, file);
     // Her finger down or the tablet upright: no rescue meanwhile.
     assert.ok((src.match(/rescue\.pause\(\)/g) ?? []).length >= 2, file);
     assert.match(src, /rescue\.stop\(\)/, file);

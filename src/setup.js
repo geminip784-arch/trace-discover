@@ -18,7 +18,7 @@ import {
 } from './storage.js';
 import { rescueCountLine, rescueLine } from './rescue.js';
 import { speak, setProfile, unlock } from './audio.js';
-import { nameOf, slotNameWidth, nameFits, NAME_ID } from './name.js';
+import { nameOf, spacedNameWidth, nameFits, NAME_ID } from './name.js';
 import { charFile } from './session.js';
 import { CREDITS } from '../data/credits.js';
 import {
@@ -321,7 +321,7 @@ async function nameWidthOf(letters) {
     }));
     const byId = new Map(chars);
     if ([...byId.values()].some((c) => !Number.isFinite(c?.width))) return null;
-    return slotNameWidth(letters.map((id) => byId.get(id)));
+    return spacedNameWidth(letters.map((id) => byId.get(id)));
   } catch {
     return null;
   }

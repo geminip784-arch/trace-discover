@@ -166,6 +166,15 @@
     #undo:disabled { opacity: 0.35; cursor: default; }
     #undo:not(:disabled):active { transform: translateY(4px); }
     #showme svg { width: 72px; height: 72px; }
+    /* The practice pages (src/practice-pages.js sets body[data-sheet] to the page):
+       undo stays under back; "show me" (pages 1 and 2) or the big green done
+       button (page 3) sits under undo (jugnu.js PRACTICE_REST). */
+    body[data-sheet] #showme { top: 352px; }
+    #done { top: 352px; left: 8px; width: 112px; height: 112px; background: #35D07F; box-shadow: 0 7px 0 #1E9E5A, 0 0 24px 4px rgba(53, 208, 127, 0.45); }
+    #done svg { width: 72px; height: 72px; }
+    .page-star { position: fixed; right: 28px; width: 96px; height: 96px; z-index: 15; pointer-events: none; animation: star-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+    .page-star svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 12px rgba(255, 212, 59, 0.9)); }
+    @keyframes star-pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
     .view-play .buddy.at-left { top: auto; bottom: 124px; }
     #music.off { opacity: 0.75; }
 
@@ -869,6 +878,9 @@
       #back { top: 112px; }
       #switch { top: 8px; }
       #undo, #showme { top: auto; bottom: 8px; }
+      /* The practice pages: undo bottom left, "show me" or done beside it. */
+      body[data-sheet] #showme, #done { top: auto; bottom: 8px; left: 120px; width: 96px; height: 96px; }
+      .page-star { right: 92px; width: 72px; height: 72px; }
       body[data-game="detective-3"] #undo { top: 112px; bottom: auto; left: auto; right: 16px; }
       #music { top: 8px; bottom: auto; left: auto; right: 16px; }
       #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
@@ -902,6 +914,8 @@
   <div id="shell"></div>
   <div id="area" hidden>
     <svg id="lines" aria-hidden="true"></svg>
+    <!-- The practice pages: Jugnu's "show me" trail and the glows, under her ink, so they never cover it. -->
+    <svg id="demo" aria-hidden="true"></svg>
     <canvas id="ink"></canvas>
     <svg id="fx" aria-hidden="true"></svg>
     <img id="jugnu" src="assets/jugnu.svg" alt="" draggable="false" hidden>
@@ -912,6 +926,8 @@
   <button id="back" class="btn" type="button" aria-label="Back" hidden></button>
   <button id="showme" class="btn" type="button" aria-label="Show me" hidden></button>
   <button id="undo" class="btn" type="button" aria-label="Undo" hidden disabled></button>
+  <!-- The practice pages' page 3 (free writing): she taps it when she has finished, and gets a star. -->
+  <button id="done" class="btn" type="button" aria-label="Done" hidden></button>
   <button id="music" class="btn" type="button" aria-label="Music" hidden></button>
   <!-- Slice 8A: on the home meadow, the child's own picture: back to the children's tiles. -->
   <button id="switch" class="btn" type="button" aria-label="Switch child" hidden></button>
@@ -937,7 +953,7 @@
     const $ = (id) => document.getElementById(id);
     // index.html?setup=1 is the parent setup page. Every other address is the app.
     if (params.get('setup') === '1') {
-      for (const id of ['shell', 'home', 'back', 'undo', 'music', 'switch', 'rounds', 'note', 'turn', 'nextpage', 'homenote']) $(id).remove();
+      for (const id of ['shell', 'home', 'back', 'undo', 'done', 'music', 'switch', 'rounds', 'note', 'turn', 'nextpage', 'homenote']) $(id).remove();
       const { showSetup } = await import('./src/setup.js');
       showSetup();
     } else {
@@ -949,8 +965,8 @@
       } catch { /* none: every character stays faint */ }
       const { startShell } = await import('./src/screens.js');
       startShell({
-        shell: $('shell'), area: $('area'), lines: $('lines'), ink: $('ink'), fx: $('fx'), jugnu: $('jugnu'), rounds: $('rounds'), note: $('note'),
-        home: $('home'), back: $('back'), showme: $('showme'), undo: $('undo'), music: $('music'), turn: $('turn'), next: $('nextpage'), switch: $('switch'),
+        shell: $('shell'), area: $('area'), lines: $('lines'), demo: $('demo'), ink: $('ink'), fx: $('fx'), jugnu: $('jugnu'), rounds: $('rounds'), note: $('note'),
+        home: $('home'), back: $('back'), showme: $('showme'), undo: $('undo'), done: $('done'), music: $('music'), turn: $('turn'), next: $('nextpage'), switch: $('switch'),
         homeNote: $('homenote'),
       }, { manifest, params });
     }

@@ -123,8 +123,9 @@ export const shownTraceChar = (trace, char) => planChar(char, traceIsFor(trace, 
 // planCandidates gave at touch-down; startOk: the touch-down check (startsOk).
 // Returns { trace, pick, result, counted, lift }. A passed stroke keeps the
 // plans it fits (advancePlans); after 3 misses (Slice 5U) Jugnu draws the shown plan's
-// stroke, so from then on she follows that plan.
-export function traceLift(trace, char, { points, candidates, startOk = true, score, cfg }) {
+// stroke, so from then on she follows that plan. `rules`: the fail streak's
+// rules (CONFIG); the practice pages pass PAGE_ONE_RULES, where he never draws it.
+export function traceLift(trace, char, { points, candidates, startOk = true, score, cfg, rules = CONFIG }) {
   const stage = trace.progress.stage;
   const pick = pickCandidate(points, candidates, stage, score, cfg);
   let result = pick.result;
@@ -138,7 +139,7 @@ export function traceLift(trace, char, { points, candidates, startOk = true, sco
     if (following.length === 0) following = [{ plan: pick.variant.plan, done: trace.progress.done }]; // cannot happen: the pick passed
     lift = applyPlanPass(trace.progress, following[0].done);
   } else {
-    lift = applyLift(trace.progress, { ok: false, counted });
+    lift = applyLift(trace.progress, { ok: false, counted }, rules);
     if (lift.assist) following = [{ plan: following[0].plan, done: lift.state.done }];
   }
   return { trace: { ...trace, progress: lift.state, following }, pick, result, counted, lift };

@@ -236,11 +236,15 @@ test('the wait after her last lift is 2 seconds for a whole letter, 5 for an unf
 
 test('Slice 5K: the copy round is a review on its own: one round, and practices never reach it', () => {
   assert.deepEqual(startReview(), { round: 0, helped: false });
-  for (const f of ['../src/game.js', '../src/name-game.js']) {
-    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
-    assert.match(src, /const isCopy = \(\) => review;/);
-    assert.match(src, /const rounds = review \? 1 : roundCount\(ROUNDS\);/);
-  }
+  const src = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  assert.match(src, /const isCopy = \(\) => review;/);
+  assert.match(src, /const rounds = review \? 1 : roundCount\(ROUNDS\);/);
+  // Her name's review is no copy round since the boxes went: it is free writing
+  // (src/practice-pages.js startFreeWriting), and her name's rounds never copy.
+  const name = readFileSync(new URL('../src/name-game.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(name.replace(/\/\/.*$/gm, ''), /isCopy|review/);
+  const shell = readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8');
+  assert.match(shell, /startFreeWriting\(/);
 });
 
 test('finishCopy: a pass ends the review', () => {

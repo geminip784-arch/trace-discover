@@ -1,9 +1,9 @@
 // Slice 5P: a model of every tracing screen's flow, for the tests. Not a test file itself.
 //
-// Each screen (src/game.js, name-game.js, practice-game.js, name-practice-game.js)
-// runs its tracing through the same pure steps: progress.js startTrace,
-// traceLift and shownTraceChar, variants.js planCandidates and startsOk, and its
-// round rules (finishRound, finishNameLetter, finishTrace, judgeSpace). These
+// Each screen (src/game.js, name-game.js, practice-pages.js) runs its tracing
+// through the same pure steps: progress.js startTrace, traceLift and
+// shownTraceChar, variants.js planCandidates and startsOk, and its round rules
+// (finishRound, finishNameLetter; the practice pages: src/practice.js). These
 // helpers drive those steps exactly as the screens do, in the same order, so a
 // letter that cannot finish, a step that throws (the M-in-her-name bug: the next
 // letter drawn with the finished letter's plan), or a next step that never comes
@@ -19,17 +19,19 @@ import {
 } from '../src/progress.js';
 import { createRescue } from '../src/rescue.js';
 import { DEFAULTS, withMinLeeway } from '../src/geometry.js';
-import { practiceLayout, startPage, finishTrace, judgeSpace, isPageDone, toSpace, scoreSpace, finishNameTrace, scoreNameScreen } from '../src/practice.js';
-import { placeInSlots, nameLayout, nameWidth, nameSlots } from '../src/name.js';
+import {
+  startPractice, finishPage, nextPage, guidePoints, coverage, coverageReach, COVERAGE, PAGE_ONE_RULES,
+} from '../src/practice.js';
+import { spaceLetters, placeLetters, nameLayout, nameWidth } from '../src/name.js';
+import { writingLayout } from '../src/render.js';
 import { compareIds } from '../src/copy.js';
-import { nameCompareIds } from '../src/name-copy.js';
 import { charFile } from '../src/session.js';
 
 export const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 export const MANIFEST = JSON.parse(read('data/chars/index.json'));
 export const load = (id) => JSON.parse(read(`data/chars/${charFile(id)}.json`));
 export const SCREENS = [[1280, 626], [1280, 800]];
-export const TRACE_STAGE = 1; // the practice pages' screen or space 1
+export const TRACE_STAGE = 1; // the practice pages' page 1
 
 // Her stroke for one stroke of a plan, as she traces it well: a line along its
 // track, a dot as a tap, a mark as a tap at its middle (from round 2 the little
@@ -61,13 +63,14 @@ function step(r, name, fn) {
 
 // Trace one character until it is finished. strokes(k, trace): her k-th try.
 // Returns { done, tries, assisted }. maxTries: a bound well past 5 misses a stroke.
-export function traceLetter(char, trace, strokes, { score = scoreMark, cfg = DEFAULTS, maxTries = 400, onLift = () => {} } = {}) {
+// rules: the fail streak's rules (the practice pages' page 1: PAGE_ONE_RULES, no assist).
+export function traceLetter(char, trace, strokes, { score = scoreMark, cfg = DEFAULTS, maxTries = 400, onLift = () => {}, rules } = {}) {
   let t = trace;
   for (let k = 0; k < maxTries; k++) {
     const points = strokes(k, t);
     const candidates = planCandidates(char, t.following);
     const startOk = startsOk(points[0], candidates, t.progress.stage, cfg);
-    const out = traceLift(t, char, { points, candidates, startOk, score: (c, ref, st) => score(c, ref, st, cfg), cfg });
+    const out = traceLift(t, char, { points, candidates, startOk, score: (c, ref, st) => score(c, ref, st, cfg), cfg, ...(rules ? { rules } : {}) });
     t = out.trace;
     onLift(out);
     if (out.lift.letterDone) return { done: true, tries: k + 1, trace: t, assisted: t.progress.assisted };
@@ -98,9 +101,9 @@ export function singleRounds(char, tries, opts = {}) {
   return { done: false, fired: r.fired };
 }
 
-// ---- her name's rounds (name-game.js) and her name practice page's screen 1 ----
-// letters: placed letters (placeInSlots). tries(round, i): her tries for letter i.
-export function nameTracing(placed, stageFor, tries, { cfg = DEFAULTS, rounds = 1, screen = 'name' } = {}) {
+// ---- her name's rounds (name-game.js) and the practice pages' page 1 ----
+// letters: placed letters (spaceLetters). tries(round, i): her tries for letter i.
+export function nameTracing(placed, stageFor, tries, { cfg = DEFAULTS, rounds = 1, screen = 'name', rules } = {}) {
   const r = countingRescue(screen);
   for (let round = 0; round < rounds; round++) {
     let np = startNameRound(placed.length);
@@ -109,7 +112,7 @@ export function nameTracing(placed, stageFor, tries, { cfg = DEFAULTS, rounds = 
     while (np.letter < placed.length && guard++ < placed.length * 3) {
       const cur = placed[np.letter];
       r.setAbout({ char: `name ${cur.id}`, plan: trace.following[0].plan });
-      const t = traceLetter(cur, trace, tries(round, np.letter), { cfg });
+      const t = traceLetter(cur, trace, tries(round, np.letter), { cfg, rules });
       if (!t.done) { r.rescue.fail('letter never finished', null, () => {}); return { done: false, fired: r.fired }; }
       const f = finishNameLetter(np, { assisted: t.assisted });
       np = f.state;
@@ -124,57 +127,32 @@ export function nameTracing(placed, stageFor, tries, { cfg = DEFAULTS, rounds = 
   return { done: r.fired.length === 0, fired: r.fired };
 }
 
-// ---- the practice page (practice-game.js) ----
-// tries: her tries for space 1; copyPlan: the plan she writes spaces 2 and 3 in.
-export function practicePage(char, tries, { screen: [w, h] = SCREENS[0], copyPlan = 0, others = [] } = {}) {
-  const r = countingRescue('practice');
-  const layout = practiceLayout(w, h, char, undefined, { rtl: char.direction === 'rtl' });
-  const cfg = withMinLeeway(DEFAULTS, layout.unit);
-  let page = startPage();
-  const trace = startTrace(char, TRACE_STAGE);
-  r.setAbout({ char: char.id, plan: 0 });
-  const t = traceLetter(char, trace, tries, { cfg });
-  if (!t.done) { r.rescue.fail('space 1 never finished', null, () => {}); return { done: false, fired: r.fired }; }
-  step(r, 'trace-end', () => shownTraceChar(t.trace, char));
-  page = finishTrace(page, { assisted: t.assisted }).state;
-  const copies = [];
-  let guard = 0;
-  while (!isPageDone(page) && guard++ < 12) {
-    const k = page.space;
-    const strokes = planStrokes(char, copyPlan).map((s) => toSpace(s.kind === 'dot' ? [s.points[0]] : s.points, k, layout.shifts));
-    const result = step(r, 'judge', () => scoreSpace(strokes, char, k, layout.shifts, { others }));
-    if (!result) break;
-    copies.push({ space: k, ok: result.ok, reason: result.reason });
-    page = judgeSpace(page, { ok: result.ok }).state;
-  }
-  if (!isPageDone(page)) r.rescue.fail('page never finished', null, () => {});
-  return { done: r.fired.length === 0, fired: r.fired, copies, page };
-}
-
-// ---- her name's practice page: screen 1 traced, screens 2 and 3 written ----
-// tries(i, letter): her tries for placed letter i.
-export function namePracticePage(ids, tries, { screen: [w, h] = SCREENS[0] } = {}) {
+// ---- the practice pages (practice-pages.js) ----
+// Page 1 traced letter by letter (Jugnu never draws a stroke for her:
+// PAGE_ONE_RULES), page 2 her strokes over the faint guide (done once they cover
+// COVERAGE.share of it), page 3 free writing (done when she taps done).
+// ids: the character, or her name's letters (`name`: true). tries(i, letter):
+// her page 1 tries for letter i; guideStrokes(placed): her strokes on page 2.
+export function practicePages(ids, tries, { screen: [w, h] = SCREENS[0], name = false, guideStrokes } = {}) {
   const loaded = ids.map(load);
-  const placed = placeInSlots(loaded);
-  const layout = nameLayout(w, h, nameWidth(placed));
+  const placed = name ? spaceLetters(loaded) : placeLetters(loaded);
+  const layout = name ? nameLayout(w, h, nameWidth(placed)) : writingLayout(w, h, loaded[0], false).layout;
   const cfg = withMinLeeway(DEFAULTS, layout.unit);
-  const traced = nameTracing(placed, () => TRACE_STAGE, (_, i) => tries(i, placed[i]), { cfg, screen: 'name-practice' });
-  if (!traced.done) return traced;
-  const r = countingRescue('name-practice');
-  let page = finishNameTrace(startPage(), placed.map(() => ({ helped: false }))).state;
-  const slots = nameSlots(placed);
-  const byId = new Map();
-  const othersOf = (id) => nameCompareIds(id).filter((x) => MANIFEST.includes(x)).map((x) => byId.get(x) ?? byId.set(x, load(x)).get(x));
-  let guard = 0;
-  while (!isPageDone(page) && guard++ < 12) {
-    const strokes = placed.flatMap((c) => c.strokes.map((s) => (s.kind === 'dot' ? [s.points[0]] : s.points)));
-    const result = step(r, 'judge', () => scoreNameScreen(strokes, placed, loaded, { othersOf, slots }));
-    if (!result) break;
-    page = judgeSpace(page, { ok: result.ok }).state;
-  }
-  if (!isPageDone(page)) r.rescue.fail('page never finished', null, () => {});
-  return { done: r.fired.length === 0, fired: r.fired };
+  const r = countingRescue(name ? 'name-practice' : 'practice');
+  let state = startPractice();
+  // Page 1.
+  const traced = nameTracing(placed, () => TRACE_STAGE, (_, i) => tries(i, placed[i]), { cfg, screen: name ? 'name-practice' : 'practice', rules: PAGE_ONE_RULES });
+  if (!traced.done) return { done: false, fired: traced.fired, pages: 0 };
+  state = nextPage(finishPage(state));
+  // Page 2.
+  const mine = (guideStrokes ?? ((p) => p.flatMap((c) => c.strokes.map((s) => herStroke(s)))))(placed);
+  const covered = step(r, 'cover', () => coverage(mine, guidePoints(placed), coverageReach(layout.unit)));
+  if (!(covered >= COVERAGE.share)) return { done: false, fired: r.fired, pages: 1, covered };
+  state = nextPage(finishPage(state));
+  // Page 3: she taps done.
+  state = finishPage(state);
+  return { done: r.fired.length === 0 && state.page === 3 && state.done, fired: r.fired, pages: 3, covered };
 }
 
 export const othersFor = (char) => compareIds(char.id).filter((id) => id !== char.id && MANIFEST.includes(id)).map(load);
-export { planCount, planStrokes, placeInSlots };
+export { planCount, planStrokes, spaceLetters };

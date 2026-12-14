@@ -98,10 +98,10 @@ test('broken or blocked storage never throws', () => {
 test('the shell finishes old practices at start, and a practice never opens the copy round', () => {
   const shell = readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8');
   assert.match(shell, /finishOldPractices\(todayNow\(\), \{ nameId: NAME_ID \}\)/);
-  for (const f of ['../src/game.js', '../src/name-game.js']) {
-    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
-    assert.match(src, /const isCopy = \(\) => review;/);
-  }
+  const src = readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  assert.match(src, /const isCopy = \(\) => review;/);
+  // Her name has no copy round since the boxes went: a review of it is free writing.
+  assert.doesNotMatch(readFileSync(new URL('../src/name-game.js', import.meta.url), 'utf8'), /isCopy/);
 });
 
 test('the keys it touches are the usual ones', () => {

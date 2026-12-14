@@ -88,9 +88,6 @@ test('her ink can lose one finished stroke at once, and Jugnu says when he demon
 
 const SCREENS = [
   { file: 'src/game.js', what: 'tracing rounds 1 and 2 and the copy round (reviews)', judge: 'judgeCopy', ends: ['assist', 'endRound', 'beginCopy', 'judgeCopy'] },
-  { file: 'src/name-game.js', what: "her name's rounds and copy round", judge: 'judgeName', ends: ['assist', 'endLetter', 'beginCopy', 'judgeName'] },
-  { file: 'src/practice-game.js', what: 'the letter practice page', judge: 'judgeCopy', ends: ['assist', 'endTrace', 'beginCopy', 'judgeCopy', 'freshPage'] },
-  { file: 'src/name-practice-game.js', what: "her name's practice page", judge: 'judgeName', ends: ['assist', 'endLetter', 'beginCopy', 'judgeName', 'freshPage'] },
 ];
 
 for (const { file, what, judge, ends } of SCREENS) {
@@ -127,12 +124,57 @@ for (const { file, what, judge, ends } of SCREENS) {
   });
 }
 
+// Her name's tracing rounds (no copy round since the boxes went).
+{
+  const s = src('src/name-game.js');
+  test("her name's rounds: offers undo() and canUndo(); an undo takes the stroke away, cancels every wait, and is logged", () => {
+    assert.match(s, /return \{\s*pause,\s*resume,\s*undo,\s*canUndo: undoAllowed,/);
+    const u = body(s, 'undo');
+    assert.match(u, /if \(!undoAllowed\(\)\) return false;/);
+    assert.ok(u.indexOf('cancelLater()') >= 0 && u.indexOf('cancelLater()') < u.indexOf('ink.remove(entry.id)'), 'waits are cancelled first');
+    assert.match(u, /logAttempt\(undoLogEntry\(/);
+    assert.match(u, /\(\{ progress, following, goodStrokes \} = entry\.snap\)/);
+  });
+  test("her name's rounds: only her strokes that may be taken back go on the list", () => {
+    const end = body(s, 'endStroke');
+    const push = end.indexOf("pushUndo(undoList, { kind: 'trace'");
+    assert.ok(push > 0 && end.lastIndexOf('if (result.ok)', push) > 0);
+    assert.ok(end.indexOf('lift.letterDone) return') < push, 'never the stroke that finished the letter');
+    for (const fn of ['assist', 'endLetter']) assert.match(body(s, fn), /undoList = EMPTY_UNDO/, fn);
+  });
+}
+
+// The practice pages: undo takes her last stroke only, on every page; her
+// other strokes never move or fade (tools/practice-checks.cjs checks it in Chrome).
+{
+  const s = src('src/practice-pages.js');
+  test('the practice pages: offers undo() and canUndo(); an undo removes her last stroke only, and is logged', () => {
+    assert.match(s, /return \{\s*pause,\s*resume,\s*undo,\s*canUndo: undoAllowed,/);
+    const allowed = s.slice(s.indexOf('const undoAllowed'), s.indexOf('function undo()'));
+    for (const part of ['phase', 'drawing: attempt !== null', 'demoing: jugnu.demoing()', 'paused: turned !== null', 'alive']) {
+      assert.ok(allowed.includes(part), `canUndo looks at ${part}`);
+    }
+    const u = body(s, 'undo');
+    assert.match(u, /if \(!undoAllowed\(\)\) return false;/);
+    assert.equal((u.match(/ink\.remove\(/g) ?? []).length, 1, 'one stroke goes');
+    assert.doesNotMatch(u, /ink\.(clear|fade|dimTo)\(/, 'nothing else of hers changes');
+    assert.equal((u.match(/logAttempt\(undoLogEntry\(/g) ?? []).length, 2, 'both kinds of undo are logged');
+    assert.match(u, /\(\{ progress, following, goodStrokes, trace \} = entry\.snap\)/, 'a tracing stroke puts back what it scored');
+  });
+  test('the practice pages: every free stroke goes on the list; a finished letter or page is never undone', () => {
+    const end = body(s, 'endStroke');
+    assert.match(end, /pushUndo\(undoList, \{ kind: 'free', id: inkId \}\)/);
+    const push = end.indexOf("pushUndo(undoList, { kind: 'trace'");
+    assert.ok(push > 0 && end.indexOf('lift.letterDone) return') < push, 'never the stroke that finished the letter');
+    for (const fn of ['endLetter', 'pageDone', 'freshSheet']) assert.match(body(s, fn), /undoList = EMPTY_UNDO/, fn);
+  });
+}
+
 test('every judged copy empties the list before it is judged', () => {
   for (const { file, judge } of SCREENS) {
     const j = body(src(file), judge);
     const scored = j.search(/score(Copy|Space|Name|NameScreen)\(/);
     const cleared = j.indexOf('undoList = EMPTY_UNDO');
-    // judgeName empties it after the 'unfinished' check (a hint is not a judged copy).
     assert.ok(cleared > 0, `${file} ${judge} empties the list`);
     if (judge === 'judgeCopy') assert.ok(cleared < scored, `${file}: before judging`);
   }
@@ -162,7 +204,7 @@ test('the undo button: picture only, in the left column, at least 88 px, on the 
 // ---- a slip before judging (Slice 5O, before merging part 1) ----
 
 test('a letter copy is judged at once only when it passes; otherwise it waits, with undo there', () => {
-  for (const file of ['src/game.js', 'src/practice-game.js']) {
+  for (const file of ['src/game.js']) {
     const end = body(src(file), 'endCopyStroke');
     // Slice 10C: the wait comes from copyWaitFor (2 seconds; 4 while an Urdu letter's dots are still to come).
     assert.match(end, /if \(action === 'judge-now'\) judgeCopy\(\);\s*else if \(action === 'judge-soon'\) later\(judgeCopy, copyWaitFor\(status\)\);/, file);
@@ -175,10 +217,3 @@ test('a letter copy is judged at once only when it passes; otherwise it waits, w
   assert.match(status, /used\.length >= mostStrokes\(char\)\) return \{ action: 'judge-soon'/);
 });
 
-test('her name is never judged at once: every stroke starts the 3-second wait (longer for a letter only begun, Slice 5U), with undo there', () => {
-  for (const file of ['src/name-game.js', 'src/name-practice-game.js']) {
-    const end = body(src(file), 'endCopyStroke');
-    assert.match(end, /later\(judgeName, nameWaitMs\(unwrapStrokes\(copy\.strokes, wrapped\), flat, \{ short: NAME_WAIT_MS, long: CONFIG\.copyHintMs \}\)\);/, file);
-    assert.ok(!/judgeName\(\)/.test(end), `${file}: never judged straight from her lift`);
-  }
-});

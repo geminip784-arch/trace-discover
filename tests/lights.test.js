@@ -3,17 +3,17 @@
 // (Chrome 1280 x 626 and the installed app 1280 x 800), in tracing (its track
 // and Jugnu's flight, with the widest glow round them, and an Urdu mark's
 // target ring), in the copy-it round (the helper ghost and the model card) and
-// on an Urdu practice page (each space). Her own ink can go anywhere she writes
-// it; this checks what the app draws. (English practice pages, from before
-// Slice 10: docs/ideas.md.)
+// on every practice page (pages 1 and 2 use the tracing layout; page 3 the
+// lines and the small model above). Her own ink can go anywhere she writes
+// it; this checks what the app draws.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, INK, CARD, trackLook, DONE_LOOK, MARK_RING, SPACES_LOOK,
+  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, INK, CARD, trackLook, DONE_LOOK, MARK_RING,
 } from '../src/render.js';
 import { markCentre, markReach } from '../src/variants.js';
-import { practiceLayout } from '../src/practice.js';
+import { nameCopyLayout, placeLetters, wrapName, fitFor, NAME_CARD } from '../src/name.js';
 import { charFile } from '../src/session.js';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
@@ -46,8 +46,12 @@ function inkBoxes(char, toPx, unit) {
   }
   return boxes;
 }
-// Slice 5T: space k's letter units to area px (a space may be on the second row).
-const spacePx = (layout, k) => { const px = letterToPx(layout, layout.offset); const [dx, dy] = layout.shifts[k]; return ([x, y]) => px([x + dx, y + dy]); };
+// A practice page 3 (src/practice-pages.js pageLayout): the letter on the lines, its model card above.
+function pageThree(w, h, char) {
+  const flat = placeLetters([char]);
+  const layout = nameCopyLayout(w, h, wrapName(flat, 1).width, fitFor(h), NAME_CARD, 1);
+  return { layout, toPx: letterToPx(layout, layout.offset), letter: flat[0] };
+}
 const clashes = (char, toPx, unit, lights) => inkBoxes(char, toPx, unit).filter((b) => overlaps(b, lights)).map((b) => b.id);
 
 test('the round lights in index.html are where src/render.js says', () => {
@@ -84,16 +88,12 @@ for (const [w, h] of SCREENS) {
     }
   });
 
-  test(`${w} x ${h}: an Urdu practice page (spaces right to left), no space's letter or mark ring reaches the fireflies`, () => {
-    for (const id of MANIFEST.filter((i) => i.startsWith('ur-'))) {
-      const char = load(id);
-      const layout = practiceLayout(w, h, char, undefined, { rtl: true });
-      for (let k = 0; k < layout.spaces.length; k++) {
-        assert.deepEqual(clashes(char, spacePx(layout, k), layout.unit, lights), [], `${id} space ${k + 1}`);
-      }
-      // The spaces themselves end left of the fireflies, or (two rows, Slice 5T) start below them.
-      if (layout.rows === 1) assert.ok(Math.max(...layout.spaces.map((sp) => sp.x1)) <= lights.x0, id);
-      else assert.ok(layout.top + (layout.span[0] - SPACES_LOOK.above) * layout.unit >= lights.y1, id);
+  test(`${w} x ${h}: practice page 3, neither the letter on the lines nor the model card reaches the round lights`, () => {
+    for (const id of MANIFEST) {
+      const { layout, toPx, letter } = pageThree(w, h, load(id));
+      assert.deepEqual(clashes(letter, toPx, layout.unit, lights), [], id);
+      const c = layout.card;
+      assert.ok(!overlaps({ x0: c.x, x1: c.x + c.w, y0: c.y, y1: c.y + c.h }, lights), `${id} card`);
     }
   });
 
@@ -104,8 +104,8 @@ for (const [w, h] of SCREENS) {
         const { layout, offset } = writingLayout(w, h, char, copy);
         assert.deepEqual(clashes(char, letterToPx(layout, offset), layout.unit, lights), [], `${id} ${copy ? 'copy' : 'tracing'}`);
       }
-      const page = practiceLayout(w, h, char, undefined, { rtl: true });
-      for (let k = 0; k < page.spaces.length; k++) assert.deepEqual(clashes(char, spacePx(page, k), page.unit, lights), [], `${id} practice ${k + 1}`);
+      const page = pageThree(w, h, char);
+      assert.deepEqual(clashes(page.letter, page.toPx, page.layout.unit, lights), [], `${id} practice page 3`);
     }
   });
 }

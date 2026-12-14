@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isDot, INK } from '../src/render.js';
 import {
-  nameOf, nameWidth, slotNameWidth, nameFits, placeInSlots, nameCopyLayout, nameLayout, NAME_FIT, TABLET_WIDTH,
+  nameOf, nameWidth, spacedNameWidth, nameFits, spaceLetters, nameCopyLayout, nameLayout, NAME_FIT, TABLET_WIDTH,
 } from '../src/name.js';
 import { charFile } from '../src/session.js';
 
@@ -64,7 +64,7 @@ test('a dot is drawn round, as thick as her line, in her ink\'s colors, with its
 });
 
 test('every writing screen draws her ink with createInk, so the dot shows on all of them', () => {
-  for (const file of ['src/game.js', 'src/name-game.js', 'src/practice-game.js', 'src/name-practice-game.js']) {
+  for (const file of ['src/game.js', 'src/name-game.js', 'src/practice-pages.js']) {
     assert.match(src(file), /const ink = createInk\(els\.ink\);/, file);
   }
 });
@@ -74,25 +74,25 @@ test('every writing screen draws her ink with createInk, so the dot shows on all
 test('her name in slots is never narrower than in print, and wider when it has narrow letters', () => {
   for (const raw of ['Sara', 'Mia', 'Lily', 'Muhammad', 'Isabella', 'Jill']) {
     const chars = charsOf(raw);
-    assert.ok(slotNameWidth(chars) >= nameWidth(chars) - 1e-9, raw);
+    assert.ok(spacedNameWidth(chars) >= nameWidth(chars) - 1e-9, raw);
   }
-  assert.ok(slotNameWidth(charsOf('Lily')) > nameWidth(charsOf('Lily')));
-  assert.equal(slotNameWidth(charsOf('Sara')), nameWidth(charsOf('Sara')), 'no narrow letters: the same');
+  assert.ok(spacedNameWidth(charsOf('Lily')) > nameWidth(charsOf('Lily')));
+  assert.equal(spacedNameWidth(charsOf('Sara')), nameWidth(charsOf('Sara')), 'no narrow letters: the same');
 });
 
 test('a name that fits in print but not in its slots is too long', () => {
   const chars = charsOf('Mmmmmmmlili');
   assert.equal(nameFits(nameWidth(chars)), true, 'it would have passed before');
-  assert.equal(nameFits(slotNameWidth(chars)), false, 'too long for the copy screens');
+  assert.equal(nameFits(spacedNameWidth(chars)), false, 'too long for the copy screens');
 });
 
 test('a name that passes the check fits the copy screens and her rounds, on both of her screens', () => {
   const names = ['Sara', 'Mia', 'Lily', 'Muhammad', 'Isabella', 'Christopher', 'Alexandria', 'Wilhelmina', 'Maximilliam', 'Mmmmmmmiil', 'Mmmmmmmlll', 'Ommmmmmm'];
   for (const raw of names) {
     const chars = charsOf(raw);
-    if (!nameFits(slotNameWidth(chars))) continue;
+    if (!nameFits(spacedNameWidth(chars))) continue;
     for (const h of [626, 800]) {
-      const width = slotNameWidth(chars);
+      const width = spacedNameWidth(chars);
       const copy = nameCopyLayout(TABLET_WIDTH, h, width);
       const left = copy.originX + copy.offset * copy.unit;
       const right = left + width * copy.unit;
@@ -103,12 +103,12 @@ test('a name that passes the check fits the copy screens and her rounds, on both
       assert.ok(l2 >= NAME_FIT.left - 1e-6 && l2 + nameWidth(chars) * rounds.unit <= TABLET_WIDTH - NAME_FIT.right + 1e-6, `${raw} ${h}: her rounds`);
     }
   }
-  assert.ok(nameFits(slotNameWidth(charsOf('Ommmmmmm'))), 'every name of up to 8 letters still fits (the widest has no narrow letter)');
+  assert.ok(nameFits(spacedNameWidth(charsOf('Ommmmmmm'))), 'every name of up to 8 letters still fits (the widest has no narrow letter)');
 });
 
 test('the setup page and the name book check the width in slots', () => {
   const setup = src('src/setup.js');
-  assert.match(setup, /return slotNameWidth\(letters\.map\(\(id\) => byId\.get\(id\)\)\);/);
-  assert.match(src('src/screens.js'), /if \(!nameFits\(slotNameWidth\(chars\)\)\) return say\('too-long'\);/);
-  assert.equal(slotNameWidth(charsOf('Lily')), nameWidth(placeInSlots(charsOf('Lily'))));
+  assert.match(setup, /return spacedNameWidth\(letters\.map\(\(id\) => byId\.get\(id\)\)\);/);
+  assert.match(src('src/screens.js'), /if \(!nameFits\(spacedNameWidth\(chars\)\)\) return say\('too-long'\);/);
+  assert.equal(spacedNameWidth(charsOf('Lily')), nameWidth(spaceLetters(charsOf('Lily'))));
 });

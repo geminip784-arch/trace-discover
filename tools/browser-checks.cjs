@@ -11,10 +11,9 @@
 //   node tools/browser-checks.cjs --unlocks  only Slice 5R's checks (level pips, the
 //                                            unlock switch); its screenshots go to
 //                                            docs/screenshots/slice-5r/
-//   node tools/browser-checks.cjs --slice-5t   only Slice 5T's checks (a Λ refused on
-//                                            the A practice page, 4 boxes, no repeated
-//                                            demonstration, the Urdu scale, the find
-//                                            scene card); screenshots in docs/screenshots/slice-5t/
+//   node tools/browser-checks.cjs --slice-5t   only Slice 5T's checks (the Urdu scale,
+//                                            the ruled sheet, the find scene card);
+//                                            screenshots in docs/screenshots/slice-5t/
 //   node tools/browser-checks.cjs --slice-5t-ruled  only the ruled-paper sheet (Urdu letters side by side)
 //   node tools/browser-checks.cjs --slice-5t-urdu  only its Urdu letter screenshots
 //                                            (BC_ROOT=<another copy of the app> BC_TAG=before
@@ -22,6 +21,9 @@
 //   node tools/browser-checks.cjs --urdu-band  only Slice 10G's checks (the Urdu
 //                                            writing band, Jugnu clear of آ's madd); its
 //                                            screenshots go to docs/screenshots/slice-10g/
+//
+// The practice pages' own checks (three pages, show me, page 3, resize, her
+// name's review): tools/practice-checks.cjs.
 //
 // It serves the app from this folder on a local port, plays a made-up child
 // ("Mina"), and draws with touch pointer events. Every check fails if the
@@ -92,12 +94,7 @@ async function draw(page, pts, stepMs = 4) {
 const rescues = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('td.rescues') || '[]'));
 const areaHidden = (page) => page.evaluate(() => document.getElementById('area').hidden);
 const lit = (page) => page.evaluate(() => document.querySelectorAll('#rounds .rl.done').length);
-// A box is finished when its firefly lights; then Jugnu shows the letter on the guided box before she writes.
-async function waitForBox(page, n) {
-  const ok = await until(page, async () => (await lit(page)) >= n, 15000);
-  await page.waitForTimeout(5500);
-  return ok;
-}
+// A practice page is finished when the next-page tile shows (it stays until she taps it).
 const nextShown = (page) => page.evaluate(() => !document.getElementById('nextpage')?.hidden);
 async function until(page, fn, ms = 30000) {
   const t0 = Date.now();
@@ -106,34 +103,26 @@ async function until(page, fn, ms = 30000) {
 }
 
 // The strokes of character `id` in plan `plan`, in area px, for a screen kind.
-// kind: 'trace' (single letter), 'practice' (space k), 'name' (her name, letter i).
+// kind: 'trace' (single letter), 'practice' (page 1: the letter's own tracing layout), 'name' (her name, letter i).
 function geometry(page, spec) {
   return page.evaluate(async (spec) => {
     const R = await import('/src/render.js');
     const V = await import('/src/variants.js');
     const S = await import('/src/session.js');
-    const P = await import('/src/practice.js');
     const N = await import('/src/name.js');
     const area = document.getElementById('area');
     const w = area.clientWidth; const h = area.clientHeight;
     const load = async (id) => (await fetch(`/data/chars/${S.charFile(id)}.json`)).json();
     const centre = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
     const out = (c, toPx, plan, dx = 0, dy = 0) => V.planStrokes(c, plan).map((s) => ({ kind: s.kind, part: s.part ?? null, pts: s.points.map(([x, y]) => toPx([x + dx, y + dy])), centre: toPx([centre(s.points)[0] + dx, centre(s.points)[1] + dy]) }));
-    if (spec.kind === 'trace' || spec.kind === 'copy') {
+    if (spec.kind === 'trace' || spec.kind === 'copy' || spec.kind === 'practice') {
       const c = await load(spec.id);
       const { layout, offset } = R.writingLayout(w, h, c, spec.kind === 'copy');
       return out(c, R.letterToPx(layout, offset), spec.plan ?? 0);
     }
-    if (spec.kind === 'practice') {
-      const c = await load(spec.id);
-      const L = P.practiceLayout(w, h, c, undefined, { rtl: c.direction === 'rtl' });
-      // Slice 5T: a space may be on the second row (L.shifts); older copies have only L.step.
-      const [dx, dy] = L.shifts ? L.shifts[spec.space ?? 0] : [(spec.space ?? 0) * L.step, 0];
-      return out(c, R.letterToPx(L, L.offset), spec.plan ?? 0, dx, dy);
-    }
-    // her name: every letter, placed in slots
+    // her name: every letter, spaced as on her screens
     const chars = await Promise.all(spec.letters.map(load));
-    const placed = N.placeInSlots(chars);
+    const placed = N.spaceLetters(chars);
     const L = N.nameLayout(w, h, N.nameWidth(placed));
     const toPx = R.letterToPx(L, L.offset);
     return placed.map((c, i) => out(c, toPx, Math.min(spec.plans?.[i] ?? 0, V.planCount(c) - 1)));
@@ -174,12 +163,6 @@ async function main() {
   }
   if (process.argv.includes('--slice-5t')) {
     await slice5tChecks(browser, base);
-    await browser.close();
-    server.close();
-    return report();
-  }
-  if (process.argv.includes('--slice-5u')) {
-    await slice5uChecks(browser, base);
     await browser.close();
     server.close();
     return report();
@@ -255,60 +238,47 @@ async function main() {
   for (const screen of SCREENS) {
     const { page, errors } = await openApp(browser, base, '?practice=ur-alif-madd', screen);
     await page.waitForTimeout(3000);
-    const s1 = await geometry(page, { kind: 'practice', id: 'ur-alif-madd', space: 0 });
+    const s1 = await geometry(page, { kind: 'practice', id: 'ur-alif-madd' });
     await draw(page, s1[0].pts);
     await page.waitForTimeout(1000);
     await draw(page, [s1[1].centre]);
     await page.waitForTimeout(300);
     const note = await page.evaluate(() => document.getElementById('note').textContent);
     const tag = screen.join('x');
-    if (screen === SCREENS[0]) await shot(page, '4-alif-madd-practice-space-1');
-    for (const k of [1, 2, 3]) { // Slice 5T: three blank boxes
-      await waitForBox(page, k); // box k is done; Jugnu writes it on the guided box first
-      const sk = await geometry(page, { kind: 'practice', id: 'ur-alif-madd', space: k });
-      await draw(page, sk[0].pts);
-      await page.waitForTimeout(400);
-      await draw(page, [sk[1].centre]);
-      await page.waitForTimeout(500);
-    }
     const done = await until(page, () => nextShown(page), 20000);
-    if (screen === SCREENS[0]) await shot(page, '5-alif-madd-practice-done');
+    if (screen === SCREENS[0]) await shot(page, '4-alif-madd-practice-page-1-done');
     const r = await rescues(page);
-    check(`آ practice page ${tag}: guided box, then boxes 2, 3 and 4, page done, no rescue`, done && r.length === 0 && !/glowing dot|other way/.test(note) && errors.length === 0, `note "${note}" ${JSON.stringify(r)}`);
+    check(`آ practice page 1 ${tag}: the alif traced and the madd tapped finish the page, no rescue`, done && r.length === 0 && !/glowing dot|other way/.test(note) && errors.length === 0, `note "${note}" ${JSON.stringify(r)}`);
     await page.close();
   }
 
-  // 4. Practice pages with equal boxes: M (one stroke in space 1 and in the copies), ا, l.
+  // 4. Practice pages: no boxes anywhere; a one-stroke M finishes page 1.
   for (const id of ['M', 'ur-alif', 'l', 'ur-tte']) {
     const { page, errors } = await openApp(browser, base, `?practice=${id}`, SCREENS[0]);
     await page.waitForTimeout(2500);
-    const boxes = await page.evaluate(() => [...document.querySelectorAll('.practice-spaces rect')].map((r) => Number(r.getAttribute('width')).toFixed(1)));
-    check(`practice page ${id}: four equal boxes`, boxes.length === 4 && new Set(boxes).size === 1, boxes.join(', ')); // Slice 5T
-    await shot(page, `6-practice-boxes-${id}`);
+    // The board (the one big rect behind the lines) is the only rect allowed.
+    const boxes = await page.evaluate(() => { const svg = document.getElementById('lines'); return svg.querySelectorAll(':scope > rect').length - 1 + svg.querySelectorAll(':scope > g:not(.model-card) rect, .practice-spaces, .name-slot').length; });
+    check(`practice page ${id}: no boxes`, boxes === 0, `${boxes}`);
+    await shot(page, `6-practice-page-1-${id}`);
     if (id === 'M') {
-      for (const k of [0, 1, 2, 3]) {
-        if (k > 0) await waitForBox(page, k);
-        const s = await geometry(page, { kind: 'practice', id, space: k, plan: 2 });
-        await draw(page, s[0].pts);
-        await page.waitForTimeout(800);
-      }
+      const s = await geometry(page, { kind: 'practice', id, plan: 2 });
+      await draw(page, s[0].pts);
       const done = await until(page, () => nextShown(page), 20000);
       const r = await rescues(page);
-      check('practice page M: a one-stroke M in every box finishes the page, no rescue', done && r.length === 0 && errors.length === 0, JSON.stringify(r));
+      check('practice page M: a one-stroke M finishes page 1, no rescue', done && r.length === 0 && errors.length === 0, JSON.stringify(r));
     }
     await page.close();
   }
 
-  // 5. Her name practice page: a one-stroke M on screen 1, then the rest of the name.
+  // 5. Her name's practice page: a one-stroke M on page 1, then the rest of the name.
   {
     const { page, errors } = await openApp(browser, base, '?practice=name', SCREENS[0]);
     await page.waitForTimeout(2500);
     const name = await geometry(page, { kind: 'name', letters: [...NAME], plans: [2] });
     for (const l of name) await traceAll(page, l);
-    await page.waitForTimeout(2500);
-    const onScreen2 = await page.evaluate(() => !!document.querySelector('#lines rect'));
+    const done = await until(page, () => nextShown(page), 20000);
     const r = await rescues(page);
-    check('name practice page: a one-stroke M, then i n a, moves on to screen 2, no rescue', onScreen2 && r.length === 0 && errors.length === 0, `${JSON.stringify(r)} ${errors.join('; ')}`);
+    check('name practice page 1: a one-stroke M, then i n a, finishes the page and waits for next, no rescue', done && r.length === 0 && errors.length === 0, `${JSON.stringify(r)} ${errors.join('; ')}`);
     await page.close();
   }
 
@@ -808,166 +778,16 @@ async function ruledSheet(browser, base) {
   for (const { file } of crops) fs.unlinkSync(file);
 }
 
-// Slice 5U: fair judging and the help ladder, on the practice page (screenshots in docs/screenshots/slice-5u/).
-const SHOTS_5U = path.join(__dirname, '..', 'docs', 'screenshots', 'slice-5u');
-// Points in letter units -> area px, in practice space k of character id.
-function practicePx(page, id, k, strokes) {
-  return page.evaluate(async ({ id, k, strokes }) => {
-    const R = await import('/src/render.js');
-    const S = await import('/src/session.js');
-    const P = await import('/src/practice.js');
-    const area = document.getElementById('area');
-    const c = await (await fetch(`/data/chars/${S.charFile(id)}.json`)).json();
-    const L = P.practiceLayout(area.clientWidth, area.clientHeight, c, undefined, { rtl: c.direction === 'rtl' });
-    const [dx, dy] = L.shifts[k];
-    const toPx = R.letterToPx(L, L.offset);
-    return strokes.map((pts) => pts.map(([x, y]) => toPx([x + dx, y + dy])));
-  }, { id, k, strokes });
-}
-const arcPts = (cx, cy, rx, ry, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => {
-  const a = ((a0 + ((a1 - a0) * i) / n) * Math.PI) / 180;
-  return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
-});
-// Her ink's pixels inside an area-px box (the ink canvas).
-function inkIn(page, box) {
-  return page.evaluate((b) => {
-    const cv = document.getElementById('ink');
-    const r = cv.getBoundingClientRect();
-    const sx = cv.width / r.width;
-    const d = cv.getContext('2d').getImageData(Math.round(b.x0 * sx), Math.round(b.y0 * sx), Math.round((b.x1 - b.x0) * sx), Math.round((b.y1 - b.y0) * sx)).data;
-    let n = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n += 1;
-    return n;
-  }, box);
-}
-const helperMarks = (page) => page.evaluate(() => ({ dots: document.querySelectorAll('#lines .copy-dot').length, ghost: document.querySelectorAll('#lines .copy-ghost').length }));
-
-async function slice5uChecks(browser, base) {
-  fs.mkdirSync(SHOTS_5U, { recursive: true });
-  const screen = [1280, 800];
-  // 1. The ladder on the L practice page: an O written three times in box 2.
-  {
-    const { page, errors } = await openApp(browser, base, '?practice=L', screen);
-    await page.waitForTimeout(3000);
-    await traceAll(page, await geometry(page, { kind: 'practice', id: 'L', space: 0 }));
-    await waitForBox(page, 1);
-    const [ring] = await practicePx(page, 'L', 1, [arcPts(0.3, 0.5, 0.25, 0.42, -90, 270, 40)]);
-    const box = { x0: Math.min(...ring.map((p) => p[0])) - 10, x1: Math.max(...ring.map((p) => p[0])) + 10, y0: Math.min(...ring.map((p) => p[1])) - 10, y1: Math.max(...ring.map((p) => p[1])) + 10 };
-    const seen = [];
-    for (let miss = 1; miss <= 3; miss++) {
-      await draw(page, ring);
-      await until(page, async () => (await noteText(page)).length > 0, 9000);
-      if (miss < 3) await page.waitForTimeout(4500);
-      else { await until(page, async () => (await lit(page)) >= 2, 20000); await page.waitForTimeout(300); }
-      const m = await helperMarks(page);
-      seen.push({ miss, ...m, lit: await lit(page), lights: await page.evaluate(() => [...document.querySelectorAll('#rounds .rl')].map((e) => e.className).join('/')), ink: await inkIn(page, box) });
-      await page.screenshot({ path: path.join(SHOTS_5U, `ladder-L-miss-${miss}.png`) });
-    }
-    const [a, b, c] = seen;
-    check('5U ladder: after 1 miss the start dot, no dotted letter', a.dots >= 1 && a.ghost === 0 && a.lit === 1, JSON.stringify(a));
-    check('5U ladder: after 2 misses the dotted letter', b.ghost >= 1 && b.lit === 1, JSON.stringify(b));
-    check('5U ladder: the 3rd miss counts with help, her letter stays', c.lit === 2 && c.ink > 200, JSON.stringify(c));
-    check('5U ladder: no rescue, no error', (await rescues(page)).length === 0 && errors.length === 0, errors.join('; '));
-    await page.close();
-  }
-  // 2. The r practice page: a short-arch r in two strokes (stem, a pause, then the arch) lights box 2.
-  {
-    const { page, errors } = await openApp(browser, base, '?practice=r', screen);
-    await page.waitForTimeout(3000);
-    await traceAll(page, await geometry(page, { kind: 'practice', id: 'r', space: 0 }));
-    await waitForBox(page, 1);
-    const [stem, arch] = await practicePx(page, 'r', 1, [[[0.08, 0.5], [0.08, 0.75], [0.08, 1]], arcPts(0.21, 0.72, 0.13, 0.19, 180, 305)]);
-    const fine = (pts) => pts.flatMap((p, i) => (i === 0 ? [p] : Array.from({ length: 6 }, (_, j) => [pts[i - 1][0] + ((p[0] - pts[i - 1][0]) * (j + 1)) / 6, pts[i - 1][1] + ((p[1] - pts[i - 1][1]) * (j + 1)) / 6])));
-    await draw(page, fine(stem));
-    await page.waitForTimeout(1500); // she pauses before the arch
-    await draw(page, arch);
-    const ok = await until(page, async () => (await lit(page)) >= 2, 12000);
-    await page.screenshot({ path: path.join(SHOTS_5U, 'practice-r-short-arch.png') });
-    check('5U: a short-arch r (stem, pause, arch) counts on its practice page', ok && errors.length === 0, `${await lit(page)} lit ${errors.join('; ')}`);
-    await page.close();
-  }
-}
+// Slice 5U's checks were on the practice page's boxes (the help ladder in box 2,
+// a short-arch r in box 2), which the three practice pages replaced. The ladder
+// in reviews is tested in tests/help-ladder.test.js.
 
 async function slice5tChecks(browser, base) {
   fs.mkdirSync(SHOTS_5T, { recursive: true });
   await urduScaleShots(browser, base);
   await ruledSheet(browser, base);
-  const screen = [1280, 800];
-  // 1. The A practice page refuses a Λ: the grown-up's line, Jugnu draws the bar, the guide on her letter.
-  {
-    const { page, errors } = await openApp(browser, base, '?practice=A', screen);
-    await page.waitForTimeout(3000);
-    await traceAll(page, await geometry(page, { kind: 'practice', id: 'A', space: 0 }));
-    await waitForBox(page, 1);
-    const legs = (await geometry(page, { kind: 'practice', id: 'A', space: 1 })).filter((s) => !/bar/.test(s.part ?? ''));
-    const wobble = (pts) => pts.map(([x, y], i) => [x + 4 * Math.sin(i / 3), y + 3 * Math.cos(i / 4)]);
-    for (const s of legs) { await draw(page, wobble(s.pts)); await page.waitForTimeout(500); }
-    let line = '';
-    await until(page, async () => { line = await noteText(page); return line.length > 0; }, 9000);
-    await page.waitForTimeout(400);
-    const lit1 = await lit(page);
-    await page.waitForTimeout(500); // the guide at its brightest
-    await page.screenshot({ path: path.join(SHOTS_5T, 'practice-A-refuses-lambda.png') });
-    check('A practice page: a Λ does not light a firefly', lit1 === 1, `${lit1} lit`);
-    check('A practice page: "Almost! Add the missing bar."', line === 'Almost! Add the missing bar.' && errors.length === 0, `${line} ${errors.join('; ')}`);
-    // The dashed gold guide lies between her two legs (space 2), at the bar's height.
-    const legsBox = { x0: Math.min(...legs.flatMap((l) => l.pts.map((q) => q[0]))), x1: Math.max(...legs.flatMap((l) => l.pts.map((q) => q[0]))) };
-    const guide = await page.evaluate(() => { const g = [...document.querySelectorAll('#fx polyline')].find((p) => p.getAttribute('stroke-dasharray')); if (!g) return null; const r = g.getBoundingClientRect(); return { x0: r.left, x1: r.right }; });
-    check('A practice page: the dashed gold guide shows where the bar goes, on her letter', !!guide && guide.x0 > legsBox.x0 && guide.x1 < legsBox.x1, JSON.stringify({ guide, legsBox }));
-    check('A practice page: no rescue', (await rescues(page)).length === 0);
-    await page.close();
-  }
-  // 2. The "a" practice page: 4 boxes; one-stroke a's are not coached; a different order is shown once only.
-  {
-    const { page, errors } = await openApp(browser, base, '?practice=a', screen);
-    await page.waitForTimeout(3000);
-    const boxes = await page.evaluate(() => document.querySelectorAll('.practice-spaces rect').length);
-    check('a practice page: 4 boxes', boxes === 4, `${boxes}`);
-    await traceAll(page, await geometry(page, { kind: 'practice', id: 'a', space: 0 }));
-    await waitForBox(page, 1);
-    const lines = [];
-    for (const [k, how] of [[1, 'one stroke'], [2, 'stick first'], [3, 'stick first']]) {
-      const plan = how === 'one stroke' ? 1 : 0;
-      let s = await geometry(page, { kind: 'practice', id: 'a', space: k, plan });
-      if (how === 'stick first') s = [s[1], s[0]];
-      for (const st of s) { await draw(page, st.pts); await page.waitForTimeout(300); }
-      await page.waitForTimeout(700);
-      lines.push(await noteText(page));
-      await waitForBox(page, k + 1);
-    }
-    check('a practice page: a one-stroke a gets no coaching', lines[0] === '', JSON.stringify(lines));
-    check('a practice page: the usual way is shown once on the page, not again', lines[1] === 'Well done! Here is the usual way.' && lines[2] === '', JSON.stringify(lines));
-    check('a practice page: all 4 fireflies', (await lit(page)) === 4 && errors.length === 0, errors.join('; '));
-    await page.screenshot({ path: path.join(SHOTS_5T, 'practice-a-four-boxes.png') });
-    await page.close();
-  }
-  // 3. A touch during a demonstration stops it and she writes at once.
-  {
-    const { page, errors } = await openApp(browser, base, '?practice=E', screen);
-    await page.waitForTimeout(3000);
-    await traceAll(page, await geometry(page, { kind: 'practice', id: 'E', space: 0 }));
-    await waitForBox(page, 1);
-    const e = await geometry(page, { kind: 'practice', id: 'E', space: 1 });
-    await draw(page, e[0].pts);
-    // The hint: after copyHintMs Jugnu starts drawing the next stroke on space 1.
-    const trails = () => page.evaluate(() => document.querySelectorAll('#fx polyline').length);
-    await until(page, async () => (await trails()) > 0, 9000);
-    await page.waitForTimeout(150);
-    const t0 = await trails();
-    await draw(page, e[1].pts);
-    await page.waitForTimeout(150);
-    const inked = await page.evaluate(() => document.querySelectorAll('#fx polyline').length);
-    check('a touch during Jugnu\'s hint ends it at once', t0 > 0 && inked === 0 && errors.length === 0, `trails ${t0} -> ${inked}`);
-    await page.close();
-  }
-  // 4. Urdu practice pages: 4 boxes, right to left (two rows on the tablet).
-  for (const [id, name] of [['ur-be', 'be'], ['ur-alif', 'alif'], ['ur-seen', 'seen']]) {
-    const { page, errors } = await openApp(browser, base, `?practice=${id}`, screen);
-    await page.waitForTimeout(5000);
-    const boxes = await page.evaluate(() => document.querySelectorAll('.practice-spaces rect').length);
-    check(`${id} practice page: 4 boxes`, boxes === 4 && errors.length === 0, `${boxes} ${errors.join('; ')}`);
-    await page.screenshot({ path: path.join(SHOTS_5T, `practice-urdu-${name}.png`) });
-    await page.close();
-  }
+  // (Its practice-page checks, a Λ refused in box 2, the "a" page's 4 boxes, a
+  // touch ending Jugnu's hint in a box and the Urdu pages' 4 boxes, went with the
+  // boxes: tools/practice-checks.cjs checks the three pages.)
   await sceneCardShots(browser, base);
 }

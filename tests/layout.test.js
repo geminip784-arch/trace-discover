@@ -5,7 +5,7 @@
 //     before Slice 5Q (tests/fixtures/tab-layout-5q.json, made from the code
 //     before it).
 //   - On every size, held sideways: every letter, number and Urdu letter, the
-//     practice page, her name (made-up names up to 8 letters) and the games'
+//     practice pages, her name (made-up names up to 8 letters) and the games'
 //     board stay on the screen, right of the button column, clear of the round
 //     lights and, on a short screen, clear of the music corner; no letter is
 //     smaller than MIN_UNIT; every button is at least 88 px; the buttons never
@@ -17,8 +17,7 @@ import { readFileSync } from 'node:fs';
 import {
   writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, BUTTONS_RIGHT, SHORT_SCREEN, MUSIC_CORNER, isShort, musicCorner, TAIL_LINE,
 } from '../src/render.js';
-import { practiceLayout } from '../src/practice.js';
-import { nameLayout, nameCopyLayout, placeInSlots, nameWidth, nameRows, wrapName, NAME_ROWS, unwrapStrokes, judgeOnRows } from '../src/name.js';
+import { nameLayout, nameCopyLayout, spaceLetters, placeLetters, nameWidth, nameRows, wrapName, NAME_ROWS, NAME_CARD, fitFor } from '../src/name.js';
 import { boardFit, BOARD } from '../src/games.js';
 import { charFile, boardSpace } from '../src/session.js';
 
@@ -82,20 +81,22 @@ const CHANGED_5T = ['be', 'pA', 'pbe', 'lights'];
 test('the Galaxy Tab is unchanged: every layout exactly as before Slice 5Q, but for Slice 5T\'s deliberate changes', () => {
   const before5q = JSON.parse(read('tests/fixtures/tab-layout-5q.json'));
   const before5t = JSON.parse(read('tests/fixtures/tab-layout-5t.json'));
-  const before = Object.fromEntries(Object.entries(before5q).map(([k, v]) => [k, { ...v, ...before5t[k] }]));
+  // The practice pages' old layouts (pA, pbe: the boxes) are gone: the practice
+  // pages use the rounds' layout (pages 1 and 2) and the copy layout (page 3).
+  const gone = ({ pA, pbe, ...rest }) => rest;
+  const before = Object.fromEntries(Object.entries(before5q).map(([k, v]) => [k, gone({ ...v, ...before5t[k] })]));
   const r = (o) => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : typeof v === 'function' ? undefined : v)));
   const drop = ({ rows, rowStep, ...rest }) => rest; // fields Slice 5Q added (one row there)
   for (const [w, h] of [[1280, 626], [1280, 800]]) {
     const k = `${w}x${h}`;
     assert.equal(isShort(h), false);
-    const name8 = placeInSlots([...'Rosamund'].map(load));
+    const name8 = spaceLetters([...'Rosamund'].map(load));
     assert.equal(nameRows(w, h, name8), 1, `${k}: an 8-letter name stays on one row`);
     const now = {
       A: r(writingLayout(w, h, load('A'))), Wcopy: r(writingLayout(w, h, load('W'), true)),
       be: r(writingLayout(w, h, load('ur-be'))),
-      pA: r(practiceLayout(w, h, load('A'))), pbe: r(practiceLayout(w, h, load('ur-be'), undefined, { rtl: true })),
       name: drop(r(nameLayout(w, h, nameWidth(name8)))),
-      nameCopy: drop(r(nameCopyLayout(w, h, nameWidth(placeInSlots([...'Mina'].map(load)))))),
+      nameCopy: drop(r(nameCopyLayout(w, h, nameWidth(spaceLetters([...'Mina'].map(load)))))),
       board: r(boardFit(w, h)), lights: r(roundLightsBox(w)), tiles: r(boardSpace(w, h)),
     };
     assert.deepEqual(now, before[k], k);
@@ -138,18 +139,29 @@ test('every character, on every size: on screen, clear of the buttons, the light
   }
 });
 
-test('the practice page, on every size: three spaces on screen, clear of the buttons, the lights and music', () => {
+// The practice pages' show me and done buttons (index.html): under undo, in
+// the button column, on a tall screen. On a short screen (a phone) they sit at
+// the bottom beside undo, where a phone's letter can reach: there is no room
+// left on a phone (docs/ideas.md), so only tall screens are checked here.
+const pageButtons = (w, h) => (isShort(h) ? [] : [{ x0: 8, x1: 120, y0: 352, y1: 352 + 112 }]);
+
+test('the practice pages, on every size: the letter on screen, clear of the buttons, the lights and music', () => {
   for (const [dev, [w, h]] of Object.entries(DEVICES)) {
-    for (const id of ['A', 'W', 'm', '8', 'ur-be', 'ur-seen', 'ur-kaf']) {
+    for (const id of ['A', 'W', 'm', '8', 'g', 'ur-be', 'ur-seen', 'ur-kaf']) {
       const c = load(id);
-      const L = practiceLayout(w, h, c, undefined, { rtl: c.direction === 'rtl' });
-      assert.ok(L.unit >= MIN_UNIT * 0.75, `${dev} ${id}: ${L.unit.toFixed(1)} px`);
-      for (const [k, sp] of L.spaces.entries()) {
-        const box = { x0: sp.x0, x1: sp.x1, y0: L.top, y1: L.top + TAIL_LINE * L.unit };
-        // The spaces run under the lights' row only for a left-to-right letter, whose space 3 the lights never reach.
-        assert.ok(box.x0 >= COLUMN && box.x1 <= w, `${dev} ${id} space ${k + 1}: on screen`);
-        assert.ok(!overlaps(box, corner(w, h)), `${dev} ${id} space ${k + 1}: under the music button`);
-      }
+      // Pages 1 and 2: the rounds' layout.
+      const { layout, offset } = writingLayout(w, h, c);
+      const box = inkBox(c, layout, offset);
+      assertClear(`${dev} ${id} pages 1 and 2`, box, w, h);
+      for (const b of pageButtons(w, h)) assert.ok(!overlaps(box, b), `${dev} ${id} pages 1 and 2: under show me or done`);
+      // Page 3: the lines and the small model above, as her name's page 3.
+      const flat = placeLetters([c]);
+      const L = nameCopyLayout(w, h, wrapName(flat, 1).width, fitFor(h), NAME_CARD, 1);
+      assert.ok(L.unit >= MIN_UNIT * 0.75, `${dev} ${id} page 3: ${L.unit.toFixed(1)} px`);
+      const box3 = inkBox(flat[0], L, L.offset + flat[0].x);
+      assertClear(`${dev} ${id} page 3`, box3, w, h);
+      for (const b of pageButtons(w, h)) assert.ok(!overlaps(box3, b), `${dev} ${id} page 3: under show me or done`);
+      assertClear(`${dev} ${id} page 3 card`, { x0: L.card.x, x1: L.card.x + L.card.w, y0: L.card.y, y1: L.card.y + L.card.h }, w, h);
     }
   }
 });
@@ -160,7 +172,7 @@ const NAMES = ['Ali', 'Mina', 'Sara', 'Rosamund', 'Mmmmmmmm', 'Wilhelmo', 'Ilij'
 test('her name, on every size: on one row or two, on screen, clear of everything, never tiny', () => {
   for (const [dev, [w, h]] of Object.entries(DEVICES)) {
     for (const name of NAMES) {
-      const flat = placeInSlots([...name].map(load));
+      const flat = spaceLetters([...name].map(load));
       const wrapped = wrapName(flat, nameRows(w, h, flat));
       const L = nameLayout(w, h, wrapped.width, undefined, wrapped.rows);
       assert.ok(L.unit >= MIN_UNIT, `${dev} ${name}: ${L.unit.toFixed(1)} px on ${wrapped.rows} row(s)`);
@@ -173,32 +185,14 @@ test('her name, on every size: on one row or two, on screen, clear of everything
 });
 
 test('two rows: only when one row would be under NAME_ROWS.minUnit, and never on the tablet or an iPad', () => {
-  const flat = placeInSlots([...'Rosamund'].map(load));
+  const flat = spaceLetters([...'Rosamund'].map(load));
   for (const dev of ['galaxy-tab', 'galaxy-tab-full', 'ipad-10', 'ipad-mini']) assert.equal(nameRows(...DEVICES[dev], flat), 1, dev);
   assert.equal(nameRows(...DEVICES['small-phone'], flat), 2);
-  assert.equal(nameRows(...DEVICES['small-phone'], placeInSlots([...'Ali'].map(load))), 1, 'a short name stays on one row');
+  assert.equal(nameRows(...DEVICES['small-phone'], spaceLetters([...'Ali'].map(load))), 1, 'a short name stays on one row');
   const two = wrapName(flat, 2);
   assert.deepEqual(two.letters.map((c) => c.row), [0, 0, 0, 0, 1, 1, 1, 1]);
   assert.ok(two.width < nameWidth(flat));
   assert.equal(two.letters[4].shift[1], NAME_ROWS.step);
-});
-
-test('two rows: her strokes go back onto one row before judging, and come back as her own', () => {
-  const flat = placeInSlots([...'Rosamund'].map(load));
-  const two = wrapName(flat, 2);
-  // She writes exactly the model on the rows.
-  const hers = two.letters.flatMap((c) => c.strokes.map((s) => s.points));
-  const back = unwrapStrokes(hers, two);
-  const model = flat.flatMap((c) => c.strokes.map((s) => s.points));
-  for (const [i, pts] of back.entries()) pts.forEach((p, j) => assert.ok(Math.hypot(p[0] - model[i][j][0], p[1] - model[i][j][1]) < 1e-9));
-  // judgeOnRows hands the judge one-row strokes, and gives her own arrays back.
-  const r = judgeOnRows(hers, null, two, (strokes) => ({ groups: [strokes], show: null, letter: null }));
-  assert.equal(r.groups[0].length, hers.length);
-  r.groups[0].forEach((s, i) => assert.equal(s, hers[i], 'the same array, so afterTry finds it'));
-  // One row: exactly the judge's own answer.
-  const one = wrapName(flat, 1);
-  const same = { groups: [] };
-  assert.equal(judgeOnRows(hers, null, one, () => same), same);
 });
 
 test('the games\' board, on every size: right of the buttons, on screen, clear of music', () => {

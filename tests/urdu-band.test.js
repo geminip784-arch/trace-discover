@@ -51,10 +51,11 @@ test('English keeps its four lines, exactly as before', () => {
 
 test('every screen that draws an Urdu letter draws its lines by script', () => {
   const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
-  for (const f of ['src/game.js', 'src/practice-game.js']) {
-    assert.match(read(f), /drawLines\(els\.lines, layout, linesFor\(char\)\)/, f);
-    assert.match(read(f), /positionLines\(result\.reason, char\)/, f);
-  }
+  assert.match(read('src/game.js'), /drawLines\(els\.lines, layout, linesFor\(char\)\)/);
+  assert.match(read('src/game.js'), /positionLines\(result\.reason, char\)/);
+  // The practice pages: pages 1 and 2 by script, page 3 by freeLines (the band for an Urdu letter).
+  assert.match(read('src/practice-pages.js'), /drawLines\(els\.lines, layout, isName \? undefined : linesFor\(loaded\[0\]\)\)/);
+  assert.match(read('src/practice-pages.js'), /drawLines\(els\.lines, layout, freeLines\(placed\)\)/);
   assert.match(read('src/render.js'), /for \(const line of linesFor\(char\)\)/, 'the model card');
   assert.doesNotMatch(read('src/detective-game.js'), /\bLINES\b(?!.*URDU)/, 'Dot Detective draws only the band');
 });

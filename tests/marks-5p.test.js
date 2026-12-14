@@ -2,28 +2,28 @@
 // Slice 5P, bugs 2, 3 and 5: Urdu marks count by their place on every tracing
 // screen, on both screen sizes. A tap right on the madd's glowing dot (آ) or the
 // little ṭ (ٹ ڈ ڑ), or a small stroke there, counts in round 1 and on the
-// practice page; it is never "Start at the glowing dot". From round 2 the
+// practice pages' page 1; it is never "Start at the glowing dot". From round 2 the
 // little ṭ must be a small drawn mark (a lone tap: "Draw the little mark."),
 // the madd stays a tap. ک and گ: their small top strokes are short lines, and a
 // short stroke along them counts. The grey parent line never takes a touch.
 // English letters and numbers are untouched (tests/t-unchanged.test.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { load, read, SCREENS, planCount, planStrokes, herStroke, practicePage, othersFor } from './screens-sim.js';
+import { load, read, SCREENS, planCount, planStrokes, herStroke, practicePages } from './screens-sim.js';
 import { planCandidates, startsOk, scoreMark, markCentre, DRAWN_MARKS } from '../src/variants.js';
 import { startTrace, traceLift } from '../src/progress.js';
 import { DEFAULTS, withMinLeeway } from '../src/geometry.js';
-import { practiceLayout } from '../src/practice.js';
+import { writingLayout } from '../src/render.js';
 import { traceNote } from '../src/notes.js';
 
 const MARKED = ['ur-alif-madd', 'ur-tte', 'ur-ddal', 'ur-rre'];
 
 // Every screen's tolerances on both screens: the single-letter rounds (the
-// defaults) and the practice page (the 45 px floor at its unit).
+// defaults) and the practice pages' page 1 (the 45 px floor at its unit).
 function screens(char) {
   return SCREENS.flatMap(([w, h]) => [
     { name: `rounds ${w}x${h}`, cfg: DEFAULTS },
-    { name: `practice ${w}x${h}`, cfg: withMinLeeway(DEFAULTS, practiceLayout(w, h, char, undefined, { rtl: true }).unit) },
+    { name: `practice ${w}x${h}`, cfg: withMinLeeway(DEFAULTS, writingLayout(w, h, char, false).layout.unit) },
   ]);
 }
 
@@ -51,7 +51,7 @@ function markTry(char, tryPts, stage, cfg) {
   throw new Error(`${char.id} has no mark`);
 }
 
-test('round 1 and the practice page: a tap or a small stroke on any mark counts, and its start is never wrong', () => {
+test('round 1 and the practice pages\' page 1: a tap or a small stroke on any mark counts, and its start is never wrong', () => {
   for (const id of MARKED) {
     const char = load(id);
     for (const sc of screens(char)) {
@@ -76,7 +76,7 @@ test('round 2: the madd is still a tap; the little ṭ needs a small drawn mark,
       const tap = markTry(char, TRIES['tap on the dot'], 2, sc.cfg);
       assert.equal(tap.result.ok, false, `${id} ${sc.name}`);
       assert.equal(tap.result.reason, 'mark-tap');
-      assert.equal(tap.counted, true); // a miss: Jugnu still helps after 5, so never stuck
+      assert.equal(tap.counted, true); // a miss: in the rounds Jugnu still helps after 3, so never stuck
       assert.equal(tap.startOk, true); // in its ring: never "Start at the glowing dot"
       assert.equal(traceNote(tap.result.reason), 'Draw the little mark.');
       assert.equal(markTry(char, TRIES['small stroke'], 2, sc.cfg).result.ok, true, `${id} ${sc.name}: small stroke`);
@@ -92,7 +92,7 @@ test('ک and گ: every plan finishes, and a short stroke along گ\'s small top s
     const char = load(id);
     for (let p = 0; p < planCount(char); p++) {
       for (const [w, h] of SCREENS) {
-        const out = practicePage(char, (k, t) => herStroke(planStrokes(char, p)[Math.min(k, planStrokes(char, p).length - 1)], 1), { screen: [w, h], others: othersFor(char) });
+        const out = practicePages([id], () => (k, t) => herStroke(planStrokes(char, p)[Math.min(k, planStrokes(char, p).length - 1)], 1), { screen: [w, h] });
         assert.deepEqual(out.fired, [], `${id} plan ${p + 1}`);
       }
     }
@@ -107,14 +107,15 @@ test('ک and گ: every plan finishes, and a short stroke along گ\'s small top s
   }
 });
 
-test('bug 3: the آ practice page moves from the guided box to spaces 2, 3 and 4 with taps on the madd', () => {
+test('bug 3: the آ practice pages move from page 1 to pages 2 and 3 with taps on the madd', () => {
   const char = load('ur-alif-madd');
   for (const screen of SCREENS) {
     const tries = (k, t) => (char.strokes[t.progress.current].kind === 'mark' ? [markCentre(char.strokes[1].points)] : char.strokes[0].points);
-    const out = practicePage(char, tries, { screen, others: othersFor(char) });
+    // Page 2: the alif and a tap on the madd cover the guide.
+    const out = practicePages(['ur-alif-madd'], () => tries, { screen, guideStrokes: () => [char.strokes[0].points, [markCentre(char.strokes[1].points)]] });
     assert.deepEqual(out.fired, []);
     assert.equal(out.done, true);
-    assert.deepEqual(out.copies.map((c) => c.space), [1, 2, 3]); // Slice 5T: three blank spaces
+    assert.equal(out.pages, 3);
   }
 });
 

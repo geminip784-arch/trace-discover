@@ -1,265 +1,245 @@
 // Run: node --test tests/practice.test.js
-// Slice 5L: the practice page. Three spaces on one set of four lines (space 1
-// traced, spaces 2 and 3 written on her own and judged like the copy-it round),
-// a firefly per finished space, never stuck after 3 failed copies, a fresh page
-// when all three are done, and a 'practice' log entry. It never touches stars,
-// reviews or helper levels. Uses the real character files in data/chars/.
+// The practice pages (src/practice.js, pure): three pages for a letter, a
+// number, an Urdu letter or her name. Page 1 guided tracing, page 2 a faint
+// guide with a gentle coverage check, page 3 free writing on the lines with a
+// small model above, a done button and a star. A finished page stays until she
+// taps next. Nothing is judged letter by letter, and nothing ever fades.
+// Her ink on screen: tools/practice-checks.cjs (Chrome). Every name is made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  PRACTICE, practiceLayout, spaceWidth, inkSpan, toSpace, fromSpace, scoreSpace, spaceStatus, startPage, finishTrace,
-  judgeSpace, nextPage, fireflies, isPageDone, practiceLogEntry, PRACTICE_ROWS,
+  PAGES, PAGE_ONE_RULES, startPractice, finishPage, nextPage, canShowMe, canFinishFree, fireflies,
+  COVERAGE, coverageReach, samplePath, guidePoints, coverage, guideCovered, freeLines, fitPage, practiceLogEntry,
 } from '../src/practice.js';
-import { computeLayout, COPY_ROOM, BUTTONS_RIGHT, TAIL_LINE, urduFrame } from '../src/render.js';
+import { CONFIG, initialState, traceLift } from '../src/progress.js';
+import { LINES, URDU_LINES, TAIL_LINE, writingLayout, letterToPx } from '../src/render.js';
+import { placeLetters, spaceLetters, nameOf, nameCopyLayout, nameLayout, wrapName, fitFor, NAME_CARD } from '../src/name.js';
 import { DEFAULTS, withMinLeeway, MIN_LEEWAY_PX } from '../src/geometry.js';
-import { compareIds, copyLogEntry } from '../src/copy.js';
-import { copyNote } from '../src/notes.js';
 import { charFile } from '../src/session.js';
 
-const load = (id) => JSON.parse(readFileSync(new URL(`../data/chars/${charFile(id)}.json`, import.meta.url), 'utf8'));
+const cache = new Map();
+const load = (id) => {
+  if (!cache.has(id)) cache.set(id, JSON.parse(readFileSync(new URL(`../data/chars/${charFile(id)}.json`, import.meta.url), 'utf8')));
+  return cache.get(id);
+};
+const src = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
 const MANIFEST = JSON.parse(readFileSync(new URL('../data/chars/index.json', import.meta.url), 'utf8'));
-const othersOf = (char) => compareIds(char.id).filter((id) => id !== char.id && MANIFEST.includes(id)).map(load);
-// Her two tablet screens: in Chrome, and the installed app (CLAUDE.md).
-const SCREENS = [[1280, 626], [1280, 800]];
+const lines = (chars) => chars.flatMap((c) => c.strokes.map((s) => s.points));
 
 // ---------------------------------------------------------------------------
-// Layout: 3 spaces fit for every letter and number, on both screens
+// The pages
 
-test('Slice 5T: four spaces (the guided one and 3 blank) fit for every letter and number, on both screens, in one row or two', () => {
-  assert.ok(MANIFEST.length >= 73);
-  for (const [w, h] of SCREENS) {
-    for (const id of MANIFEST) {
-      const char = load(id);
-      const L = practiceLayout(w, h, char, undefined, { rtl: char.direction === 'rtl' });
-      const [i0, i1] = inkSpan(char);
-      assert.equal(L.spaces.length, 4);
-      assert.ok(L.rows === 1 || L.rows === 2);
-      const [s0, s1] = L.span;
-      for (let k = 0; k < 4; k++) {
-        const s = L.spaces[k];
-        // In her writing room: right of the buttons, clear of the right edge.
-        assert.ok(s.x0 >= BUTTONS_RIGHT - 1e-6, `${id} ${w}x${h}: space ${k + 1} under the buttons`);
-        assert.ok(s.x1 <= w - PRACTICE.right + 1e-6, `${id} ${w}x${h}: space ${k + 1} off the screen`);
-        // Each wide enough for the biggest copy that passes, the same width as the others.
-        assert.ok(s.x1 - s.x0 + 1e-6 >= COPY_ROOM.size * (i1 - i0) * L.unit, `${id}: space ${k + 1} too narrow`);
-        assert.ok(Math.abs((s.x1 - s.x0) - (L.spaces[0].x1 - L.spaces[0].x0)) < 1e-6);
-        // Never on top of another space in its row.
-        for (let j = 0; j < k; j++) if (L.spaces[j].row === s.row) assert.ok(s.x0 >= L.spaces[j].x1 - 1e-6 || s.x1 <= L.spaces[j].x0 + 1e-6, `${id}: spaces ${j + 1} and ${k + 1} overlap`);
-        // Each letter's ink sits inside its own space, on its own row's lines.
-        const x0 = L.originX + (L.offset + L.shifts[k][0] + i0) * L.unit;
-        const x1 = L.originX + (L.offset + L.shifts[k][0] + i1) * L.unit;
-        assert.ok(x0 >= s.x0 - 1e-6 && x1 <= s.x1 + 1e-6, `${id}: letter ${k + 1} outside its space`);
-        // Its row fits on the screen.
-        const rowTop = L.top + s.row * L.rowStep * L.unit;
-        assert.ok(rowTop + s0 * L.unit >= 0 && rowTop + s1 * L.unit <= h + 1e-6, `${id} ${w}x${h}: row ${s.row + 1} off the screen`);
-      }
-      // Two rows of two, or one row of four: the top row is spaces 1 and 2.
-      if (L.rows === 2) assert.deepEqual(L.spaces.map((sp) => sp.row), [0, 0, 1, 1], id);
-      // The lines never grow past a single letter's.
-      const single = char.script === 'urdu' ? urduFrame(w, h).unit : computeLayout(w, h).unit;
-      assert.ok(L.unit <= single + 1e-9);
-    }
+test('three pages: trace, then the faint guide, then free writing; then page 1 again', () => {
+  assert.equal(PAGES, 3);
+  let s = startPractice();
+  assert.deepEqual(s, { page: 1, done: false });
+  assert.deepEqual(fireflies(s), ['now', 'next', 'next']);
+  for (const page of [1, 2, 3]) {
+    assert.equal(s.page, page);
+    assert.equal(nextPage(s), s, `page ${page}: never moves on before it is done`);
+    s = finishPage(s);
+    assert.equal(s.done, true);
+    assert.equal(finishPage(s), s, 'finishing twice changes nothing');
+    s = nextPage(s);
   }
+  assert.deepEqual(s, { page: 1, done: false }, 'after page 3, a fresh page 1');
+  assert.deepEqual(fireflies({ page: 2, done: false }), ['done', 'now', 'next']);
+  assert.deepEqual(fireflies({ page: 3, done: true }), ['done', 'done', 'done']);
 });
 
-test('Slice 5T: a wide letter goes onto two rows rather than being made smaller; the bigger letter wins', () => {
-  for (const [w, h] of SCREENS) {
-    for (const id of MANIFEST) {
-      const char = load(id);
-      const rtl = char.direction === 'rtl';
-      const L = practiceLayout(w, h, char, undefined, { rtl });
-      const oneRow = practiceLayout(w, h, char, undefined, { rtl }, { ...PRACTICE_ROWS, rowGap: 1e6 }); // two rows impossible
-      assert.ok(L.unit + 1e-9 >= oneRow.unit, `${id}: two rows made it smaller`);
-      if (L.rows === 2) assert.ok(L.unit > oneRow.unit, id);
-    }
-  }
-  // On the Galaxy Tab: A, a and M stay on one row; 20 and most Urdu letters take two.
-  assert.equal(practiceLayout(1280, 800, load('A')).rows, 1);
-  assert.equal(practiceLayout(1280, 800, load('a')).rows, 1);
-  assert.equal(practiceLayout(1280, 800, load('20')).rows, 2);
-  assert.equal(practiceLayout(1280, 800, load('ur-be'), undefined, { rtl: true }).rows, 2);
+test('show me only on pages 1 and 2 before they are done; the done button only on page 3', () => {
+  assert.equal(canShowMe({ page: 1, done: false }), true);
+  assert.equal(canShowMe({ page: 2, done: false }), true);
+  assert.equal(canShowMe({ page: 2, done: true }), false);
+  assert.equal(canShowMe({ page: 3, done: false }), false);
+  assert.equal(canFinishFree({ page: 3, done: false }), true);
+  assert.equal(canFinishFree({ page: 3, done: true }), false);
+  assert.equal(canFinishFree({ page: 1, done: false }), false);
 });
 
-test('the lines shrink only when four spaces need it; the 45 px floor keeps every tolerance', () => {
-  const [w, h] = SCREENS[0];
-  // A narrow letter keeps a single letter's size; a wide one (20) is smaller.
-  const narrow = practiceLayout(w, h, load('l').width);
-  assert.equal(narrow.unit, computeLayout(w, h).unit);
-  const wide = practiceLayout(w, h, load('20'));
-  assert.ok(wide.unit < computeLayout(w, h).unit);
-  assert.ok(wide.unit > 140, `20 is still written big: ${wide.unit.toFixed(0)} px`);
-  for (const [sw, sh] of SCREENS) {
-    for (const id of MANIFEST) {
-      const L = practiceLayout(sw, sh, load(id).width);
-      const s = withMinLeeway(DEFAULTS, L.unit).stages[1];
-      for (const v of [s.startRadius, s.tolerance, s.dotRadius]) assert.ok(v * L.unit >= MIN_LEEWAY_PX - 1e-9, `${id}: under 45 px`);
-    }
-  }
-});
-
-test('toSpace and fromSpace move points between space 1 and space k', () => {
-  const pts = [[0.1, 0.2], [0.5, 1]];
-  assert.deepEqual(toSpace(pts, 2, 1.5), [[3.1, 0.2], [3.5, 1]]);
-  assert.deepEqual(fromSpace(toSpace(pts, 2, 1.5), 2, 1.5).map((p) => p.map((v) => Number(v.toFixed(9)))), pts);
-  assert.equal(spaceWidth(1), COPY_ROOM.size + COPY_ROOM.spare);
-});
-
-// ---------------------------------------------------------------------------
-// Spaces 2 and 3: judged like the copy-it round, with its reasons
-
-// Her letter as she might write it in space k: the model's strokes, scaled and moved.
-const written = (char, k, step, { k: size = 1, drop = [] } = {}) => char.strokes
-  .filter((_, i) => !drop.includes(i))
-  .map((s) => toSpace(s.points.map(([x, y]) => [x * size, y * size + (1 - size) * 1]), k, step));
-
-test('spaces 2 and 3: a good letter passes wherever the space is', () => {
-  for (const id of ['A', 'E', 'g', 'k', '4', '7', '12', '20']) {
-    const char = load(id);
-    const { step } = practiceLayout(1280, 626, char.width);
-    for (const k of [1, 2]) {
-      const r = scoreSpace(written(char, k, step), char, k, step, { others: othersOf(char) });
-      assert.equal(r.ok, true, `${id} in space ${k + 1}: ${r.reason}`);
-      assert.equal(copyNote(r), null); // a usual pass: nothing to say
-    }
-  }
-});
-
-test('spaces 2 and 3: a copy that does not count says why, as in the copy-it round', () => {
-  const A = load('A');
-  const { step } = practiceLayout(1280, 626, A.width);
-  // The crossbar left out.
-  const bar = A.strokes.findIndex((s) => /bar/.test(s.part ?? ''));
-  const noBar = scoreSpace(written(A, 1, step, { drop: [bar >= 0 ? bar : A.strokes.length - 1] }), A, 1, step, { others: othersOf(A) });
-  assert.equal(noBar.ok, false);
-  assert.match(noBar.reason, /missing-stroke|looks-like/);
-  assert.match(copyNote(noBar), /^Almost!/);
-  // Far too small.
-  const tiny = scoreSpace(written(A, 2, step, { k: 0.4 }), A, 2, step, { others: othersOf(A) });
-  assert.equal(tiny.ok, false);
-  assert.equal(tiny.reason, 'too-small');
-  assert.equal(copyNote(tiny), 'Make it bigger.');
-  // A lowercase letter in the wrong place on the lines: the tail of g must go below the grass.
-  const g = load('g');
-  const gs = practiceLayout(1280, 626, g.width).step;
-  const high = g.strokes.map((s) => toSpace(s.points.map(([x, y]) => [x, y - 0.45]), 1, gs));
-  const r = scoreSpace(high, g, 1, gs, { others: othersOf(g) });
-  assert.equal(r.ok, false);
-  assert.equal(r.reason, 'position-tail');
-  assert.equal(copyNote(r), 'Let the tail go below the grass.');
-});
-
-test('spaces 2 and 3: a letter stopped part way waits for a hint, as in the copy-it round', () => {
-  const E = load('E');
-  const { step } = practiceLayout(1280, 626, E.width);
-  const first = written(E, 1, step).slice(0, 1);
-  assert.equal(spaceStatus(first, E, 1, step, { others: othersOf(E) }).action, 'hint');
-  assert.equal(spaceStatus(written(E, 1, step), E, 1, step, { others: othersOf(E) }).action, 'judge-now');
-});
-
-test('Slice 5O: spaces 2 and 3: a complete letter that would fail waits, so she can undo the slip; a pass is judged at once', () => {
+test('page 1: Jugnu shows the stroke she is on again after 2 misses, and never draws it for her', () => {
+  assert.equal(PAGE_ONE_RULES.failsForDemo, CONFIG.failsForDemo);
+  assert.equal(PAGE_ONE_RULES.failsForDemo, 2);
+  assert.equal(PAGE_ONE_RULES.failsForAssist, Infinity);
+  assert.deepEqual(CONFIG.failsForAssist, 3, 'the rounds keep their own rule');
+  // Ten misses on stroke 1 of L: a re-show of the current stroke each time from the 2nd, never an assist.
   const L = load('L');
-  const { step } = practiceLayout(1280, 626, L.width);
-  const good = written(L, 1, step);
-  assert.equal(spaceStatus(good, L, 1, step, { others: othersOf(L) }).action, 'judge-now');
-  const slip = [good[0], good[1].map(([x, y]) => [x, y - 0.5])]; // the foot up at the fence
-  assert.equal(spaceStatus(slip, L, 1, step, { others: othersOf(L) }).action, 'judge-soon');
-});
-
-// ---------------------------------------------------------------------------
-// The page: fireflies, never stuck, next page
-
-test('a page: space 1 traced, then spaces 2, 3 and 4, each lighting a firefly (Slice 5T: four)', () => {
-  let page = startPage();
-  assert.deepEqual(fireflies(page), ['now', 'next', 'next', 'next']);
-  // A copy before space 1 is traced changes nothing.
-  assert.equal(judgeSpace(page, { ok: true }).state, page);
-  let r = finishTrace(page);
-  page = r.state;
-  assert.equal(r.pageDone, false);
-  assert.deepEqual(fireflies(page), ['done', 'now', 'next', 'next']);
-  r = judgeSpace(page, { ok: true });
-  assert.equal(r.spaceDone, true);
-  page = r.state;
-  assert.deepEqual(fireflies(page), ['done', 'done', 'now', 'next']);
-  r = judgeSpace(page, { ok: true });
-  assert.equal(r.pageDone, false);
-  page = r.state;
-  assert.deepEqual(fireflies(page), ['done', 'done', 'done', 'now']);
-  r = judgeSpace(page, { ok: true });
-  assert.equal(r.pageDone, true);
-  assert.deepEqual(fireflies(r.state), ['done', 'done', 'done', 'done']);
-  assert.equal(r.state.spaces.some((s) => s.helped), false);
-});
-
-test('never stuck: after 3 failed copies in a space, Jugnu writes it and it counts as done, with help', () => {
-  let page = finishTrace(startPage()).state;
-  let r = judgeSpace(page, { ok: false });
-  assert.deepEqual([r.again, r.spaceDone, r.helpedOut, r.fails], [true, false, false, 1]);
-  r = judgeSpace(r.state, { ok: false });
-  assert.deepEqual([r.again, r.spaceDone, r.helpedOut, r.fails], [true, false, false, 2]);
-  r = judgeSpace(r.state, { ok: false });
-  assert.deepEqual([r.again, r.spaceDone, r.helpedOut, r.fails], [false, true, true, 3]);
-  page = r.state;
-  assert.deepEqual(page.spaces[1], { done: true, helped: true, fails: 3 });
-  assert.deepEqual(fireflies(page), ['done', 'done', 'now', 'next']);
-  // A pass after 2 fails: done with no help.
-  let p3 = judgeSpace(page, { ok: false }).state;
-  p3 = judgeSpace(p3, { ok: false }).state;
-  r = judgeSpace(p3, { ok: true });
-  assert.deepEqual([r.spaceDone, r.helpedOut, r.pageDone], [true, false, false]);
-  assert.equal(r.state.spaces[2].helped, false);
-  assert.equal(judgeSpace(r.state, { ok: true }).pageDone, true);
-  assert.equal(PRACTICE.tries, 3);
-});
-
-test('space 1: Jugnu drawing a stroke (round 1 rule) still finishes it, with help, and never starts it again', () => {
-  const r = finishTrace(startPage(), { assisted: true });
-  assert.deepEqual(r.state.spaces[0], { done: true, helped: true, fails: 0 });
-  assert.equal(r.state.space, 1);
-  // Tracing again does nothing once it is done.
-  assert.equal(finishTrace(r.state).state, r.state);
-});
-
-test('next page: only once all four spaces are done, and then a fresh page', () => {
-  let page = startPage();
-  assert.equal(nextPage(page), page);
-  page = finishTrace(page).state;
-  page = judgeSpace(page, { ok: true }).state;
-  page = judgeSpace(page, { ok: true }).state;
-  assert.equal(nextPage(page), page); // not done yet
-  page = judgeSpace(page, { ok: true }).state;
-  assert.equal(isPageDone(page), true);
-  const fresh = nextPage(page);
-  assert.deepEqual(fresh, startPage());
-  assert.deepEqual(fireflies(fresh), ['now', 'next', 'next', 'next']);
-});
-
-// ---------------------------------------------------------------------------
-// The log: a new 'practice' type; nothing else changes
-
-test('each space is logged as a "practice" entry', () => {
-  const now = new Date('2026-11-17T10:00:00Z');
-  const t = practiceLogEntry({ char: 'A', page: 1, space: 1, ok: true, done: true, trace: { misses: 2, wrongStarts: 1, reversed: 0 }, now });
-  assert.deepEqual(t, {
-    type: 'practice', time: now.toISOString(), char: 'A', page: 1, space: 1, kind: 'trace', ok: true, helped: false, done: true,
-    attempt: null, reason: null, trace: { misses: 2, wrongStarts: 1, reversed: 0 }, copy: null,
-  });
-  const A = load('A');
-  const { step } = practiceLayout(1280, 626, A.width);
-  const result = scoreSpace(written(A, 1, step, { k: 0.4 }), A, 1, step, { others: othersOf(A) });
-  const c = practiceLogEntry({ char: 'A', page: 2, space: 2, ok: false, attempt: 1, copy: copyLogEntry({ char: 'A', result, attempt: 1 }), now });
-  assert.equal(c.type, 'practice');
-  assert.equal(c.kind, 'copy');
-  assert.equal(c.reason, 'too-small');
-  assert.equal(c.copy.type, undefined); // never a 'copy' entry: the copy-it round's own entries stay its own
-  assert.equal(c.copy.reason, 'too-small');
-});
-
-test('the practice page never touches stars, reviews, helper levels or the practice-more list', () => {
-  // Its modules never import the storage functions that save them.
-  const src = ['practice.js', 'practice-game.js'].map((f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')).join('\n');
-  for (const name of ['saveStar', 'saveReviews', 'savePracticeMore', 'saveHelper', 'saveRounds', 'clearRounds', 'recordPractice', 'recordReview', 'applyHelperCopy']) {
-    assert.equal(src.includes(name), false, `${name} is used`);
+  let progress = initialState(L);
+  const away = [[5, 5], [5.2, 5.2], [5.4, 5.4]];
+  for (let k = 1; k <= 10; k++) {
+    const t = traceLift({ progress, following: null }, L, { points: away, candidates: [{ points: L.strokes[0].points, stroke: 0 }], startOk: false, score: () => ({ ok: false, reason: 'off-path' }), cfg: DEFAULTS, rules: PAGE_ONE_RULES });
+    assert.equal(t.lift.assist, false, `miss ${k}: never drawn for her`);
+    if (k >= 2) assert.equal(t.lift.demo, true, `miss ${k}: the stroke is shown again`);
+    progress = t.lift.state;
+    assert.equal(progress.stroke ?? 0, 0, 'still on the same stroke');
   }
+});
+
+// ---------------------------------------------------------------------------
+// Page 2's gentle check: ONE named threshold
+
+test('the page 2 threshold is one named constant: 70% of the guide, in any order or direction', () => {
+  assert.equal(COVERAGE.share, 0.7);
+  assert.ok(COVERAGE.reach > 0 && COVERAGE.minPx === MIN_LEEWAY_PX, 'never stricter than the 45 px floor');
+  // The page module uses the constant, and nothing else decides page 2.
+  const page = src('practice-pages.js');
+  assert.match(page, />= COVERAGE\.share/);
+  assert.doesNotMatch(page, /0\.7\b/);
+});
+
+test('samplePath: evenly spaced, both ends kept', () => {
+  const pts = samplePath([[0, 0], [1, 0]], 0.25);
+  assert.deepEqual(pts.map((p) => Number(p[0].toFixed(6))), [0, 0.25, 0.5, 0.75, 1]);
+  assert.deepEqual(samplePath([[0.3, 0.4]], 0.1), [[0.3, 0.4]]);
+});
+
+test('the model itself covers every guide, for every character and plan', () => {
+  for (const id of MANIFEST) {
+    const c = load(id);
+    const guide = guidePoints([c]);
+    assert.ok(guide.length > 0, id);
+    for (const plan of c.plans ?? [{ strokes: c.strokes }]) {
+      assert.equal(coverage(plan.strokes.map((s) => s.points), guide, COVERAGE.reach), 1, `${id}`);
+    }
+  }
+});
+
+test('any order or direction counts, and so does a wobbly copy; a part of the letter does not', () => {
+  const E = load('E');
+  const guide = guidePoints([E]);
+  const strokes = lines([E]);
+  const reach = coverageReach(300);
+  assert.equal(guideCovered([...strokes].reverse().map((s) => [...s].reverse()), guide, reach), true, 'backwards, last stroke first');
+  const wobbly = strokes.map((s) => s.map(([x, y], i) => [x + 0.06 * Math.sin(i), y + 0.05 * Math.cos(i * 1.3)]));
+  assert.equal(guideCovered(wobbly, guide, reach), true, 'wobbly');
+  assert.equal(guideCovered([strokes[0]], guide, reach), false, 'only the stick');
+  assert.equal(guideCovered([], guide, reach), false, 'nothing yet');
+  assert.equal(guideCovered([[[5, 5], [6, 6]]], guide, reach), false, 'somewhere else');
+});
+
+test('her name on page 2: most of every letter, in any order', () => {
+  const letters = spaceLetters(nameOf('Sara').letters.map(load));
+  const guide = guidePoints(letters);
+  const strokes = lines(letters);
+  assert.equal(guideCovered(strokes.reverse(), guide, COVERAGE.reach), true);
+  const firstTwo = lines(letters.slice(0, 2));
+  assert.equal(guideCovered(firstTwo, guide, COVERAGE.reach), false, 'half her name is not the page');
+});
+
+test('the reach is never narrower than 45 px on screen', () => {
+  for (const unit of [64, 150, 240, 300, 450]) assert.ok(coverageReach(unit) * unit >= MIN_LEEWAY_PX - 1e-9, `${unit}`);
+  assert.equal(coverageReach(1000), COVERAGE.reach);
+});
+
+// ---------------------------------------------------------------------------
+// Page 3: the writing lines only
+
+test('page 3 lines: English sky, fence and grass, plus the tail line only with a tail; Urdu the two-line band', () => {
+  const ys = (ls) => ls.map((l) => l.y);
+  assert.deepEqual(ys(freeLines(placeLetters([load('A')]))), ys(LINES.filter((l) => l.y < TAIL_LINE)));
+  assert.deepEqual(ys(freeLines(placeLetters([load('g')]))), ys(LINES), 'g has its tail line');
+  assert.deepEqual(ys(freeLines(spaceLetters(nameOf('Mary').letters.map(load)))), ys(LINES), 'a name with a y');
+  assert.deepEqual(ys(freeLines(spaceLetters(nameOf('Sara').letters.map(load)))), ys(LINES.filter((l) => l.y < TAIL_LINE)));
+  assert.equal(freeLines(placeLetters([load('ur-be')])), URDU_LINES, 'Urdu: the band');
+  assert.deepEqual(URDU_LINES.map((l) => l.color), ['#5bb8ff', '#4cc25a'], 'blue top, green bottom');
+});
+
+test('page 3 is laid out as her name\'s: the lines with the model card above, on both tablet screens', () => {
+  for (const [w, h] of [[1280, 626], [1280, 800]]) {
+    for (const ids of [['A'], ['W'], ['g'], ['ur-be'], nameOf('Sara').letters]) {
+      const flat = ids.length > 1 ? spaceLetters(ids.map(load)) : placeLetters(ids.map(load));
+      const L = nameCopyLayout(w, h, wrapName(flat, 1).width, fitFor(h), NAME_CARD, 1);
+      assert.ok(L.card && L.card.y + L.card.h <= L.top + 1e-6, `${ids.join('')}: the card above the lines`);
+      assert.ok(L.top + TAIL_LINE * L.unit <= h + 1e-6, `${ids.join('')}: the lines on the screen`);
+    }
+  }
+});
+
+test('every page keeps the 45 px floor on every tolerance', () => {
+  for (const [w, h] of [[1280, 626], [1280, 800], [667, 375]]) {
+    const width = spaceLetters(nameOf('Muhammad').letters.map(load)).reduce((a, c) => a + c.width, 0);
+    for (const unit of [writingLayout(w, h, load('W')).layout.unit, nameLayout(w, h, width).unit, nameCopyLayout(w, h, width).unit]) {
+      const s = withMinLeeway(DEFAULTS, unit).stages[1];
+      for (const v of [s.startRadius, s.tolerance, s.dotRadius]) assert.ok(v * unit >= MIN_LEEWAY_PX - 1e-9);
+    }
+  }
+  assert.match(src('practice-pages.js'), /cfg = withMinLeeway\(DEFAULTS, layout\.unit\);/);
+});
+
+// ---------------------------------------------------------------------------
+// A resize never moves her strokes against the lines
+
+test('fitPage: back at the start size the page is exactly as it was', () => {
+  const { layout } = writingLayout(1280, 800, load('A'));
+  assert.deepEqual(fitPage(layout, 1280, 800, 1280, 800), { ...layout, areaWidth: 1280, areaHeight: 800 });
+});
+
+test('fitPage: 1280x800 to 1280x626 and back: every stroke (inside, above, below and across the lines) keeps its place relative to the lines', () => {
+  const flat = placeLetters([load('A')]);
+  const L0 = nameCopyLayout(1280, 800, wrapName(flat, 1).width, fitFor(800), NAME_CARD, 1);
+  const offset = L0.offset;
+  // Her strokes in the page's own units: on the lines, above the sky line, below the tail line, far left, far right, a dot.
+  const hers = [[[0.1, 0.2], [0.4, 0.9]], [[-0.3, -0.6], [0.2, -0.4]], [[0.2, 1.9], [0.8, 2.1]], [[-1.2, 0.5], [-0.9, 0.5]], [[3, 0.2], [3.4, 1]], [[0.5, 0.5]]];
+  // Where a point sits relative to the lines: in line units from the sky line's start.
+  const rel = (L) => (p) => { const q = letterToPx(L, offset)(p); return [(q[0] - L.originX) / L.unit, (q[1] - L.top) / L.unit]; };
+  const before = hers.map((s) => s.map(rel(L0)));
+  for (const [w, h] of [[1280, 626], [1280, 800]]) {
+    const L = fitPage(L0, 1280, 800, w, h);
+    const now = hers.map((s) => s.map(rel(L)));
+    now.forEach((s, i) => s.forEach((p, j) => {
+      assert.ok(Math.hypot(p[0] - before[i][j][0], p[1] - before[i][j][1]) < 1e-9, `${w}x${h}: stroke ${i} point ${j}`);
+    }));
+    // The whole page fits the new screen, and the card keeps its place above the lines.
+    const px = hers.flat().map(letterToPx(L, offset));
+    assert.ok(L.top >= 0 && L.top + TAIL_LINE * L.unit <= h + 1e-6, `${w}x${h}: the lines fit`);
+    assert.ok(Math.abs((L.card.y - L.top) / L.unit - (L0.card.y - L0.top) / L0.unit) < 1e-9, `${w}x${h}: the card in place`);
+    assert.ok(px.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)));
+  }
+  // And back: exactly where it started, in px too.
+  const back = fitPage(L0, 1280, 800, 1280, 800);
+  hers.flat().forEach((p) => assert.deepEqual(letterToPx(back, offset)(p), letterToPx(L0, offset)(p)));
+});
+
+test('fitPage scales the page as one: unit, pen, card and lines all by the same factor, centred', () => {
+  const L0 = { unit: 200, areaWidth: 1280, areaHeight: 800, originX: 120, top: 150, lineEnd: 1200, pen: 180, card: { x: 400, y: 20, w: 300, h: 100, k: 60, origin: [420, 30] } };
+  const L = fitPage(L0, 1280, 800, 1280, 626);
+  const s = 626 / 800;
+  assert.ok(Math.abs(L.unit - 200 * s) < 1e-9 && Math.abs(L.pen - 180 * s) < 1e-9 && Math.abs(L.card.k - 60 * s) < 1e-9);
+  const tx = (1280 - 1280 * s) / 2;
+  assert.ok(Math.abs(L.originX - (tx + 120 * s)) < 1e-9, 'centred across');
+  assert.ok(Math.abs(L.top - 150 * s) < 1e-9);
+});
+
+// ---------------------------------------------------------------------------
+// The log, and what the practice pages never touch
+
+test('each finished page is one "practice" entry: trace, guide or free', () => {
+  const now = new Date('2026-12-14T10:00:00Z');
+  const t = practiceLogEntry({ char: 'A', page: 1, sheet: 1, strokes: 3, trace: { misses: 2 }, now });
+  assert.deepEqual(t, { type: 'practice', time: now.toISOString(), char: 'A', page: 1, sheet: 1, kind: 'trace', ok: true, strokes: 3, covered: null, trace: { misses: 2, wrongStarts: 0, reversed: 0 } });
+  const g = practiceLogEntry({ char: 'name', page: 2, sheet: 2, strokes: 7, covered: 0.83456, now });
+  assert.equal(g.kind, 'guide');
+  assert.equal(g.covered, 0.835);
+  const f = practiceLogEntry({ char: 'ur-be', page: 1, sheet: 3, strokes: 9, review: true, now });
+  assert.equal(f.kind, 'free');
+  assert.equal(f.review, true);
+  assert.equal(JSON.stringify(g).includes('Sara'), false, 'never her name as a word');
+});
+
+test('the practice pages never touch stars, reviews, helper levels or the practice-more list', () => {
+  const code = ['practice.js', 'practice-pages.js'].map(src).join('\n');
+  for (const name of ['saveStar', 'saveReviews', 'savePracticeMore', 'saveHelper', 'readHelper', 'saveRounds', 'clearRounds', 'recordPractice', 'recordReview', 'applyHelperCopy', 'saveNameCard']) {
+    assert.equal(code.includes(name), false, `${name} is used`);
+  }
+});
+
+test('nothing on a practice page is judged letter by letter, and nothing of hers fades', () => {
+  const page = src('practice-pages.js');
+  assert.doesNotMatch(page, /scoreCopy|scoreName|judgeCopy|judgeName|copyNote|ink\.fade\(|ink\.dimTo\(/);
+  // Her ink is cleared only when she taps next (freshSheet) or leaves the screen (cleanUp), never by itself.
+  assert.equal([...page.matchAll(/ink\.clear\(\)/g)].length, 2);
+  assert.match(page.slice(page.indexOf('function cleanUp')), /ink\.clear\(\)/);
+  const fresh = page.slice(page.indexOf('function freshSheet'), page.indexOf('function begin()'));
+  assert.match(fresh, /ink\.clear\(\)/);
 });
