@@ -36,7 +36,7 @@ test("after writing from her badge: her name's finish screen, and the pencil ope
 test('the home screen wires the badge to openName once her name can be written', () => {
   const s = src('src/screens.js');
   assert.match(s, /p\.kind === 'avatar' && nameReady \? \{ type: 'openName', ready: true, review: due\.includes\(NAME_ID\) \}/);
-  assert.match(s, /nameReady = chars\.every\(Boolean\) && nameFits\(slotNameWidth\(chars\)\);/);
+  assert.match(s, /nameReady = chars\.every\(Boolean\) && nameFits\(spacedNameWidth\(chars\)\);/);
   assert.match(s, /const finish = state\.finish === true && starred;/);
 });
 

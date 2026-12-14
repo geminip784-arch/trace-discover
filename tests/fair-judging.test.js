@@ -10,8 +10,6 @@ import { readFileSync } from 'node:fs';
 import { scoreCopy, compareIds, sameShape, FAIR, SIZE_HINT, SIZE_TWINS, sizeVerdict, mirrorChar, copyLogEntry } from '../src/copy.js';
 import { CHILD_SHAPES } from '../data/child-shapes.js';
 import { charFile } from '../src/session.js';
-import { nameOf, placeLetters, nameSlots } from '../src/name.js';
-import { scoreName, nameCompareIds } from '../src/name-copy.js';
 import { seeded, wobble, slant, sized, poly, bow, HANDS } from './crude-letters.js';
 
 const CHARS = {};
@@ -80,18 +78,6 @@ test('the rule that rejected it: before Slice 5U a short-arch r was nearer l by 
   for (let t = 0; t < 200; t++) {
     const s = wobble([char('r').strokes[0].points], 0.01 + 0.03 * rnd(), rnd);
     assert.equal(judge('r', s).ok, false, `stick ${t}`);
-  }
-});
-
-test('Sara with a short-arch r, by the letter slots, passes', () => {
-  const ids = nameOf('Sara').letters;
-  const chars = ids.map(char);
-  const letters = placeLetters(chars);
-  const k = ids.indexOf('r');
-  for (const r of [twoStrokeR({ from: 0.8, endX: 0.32, endY: 0.56 }), twoStrokeR({ from: 0.65, endX: 0.4, endY: 0.6 })]) {
-    const strokes = letters.flatMap((L, i) => (i === k ? r : chars[i].strokes.map((s) => s.points)).map((p) => p.map(([x, y]) => [x + L.x, y])));
-    const res = scoreName(strokes, letters, chars, { othersOf: (id) => nameCompareIds(id).map(char), slots: nameSlots(letters) });
-    assert.equal(res.ok, true, `${res.reason} ${res.letters[k].reason}`);
   }
 });
 

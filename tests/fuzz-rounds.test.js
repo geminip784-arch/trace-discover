@@ -1,16 +1,17 @@
 // Run: node --test tests/fuzz-rounds.test.js
 // Slice 5P, bug 4: random strokes across every character, on every tracing
-// screen (single-letter rounds, her name's rounds, the practice page's space 1,
-// her name's practice page): no round ever gets stuck. Good strokes in any plan,
+// screen (single-letter rounds, her name's rounds, the practice pages' page 1,
+// a letter's and her name's): no round ever gets stuck. Good strokes in any plan,
 // shaky ones, ones traced the other way, scribbles, taps and half strokes, in a
 // fixed random order (a seed), so a failure can be run again. A round finishes
-// because her strokes count or because Jugnu helps after 5 misses; any rescue
+// because her strokes count or because Jugnu helps after 3 misses (never on the
+// practice pages: there only her strokes finish it); any rescue
 // (src/rescue.js) fails the test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MANIFEST, SCREENS, load, planCount, planStrokes, placeInSlots, herStroke, othersFor,
-  singleRounds, nameTracing, practicePage, namePracticePage,
+  MANIFEST, SCREENS, load, planCount, planStrokes, spaceLetters, herStroke,
+  singleRounds, nameTracing, practicePages,
 } from './screens-sim.js';
 import { stageForRound } from '../src/progress.js';
 import { nameLayout, nameWidth } from '../src/name.js';
@@ -67,28 +68,29 @@ test('fuzz: single-letter rounds, every character, random strokes: never stuck, 
   }
 });
 
-test('fuzz: practice page space 1, every character, both screens: never stuck, never rescued', () => {
+test('fuzz: practice pages page 1, every character, both screens: never stuck, never rescued', () => {
   for (const seed of SEEDS) {
     const rnd = seeded(seed * 31);
     for (const id of MANIFEST) {
       const char = load(id);
       const screen = SCREENS[seed % 2];
-      const out = practicePage(char, randomTries(char, rnd), { screen, others: othersFor(char) });
+      const out = practicePages([id], () => randomTries(char, rnd), { screen });
       noRescue(out, `seed ${seed} ${id}`);
+      assert.ok(out.done, `seed ${seed} ${id}`);
     }
   }
 });
 
-test("fuzz: her name's rounds and her name practice page, made-up names: never stuck, never rescued", () => {
+test("fuzz: her name's rounds and her name's practice pages, made-up names: never stuck, never rescued", () => {
   const rnd = seeded(2026);
   const letters = 'abcdefghijklmnopqrstuvwxyz';
   for (let n = 0; n < 40; n++) {
     const len = 2 + Math.floor(rnd() * 6);
     const ids = Array.from({ length: len }, (_, i) => (i === 0 ? letters[Math.floor(rnd() * 26)].toUpperCase() : letters[Math.floor(rnd() * 26)]));
-    const placed = placeInSlots(ids.map(load));
+    const placed = spaceLetters(ids.map(load));
     const cfg = withMinLeeway(DEFAULTS, nameLayout(...SCREENS[n % 2], nameWidth(placed)).unit);
     const out = nameTracing(placed, (round) => stageForRound(round, 2), (round, i) => randomTries(placed[i], rnd), { cfg, rounds: 2 });
     noRescue(out, ids.join(''));
-    if (n % 4 === 0) noRescue(namePracticePage(ids, (i, c) => randomTries(c, rnd)), `${ids.join('')} practice`);
+    if (n % 4 === 0) noRescue(practicePages(ids, (i, c) => randomTries(c, rnd), { name: true }), `${ids.join('')} practice`);
   }
 });

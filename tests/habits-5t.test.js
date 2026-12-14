@@ -4,8 +4,7 @@
 // written in one stroke (the round and stick with the pen kept down) is one of
 // its allowed plans, but only the two-stroke plan counted as the usual way.
 // Now the default plan joined or split (src/copy.js usualPlans) is the usual
-// way too; the usual way is shown at most once per page (src/practice.js
-// usualWayOnce); Jugnu's demonstrations are twice as fast; and her touch
+// way too; Jugnu's demonstrations are twice as fast; and her touch
 // during one ends it at once (src/demo-skip.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,7 +13,6 @@ import { execFileSync } from 'node:child_process';
 import { scoreCopy, compareIds, copyShow, usualPlans } from '../src/copy.js';
 import { copyNote } from '../src/notes.js';
 import { planCount, planStrokes } from '../src/variants.js';
-import { startPage, finishTrace, judgeSpace, usualWayOnce, nextPage, PRACTICE, NAME_PRACTICE, NAME_CARD_DEMO } from '../src/practice.js';
 import { CONFIG } from '../src/progress.js';
 import { NAME_DEMO_MS } from '../src/name.js';
 import { createDemoSkip, waitOrSkip } from '../src/demo-skip.js';
@@ -80,44 +78,14 @@ test('joined and split versions of the default strokes are the usual way; a diff
   assert.equal(usualPlans(CHARS.N).has(2), false);
 });
 
-test('(b) an "a" in a different order is shown the usual way once per page only', () => {
+test('(b) an "a" in a different order counts, and is shown the usual way', () => {
   const twoStrokes = plan('a', 0);
   const stickFirst = [twoStrokes[1], twoStrokes[0]];
   const r = judge('a', stickFirst);
   assert.ok(r.ok);
   assert.equal(r.habits.usual, false);
   assert.equal(copyShow(r), 'usual-way');
-  // A page of 4 spaces: space 1 traced, then three copies, each in a different order.
-  let page = finishTrace(startPage()).state;
-  const shown = [];
-  const lines = [];
-  for (let k = 1; k < PRACTICE.spaces; k++) {
-    const coach = usualWayOnce(page, r);
-    page = judgeSpace(coach.page, { ok: true }).state;
-    shown.push(coach.show);
-    lines.push(coach.quiet ? null : copyNote(r));
-  }
-  assert.deepEqual(shown, [true, false, false]);
-  assert.deepEqual(lines, ['Well done! Here is the usual way.', null, null]);
-  // A fresh page may show it once again.
-  const fresh = nextPage(page);
-  assert.equal(fresh.usualShown, false);
-  assert.equal(usualWayOnce(fresh, r).show, true);
-});
-
-test('(b) a usual copy never marks the page; a letter turned round is not the usual-way demonstration', () => {
-  const page = startPage();
-  const usual = judge('a', plan('a', 1));
-  assert.deepEqual(usualWayOnce(page, usual), { page, show: false, quiet: false });
-  assert.equal(usualWayOnce(page, { ok: true, mirrored: true, habits: { usual: false } }).show, false);
-  assert.equal(usualWayOnce(page, { ok: false, habits: { usual: false } }).show, false);
-});
-
-test('(b) her name\'s practice page keeps 3 screens; a letter\'s page has 4 spaces', () => {
-  assert.equal(PRACTICE.spaces, 4);
-  assert.equal(NAME_PRACTICE.spaces, 3);
-  assert.equal(startPage(NAME_PRACTICE).spaces.length, 3);
-  assert.equal(startPage().spaces.length, 4);
+  assert.equal(copyNote(r), 'Well done! Here is the usual way.');
 });
 
 test('(c) Jugnu\'s demonstrations are twice as fast; his assists keep their pace', () => {
@@ -125,7 +93,6 @@ test('(c) Jugnu\'s demonstrations are twice as fast; his assists keep their pace
   assert.equal(CONFIG.copyDemoMs, 550);
   assert.equal(CONFIG.copySlowMs, 1100);
   assert.equal(NAME_DEMO_MS, 350);
-  assert.deepEqual(NAME_CARD_DEMO, { ms: 200, hopMs: 100 });
   assert.equal(CONFIG.assistMs, 2000);
 });
 
@@ -150,7 +117,7 @@ test('(d) her touch during a demonstration stops it at once', async () => {
 });
 
 test('(d) every writing screen lets her touch end a demonstration and start writing', () => {
-  for (const file of ['game', 'practice-game', 'name-game', 'name-practice-game']) {
+  for (const file of ['game', 'practice-pages', 'name-game']) {
     const src = readFileSync(new URL(`../src/${file}.js`, import.meta.url), 'utf8');
     assert.match(src, /if \(phase === 'held' && demos\.skip\(\)\) \{ waiting = p; return; \}/, `${file}: a touch ends it`);
     assert.match(src, /function toTrace\(\)/, `${file}: her waiting finger starts its stroke when she may write`);

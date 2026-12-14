@@ -11,11 +11,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { INK, alphaBetween, computeLayout, letterOffset, letterToPx, modelCard } from '../src/render.js';
-import { restingSpot, pictureBox, REST, perchFor } from '../src/jugnu.js';
+import { INK, alphaBetween, computeLayout, letterOffset, letterToPx, modelCard, writingLayout } from '../src/render.js';
+import { restingSpot, practiceRest, pictureBox, REST, perchFor, PRACTICE_REST } from '../src/jugnu.js';
 import { CONFIG } from '../src/progress.js';
-import { practiceLayout } from '../src/practice.js';
-import { nameLayout, nameCopyLayout, nameWidth, nameOf } from '../src/name.js';
+import { nameLayout, nameCopyLayout, nameWidth, spacedNameWidth, nameOf, NAME_CARD } from '../src/name.js';
 import { charFile } from '../src/session.js';
 
 const src = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
@@ -65,12 +64,24 @@ test('corrections are drawn on the effects layer, which lies above her ink', () 
 
 // ---- every screen that shows why a copy did not count ----
 
+// Since the practice boxes went, only a letter's copy round (a review) judges a
+// copy and shows a reason. Her name's review and the practice pages never judge
+// her writing, so nothing of hers ever goes faint or fades there.
 const SCREENS = [
   { file: 'src/game.js', what: 'the copy round (reviews)', judge: 'judgeCopy', shows: ['showOnCard', 'fx.partGlow', 'fx.outline', 'fx.beside'] },
-  { file: 'src/practice-game.js', what: 'practice spaces 2 and 3', judge: 'judgeCopy', shows: ['showOnModel', 'fx.partGlow', 'fx.outline'] },
-  { file: 'src/name-game.js', what: "her name's copy round", judge: 'judgeName', shows: ['showOnCard', 'fx.partGlow', 'fx.outline'] },
-  { file: 'src/name-practice-game.js', what: "her name's practice screens 2 and 3", judge: 'judgeName', shows: ['showOnCard', 'fx.partGlow', 'fx.outline'] },
 ];
+
+test('the practice pages never fade or dim her ink', () => {
+  assert.doesNotMatch(src('src/practice-pages.js'), /ink\.fade\(|ink\.dimTo\(|faintFirst|showWhy/);
+});
+
+test("her name's rounds: Jugnu rests at the resting spot", () => {
+  assert.match(src('src/name-game.js'), /const home = \(\) => restingSpot\(layout, (layout\.)?offset\);/);
+});
+
+test('the practice pages: Jugnu rests at the practice resting spot, clear of show me and done', () => {
+  assert.match(src('src/practice-pages.js'), /const home = \(\) => practiceRest\(layout, offset, rtl\);/);
+});
 
 for (const { file, what, judge, shows } of SCREENS) {
   const s = src(file);
@@ -139,22 +150,40 @@ test('Jugnu rests clear of every button on a letter\'s rounds and its copy round
   }
 });
 
-test('Jugnu rests clear of every button on the practice page', () => {
+// The practice pages' show me and done buttons (index.html: 112 px at top 352).
+const pageButtons = [
+  { name: 'show me / done', x0: 8, x1: 120, y0: PRACTICE_REST.button, y1: PRACTICE_REST.button + PRACTICE_REST.size + 7 },
+];
+
+function checkPracticeSpot(label, layout, offset, h) {
+  const tail = letterToPx(layout, offset)(perchFor(practiceRest(layout, offset)));
+  const box = pictureBox(tail, layout.unit);
+  const near = { x0: box.x0 + 1e-6, x1: box.x1 - 1e-6, y0: box.y0 + 1e-6, y1: box.y1 - 1e-6 }; // touching is fine
+  for (const b of [...buttons(h), ...pageButtons]) assert.ok(!overlaps(near, b), `${label}: Jugnu is clear of ${b.name} (${JSON.stringify(box)})`);
+  assert.ok(box.x0 >= 0 && box.y1 <= h, `${label}: on the screen`);
+}
+
+test('Jugnu rests clear of every button on the practice pages', () => {
   for (const [w, h] of SIZES) {
     for (const id of ['L', 'W', 'a', '20']) {
-      const layout = practiceLayout(w, h, load(id).width);
-      checkSpot(`practice ${id} ${w}x${h}`, layout, layout.offset, h);
+      const { layout, offset } = writingLayout(w, h, load(id), false);
+      checkPracticeSpot(`practice ${id} ${w}x${h}`, layout, offset, h);
+    }
+    for (const raw of ['Mia', 'Sara', 'Muhammad', 'Al']) {
+      const chars = nameOf(raw).letters.map(load);
+      const L1 = nameLayout(w, h, spacedNameWidth(chars));
+      checkPracticeSpot(`${raw} pages 1 and 2 ${w}x${h}`, L1, L1.offset, h);
+      const L3 = nameCopyLayout(w, h, spacedNameWidth(chars), undefined, NAME_CARD);
+      checkPracticeSpot(`${raw} page 3 ${w}x${h}`, L3, L3.offset, h);
     }
   }
 });
 
-test('Jugnu rests clear of every button in her name\'s rounds, copy round and practice page', () => {
+test('Jugnu rests clear of every button in her name\'s rounds', () => {
   for (const [w, h] of SIZES) {
     for (const raw of ['Mia', 'Sara', 'Muhammad', 'Al']) {
-      const width = nameWidth(nameOf(raw).letters.map(load));
-      for (const [kind, layout] of [['rounds', nameLayout(w, h, width)], ['copy', nameCopyLayout(w, h, width)]]) {
-        checkSpot(`${raw} ${kind} ${w}x${h}`, layout, layout.offset, h);
-      }
+      const layout = nameLayout(w, h, nameWidth(nameOf(raw).letters.map(load)));
+      checkSpot(`${raw} rounds ${w}x${h}`, layout, layout.offset, h);
     }
   }
 });

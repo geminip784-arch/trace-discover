@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import {
   writingLayout, urduFrame, urduLayout, URDU_EXTENT, URDU_PLACE, URDU_LINES, BUTTONS_RIGHT, letterToPx, linesFor, roundLightsBox, computeLayout, penOf,
 } from '../src/render.js';
-import { practiceLayout } from '../src/practice.js';
+import { nameCopyLayout, placeLetters, wrapName, fitFor, NAME_CARD } from '../src/name.js';
 import { withPen, DEFAULTS } from '../src/geometry.js';
 import { planCount, planStrokes } from '../src/variants.js';
 import { URDU } from '../src/session.js';
@@ -88,19 +88,18 @@ test('review copies beside the model card: the same proportions and baseline, sm
   }
 });
 
-test('Urdu practice pages: the whole ruled row in each box, never bigger than the one scale, the top row below the lights', () => {
+test('Urdu practice page 3: the whole letter on the screen, never bigger than the one scale, below the lights', () => {
   for (const [w, h] of SCREENS) {
     const f = urduFrame(w, h);
     const lights = roundLightsBox(w);
     for (const [id, c] of Object.entries(C)) {
-      const L = practiceLayout(w, h, c, undefined, { rtl: true });
+      const flat = placeLetters([c]);
+      const L = nameCopyLayout(w, h, wrapName(flat, 1).width, fitFor(h), NAME_CARD, 1);
       assert.ok(L.unit <= f.unit + 1e-9, id);
-      assert.deepEqual(L.span, [URDU_EXTENT.top, URDU_EXTENT.bottom]);
-      for (const [k, sp] of L.spaces.entries()) {
-        const rowTop = L.top + sp.row * L.rowStep * L.unit;
-        assert.ok(rowTop + L.span[0] * L.unit >= 0 && rowTop + L.span[1] * L.unit <= h + 1e-6, `${id} box ${k + 1}`);
-      }
-      if (L.rows === 2) assert.ok(L.top + L.span[0] * L.unit >= lights.y1, id);
+      const top = L.top + URDU_EXTENT.top * L.unit;
+      assert.ok(top >= 0 && L.top + URDU_EXTENT.bottom * L.unit <= h + 1e-6, `${id} ${w}x${h}`);
+      const xs = c.strokes.flatMap((st) => st.points).map(([x]) => L.originX + (L.offset + x) * L.unit);
+      assert.ok(Math.max(...xs) <= lights.x0 || top >= lights.y1, `${id}: clear of the lights`);
     }
   }
 });
