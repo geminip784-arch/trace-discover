@@ -1,6 +1,6 @@
 // demo-skip.js — Slice 5T: her touch during one of Jugnu's demonstrations
 // stops it at once, so she can write. Used by every writing screen (game.js,
-// practice-game.js, name-game.js, name-practice-game.js). No DOM of its own.
+// practice-pages.js, name-game.js). No DOM of its own.
 //
 // A screen wraps each demonstration it shows while she waits (a hint, a
 // reason, the usual way, the strokes she traced the other way, the name on

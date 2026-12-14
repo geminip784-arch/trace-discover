@@ -8,7 +8,7 @@
 // character file, with its own glyph and stroke plans, placed box after box.
 //
 // Slice 5K: practising her name is rounds 1 and 2 only; then the star and her
-// name card. The copy-it round below is what a review is, on a later day.
+// name card. A review, on a later day, is free writing (below).
 //
 // Rounds 1 and 2 (PR 1 of Slice 9C) go letter by letter, in order:
 //   round 1  the full track of the whole name; the letter she traces now has its
@@ -24,38 +24,20 @@
 // tolerance is at least 45 px (src/geometry.js withMinLeeway). Long names are
 // never stricter than single letters.
 //
-// The copy-it round (Slice 9C part 2; reviews only since Slice 5K): the lines are empty and her name
-// stands on a model card above them, each letter with its numbered start dots
-// and arrows. Jugnu writes it once on the card, then she writes her whole name
-// anywhere on the lines. It is judged NAME_WAIT_MS after her last lift
-// (src/name-copy.js scoreName): her strokes are given to the letters by where
-// they are, and each letter is judged as it is on its own. Letters still to
-// write at the end: Jugnu shows the next one on the card (a hint, not a fail).
-// A fail shows why first, the letter it is about glowing on the card (or Jugnu
-// drawing what is missing, a dashed outline at the right size, or the guide
-// lines glowing), then her name fades and she writes it again. After 3 failed
-// copies the review ends, with help. The fading helper (its own level,
-// saved under 'name' in td.helper): level 1 the dotted ghost of her name and the
-// first start dot, level 2 a start dot for each letter not begun, level 3 nothing.
-// Habits (stroke order, the letters' order, a letter the other way round) never
-// fail: Jugnu writes those letters the usual way on the card once.
+// A review of her name is free writing (src/practice-pages.js startFreeWriting):
+// the writing lines and her name's model above them, never judged. The
+// shell starts that instead of this game (src/screens.js startNameWriting).
 //
 // The reward: her name glows letter by letter, and Jugnu flies loops over it.
-// onDone({ id: 'name', star, helped, failedCopies, wrongStarts, mirrored, review }):
+// onDone({ id: 'name', star, helped, failedCopies, wrongStarts, mirrored }):
 // the shell saves the star, the review schedule and her name card.
-//
-// A review (`review: true`) is the copy-it round alone, with one round light,
-// and never touches her saved rounds.
 //
 // Slice 5O: undo one stroke (src/undo.js; the shell's undo button calls undo()).
 // Rounds 1 and 2: her last stroke that counted on the letter she traces now goes,
-// with what it scored; a letter that lit gold is finished and stays. The copy
-// round: her last stroke goes and the judging wait is cancelled: nothing is
-// judged until her next stroke.
+// with what it scored; a letter that lit gold is finished and stays.
 
 import {
   drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, START_DOT_RADIUS, trackLook, markPath,
-  drawModelCard, drawCopyHelper, nameHelperMarks, CARD, INK, drawNameSlots,
 } from './render.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
@@ -63,65 +45,47 @@ import {
   variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk,
 } from './variants.js';
 import {
-  CONFIG, ROUNDS, COPY_STAGE, initialState, roundCount, stageForRound,
-  startRounds, startReview, markHelp, isHelp, finishRound, roundLights, strokeLogEntry,
-  startNameRound, finishNameLetter, finishCopy, starEarned, startHelper, applyHelperCopy,
-  traceLift, shownTraceChar, ladderLevel,
+  CONFIG, ROUNDS, initialState, roundCount, stageForRound,
+  startRounds, markHelp, isHelp, finishRound, roundLights, strokeLogEntry,
+  startNameRound, finishNameLetter, starEarned, traceLift, shownTraceChar,
 } from './progress.js';
 import { createRescue } from './rescue.js';
-import { traceNote, nameCopyNote } from './notes.js';
+import { traceNote } from './notes.js';
 import {
-  logAttempt, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper, logRescue,
+  logAttempt, readProfile, readRounds, saveRounds, clearRounds, logRescue,
 } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
-import { createDemoSkip, waitOrSkip } from './demo-skip.js';
+import { createDemoSkip } from './demo-skip.js';
 import { createDebugPanel } from './debug.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, nameLayout, nameCopyLayout, placeInSlots, nameLogEntry, NAME_DEMO_MS, nameSlots, slotLook, nameRows, wrapName, wrapSlots, judgeOnRows, unwrapStrokes } from './name.js';
-import { scoreName, nameCompareIds, nameCopyLogEntry, afterTry, nameWaitMs } from './name-copy.js';
-import { refBox, POSITION_LINES, modelOverHers } from './copy.js';
+import { NAME_ID, nameLayout, spaceLetters, nameLogEntry, nameRows, wrapName } from './name.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
 const TRAIL_WIDTH = 0.16;            // Jugnu's trail when he draws a stroke himself, line units
 const LETTER_GLOW_WIDTH = 0.12;      // a letter's glow when it is done, line units
 const LETTER_GLOW_MS = 900;          // one letter lights up this long
 const NAME_GLOW_STEP_MS = 220;       // at the end, each letter of her name starts glowing this long after the one before
-const NAME_WAIT_MS = 3000;           // the copy round (reviews): her name is judged this long after her last lift
-const CARD_TRAIL_WIDTH = 0.2;        // Jugnu's trail on the card, card units
-const LINE_GLOW_WIDTH = 0.03;        // a guide line's gold glow (line position reasons), line units
-const STARTED_NEAR = 0.3;            // level 2: a stroke starting this near a letter's start dot begins that letter
 const CELEBRATE_MS = 2600;           // Jugnu's loops over her name
-const PLAIN_INK = { dim: false, glow: true };
 
 // Plays her name. els: { area, lines, ink, fx, jugnu, rounds, note }.
 // letters: the character ids of her name, in order (src/name.js nameOf).
 // Returns { pause, resume, stop }.
-export async function startNameGame(els, { letters, manifest = [], debugOn = false, review = false, onDone = () => {} }) {
+export async function startNameGame(els, { letters, manifest = [], debugOn = false, onDone = () => {} }) {
   const loaded = await Promise.all(letters.map((id) => loadChar(id, manifest)));
-  // The copy round (reviews) compares each letter with its board, its look-alikes and its twin in the other case.
-  const compared = [...new Set(letters.flatMap(nameCompareIds))];
-  const byId = new Map((await Promise.all(compared.map(async (id) => [id, await loadChar(id, manifest)]))).filter(([, c]) => c));
-  const othersOf = (id) => nameCompareIds(id).map((x) => byId.get(x)).filter(Boolean);
   if (letters.length === 0 || loaded.some((c) => !c)) {
     const panel = debugOn ? createDebugPanel(0) : null;
     panel?.message('A letter of the name could not be loaded');
     return { stop: () => panel?.remove(), pause() {}, resume() {} };
   }
-  // Each letter in the name's units, placed in slots: no slot narrower than
-  // NAME_SLOTS.minWidth (Slice 5O part 4). Slice 5P: the tracing rounds too, so
-  // narrow letters never crowd or overlap there either.
-  // Slice 5Q: on a small screen a long name goes onto two rows (src/name.js
-  // wrapName), chosen once for this screen. `flat`: the letters on one row, as
-  // her copy is judged; `placed`: where they stand on screen.
-  const flat = placeInSlots(loaded);
+  // Each letter in the name's units, spaced (src/name.js spaceLetters: no
+  // letter's box narrower than LETTER_SPACING.least), so narrow letters never
+  // crowd or overlap. Slice 5Q: on a small screen a long name goes onto two rows
+  // (src/name.js wrapName), chosen once for this screen. `placed`: where they stand.
+  const flat = spaceLetters(loaded);
   const wrapped = wrapName(flat, nameRows(window.innerWidth, window.innerHeight, flat));
   const placed = wrapped.letters;
-  const flatSlots = nameSlots(flat);
-  const slots = wrapSlots(flatSlots, wrapped); // Slice 5O part 3: a box on the lines per letter, where it goes
   const { width } = wrapped;
-  // The whole name as one character, for the model card and the helper.
-  const nameChar = { id: NAME_ID, width, strokes: placed.flatMap((c) => c.strokes) };
 
   const ink = createInk(els.ink);
   const fx = createFx(els.fx);
@@ -132,17 +96,11 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   const debug = debugOn ? createDebugPanel(0) : null;
   setProfile(readProfile());
 
-  // A practice: rounds 1 and 2. A review: one copy-it round, which never reads or saves her rounds.
-  const rounds = review ? 1 : roundCount(ROUNDS);
-  let rp = review ? startReview() : startRounds(readRounds(NAME_ID), rounds);
-  const keepRounds = (fn) => { if (!review) fn(); };
-  const isCopy = () => review;
-  let card = null;    // the copy round (reviews): the model card for this screen, else null
-  let copy = null;    // the copy round (reviews): { strokes, ids, fails, hinted }
-  let helper = startHelper(readHelper(NAME_ID));
-  let overHers = null; // Slice 5U, after a third miss: { open, paths } (paths[i]: letter i laid over hers, or null)
+  // Rounds 1 and 2.
+  const rounds = roundCount(ROUNDS);
+  let rp = startRounds(readRounds(NAME_ID), rounds);
   const sitting = { failedCopies: 0, wrongStarts: 0, mirrored: 0 };
-  const stage = () => (review ? COPY_STAGE : stageForRound(rp.round, rounds));
+  const stage = () => stageForRound(rp.round, rounds);
 
   let np = startNameRound(placed.length);        // which letter now, and which are done
   const cur = () => placed[np.letter];
@@ -158,7 +116,6 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   let reversedStrokes = [];
   let goodStrokes = 0;
   let undoList = EMPTY_UNDO; // Slice 5O: her strokes she may take back, last on top
-  let lastGroups = null;     // her last judged copy, letter by letter (the glow at the end)
 
   let phase = 'trace';
   let alive = true;
@@ -228,13 +185,6 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   const resumeLater = () => { for (const t of timers) t.arm(); };
 
   function updateDebug(result = null) {
-    if (debug && card) {
-      debug.message(`name  review  copy it  helper ${helper.level} (passes ${helper.passes}, fails ${helper.fails})  failed copies ${copy?.fails ?? 0}/${CONFIG.copyTries}` +
-        `  help ${rp.helped ? 'yes (no star)' : 'no'}\nunit ${layout.unit.toFixed(0)} px` +
-        (result ? `\n${result.ok ? 'PASS' : `not ok: ${result.reason} (letter ${result.letter === null ? '-' : result.letter + 1})`}  order ${result.habits.order}\n` +
-          result.letters.map((x) => `  ${x.id}: ${x.ok ? 'ok' : x.reason}  strokes ${x.strokes}  distance ${x.distance ?? '-'}${x.lookalike ? `  looks like ${x.lookalike}` : ''}`).join('\n') : ''));
-      return;
-    }
     debug?.message(`name (${placed.length} letters)  round ${rp.round + 1}/${rounds}  stage ${progress.stage}  letter ${np.letter + 1} ${cur()?.id ?? '-'}` +
       `  stroke ${progress.current + 1}  streak ${progress.streak}  retraced ${np.retraced.map((r) => (r ? 1 : 0)).join('')}` +
       `  help ${rp.helped ? 'yes (no star)' : 'no'}\nunit ${layout ? layout.unit.toFixed(0) : '-'} px  tolerance ${(stageCfg().tolerance * (layout?.unit ?? 0)).toFixed(0)} px`);
@@ -242,7 +192,6 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
 
   function drawLights(lit = -1) {
     if (!els.rounds) return;
-    // A review shows its one round's light.
     els.rounds.replaceChildren(...roundLights(rp, rounds).map((kind, i) => {
       const el = document.createElement('i');
       el.className = `rl ${kind}${i === lit ? ' lit' : ''}`;
@@ -253,39 +202,8 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
 
   // The whole name's track: done letters gold, the letter she traces now with its
   // start dots (in the plan her strokes follow), the letters still to come without.
-  // The copy round: letters she has begun (a stroke started near its start dot), for level 2's dots.
-  function started() {
-    return placed.map((c) => {
-      const [sx, sy] = c.strokes[0].points[0];
-      return (copy?.strokes ?? []).some((pts) => Math.hypot(pts[0][0] - sx, pts[0][1] - sy) <= STARTED_NEAR);
-    }).map((begun, k) => begun || Boolean(copy?.locked?.[k])); // a letter that already counted is begun
-  }
-
   function redraw() {
     drawLines(els.lines, layout);
-    if (card) {
-      drawModelCard(els.lines, layout, card, nameChar, placed);
-      drawNameSlots(els.lines, layout, layout.offset, slots, slotLook(helper.level), { focus: copy?.rewrite ?? null }); // Slice 5O parts 3 and 4
-      drawCopyHelper(els.lines, layout, nameChar, layout.offset, { level: helper.level, marks: nameHelperMarks(placed, helper.level, started()) });
-      // Slice 5U: the help ladder in the slot of the letter she writes again
-      // (src/progress.js ladderLevel), never less help than her helper level.
-      const rw = copy?.rewrite;
-      const level = ladderLevel(copy?.fails ?? 0, helper.level);
-      if (rw !== null && rw !== undefined && placed[rw] && level < helper.level) {
-        drawCopyHelper(els.lines, layout, nameChar, layout.offset, { marks: nameHelperMarks([placed[rw]], level, []) });
-      }
-      // After a third miss: the letters Jugnu traced in gold over hers (or wrote in an empty slot).
-      if (overHers) {
-        placed.forEach((c, i) => {
-          if (!overHers.open.includes(i)) return;
-          const paths = overHers.paths[i];
-          let j = 0;
-          const gold = paths ? { ...c, strokes: c.strokes.map((st) => (st.kind === 'line' && paths[j] ? { ...st, points: paths[j++] } : st)) } : c;
-          drawStageTrack(els.lines, layout, gold, layout.offset, { stage: 1, done: gold.strokes.map(() => true), markers: false });
-        });
-      }
-      return;
-    }
     placed.forEach((c, i) => {
       const opts = { stage: progress.stage };
       if (np.done[i]) drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => true), markers: false });
@@ -309,16 +227,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   function applyLayout() {
     const w = els.area.clientWidth || window.innerWidth;
     const h = els.area.clientHeight || window.innerHeight;
-    if (isCopy()) {
-      layout = nameCopyLayout(w, h, width, undefined, undefined, wrapped.rows);
-      const { unit, originX, top, offset } = layout;
-      const c = layout.card;
-      // Card units (the name's own) -> the name's units on the lines, for Jugnu and the effects.
-      card = { ...c, toMain: ([x, y]) => [(c.origin[0] + x * c.k - originX) / unit - offset, (c.origin[1] + y * c.k - top) / unit] };
-    } else {
-      layout = nameLayout(w, h, width, undefined, wrapped.rows);
-      card = null;
-    }
+    layout = nameLayout(w, h, width, undefined, wrapped.rows);
     cfg = withMinLeeway(DEFAULTS, layout.unit);
     redraw();
     ink.resize(layout, layout.offset);
@@ -328,7 +237,6 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
 
   function beginStroke() {
     rescue.disarm(); // the next start dot is showing
-    if (card) return beginCopy();
     redraw();
     updateDebug();
     if (np.letter === 0 && progress.done.every((d) => !d)) speak('start');
@@ -435,10 +343,10 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     jugnu.stop();
     rp = r.state;
     if (r.allDone) {
-      keepRounds(() => clearRounds(NAME_ID));
+      clearRounds(NAME_ID);
       return finishNow();
     }
-    keepRounds(() => saveRounds(NAME_ID, rp));
+    saveRounds(NAME_ID, rp);
     drawLights();
     freshRoundStart();
   }
@@ -447,7 +355,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     if (phase === 'done') return;
     rescue.disarm();
     phase = 'done';
-    onDone({ id: NAME_ID, star: starEarned(rp), helped: rp.helped, ...sitting, review });
+    onDone({ id: NAME_ID, star: starEarned(rp), helped: rp.helped, ...sitting });
   }
 
   function freshRoundStart() {
@@ -490,17 +398,17 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     return afterRound(finishRound(rp, { assisted: false }, rounds));
   }
 
-  // A round ended with `r` (finishRound or finishCopy). her: her copied strokes, which glow at the end.
-  async function afterRound(r, her = null) {
+  // A round ended with `r` (finishRound).
+  async function afterRound(r) {
     phase = 'held';
     const finished = rp.round;
     rp = r.state;
     if (r.allDone) {
-      keepRounds(() => clearRounds(NAME_ID));
+      clearRounds(NAME_ID);
       drawLights(finished);
-      return finishName(her);
+      return finishName();
     }
-    keepRounds(() => saveRounds(NAME_ID, rp));
+    saveRounds(NAME_ID, rp);
     drawLights(finished);
     letterChime();
     await wait(CONFIG.roundPauseMs);
@@ -508,213 +416,16 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     freshRoundStart();
   }
 
-  // ---- the copy-it round (reviews only, Slice 5K) ----
-
-  // Slice 5U: Jugnu traces `paths` (name units) on the lines, over her letters.
-  async function traceOver(paths) {
-    phase = 'held';
-    const trails = [];
-    for (const pts of paths) {
-      const trail = fx.trail(pts.map(toPx), TRAIL_WIDTH * layout.unit);
-      trails.push(trail);
-      const flown = await jugnu.demo(pts, CONFIG.assistMs, CONFIG.hopMs, (f) => trail.set(f));
-      if (!alive || !flown) return false;
-      rescue.kick();
-    }
-    for (const tr of trails) tr.fadeOut(CONFIG.trailFadeMs);
-    jugnu.hopTo(home(), CONFIG.hopMs);
-    await wait(Math.max(CONFIG.trailFadeMs, CONFIG.hopMs));
-    return alive;
-  }
-
-  const namePaths = () => placed.flatMap((c) => c.strokes.map((s) => markPath(s.points)));
-
-  async function beginCopy() {
-    rescue.disarm(); // the next step is showing
-    // locked[k]: her strokes of a letter that counted (Slice 5O part 4); rewrite: the letter she writes again now.
-    copy = { strokes: [], ids: [], fails: 0, hinted: false, locked: placed.map(() => null), rewrite: null };
-    overHers = null;
-    undoList = EMPTY_UNDO;
-    progress = { ...progress, stage: COPY_STAGE };
-    redraw();
-    updateDebug();
-    speak('copy');
-    if (!(await showOnCard(namePaths(), NAME_DEMO_MS))) return;
-    toTrace();
-  }
-
-  // Jugnu draws `paths` (the name's own units) on the model card, each leaving a
-  // glowing trail; then the trails fade and he flies home. Resolves false if stopped.
-  async function showOnCard(paths, ms = CONFIG.copyDemoMs) {
-    phase = 'held';
-    const trails = [];
-    const show = demos.begin(); // Slice 5T: her touch ends it at once, and it resolves true
-    try {
-      for (const path of paths) {
-        const pts = path.map(card.toMain);
-        const trail = fx.trail(pts.map(toPx), CARD_TRAIL_WIDTH * card.k);
-        trails.push(trail);
-        const flown = await jugnu.demo(pts, ms, CONFIG.hopMs, (f) => trail.set(f));
-        if (!alive) return false;
-        if (show.skipped) return true; // she is already writing
-        if (!flown) return false;
-        rescue.kick();
-      }
-      for (const t of trails) t.fadeOut(CONFIG.trailFadeMs);
-      jugnu.hopTo(home(), CONFIG.hopMs);
-      await waitOrSkip(wait, Math.max(CONFIG.trailFadeMs, CONFIG.hopMs), show);
-      return alive;
-    } finally {
-      demos.end(show);
-    }
-  }
-
-  function endCopyStroke() {
-    const id = ink.end();
-    copy.strokes.push(attemptPoints);
-    copy.ids.push(id);
-    undoList = pushUndo(undoList, { kind: 'copy', id });
-    if (helper.level < 3) redraw(); // level 1's first dot and level 2's dots go as she begins letters
-    // Slice 5U: a letter she has only begun (r's stem, then a pause, then its arch) waits longer.
-    later(judgeName, nameWaitMs(unwrapStrokes(copy.strokes, wrapped), flat, { short: NAME_WAIT_MS, long: CONFIG.copyHintMs }));
-  }
-
-  // She stopped before the last letters: Jugnu writes the next one on the card.
-  // Nothing is judged or logged, and it is not a failed copy.
-  async function hintName(result) {
-    copy.hinted = true; // this copy had Jugnu's help: it cannot move the helper up
-    glowSlot(result.letter, CONFIG.copyReasonMs); // Slice 5O part 4: where the next letter goes
-    if (!(await showOnCard(result.show.paths.map((p) => markPath(p))))) return;
-    toTrace();
-  }
-
-  // Slice 5O parts 3 and 4: letter k's slot glows gold on the lines (only that one).
-  function glowSlot(k, ms) {
-    const sl = k !== null && k !== undefined ? slots[k] : null;
-    if (!sl) return;
-    const [x0, y0] = toPx([sl.x0, sl.y0]);
-    const [x1, y1] = toPx([sl.x1, sl.y1]);
-    fx.slotGlow({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, ms);
-  }
-
-  // Slice 5O part 2: before a reason shows, all her ink goes faint (it stays:
-  // only a failed copy fades out afterwards). Resolves false if stopped.
-  async function faintFirst() {
-    ink.dimTo(INK.faintAlpha, CONFIG.faintMs);
-    await wait(CONFIG.faintMs);
-    return alive;
-  }
-
-  // Why her name did not count, while it is still there. Resolves false if stopped.
-  async function showWhy(result) {
-    // Slice 5O part 2: her ink goes faint first, so the reason is always seen on top of it.
-    if (!(await faintFirst())) return false;
-    // Slice 5O part 3: the slot of the letter it is about glows on the lines, over her faint ink.
-    glowSlot(result.letter, CONFIG.copyReasonMs);
-    const how = result.reason;
-    const paths = (result.show?.paths ?? []).map((p) => markPath(p));
-    if (how === 'no-letter') return showOnCard(namePaths(), CONFIG.copySlowMs);
-    if (how === 'unrecognized') return showOnCard(paths, CONFIG.copySlowMs);
-    if (how === 'missing-letter' || how === 'missing-stroke' || (how === 'looks-like' && result.show && !result.show.whole)) return showOnCard(paths);
-    phase = 'held';
-    const k = result.letter;
-    // The letter it is about glows on the card.
-    for (const pts of paths) fx.partGlow(pts.map(card.toMain).map(toPx), CARD.letter.width * card.k, CONFIG.copyReasonMs);
-    if (POSITION_LINES[how]) {
-      for (const y of POSITION_LINES[how]) {
-        const py = layout.top + y * layout.unit;
-        fx.partGlow([[layout.originX, py], [layout.lineEnd, py]], LINE_GLOW_WIDTH * layout.unit, CONFIG.copyReasonMs);
-      }
-    }
-    const hers = boxOfStrokes(result.groups?.[k] ?? []);
-    if ((how === 'too-small' || how === 'too-big' || how === 'wrong-case') && hers) {
-      // A dashed outline the letter's own size, standing on the lines where her letter is.
-      const model = refBox(loaded[k]);
-      const [x0, y0] = toPx([hers.cx - model.w / 2 - 0.08, model.y0 - 0.08]);
-      const [x1, y1] = toPx([hers.cx + model.w / 2 + 0.08, model.y1 + 0.08]);
-      fx.outline({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, CONFIG.copyReasonMs);
-    }
-    await wait(CONFIG.copyReasonMs);
-    return alive;
-  }
-
-  async function judgeName() {
-    if (phase !== 'trace' || copy.strokes.length === 0) return;
-    phase = 'held';
-    const result = judgeOnRows(copy.strokes, copy.locked, wrapped, (strokes, locked) => scoreName(strokes, flat, loaded, { othersOf, slots: flatSlots, locked }));
-    lastGroups = result.groups;
-    showNote(nameCopyNote(result, letters));
-    if (result.reason === 'unfinished') return hintName(result);
-    undoList = EMPTY_UNDO; // a judged copy is never undone
-    const r = finishCopy(rp, { ok: result.ok, fails: copy.fails });
-    logAttempt(nameCopyLogEntry({ result, attempt: copy.fails + 1, helper: helper.level, helped: r.helpedOut, review }));
-    helper = applyHelperCopy(helper, { ok: result.ok, hinted: copy.hinted });
-    saveHelper(NAME_ID, helper);
-    if (!result.ok) sitting.failedCopies += 1;
-    if (result.ok && result.mirrored) sitting.mirrored += 1;
-    sitting.wrongStarts += result.letters.reduce((n, x) => n + (x.result?.strokes ?? []).filter((t) => t.startOk === false && t.reason !== 'extra-stroke').length, 0);
-    updateDebug(result);
-    if (result.ok) {
-      rescue.arm('copy-passed', () => nextRound(r));
-      chime();
-      for (const pts of copy.strokes) fx.sparkle(pts.map(toPx), CONFIG.sparkleMs);
-      await wait(CONFIG.sparkleMs);
-      if (!alive) return;
-      // Habits coach, never fail: Jugnu writes those letters the usual way on the card.
-      if (!result.habits.usual) {
-        const paths = result.habits.coach.flatMap((k) => placed[k].strokes.map((s) => markPath(s.points)));
-        if (paths.length && !(await showOnCard(paths, NAME_DEMO_MS))) return;
-      }
-      return afterRound(r, result.groups.filter(Boolean).flat());
-    }
-    copy.fails = r.fails;
-    speak('copyAgain');
-    // Slice 5O part 4: the letters that counted stay and are locked; only the
-    // first that did not (from the left) is written again, in its slot.
-    const t = afterTry(result, copy.strokes, copy.locked);
-    if (!(await showWhy(result))) return;
-    if (r.helpedOut) {
-      // Slice 5U: the third miss counts with Jugnu's help. All her ink stays; he
-      // traces each letter still open in gold over hers, or writes it in its slot
-      // if she left it empty. Then her name glows, as she wrote it.
-      rescue.arm('copy-helped-out', () => nextRound(r));
-      ink.dimTo(1, CONFIG.faintMs);
-      const open = t.locked.map((g, i) => (g ? null : i)).filter((i) => i !== null);
-      const hersOf = (i) => (result.groups?.[i]?.length ? result.groups[i] : null);
-      overHers = { open, paths: placed.map((c, i) => (open.includes(i) && hersOf(i) ? modelOverHers(hersOf(i), c) : null)) };
-      lastGroups = placed.map((c, i) => t.locked[i] ?? hersOf(i) ?? c.strokes.map((st) => markPath(st.points)));
-      copy.rewrite = null;
-      speak('assist');
-      if (!(await traceOver(open.flatMap((i) => overHers.paths[i] ?? placed[i].strokes.map((st) => markPath(st.points)))))) return;
-      redraw();
-      return afterRound(r, true);
-    }
-    // Only that letter fades (room for a fresh copy of it); the rest of her ink comes back.
-    const fading = t.fade.map((s) => copy.ids[copy.strokes.indexOf(s)]);
-    for (const id of fading) ink.fade(id, CONFIG.copyFadeMs);
-    ink.dimTo(1, CONFIG.faintMs, ink.ids().filter((id) => !fading.includes(id)));
-    const keep = copy.strokes.map((s, j) => [s, copy.ids[j]]).filter(([s]) => !t.fade.includes(s) && !t.locked.some((g) => g?.includes(s)));
-    copy.strokes = keep.map(([s]) => s); // strokes of letters still to be shown, one at a time
-    copy.ids = keep.map(([, id]) => id);
-    copy.locked = t.locked;
-    copy.rewrite = t.rewrite;
-    copy.hinted = false;
-    redraw(); // her slot to rewrite stays softly gold, with the ladder's help in it
-    toTrace();
-  }
-
   // ---- the reward ----
-  // Her name glows letter by letter (her own writing in a review, the model if
-  // Jugnu helped her out), Jugnu flies loops over it, then the shell takes over.
-  async function finishName(her = null) {
+  // Her name glows letter by letter, Jugnu flies loops over it, then the shell takes over.
+  async function finishName() {
     phase = 'held';
     rescue.arm('name-glow', finishNow);
     redraw();
     speak('letterDone');
     letterChime();
-    const groups = her ? lastGroups : null; // her letters as they were judged (by the slots)
     placed.forEach((c, i) => {
-      const lines = groups?.[i] ?? c.strokes.map((s) => markPath(s.points));
+      const lines = c.strokes.map((s) => markPath(s.points));
       later(() => fx.letterGlow(lines.map((pts) => pts.map(toPx)), LETTER_GLOW_WIDTH * layout.unit, CONFIG.letterGlowMs), i * NAME_GLOW_STEP_MS);
     });
     await wait(placed.length * NAME_GLOW_STEP_MS);
@@ -772,21 +483,12 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     };
   }
 
-  let attemptPoints = null; // the copy round (reviews): her stroke now
   function startStroke(p) {
     hush();
     cancelLater();
     fx.clear();
     ink.settle();
     const { u, q } = toChar(p);
-    if (card) {
-      // Copy it: no track to follow, so her ink is always full. Jugnu stays where he is.
-      jugnu.stop();
-      attempt = { copy: true, points: [q] };
-      attemptPoints = attempt.points;
-      ink.begin(u, PLAIN_INK);
-      return;
-    }
     jugnu.restAt(startDot());
     const candidates = planCandidates(cur(), following);
     // Slice 5P: dots and marks judged at their place, as in every tracing screen (variants.js).
@@ -803,7 +505,6 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   function endStroke() {
     const a = attempt;
     attempt = null;
-    if (a.copy) return endCopyStroke();
     const id = ink.end();
     const st = progress.stage;
     const current = progress.current;
@@ -834,7 +535,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     progress = lift.state;
     if (!rp.helped && isHelp(st, lift)) {
       rp = markHelp(rp);
-      keepRounds(() => saveRounds(NAME_ID, rp));
+      saveRounds(NAME_ID, rp);
     }
     updateDebug();
 
@@ -870,13 +571,6 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     fx.clear();
     ink.remove(entry.id);
     showNote(null);
-    if (entry.kind === 'copy') {
-      copy.strokes.pop();
-      copy.ids.pop();
-      logAttempt(undoLogEntry({ char: NAME_ID, mode: 'copy', stroke: copy.strokes.length, extra: { in: NAME_ID, review, round: 3 } }));
-      if (helper.level < 3) redraw(); // a start dot she had begun comes back
-      return true; // nothing is judged until her next stroke
-    }
     const k = np.letter;
     ({ progress, following, goodStrokes } = entry.snap);
     reversedStrokes = entry.snap.reversedStrokes;
@@ -903,7 +597,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
         const { u, q } = toChar(p);
         attempt.points.push(q);
         us.push(u);
-        styles.push(attempt.copy ? PLAIN_INK : styleFor(q));
+        styles.push(styleFor(q));
       }
       ink.add(us, styles);
     },
@@ -994,12 +688,3 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     },
   };
 }
-
-const boxOfStrokes = (strokes) => {
-  const pts = strokes.flat();
-  if (pts.length === 0) return null;
-  const xs = pts.map((p) => p[0]);
-  const ys = pts.map((p) => p[1]);
-  const x0 = Math.min(...xs); const x1 = Math.max(...xs); const y0 = Math.min(...ys); const y1 = Math.max(...ys);
-  return { x0, x1, y0, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
-};

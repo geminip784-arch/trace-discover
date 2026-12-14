@@ -476,51 +476,6 @@ export function drawStageTrack(svg, layout, char, offset, { stage, done, markers
   }
 }
 
-// The practice page's spaces (Slice 5L), on the guide layer after drawLines:
-// each space a faint dashed box, all the same size (Slice 5P), and a soft gold wash behind the space
-// she is on now (`active`, or -1 for none). `spaces`: [{ x0, x1 }] in area px.
-// Pictures only, never text; the boxes never stop her writing anywhere.
-export const SPACES_LOOK = { divider: '#C9DBF0', dividerWidth: 0.012, dash: 0.05, wash: '#FFF3C4', washOpacity: 0.55, above: 0.18, radius: 0.08, gap: 0.04 };
-export function drawPracticeSpaces(svg, layout, spaces, active = -1) {
-  const { unit, top } = layout;
-  const look = SPACES_LOOK;
-  const make = (tag, attrs) => {
-    const el = document.createElementNS(SVG_NS, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    svg.appendChild(el);
-    return el;
-  };
-  // A little above the sky line and below the tail line, but always inside the white board.
-  const edge = BOARD.inset + BOARD.frame;
-  // Slice 5T: a space may be on the second row (layout.rows, rowStep); an Urdu
-  // row holds the alphabet's whole height (layout.span).
-  const [s0, s1] = layout.span ?? [0, TAIL_LINE];
-  const rowTop = (row) => top + row * (layout.rowStep ?? 0) * unit;
-  const y0Of = (row) => Math.max(edge, rowTop(row) + (s0 - look.above) * unit);
-  const y1Of = (row) => Math.min(layout.areaHeight - edge, rowTop(row) + (s1 + look.above) * unit);
-  const g = make('g', { class: 'practice-spaces' });
-  // Slice 5P: every space is its own box, all the same size, so none looks
-  // bigger than the others (before, only dividers marked them, and the outer
-  // spaces seemed to run on to the board's edge). A small gap between boxes.
-  const gap = look.gap * unit;
-  spaces.forEach((sp, k) => {
-    const y0 = y0Of(sp.row ?? 0);
-    const box = { x: sp.x0 + gap / 2, y: y0, width: sp.x1 - sp.x0 - gap, height: y1Of(sp.row ?? 0) - y0, rx: look.radius * unit };
-    if (k === active) {
-      const el = document.createElementNS(SVG_NS, 'rect');
-      for (const [key, v] of Object.entries({ ...box, fill: look.wash, 'fill-opacity': look.washOpacity })) el.setAttribute(key, v);
-      // Behind the lines: first in the guide layer after the board.
-      svg.insertBefore(el, svg.querySelector('line, polyline, path') ?? g);
-    }
-    const el = document.createElementNS(SVG_NS, 'rect');
-    for (const [key, v] of Object.entries({
-      ...box, fill: 'none', stroke: look.divider, 'stroke-width': look.dividerWidth * unit,
-      'stroke-dasharray': `${look.dash * unit} ${look.dash * unit}`, 'stroke-linecap': 'round',
-    })) el.setAttribute(key, v);
-    g.appendChild(el);
-  });
-}
-
 // Her ink. Every point is stored in letter units ({ x, y }, as the character
 // file), never in px, so after any change of screen size (rotation, the browser
 // bar, split screen) resize() redraws all of it exactly on the letter again.
@@ -862,15 +817,6 @@ export function createFx(svg) {
       }, keys, { duration: ms });
       for (const pts of strokes) add('polyline', polyAttrs(pts, width, FX.beside.color), keys, { duration: ms });
     },
-    // Slice 5O part 3: a letter's slot glows gold, softly, twice (a box in area px), over her faint ink.
-    slotGlow({ x, y, w, h }, ms) {
-      const u = layout.unit;
-      const keys = [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.4 }, { opacity: 1 }, { opacity: 0 }];
-      add('rect', {
-        x, y, width: w, height: h, rx: SLOT_LOOK.radius * u, fill: FX.letter.glow, 'fill-opacity': 0.35,
-        stroke: FX.letter.color, 'stroke-width': FX.outline.width * u,
-      }, keys, { duration: ms, easing: 'ease-in-out' });
-    },
     // Slice 5J: a part of the model glows gold, softly, twice (pts in area px).
     partGlow(pts, width, ms) {
       const keys = [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }, { opacity: 0 }];
@@ -1182,7 +1128,7 @@ export function copyHelperMarks(char, level, done = null) {
 }
 
 // Draw the helper on the guide layer (after drawLines and the model card).
-// `marks` ({ ghost, dots }, as copyHelperMarks gives) draws those instead (her name: nameHelperMarks).
+// `marks` ({ ghost, dots }, as copyHelperMarks gives) draws those instead (the practice pages' page 2).
 export function drawCopyHelper(svg, layout, char, offset, { level, done = null, marks = null }) {
   const { unit } = layout;
   const px = letterToPx(layout, offset);
@@ -1217,72 +1163,6 @@ export function drawCopyHelper(svg, layout, char, offset, { level, done = null, 
       t.textContent = String(d.label);
     }
   }
-}
-
-// ---------------------------------------------------------------------------
-// Letter slots (Slice 5O part 3): a faint box on the lines for each letter of
-// her name (src/name.js nameSlots), in the guide layer under her ink. look:
-// 'fill' (helper level 1: a faint fill and an outline), 'outline' (level 2, and
-// her name's practice screens 2 and 3), 'ticks' (level 3: only small ticks on
-// the grass line where each letter begins and the last one ends).
-export const SLOT_LOOK = { stroke: '#B9CFEA', width: 0.012, fill: '#EEF5FD', fillOpacity: 0.7, radius: 0.05, tick: 0.09, tickWidth: 0.016 };
-// Slice 5O part 4: the slot of the letter she rewrites now, softly gold at every level, until she has rewritten it.
-export const FOCUS_SLOT = { stroke: '#FFD43B', width: 0.022, fill: '#FFF3C4', fillOpacity: 0.55 };
-export function drawNameSlots(svg, layout, offset, slots, look, { focus = null } = {}) {
-  const { unit } = layout;
-  const px = letterToPx(layout, offset);
-  const make = (tag, attrs) => {
-    const el = document.createElementNS(SVG_NS, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    svg.appendChild(el);
-    return el;
-  };
-  const box = (s, attrs) => {
-    const [x0, y0] = px([s.x0, s.y0]);
-    const [x1, y1] = px([s.x1, s.y1]);
-    make('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: SLOT_LOOK.radius * unit, ...attrs });
-  };
-  if (focus !== null && focus !== undefined && slots[focus]) {
-    box(slots[focus], {
-      class: 'name-slot-focus', fill: FOCUS_SLOT.fill, 'fill-opacity': FOCUS_SLOT.fillOpacity,
-      stroke: FOCUS_SLOT.stroke, 'stroke-width': FOCUS_SLOT.width * unit,
-    });
-  }
-  if (look === 'ticks') {
-    const xs = [...slots.map((s) => s.x0), slots[slots.length - 1].x1];
-    for (const x of xs) {
-      const [tx, ty] = px([x, 1]);
-      make('line', {
-        class: 'name-slot-tick', x1: tx, x2: tx, y1: ty - SLOT_LOOK.tick * unit, y2: ty,
-        stroke: SLOT_LOOK.stroke, 'stroke-width': SLOT_LOOK.tickWidth * unit, 'stroke-linecap': 'round',
-      });
-    }
-    return;
-  }
-  slots.forEach((s, k) => {
-    if (k === focus) return;
-    box(s, {
-      class: 'name-slot', fill: look === 'fill' ? SLOT_LOOK.fill : 'none', 'fill-opacity': SLOT_LOOK.fillOpacity,
-      stroke: SLOT_LOOK.stroke, 'stroke-width': SLOT_LOOK.width * unit,
-    });
-  });
-}
-
-// Pure: the fading helper for her name (Slice 9C part 2), in the name's units.
-// `letters`: the placed letters; `started[k]`: she has begun letter k.
-// Level 1: the dotted ghost of the whole name, and the first letter's start dot
-// until she draws. Level 2: one start dot per letter she has not begun (no
-// numbers). Level 3: nothing.
-export function nameHelperMarks(letters, level, started = []) {
-  const first = (c) => ({ at: c.strokes[0].points[0], label: null });
-  if (level === 1) {
-    return {
-      ghost: letters.flatMap((c) => c.strokes.map((s) => markPath(s.points))),
-      dots: started.some(Boolean) ? [] : [first(letters[0])],
-    };
-  }
-  if (level === 2) return { ghost: [], dots: letters.filter((c, k) => !started[k]).map(first) };
-  return { ghost: [], dots: [] };
 }
 
 // Slice 5T: the picture word beside the letter (Slice 10E part 2, wordPictureSpot)

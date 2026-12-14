@@ -57,10 +57,10 @@ export const nameWidth = (chars) => chars.reduce((sum, c) => sum + c.width, 0);
 // The unit her name's room allows on a screen `w` px wide.
 const unitByWidth = (w, width, fit) => (w - fit.left - fit.right) / (fit.room * width);
 
-// Slice 5O follow-up: her name's width as the copy screens write it, in slots
-// (placeInSlots: no slot narrower than NAME_SLOTS.minWidth). The widest of her
-// screens' spacings, so a name that fits this way fits on every screen.
-export const slotNameWidth = (chars) => nameWidth(placeInSlots(chars));
+// Slice 5O follow-up: her name's width as her screens space it (spaceLetters:
+// no letter's box narrower than LETTER_SPACING.least). The widest spacing, so a
+// name that fits this way fits on every screen.
+export const spacedNameWidth = (chars) => nameWidth(spaceLetters(chars));
 
 // A name `width` units wide fits on her tablet.
 export const nameFits = (width, fit = NAME_FIT) => width > 0 && unitByWidth(TABLET_WIDTH, width, fit) >= fit.floor;
@@ -96,8 +96,7 @@ export function nameLayout(w, h, width, fit = fitFor(h), rows = 1) {
 // the rest on a second set of lines NAME_ROWS.step units lower, centred under
 // the first. On her tablet every name that fits (nameFits) gets at least 112 px
 // on one row, so it never wraps there.
-// The wrap only moves letters: her strokes are moved back onto one row
-// (unwrapStrokes) before her copy is judged, so judging is unchanged.
+// The wrap only moves letters (the model's, the guide's and the lines').
 export const NAME_ROWS = { step: 1.75, minUnit: 80 };
 
 // On a short screen (a phone held sideways) the name also stays clear of the
@@ -117,7 +116,7 @@ export function rowCut(letters) {
   return best;
 }
 
-// How many rows her name takes on a w x h screen: 1 or 2. `letters`: placed (placeLetters or placeInSlots).
+// How many rows her name takes on a w x h screen: 1 or 2. `letters`: placed (placeLetters or spaceLetters).
 export function nameRows(w, h, letters, rows = NAME_ROWS) {
   if (letters.length < 2) return 1;
   const one = nameLayout(w, h, nameWidth(letters)).unit;
@@ -153,50 +152,6 @@ export function wrapName(letters, rows = 1) {
   });
   return { letters: moved, width, rows: 2 };
 }
-
-// Her strokes (name units, as written on the rows) moved back onto one row, as
-// the name is judged: a stroke whose middle lies on row 2's lines goes back by
-// that row's shift. `wrapped`: wrapName's result. One row: unchanged.
-export function unwrapStrokes(strokes, wrapped) {
-  if (wrapped.rows < 2) return strokes;
-  const row1 = wrapped.letters.find((c) => c.row === 0).shift;
-  const row2 = wrapped.letters.find((c) => c.row === 1).shift;
-  const boundary = (TAIL_LINE + NAME_ROWS.step) / 2;
-  return strokes.map((pts) => {
-    const midY = pts.reduce((a, p) => a + p[1], 0) / pts.length;
-    const [dx, dy] = midY > boundary ? row2 : row1;
-    return pts.map(([x, y]) => [x - dx, y - dy]);
-  });
-}
-
-// Her copy judged on one row, then shown on the rows. `judge(strokes, locked)`
-// is src/name-copy.js scoreName (or the practice page's) with the one-row
-// letters. Her strokes, and the locked letters' strokes (Slice 5O part 4), are
-// moved onto one row first (unwrapStrokes); the result's `groups` hold her own
-// stroke arrays again (afterTry finds strokes by identity), and what glows or
-// Jugnu draws (`show.paths`, letter `letter`) moves to that letter's row.
-// One row: exactly judge(strokes, locked).
-const shiftPts = (pts, [dx, dy]) => pts.map(([x, y]) => [x + dx, y + dy]);
-export function judgeOnRows(strokes, locked, wrapped, judge) {
-  if (wrapped.rows < 2) return judge(strokes, locked);
-  const all = [...strokes, ...(locked ?? []).flatMap((g) => g ?? [])];
-  const flat = unwrapStrokes(all, wrapped);
-  const toFlat = new Map(all.map((s, i) => [s, flat[i]]));
-  const toHers = new Map(all.map((s, i) => [flat[i], s]));
-  const result = judge(strokes.map((s) => toFlat.get(s)), locked?.map((g) => (g ? g.map((s) => toFlat.get(s)) : g)) ?? locked);
-  const shiftOf = (k) => wrapped.letters[k]?.shift ?? [0, 0];
-  return {
-    ...result,
-    groups: result.groups?.map((g) => (g ? g.map((s) => toHers.get(s) ?? s) : g)),
-    show: result.show && result.letter !== null ? { ...result.show, paths: result.show.paths.map((p) => shiftPts(p, shiftOf(result.letter))) } : result.show,
-  };
-}
-
-// The letters' slots (nameSlots of the one-row letters) moved onto the rows, for drawing.
-export const wrapSlots = (slots, wrapped) => slots.map((sl, k) => {
-  const [dx, dy] = wrapped.letters[k].shift;
-  return { ...sl, x0: sl.x0 + dx, x1: sl.x1 + dx, y0: sl.y0 + dy, y1: sl.y1 + dy };
-});
 
 // The copy-it round (Slice 9C part 2): the same unit and the same place across
 // the screen, but the model card stands above the lines, centred in her room,
@@ -276,30 +231,15 @@ export function nameLogEntry({ round, stage, letters, now = new Date() }) {
 }
 
 // ---------------------------------------------------------------------------
-// Letter slots (Slice 5O part 3): in her name's copy round and her name's
-// practice screens 2 and 3, a faint box on the lines for each letter, so she
-// can see where each one goes. Sized from the model: as wide as the letter's
-// box (a small gap between boxes), from the line its top reaches to the line
-// its bottom reaches (capitals and tall letters: sky to grass; small letters:
-// fence to grass; tails: fence to tail line; i and j: their dot reaches the sky).
-// Her strokes are given to the letters by these slots (src/name-copy.js).
-export const NAME_SLOTS = {
-  inset: 0.03,  // line units left free at each side of a slot (the gap between two slots is twice this)
-  tops: [0, 0.5],      // the lines a slot may start at
-  bottoms: [1, 1.5],   // the lines a slot may end at
-  slack: 0.03,  // a letter this close past a line still counts as reaching only that line
-  // Slice 5O part 4: no slot narrower than this (line units): about half the
-  // width of a small letter such as a (0.66), so a narrow letter's box
-  // (i, l, I, 1) is easy for her to hit. The letter stands in its middle.
-  minWidth: 0.33,
-};
+// Letter spacing (Slice 5O part 4, kept when the letter boxes went): her name's
+// letters placed with no letter's box narrower than LETTER_SPACING.least line
+// units (about half the width of a small letter such as a), the letter centred
+// in it, so narrow letters (i, l, I, 1) never crowd their neighbours. Only the
+// spacing: nothing is drawn round a letter and nothing is judged by it.
+export const LETTER_SPACING = { least: 0.39 };
 
-// Slice 5O part 4: her name's letters placed for writing in slots (the copy
-// round and her name's practice screens 2 and 3): as placeLetters, but each
-// letter's box is wide enough for a slot of at least `minWidth`, the letter
-// centred in it, so the letters after it move along to make room.
-export function placeInSlots(chars, rules = NAME_SLOTS) {
-  const least = rules.minWidth + 2 * rules.inset;
+export function spaceLetters(chars, rules = LETTER_SPACING) {
+  const least = rules.least;
   return placeLetters(chars.map((c) => {
     if (c.width >= least) return c;
     const dx = (least - c.width) / 2;
@@ -307,22 +247,3 @@ export function placeInSlots(chars, rules = NAME_SLOTS) {
     return { ...c, width: least, strokes: move(c.strokes), ...(c.plans ? { plans: c.plans.map((p) => ({ ...p, strokes: move(p.strokes) })) } : {}) };
   }));
 }
-
-// The slots of placed letters (placeLetters), in the name's units:
-// [{ index, id, x0, x1, y0, y1 }].
-export function nameSlots(letters, rules = NAME_SLOTS) {
-  return letters.map((c) => {
-    const ys = c.strokes.flatMap((s) => s.points.map((p) => p[1]));
-    const top = Math.min(...ys);
-    const bottom = Math.max(...ys);
-    const y0 = [...rules.tops].reverse().find((t) => t <= top + rules.slack) ?? rules.tops[0];
-    const y1 = rules.bottoms.find((b) => b >= bottom - rules.slack) ?? rules.bottoms[rules.bottoms.length - 1];
-    return { index: c.index, id: c.id, x0: c.x + rules.inset, x1: c.x + c.width - rules.inset, y0, y1 };
-  });
-}
-
-// How the slots look at each fading-helper level (Slice 5O part 3, approved):
-// level 1 a faint fill and an outline, level 2 the outline, level 3 only small
-// ticks on the grass line where each letter begins and the last one ends. Her
-// name's practice screens 2 and 3 (no helper there) use the outline.
-export const slotLook = (level) => (level <= 1 ? 'fill' : level === 2 ? 'outline' : 'ticks');
