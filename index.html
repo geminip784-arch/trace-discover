@@ -76,6 +76,20 @@
       display: block;
     }
     #area > svg, #jugnu { pointer-events: none; }
+    /* Slice A2: the practice pages' clay board (src/board.js): the picture sits
+       under the page, scaled as one, never stretched; the classroom wall colour
+       (set on #area) fills round it, and the picture's edges fade into that colour. */
+    #area[data-board] { overflow: hidden; }
+    #board-art {
+      position: absolute;
+      max-width: none;
+      pointer-events: none;
+      user-select: none;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent), linear-gradient(to bottom, transparent, #000 3%, #000 97%, transparent);
+      mask-composite: intersect;
+    }
     /* Slice 10E part 2: an Urdu letter's picture word, beside the letter once she
        has finished it (src/render.js wordPictureSpot). Never takes taps: the whole
        screen stays writable. No text. It pops in once, then keeps still. */
@@ -172,6 +186,19 @@
     body[data-sheet] #showme { top: 352px; }
     #done { top: 352px; left: 8px; width: 112px; height: 112px; background: #35D07F; box-shadow: 0 7px 0 #1E9E5A, 0 0 24px 4px rgba(53, 208, 127, 0.45); }
     #done svg { width: 72px; height: 72px; }
+    /* Slice A2: on the practice pages (the clay boards) the buttons are clay, in
+       the same places and sizes: cream clay with a honey-clay edge, done in green
+       clay, the next tile cream with its green frame. The icons stay as they are. */
+    body[data-sheet] .btn {
+      background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover;
+      box-shadow: 0 7px 0 #C79A5E, inset 0 0 0 3px rgba(199, 154, 94, 0.55);
+    }
+    body[data-sheet] .btn:active { box-shadow: 0 3px 0 #C79A5E, inset 0 0 0 3px rgba(199, 154, 94, 0.55); }
+    body[data-sheet] #done {
+      background: #3C9A44 url(assets/art/swatches/swatch-green.webp) center / cover;
+      box-shadow: 0 7px 0 #2A6E30, 0 0 24px 4px rgba(53, 208, 127, 0.45);
+    }
+    body[data-sheet] .next-tile { background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover; }
     .page-star { position: fixed; right: 28px; width: 96px; height: 96px; z-index: 15; pointer-events: none; animation: star-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
     .page-star svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 12px rgba(255, 212, 59, 0.9)); }
     @keyframes star-pop { from { transform: scale(0) rotate(-40deg); } to { transform: scale(1) rotate(0); } }

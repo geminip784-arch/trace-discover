@@ -139,8 +139,12 @@ export function freeLines(chars) {
 export function fitPage(layout, w0, h0, w, h) {
   const s = Math.min(w / w0, h / h0);
   if (!(s > 0)) return layout;
-  const tx = (w - w0 * s) / 2;
-  const ty = (h - h0 * s) / 2;
+  return moveLayout(layout, s, (w - w0 * s) / 2, (h - h0 * s) / 2, w, h);
+}
+
+// Slice A2: a layout scaled by `s` and moved by (tx, ty), on a w x h area.
+// fitPage uses it; so does the clay board (src/board.js onSurface).
+export function moveLayout(layout, s, tx, ty, w, h) {
   const X = (x) => tx + x * s;
   const Y = (y) => ty + y * s;
   const out = {

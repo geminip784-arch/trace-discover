@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { isDot, INK } from '../src/render.js';
+import { isDot, INK, LOOKS } from '../src/render.js';
 import {
   nameOf, nameWidth, spacedNameWidth, nameFits, spaceLetters, nameCopyLayout, nameLayout, NAME_FIT, TABLET_WIDTH,
 } from '../src/name.js';
@@ -54,12 +54,18 @@ test('a dot is drawn round, as thick as her line, in her ink\'s colors, with its
   assert.ok(dot.length > 0, 'a dot is handled before the line');
   assert.match(dot, /c\.arc\(x, y, width \/ 2, 0, Math\.PI \* 2\)/, 'round, its diameter the line\'s width');
   // Slice 5T: widths times her pen's share of the unit (k: 1 but on an Urdu letter drawn at its own scale).
-  assert.match(dot, /if \(style\.glow\) for \(const layer of INK\.glow\) disc\(layer\.width \* k, layer\.color, base \* layer\.alpha\);/, 'the same glow layers');
-  assert.match(dot, /disc\(INK\.core\.width \* k, INK\.core\.color, base\);/, 'the same core');
+  // Slice A2: in the current look's ink (src/render.js LOOKS: paper is INK, the clay boards chalk and takhti ink).
+  assert.match(dot, /if \(style\.glow\) for \(const layer of ink\.glow\) disc\(layer\.width \* k, layer\.color, base \* layer\.alpha\);/, 'the same glow layers');
+  assert.match(dot, /disc\(ink\.core\.width \* k, ink\.core\.color, base\);/, 'the same core');
+  assert.ok(run.indexOf('const ink = look.ink;') < run.indexOf('if (isDot('), 'the look\'s ink, for the dot and the line alike');
   // Its brightness is the stroke's own: dimmed off the path, faint while a reason
   // shows, fading after a failed copy (src/render.js alpha), so undo, faint and fade all work.
   assert.ok(run.indexOf('const base = alpha * (style.dim ? INK.dimAlpha : 1);') < run.indexOf('if (isDot('));
-  assert.ok(INK.core.width > 0 && INK.glow.every((l) => l.width > INK.core.width), 'the glow lies wider than the core');
+  for (const { ink: I } of Object.values(LOOKS)) {
+    assert.ok(I.core.width > 0 && I.glow.every((l) => l.width > I.core.width), 'the glow lies wider than the core');
+    assert.equal(I.core.width, INK.core.width, 'every look draws her line as thick');
+  }
+  assert.equal(LOOKS.paper.ink, INK);
   assert.ok(!/a tap shows as a dot\n/.test(run) && !run.includes('if (from === to) c.lineTo'), 'the old zero-length line is gone');
 });
 

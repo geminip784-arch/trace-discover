@@ -204,18 +204,22 @@ export function drawLines(svg, layout, lines = LINES) {
   const { unit, areaWidth, areaHeight, originX, top, lineEnd } = layout;
   svg.setAttribute('viewBox', `0 0 ${areaWidth} ${areaHeight}`);
   svg.replaceChildren();
-  const board = document.createElementNS(SVG_NS, 'rect');
-  const edge = BOARD.inset + BOARD.frame / 2;
-  for (const [k, v] of Object.entries({
-    x: edge, y: edge, width: areaWidth - 2 * edge, height: areaHeight - 2 * edge,
-    rx: BOARD.radius, fill: BOARD.fill, stroke: BOARD.frameColor, 'stroke-width': BOARD.frame,
-  })) board.setAttribute(k, v);
-  svg.appendChild(board);
+  // Slice A2: on a clay board (the practice pages) the board is a picture under the page, not drawn here.
+  if (look.paperBoard) {
+    const board = document.createElementNS(SVG_NS, 'rect');
+    const edge = BOARD.inset + BOARD.frame / 2;
+    for (const [k, v] of Object.entries({
+      class: 'paper-board', x: edge, y: edge, width: areaWidth - 2 * edge, height: areaHeight - 2 * edge,
+      rx: BOARD.radius, fill: BOARD.fill, stroke: BOARD.frameColor, 'stroke-width': BOARD.frame,
+    })) board.setAttribute(k, v);
+    svg.appendChild(board);
+  }
   // Slice 5Q: her name on two rows (src/name.js wrapName) has a second set of lines.
   const rows = Array.from({ length: layout.rows ?? 1 }, (_, r) => r * (layout.rowStep ?? 0));
-  for (const line of rows.flatMap((dy) => lines.map((l) => ({ ...l, y: l.y + dy })))) {
+  for (const line of rows.flatMap((dy) => lines.map((l) => ({ ...l, y: l.y + dy, color: lineColor(l), at: l.y })))) {
     const el = document.createElementNS(SVG_NS, 'line');
     const y = top + line.y * unit;
+    el.setAttribute('data-y', line.at); // which line it is (0 sky, 0.5 fence, 1 grass, 1.5 tail), for the browser checks
     el.setAttribute('x1', originX);
     el.setAttribute('x2', lineEnd);
     el.setAttribute('y1', y);
@@ -375,6 +379,7 @@ const GAME_TRACK = {
 export function drawStageTrack(svg, layout, char, offset, { stage, done, markers: withMarkers = true }) {
   const unit = penOf(layout); // Slice 5T: every size here is her pen's (the places come from letterToPx)
   const look = trackLook(stage);
+  const { track: TRACK_COLOR, trackDots, done: DONE_LOOK, marker: GAME_TRACK } = currentLook();
   const px = letterToPx(layout, offset);
   const make = (tag, attrs) => {
     const el = document.createElementNS(SVG_NS, tag);
@@ -418,7 +423,7 @@ export function drawStageTrack(svg, layout, char, offset, { stage, done, markers
         disc(at, DONE_LOOK.core / 2 + DOT_TARGET.core, DONE_LOOK.color);
       } else {
         disc(at, Math.max(look.band / 2, DOT_TARGET.min), TRACK_COLOR, { 'fill-opacity': look.opacity });
-        if (look.dots) disc(at, DOT_TARGET.core, look.dots.color, { 'fill-opacity': look.dots.opacity });
+        if (look.dots) disc(at, DOT_TARGET.core, trackDots, { 'fill-opacity': look.dots.opacity });
       }
       return;
     }
@@ -447,8 +452,8 @@ export function drawStageTrack(svg, layout, char, offset, { stage, done, markers
     }
     path(stroke.points, TRACK_COLOR, look.band, { 'stroke-opacity': look.opacity });
     if (look.dots) {
-      const { color, opacity, width, gap } = look.dots;
-      path(stroke.points, color, width, { 'stroke-opacity': opacity, 'stroke-dasharray': `0.1 ${gap * unit}` });
+      const { opacity, width, gap } = look.dots;
+      path(stroke.points, trackDots, width, { 'stroke-opacity': opacity, 'stroke-dasharray': `0.1 ${gap * unit}` });
     }
   });
 
@@ -516,6 +521,7 @@ export function createInk(canvas) {
 
   function strokeRun(c, points, from, to, style, alpha) {
     const base = alpha * (style.dim ? INK.dimAlpha : 1);
+    const ink = look.ink; // Slice A2: chalk on the blackboard, takhti ink on the takhti
     const k = layout ? penOf(layout) / layout.unit : 1; // Slice 5T: her ink at her pen's size
     // A tap (or a stroke that never moved) shows as a round dot of ink, as thick
     // as her line, with the same glow (Slice 5O follow-up): a path from a point
@@ -529,8 +535,8 @@ export function createInk(canvas) {
         c.fillStyle = color;
         c.fill();
       };
-      if (style.glow) for (const layer of INK.glow) disc(layer.width * k, layer.color, base * layer.alpha);
-      disc(INK.core.width * k, INK.core.color, base);
+      if (style.glow) for (const layer of ink.glow) disc(layer.width * k, layer.color, base * layer.alpha);
+      disc(ink.core.width * k, ink.core.color, base);
       return;
     }
     c.beginPath();
@@ -539,7 +545,7 @@ export function createInk(canvas) {
     c.lineCap = 'round';
     c.lineJoin = 'round';
     if (style.glow) {
-      for (const layer of INK.glow) {
+      for (const layer of ink.glow) {
         c.globalAlpha = base * layer.alpha;
         c.strokeStyle = layer.color;
         c.lineWidth = layer.width * k;
@@ -547,8 +553,8 @@ export function createInk(canvas) {
       }
     }
     c.globalAlpha = base;
-    c.strokeStyle = INK.core.color;
-    c.lineWidth = INK.core.width * k;
+    c.strokeStyle = ink.core.color;
+    c.lineWidth = ink.core.width * k;
     c.stroke();
   }
 
@@ -779,21 +785,21 @@ export function createFx(svg) {
     },
     // A ring grows out of the start dot twice.
     pulse([cx, cy], radius, ms) {
-      add('circle', { cx, cy, r: radius, fill: 'none', stroke: FX.pulse.color, 'stroke-width': FX.pulse.width * layout.unit },
+      add('circle', { cx, cy, r: radius, fill: 'none', stroke: look.fx.pulse, 'stroke-width': FX.pulse.width * layout.unit },
         [{ opacity: 0.9, transform: 'scale(0.8)' }, { opacity: 0, transform: 'scale(2.2)' }],
         { duration: ms / 2, iterations: 2, easing: 'ease-out' });
     },
     // The track of one stroke glows once.
     glowPath(pts, width, ms) {
-      add('polyline', polyAttrs(pts, width, FX.glow.color),
+      add('polyline', polyAttrs(pts, width, look.fx.glow),
         [{ opacity: 0 }, { opacity: 0.7 }, { opacity: 0 }], { duration: ms, easing: 'ease-in-out' });
     },
     // The whole letter glows (placeholder reward). strokes: arrays of area px.
     letterGlow(strokes, width, ms) {
       for (const pts of strokes) {
-        add('polyline', polyAttrs(pts, width * 1.6, FX.letter.glow),
+        add('polyline', polyAttrs(pts, width * 1.6, look.fx.letter.glow),
           [{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0.8, offset: 0.8 }, { opacity: 0 }], { duration: ms });
-        add('polyline', polyAttrs(pts, width * 0.5, FX.letter.color),
+        add('polyline', polyAttrs(pts, width * 0.5, look.fx.letter.color),
           [{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0.9, offset: 0.8 }, { opacity: 0 }], { duration: ms });
       }
     },
@@ -820,22 +826,22 @@ export function createFx(svg) {
     // Slice 5J: a part of the model glows gold, softly, twice (pts in area px).
     partGlow(pts, width, ms) {
       const keys = [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }, { opacity: 0 }];
-      add('polyline', polyAttrs(pts, width * 2.2, FX.letter.glow), keys, { duration: ms, easing: 'ease-in-out' });
-      add('polyline', polyAttrs(pts, width, FX.letter.color), keys, { duration: ms, easing: 'ease-in-out' });
+      add('polyline', polyAttrs(pts, width * 2.2, look.fx.letter.glow), keys, { duration: ms, easing: 'ease-in-out' });
+      add('polyline', polyAttrs(pts, width, look.fx.letter.color), keys, { duration: ms, easing: 'ease-in-out' });
     },
     // Slice 5T: where a part she left out goes on her own letter: a dashed gold
     // line that glows twice (pts in area px), drawn above her faint ink.
     guide(pts, width, ms) {
       const keys = [{ opacity: 0 }, { opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }, { opacity: 0 }];
       const dash = FX.outline.dash * layout.unit;
-      add('polyline', { ...polyAttrs(pts, width, FX.letter.color), 'stroke-dasharray': `${dash} ${dash * 0.8}` }, keys, { duration: ms, easing: 'ease-in-out' });
+      add('polyline', { ...polyAttrs(pts, width, look.fx.letter.color), 'stroke-dasharray': `${dash} ${dash * 0.8}` }, keys, { duration: ms, easing: 'ease-in-out' });
     },
     // Jugnu's glowing trail along a stroke (pts in area px). set(f) shows the first
     // f (0..1) of it; fadeOut(ms) fades it away. clear() removes it too.
     trail(pts, width) {
       const els = [
-        polyAttrs(pts, width * 1.6, FX.letter.glow),
-        polyAttrs(pts, width * 0.5, FX.letter.color),
+        polyAttrs(pts, width * 1.6, look.fx.letter.glow),
+        polyAttrs(pts, width * 0.5, look.fx.letter.color),
       ].map((attrs) => {
         const el = document.createElementNS(SVG_NS, 'polyline');
         for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
@@ -1023,9 +1029,10 @@ export function drawModelCard(svg, layout, card, char, groups = [char]) {
     return el;
   };
   const g = make('g', { class: 'model-card' });
+  const c = look.card; // Slice A2: the card's colours on a clay board
   make('rect', {
     x: card.x, y: card.y, width: card.w, height: card.h, rx: CARD.radius * unit,
-    fill: CARD.fill, stroke: CARD.frameColor, 'stroke-width': CARD.frame * unit,
+    fill: c.fill, stroke: c.frame, 'stroke-width': CARD.frame * unit,
   }, g);
   const px = ([x, y]) => [card.origin[0] + x * card.k, card.origin[1] + y * card.k];
   // The little guide lines across the card (the band, for Urdu).
@@ -1033,7 +1040,7 @@ export function drawModelCard(svg, layout, card, char, groups = [char]) {
     const [x1, y] = px([-CARD.pad / 2, line.y]);
     const [x2] = px([char.width + CARD.pad / 2, line.y]);
     const el = make('line', {
-      x1, x2, y1: y, y2: y, stroke: line.color, 'stroke-width': CARD.lineWidth * card.k, 'stroke-linecap': 'round',
+      x1, x2, y1: y, y2: y, stroke: lineColor(line), 'stroke-width': CARD.lineWidth * card.k, 'stroke-linecap': 'round',
     }, g);
     if (line.dash) el.setAttribute('stroke-dasharray', line.dash.map((d) => d * card.k).join(' '));
   }
@@ -1042,21 +1049,21 @@ export function drawModelCard(svg, layout, card, char, groups = [char]) {
     if (stroke.kind !== 'line') continue;
     make('polyline', {
       points: stroke.points.map(px).map((p) => p.join(',')).join(' '),
-      fill: 'none', stroke: CARD.letter.color, 'stroke-width': CARD.letter.width * card.k,
+      fill: 'none', stroke: c.letter, 'stroke-width': CARD.letter.width * card.k,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round',
     }, g);
   }
   for (const stroke of char.strokes) {
     if (stroke.kind !== 'dot') continue;
     const [cx, cy] = px(stroke.points[0]);
-    make('circle', { cx, cy, r: CARD.letter.width * card.k, fill: CARD.letter.color }, g);
+    make('circle', { cx, cy, r: CARD.letter.width * card.k, fill: c.letter }, g);
   }
   // Slice 10D: a small Urdu mark (the little ṭ, the madd), a little thinner than the letter.
   for (const stroke of char.strokes) {
     if (stroke.kind !== 'mark') continue;
     make('polyline', {
       points: stroke.points.map(px).map((p) => p.join(',')).join(' '),
-      fill: 'none', stroke: CARD.letter.color, 'stroke-width': 0.7 * CARD.letter.width * card.k,
+      fill: 'none', stroke: c.letter, 'stroke-width': 0.7 * CARD.letter.width * card.k,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round',
     }, g);
   }
@@ -1068,17 +1075,17 @@ export function drawModelCard(svg, layout, card, char, groups = [char]) {
     const s = a.r * card.k;
     make('polygon', {
       points: `${s},0 ${-s * 0.7},${-s * 0.8} ${-s * 0.7},${s * 0.8}`,
-      fill: CARD.arrow.color,
+      fill: c.arrow,
       transform: `translate(${cx} ${cy}) rotate(${a.angle * 180 / Math.PI})`,
     }, g);
   }
   for (const d of dots) {
     const [cx, cy] = px(d.at);
     make('circle', {
-      cx, cy, r: d.r * card.k, fill: CARD.dot.color, stroke: '#fff', 'stroke-width': CARD.dot.ring * card.k,
+      cx, cy, r: d.r * card.k, fill: c.dot, stroke: c.dotRing, 'stroke-width': CARD.dot.ring * card.k,
     }, g);
     const t = make('text', {
-      x: cx, y: cy, fill: CARD.dot.number, 'font-size': CARD.dot.size * card.k,
+      x: cx, y: cy, fill: c.number, 'font-size': CARD.dot.size * card.k,
       'font-family': 'Fredoka, sans-serif', 'font-weight': '600',
       'text-anchor': 'middle', 'dominant-baseline': 'central',
     }, g);
@@ -1139,7 +1146,8 @@ export function drawCopyHelper(svg, layout, char, offset, { level, done = null, 
     return el;
   };
   const { ghost, dots } = marks ?? copyHelperMarks(char, level, done);
-  const g = HELPER_LOOK.ghost;
+  const g = { ...HELPER_LOOK.ghost, ...look.ghost };
+  const GAME_TRACK = look.marker;
   for (const points of ghost) {
     make('polyline', {
       class: 'copy-ghost',
@@ -1167,3 +1175,81 @@ export function drawCopyHelper(svg, layout, char, offset, { level, done = null, 
 
 // Slice 5T: the picture word beside the letter (Slice 10E part 2, wordPictureSpot)
 // is gone: the find scene after the letter is its one letter-and-word activity.
+
+// ---- Slice A2: the clay looks of the practice pages ----
+// 'paper' is every screen as before (the constants above, unchanged). The
+// practice pages set 'chalk' (English letters, numbers, her name: the clay
+// blackboard) or 'takhti' (Urdu: the cream takhti) while they show, and put
+// 'paper' back when they stop. Only colours change, never a size or a place.
+// On the blackboard everything she follows is chalk white and soft yellow and
+// her ink is bright white-yellow chalk; on the takhti the guides are soft
+// brown and her ink is takhti ink, dark blue-black. Jugnu's "show me" trail is
+// always a colour her ink never is: sky-blue chalk on the blackboard, gold on the takhti.
+const PAPER = {
+  name: 'paper',
+  paperBoard: true,
+  lines: null, // each line's own colour
+  track: TRACK_COLOR,
+  trackDots: TRACK_LOOKS[1].dots.color,
+  done: DONE_LOOK,
+  marker: GAME_TRACK,
+  ghost: { color: HELPER_LOOK.ghost.color, opacity: HELPER_LOOK.ghost.opacity },
+  ink: INK,
+  fx: { pulse: FX.pulse.color, glow: FX.glow.color, letter: FX.letter },
+  card: { fill: CARD.fill, frame: CARD.frameColor, letter: CARD.letter.color, arrow: CARD.arrow.color, dot: CARD.dot.color, dotRing: '#fff', number: CARD.dot.number },
+};
+export const LOOKS = {
+  paper: PAPER,
+  chalk: {
+    name: 'chalk',
+    paperBoard: false,
+    // Sky, fence, grass, tail: chalk white with a hint of their colour, so the four stay apart.
+    lines: { 0: '#F4FAFF', 0.5: 'rgba(255, 255, 255, 0.6)', 1: '#F7EE9C', 1.5: '#EBCB97' },
+    track: '#FFFFFF',
+    trackDots: '#FFF3B0',
+    done: { ...DONE_LOOK, color: '#FFD84D', shineColor: '#FFFBE0' },
+    marker: {
+      dot: { color: '#FFE066', ring: '#FFFFFF' },
+      number: { color: '#2E5B3F', size: GAME_TRACK.number.size },
+      small: { fill: 'rgba(255, 255, 255, 0.15)', ring: '#FFE066', color: '#FFFFFF', size: GAME_TRACK.small.size },
+      arrow: { color: '#FFF3B0', size: GAME_TRACK.arrow.size },
+    },
+    ghost: { color: '#FFFFFF', opacity: 0.55 },
+    ink: {
+      glow: [{ color: '#FFF3A6', alpha: 0.22, width: 0.124 }, { color: '#FFF6C2', alpha: 0.45, width: 0.076 }],
+      core: { color: '#FFFCE8', width: 0.035 },
+    },
+    fx: { pulse: '#FFE066', glow: 'rgba(255, 255, 255, 0.45)', letter: { color: '#8FD8FF', glow: 'rgba(143, 216, 255, 0.45)' } },
+    card: { fill: 'rgba(255, 255, 255, 0.08)', frame: 'rgba(255, 255, 255, 0.55)', letter: '#FFFCE8', arrow: '#FFF3B0', dot: '#FFE066', dotRing: '#FFFFFF', number: '#2E5B3F' },
+  },
+  takhti: {
+    name: 'takhti',
+    paperBoard: false,
+    // The top of the tall letters and the baseline: soft brown, the baseline a little darker.
+    lines: { 0: '#C4A27A', 1: '#A88158' },
+    track: '#8A5A2B',
+    trackDots: '#7A4E26',
+    done: { ...DONE_LOOK, color: '#E3A21A', shineColor: '#FFF1C2' },
+    marker: {
+      dot: { color: '#94592A', ring: '#FFF8EA' },
+      number: { color: '#FFFFFF', size: GAME_TRACK.number.size },
+      small: { fill: '#FFF8EA', ring: '#94592A', color: '#7A4E26', size: GAME_TRACK.small.size },
+      arrow: { color: '#8A5A2B', size: GAME_TRACK.arrow.size },
+    },
+    ghost: { color: '#8A5A2B', opacity: 0.45 },
+    ink: {
+      glow: [{ color: '#2B3A7A', alpha: 0.14, width: 0.124 }, { color: '#2B3A7A', alpha: 0.25, width: 0.076 }],
+      core: { color: '#161B36', width: 0.035 },
+    },
+    fx: { pulse: '#94592A', glow: 'rgba(138, 90, 43, 0.35)', letter: { color: '#F0A81C', glow: 'rgba(240, 168, 28, 0.45)' } },
+    card: { fill: 'rgba(255, 252, 240, 0.6)', frame: '#C9A878', letter: '#161B36', arrow: '#8A5A2B', dot: '#94592A', dotRing: '#FFF8EA', number: '#FFFFFF' },
+  },
+};
+let look = PAPER;
+// Set the look ('paper', 'chalk' or 'takhti'); an unknown name is paper.
+export function setLook(name) { look = LOOKS[name] ?? PAPER; }
+export const currentLook = () => look;
+// A guide line's colour in the current look (by its height: sky 0, fence 0.5, grass 1, tail 1.5).
+export function lineColor(line) {
+  return look.lines?.[line.y] ?? line.color;
+}
