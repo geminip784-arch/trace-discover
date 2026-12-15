@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
-const ALLOWED = [/^art\/incoming\/[^/]+\.png\.jpg$/, /^assets\//, /^docs\/screenshots\//];
+// Slice A2: raw art may be named "x.png.jpg" or "x.jpg".
+const ALLOWED = [/^art\/incoming\/[^/]+\.jpg$/, /^assets\//, /^docs\/screenshots\//];
 
 test('images are committed only as raw art, app assets or screenshots', () => {
   let files;

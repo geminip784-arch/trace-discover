@@ -56,3 +56,22 @@ than `VARIANT_TOLERANCE` from its target, also fails the run.
 When a cut-out is wrong, add an option for that asset in `OPTIONS` in
 `data/art-assets.js` (`faint`, `unsure`, `holes: 'keep'`, `shadow: 'keep'`;
 see `refineAlpha` in `matte.js`) and run `npm run art -- --only <name>`.
+
+## Slice A2 additions
+
+| What | How |
+|---|---|
+| Names | `room-learn.png.jpg` becomes `room-learn`; `story-Prophet_Nuh_A.S-flood.jpg` keeps its full name (`outputName` in `adjust.js`). |
+| Backdrops (`BACKDROPS`) | Rooms, bases, story scenes, the play table: whole, 1920 px wide at their own shape (1920 x 1051), at most 150 KB. |
+| Boards (`BOARDS`) | `board-chalk` and `board-takhti`, like backdrops, plus their measured writing surface and frame (`measureBoard`), written to `data/boards.js` with the classroom wall colour from room-learn (`WALL`). |
+| Swatches (`SWATCHES`) | The middle 80% of each clay swatch (the edges are shaded), 256 px squares. |
+| Story animals | Seven sheets of five poses, cut out like the other sheets. Where tails overlap and fewer than five are found, the row is cut at its emptiest columns (`splitColumns`). |
+| Fixes | The dino's green to RGB(109,152,97) (`STORY_COLORS`, recoloured like the colour variants). One brightness lift for room-explore and inside-explore (`LIFT`): the one that matches inside-play, capped at 1.6 so the clay is not washed out. A soft contact shadow under the lion (`addContactShadow`). |
+| Set aside | Raw files not processed yet are listed with a reason in `NOT_YET`; any other unlisted raw file fails the run. |
+| Before/after | `node tools/art-before-after.js` writes `docs/screenshots/art-a2/`. |
+
+`tools/art/adjust.js` is *pure* and tested in `tests/art-adjust.test.js`.
+
+The cut-out model is not perfectly repeatable from run to run, so a code change
+(which re-runs everything) can change a few bytes of an old cut-out. Keep the
+shipped file unless it looks better.
