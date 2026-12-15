@@ -298,6 +298,16 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** A few button holes and small gaps are filled cream rather than cut through (the clean-up keeps a gap when it cannot be sure). Not visible at app size.
 - **[later]** The held clay buttons and section tiles (`btn-*`, `section-*`) were cut out anyway; the plan says small controls stay drawn in code. Keep or drop them in the swap slice.
 
+## Slice A2: the new clay art and the practice boards
+
+- **[soon, Slice 7]** There is no service worker yet, so nothing is cached for offline use. When Slice 7 adds it, cache every file in `assets/art/manifest.json` (the A2 backdrops, boards, swatches and story poses included) with the app, so the practice boards work in airplane mode.
+- **[later]** The takhti is portrait, so on a landscape screen its writing surface is narrow and Urdu letters are about a third smaller than on the old white page. A landscape takhti picture from the artist would give them more room.
+- **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
+- **[later]** `explore-base.png.jpg` is a near copy of the empty den and is not used (`NOT_YET`); delete it from `art/incoming/` if it is not needed.
+- **[later]** Still to cut out (the room-objects slice): `place-*` tiles, `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit`, `clock-kit` (`NOT_YET`).
+- **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was).
+- **[later]** On the blackboard the guide lines are chalk white and soft yellow with only a hint of sky blue and grass green. If she relies on the line colours by name, the hints could be stronger.
+
 ## Slice H1: the home meadow
 
 - **[later]** Rename the screen `'shelf'` to `'home'` inside the app (`src/session.js`, `src/screens.js`, `index.html`'s `.view-shelf`, the music tune name, about 50 test lines). Nothing she sees changes; kept for now to keep the slice small.
