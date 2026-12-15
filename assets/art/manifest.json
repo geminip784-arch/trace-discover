@@ -1,6 +1,6 @@
 {
- "note": "App-ready art (Slice A1). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 3673858,
+ "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
+ "totalBytes": 6117224,
  "assets": [
   {
    "name": "avatar-cat",
@@ -1499,6 +1499,286 @@
    "bytes": 13864
   },
   {
+   "name": "story-dino-1",
+   "file": "assets/art/story/story-dino-1.webp",
+   "category": "story",
+   "width": 310,
+   "height": 440,
+   "bytes": 16850
+  },
+  {
+   "name": "story-dino-2",
+   "file": "assets/art/story/story-dino-2.webp",
+   "category": "story",
+   "width": 392,
+   "height": 440,
+   "bytes": 19084
+  },
+  {
+   "name": "story-dino-3",
+   "file": "assets/art/story/story-dino-3.webp",
+   "category": "story",
+   "width": 288,
+   "height": 440,
+   "bytes": 17076
+  },
+  {
+   "name": "story-dino-4",
+   "file": "assets/art/story/story-dino-4.webp",
+   "category": "story",
+   "width": 335,
+   "height": 440,
+   "bytes": 18604
+  },
+  {
+   "name": "story-dino-5",
+   "file": "assets/art/story/story-dino-5.webp",
+   "category": "story",
+   "width": 315,
+   "height": 440,
+   "bytes": 18074
+  },
+  {
+   "name": "story-dragon-1",
+   "file": "assets/art/story/story-dragon-1.webp",
+   "category": "story",
+   "width": 369,
+   "height": 440,
+   "bytes": 23110
+  },
+  {
+   "name": "story-dragon-2",
+   "file": "assets/art/story/story-dragon-2.webp",
+   "category": "story",
+   "width": 377,
+   "height": 440,
+   "bytes": 22668
+  },
+  {
+   "name": "story-dragon-3",
+   "file": "assets/art/story/story-dragon-3.webp",
+   "category": "story",
+   "width": 302,
+   "height": 440,
+   "bytes": 22770
+  },
+  {
+   "name": "story-dragon-4",
+   "file": "assets/art/story/story-dragon-4.webp",
+   "category": "story",
+   "width": 440,
+   "height": 438,
+   "bytes": 24058
+  },
+  {
+   "name": "story-dragon-5",
+   "file": "assets/art/story/story-dragon-5.webp",
+   "category": "story",
+   "width": 352,
+   "height": 440,
+   "bytes": 24982
+  },
+  {
+   "name": "story-duck-1",
+   "file": "assets/art/story/story-duck-1.webp",
+   "category": "story",
+   "width": 294,
+   "height": 440,
+   "bytes": 20726
+  },
+  {
+   "name": "story-duck-2",
+   "file": "assets/art/story/story-duck-2.webp",
+   "category": "story",
+   "width": 260,
+   "height": 440,
+   "bytes": 19330
+  },
+  {
+   "name": "story-duck-3",
+   "file": "assets/art/story/story-duck-3.webp",
+   "category": "story",
+   "width": 235,
+   "height": 440,
+   "bytes": 18016
+  },
+  {
+   "name": "story-duck-4",
+   "file": "assets/art/story/story-duck-4.webp",
+   "category": "story",
+   "width": 294,
+   "height": 440,
+   "bytes": 18598
+  },
+  {
+   "name": "story-duck-5",
+   "file": "assets/art/story/story-duck-5.webp",
+   "category": "story",
+   "width": 335,
+   "height": 440,
+   "bytes": 21258
+  },
+  {
+   "name": "story-elephant-1",
+   "file": "assets/art/story/story-elephant-1.webp",
+   "category": "story",
+   "width": 440,
+   "height": 422,
+   "bytes": 20162
+  },
+  {
+   "name": "story-elephant-2",
+   "file": "assets/art/story/story-elephant-2.webp",
+   "category": "story",
+   "width": 426,
+   "height": 440,
+   "bytes": 22180
+  },
+  {
+   "name": "story-elephant-3",
+   "file": "assets/art/story/story-elephant-3.webp",
+   "category": "story",
+   "width": 380,
+   "height": 440,
+   "bytes": 19358
+  },
+  {
+   "name": "story-elephant-4",
+   "file": "assets/art/story/story-elephant-4.webp",
+   "category": "story",
+   "width": 440,
+   "height": 344,
+   "bytes": 21702
+  },
+  {
+   "name": "story-elephant-5",
+   "file": "assets/art/story/story-elephant-5.webp",
+   "category": "story",
+   "width": 440,
+   "height": 351,
+   "bytes": 19696
+  },
+  {
+   "name": "story-lion-1",
+   "file": "assets/art/story/story-lion-1.webp",
+   "category": "story",
+   "width": 404,
+   "height": 440,
+   "bytes": 24512
+  },
+  {
+   "name": "story-lion-2",
+   "file": "assets/art/story/story-lion-2.webp",
+   "category": "story",
+   "width": 440,
+   "height": 364,
+   "bytes": 23048
+  },
+  {
+   "name": "story-lion-3",
+   "file": "assets/art/story/story-lion-3.webp",
+   "category": "story",
+   "width": 375,
+   "height": 440,
+   "bytes": 25356
+  },
+  {
+   "name": "story-lion-4",
+   "file": "assets/art/story/story-lion-4.webp",
+   "category": "story",
+   "width": 440,
+   "height": 432,
+   "bytes": 25088
+  },
+  {
+   "name": "story-lion-5",
+   "file": "assets/art/story/story-lion-5.webp",
+   "category": "story",
+   "width": 390,
+   "height": 440,
+   "bytes": 25180
+  },
+  {
+   "name": "story-rabbit-1",
+   "file": "assets/art/story/story-rabbit-1.webp",
+   "category": "story",
+   "width": 250,
+   "height": 440,
+   "bytes": 19000
+  },
+  {
+   "name": "story-rabbit-2",
+   "file": "assets/art/story/story-rabbit-2.webp",
+   "category": "story",
+   "width": 348,
+   "height": 440,
+   "bytes": 20932
+  },
+  {
+   "name": "story-rabbit-3",
+   "file": "assets/art/story/story-rabbit-3.webp",
+   "category": "story",
+   "width": 248,
+   "height": 440,
+   "bytes": 17992
+  },
+  {
+   "name": "story-rabbit-4",
+   "file": "assets/art/story/story-rabbit-4.webp",
+   "category": "story",
+   "width": 440,
+   "height": 356,
+   "bytes": 21390
+  },
+  {
+   "name": "story-rabbit-5",
+   "file": "assets/art/story/story-rabbit-5.webp",
+   "category": "story",
+   "width": 247,
+   "height": 440,
+   "bytes": 19894
+  },
+  {
+   "name": "story-tortoise-1",
+   "file": "assets/art/story/story-tortoise-1.webp",
+   "category": "story",
+   "width": 440,
+   "height": 427,
+   "bytes": 22042
+  },
+  {
+   "name": "story-tortoise-2",
+   "file": "assets/art/story/story-tortoise-2.webp",
+   "category": "story",
+   "width": 440,
+   "height": 418,
+   "bytes": 23738
+  },
+  {
+   "name": "story-tortoise-3",
+   "file": "assets/art/story/story-tortoise-3.webp",
+   "category": "story",
+   "width": 440,
+   "height": 426,
+   "bytes": 22136
+  },
+  {
+   "name": "story-tortoise-4",
+   "file": "assets/art/story/story-tortoise-4.webp",
+   "category": "story",
+   "width": 440,
+   "height": 302,
+   "bytes": 20030
+  },
+  {
+   "name": "story-tortoise-5",
+   "file": "assets/art/story/story-tortoise-5.webp",
+   "category": "story",
+   "width": 440,
+   "height": 408,
+   "bytes": 22286
+  },
+  {
    "name": "home-tree",
    "file": "assets/art/ui/home-tree.webp",
    "category": "home-art",
@@ -1689,6 +1969,270 @@
     "x": 0.5,
     "y": 0.75
    }
+  },
+  {
+   "name": "room-learn",
+   "file": "assets/art/backdrops/room-learn.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 82958
+  },
+  {
+   "name": "room-explore",
+   "file": "assets/art/backdrops/room-explore.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 60942
+  },
+  {
+   "name": "room-play",
+   "file": "assets/art/backdrops/room-play.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 94888
+  },
+  {
+   "name": "room-mydeen",
+   "file": "assets/art/backdrops/room-mydeen.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 62754
+  },
+  {
+   "name": "inside-learn",
+   "file": "assets/art/backdrops/inside-learn.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 57614
+  },
+  {
+   "name": "inside-explore",
+   "file": "assets/art/backdrops/inside-explore.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 47466
+  },
+  {
+   "name": "inside-play",
+   "file": "assets/art/backdrops/inside-play.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 54498
+  },
+  {
+   "name": "mydeen-base",
+   "file": "assets/art/backdrops/mydeen-base.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 42214
+  },
+  {
+   "name": "games-shelf",
+   "file": "assets/art/backdrops/games-shelf.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 79024
+  },
+  {
+   "name": "play-table",
+   "file": "assets/art/backdrops/play-table.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 60054
+  },
+  {
+   "name": "week-train",
+   "file": "assets/art/backdrops/week-train.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 71516
+  },
+  {
+   "name": "number-path",
+   "file": "assets/art/backdrops/number-path.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 90428
+  },
+  {
+   "name": "gallery-frames",
+   "file": "assets/art/backdrops/gallery-frames.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 57334
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-build",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-build.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 90086
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-animals",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-animals.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 80740
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-flood",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-flood.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 73662
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-calm",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-calm.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 71250
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-land",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-land.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 84100
+  },
+  {
+   "name": "story-Prophet_Sulayman_A.S-ants",
+   "file": "assets/art/backdrops/story-Prophet_Sulayman_A.S-ants.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 130168
+  },
+  {
+   "name": "story-Prophet_Yunus_A.S-storm",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-storm.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 90572
+  },
+  {
+   "name": "story-Prophet_Yunus_A.S-fish",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-fish.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 51076
+  },
+  {
+   "name": "story-Prophet_Yunus_A.S-shore",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-shore.webp",
+   "category": "backdrop",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 84010
+  },
+  {
+   "name": "board-chalk",
+   "file": "assets/art/boards/board-chalk.webp",
+   "category": "board",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 47648,
+   "surface": [
+    0.1219,
+    0.137,
+    0.7625,
+    0.6955
+   ],
+   "frame": [
+    0.0563,
+    0.0304,
+    0.9068,
+    0.9696
+   ]
+  },
+  {
+   "name": "board-takhti",
+   "file": "assets/art/boards/board-takhti.webp",
+   "category": "board",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 30460,
+   "surface": [
+    0.3661,
+    0.2531,
+    0.2568,
+    0.5585
+   ],
+   "frame": [
+    0.3094,
+    0.04,
+    0.3385,
+    0.8478
+   ]
+  },
+  {
+   "name": "swatch-cream",
+   "file": "assets/art/swatches/swatch-cream.webp",
+   "category": "swatch",
+   "width": 256,
+   "height": 256,
+   "bytes": 692
+  },
+  {
+   "name": "swatch-honey",
+   "file": "assets/art/swatches/swatch-honey.webp",
+   "category": "swatch",
+   "width": 256,
+   "height": 256,
+   "bytes": 1554
+  },
+  {
+   "name": "swatch-blue",
+   "file": "assets/art/swatches/swatch-blue.webp",
+   "category": "swatch",
+   "width": 256,
+   "height": 256,
+   "bytes": 1076
+  },
+  {
+   "name": "swatch-yellow",
+   "file": "assets/art/swatches/swatch-yellow.webp",
+   "category": "swatch",
+   "width": 256,
+   "height": 256,
+   "bytes": 1212
+  },
+  {
+   "name": "swatch-red",
+   "file": "assets/art/swatches/swatch-red.webp",
+   "category": "swatch",
+   "width": 256,
+   "height": 256,
+   "bytes": 1362
+  },
+  {
+   "name": "swatch-green",
+   "file": "assets/art/swatches/swatch-green.webp",
+   "category": "swatch",
+   "width": 256,
+   "height": 256,
+   "bytes": 1082
   }
  ]
 }

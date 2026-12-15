@@ -6,10 +6,10 @@
   "sha256": "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a",
   "license": "Apache-2.0"
  },
- "pipeline": 1,
+ "pipeline": 2,
  "totals": {
-  "count": 207,
-  "bytes": 3673858,
+  "count": 272,
+  "bytes": 6117224,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -39,6 +39,10 @@
     "count": 11,
     "bytes": 215680
    },
+   "story": {
+    "count": 35,
+    "bytes": 740926
+   },
    "home-art": {
     "count": 2,
     "bytes": 74782
@@ -54,6 +58,18 @@
    "scene": {
     "count": 8,
     "bytes": 519996
+   },
+   "backdrop": {
+    "count": 22,
+    "bytes": 1617354
+   },
+   "board": {
+    "count": 2,
+    "bytes": 78108
+   },
+   "swatch": {
+    "count": 6,
+    "bytes": 6978
    }
   }
  },
@@ -3336,6 +3352,578 @@
      ]
     }
    ]
+  },
+  {
+   "sheet": "story-dino",
+   "source": "story-dino.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-dino-1",
+     "box": [
+      160,
+      797,
+      1048,
+      1419
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-dino-2",
+     "box": [
+      1203,
+      925,
+      1137,
+      1290
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-dino-3",
+     "box": [
+      2168,
+      812,
+      911,
+      1407
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-dino-4",
+     "box": [
+      3129,
+      804,
+      1059,
+      1411
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-dino-5",
+     "box": [
+      4196,
+      761,
+      993,
+      1458
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-dragon",
+   "source": "story-dragon.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     1145,
+     2946
+    ],
+    [
+     1144,
+     0,
+     1098,
+     2946
+    ],
+    [
+     2242,
+     0,
+     919,
+     2946
+    ],
+    [
+     3160,
+     0,
+     1106,
+     2946
+    ],
+    [
+     4266,
+     0,
+     1110,
+     2946
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-dragon-1",
+     "box": [
+      168,
+      914,
+      969,
+      1161
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-dragon-2",
+     "box": [
+      1152,
+      957,
+      954,
+      1098
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-dragon-3",
+     "box": [
+      2375,
+      922,
+      786,
+      1141
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-dragon-4",
+     "box": [
+      3160,
+      882,
+      1059,
+      1153
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-dragon-5",
+     "box": [
+      4313,
+      918,
+      1001,
+      1165
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-duck",
+   "source": "story-duck.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     1317,
+     2946
+    ],
+    [
+     1316,
+     0,
+     1001,
+     2946
+    ],
+    [
+     2316,
+     0,
+     883,
+     2946
+    ],
+    [
+     3199,
+     0,
+     1024,
+     2946
+    ],
+    [
+     4223,
+     0,
+     1153,
+     2946
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-duck-1",
+     "box": [
+      304,
+      875,
+      985,
+      1302
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-duck-2",
+     "box": [
+      1344,
+      929,
+      973,
+      1239
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-duck-3",
+     "box": [
+      2316,
+      910,
+      883,
+      1262
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-duck-4",
+     "box": [
+      3199,
+      894,
+      1024,
+      1298
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-duck-5",
+     "box": [
+      4223,
+      785,
+      1153,
+      1411
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-elephant",
+   "source": "story-elephant.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     1223,
+     2946
+    ],
+    [
+     1222,
+     0,
+     883,
+     2946
+    ],
+    [
+     2105,
+     0,
+     864,
+     2946
+    ],
+    [
+     2969,
+     0,
+     1169,
+     2946
+    ],
+    [
+     4137,
+     0,
+     1239,
+     2946
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-elephant-1",
+     "box": [
+      168,
+      1082,
+      1055,
+      899
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-elephant-2",
+     "box": [
+      1222,
+      1172,
+      883,
+      809
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-elephant-3",
+     "box": [
+      2105,
+      1047,
+      864,
+      926
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-elephant-4",
+     "box": [
+      2969,
+      1168,
+      1169,
+      805
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-elephant-5",
+     "box": [
+      4137,
+      937,
+      1079,
+      1032
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-lion",
+   "source": "story-lion.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     1114,
+     2946
+    ],
+    [
+     1113,
+     0,
+     1071,
+     2946
+    ],
+    [
+     2184,
+     0,
+     985,
+     2946
+    ],
+    [
+     3168,
+     0,
+     1079,
+     2946
+    ],
+    [
+     4246,
+     0,
+     1130,
+     2946
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-lion-1",
+     "box": [
+      152,
+      953,
+      962,
+      1028
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-lion-2",
+     "box": [
+      1113,
+      1199,
+      1044,
+      778
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-lion-3",
+     "box": [
+      2211,
+      965,
+      954,
+      1012
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-lion-4",
+     "box": [
+      3172,
+      992,
+      1020,
+      989
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-lion-5",
+     "box": [
+      4301,
+      914,
+      899,
+      1051
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-rabbit",
+   "source": "story-rabbit.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-rabbit-1",
+     "box": [
+      97,
+      726,
+      993,
+      1411
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-rabbit-2",
+     "box": [
+      1148,
+      1179,
+      883,
+      962
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-rabbit-3",
+     "box": [
+      2101,
+      875,
+      743,
+      1255
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-rabbit-4",
+     "box": [
+      2953,
+      1039,
+      1302,
+      1094
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-rabbit-5",
+     "box": [
+      4184,
+      750,
+      923,
+      1391
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-tortoise",
+   "source": "story-tortoise.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-tortoise-1",
+     "box": [
+      74,
+      1031,
+      1130,
+      985
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-tortoise-2",
+     "box": [
+      1140,
+      1265,
+      923,
+      739
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-tortoise-3",
+     "box": [
+      2090,
+      1187,
+      942,
+      821
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-tortoise-4",
+     "box": [
+      2984,
+      1258,
+      1231,
+      758
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-tortoise-5",
+     "box": [
+      4164,
+      1136,
+      1067,
+      883
+     ]
+    }
+   ]
   }
  ],
  "assets": [
@@ -3380,7 +3968,7 @@
     "trappedCleared": 0,
     "softEdge": 1115
    },
-   "key": "a9a9297ac07c0a2c4d07f2525c343d2800e3336afebfdfc7ab6964e4e2b948c1"
+   "key": "68a88c676b406e07a15cfce01d606bb9af4f4bdf17fe8cb49d9d26803b580d69"
   },
   {
    "name": "avatar-dog",
@@ -3423,7 +4011,7 @@
     "trappedCleared": 0,
     "softEdge": 623
    },
-   "key": "6a2a05028eb280b6d99a6e61a2723ba49d6f64ae296850fb325d4db8f3fa4b8c"
+   "key": "ce9eadb20e78d0327845be7c2ae46410f7048ed46baa4f86700ab7779dc606a7"
   },
   {
    "name": "avatar-rabbit",
@@ -3466,7 +4054,7 @@
     "trappedCleared": 0,
     "softEdge": 383
    },
-   "key": "f1687145433c879747e318145e39ecaf32c80b2209a0613417c8c616ac3a20f5"
+   "key": "2602e27ac0c251b32d7fc108a23bc16969dceda88dc38b21845667daa018404e"
   },
   {
    "name": "avatar-bear",
@@ -3509,7 +4097,7 @@
     "trappedCleared": 0,
     "softEdge": 235
    },
-   "key": "75f7b4dc9cac60fb928abc3f8f158e3d12ac7b9fa84e0eded4471e03136c126d"
+   "key": "dd3e6478be719ccfffd9af5795d8179164264c73757f7dd2d04c195e05906f45"
   },
   {
    "name": "avatar-owl",
@@ -3552,7 +4140,7 @@
     "trappedCleared": 0,
     "softEdge": 1286
    },
-   "key": "dd7d2a3dba881b991259402d85eee918b535f9771d15dab977435e81dabaeb92"
+   "key": "4eea02e40f28e3bdfe230153aead435ab59a6d452b43acba2a8fd13468b8ead4"
   },
   {
    "name": "avatar-fox",
@@ -3595,7 +4183,7 @@
     "trappedCleared": 0,
     "softEdge": 999
    },
-   "key": "f3a12773f28591c96f6ae22916a3af605aff18211375e099fdeafd67840eceb9"
+   "key": "72ac1cefa883bba391f84f2cb3898f52439a1e19cb20447ba0d15a5dc4fb2d5a"
   },
   {
    "name": "avatar-elephant",
@@ -3638,7 +4226,7 @@
     "trappedCleared": 0,
     "softEdge": 654
    },
-   "key": "607f5404aba93497fe9b588f4eab3559363a09e640d81274ac12aa275a200c7b"
+   "key": "115305727a1eeaa74013f0353475cc6fc51300d8a9b94275796828dd9aa37584"
   },
   {
    "name": "avatar-fish",
@@ -3681,7 +4269,7 @@
     "trappedCleared": 0,
     "softEdge": 1567
    },
-   "key": "9f090cd6dd1b760d507b00f5985c31156efc8d49a23876fbaf1acf047c4ec918"
+   "key": "e154f989b54eaa2b5a6669047dccb3534f5cd81670a3c2f1eada5bebfd49c103"
   },
   {
    "name": "egg",
@@ -3728,7 +4316,7 @@
     "trappedCleared": 0,
     "softEdge": 206
    },
-   "key": "ca271f3c5ccc4abfb2fc272b264ec8ddf335030f3662d8a5ca6c80f1ef5656c0"
+   "key": "fad80ec5dcadb43035cd173d96b67b68dfd7e8f80646922a7307031e9e8dc168"
   },
   {
    "name": "eraser",
@@ -3772,7 +4360,7 @@
     "trappedCleared": 0,
     "softEdge": 916
    },
-   "key": "d3ce77fedbe478b0444efaff5c27ae4f4d131a749d3b24b3b157ce42ba0b1ca2"
+   "key": "9592f038c2111e0a504560e8f769f7a76da7cee1cd4a32aac8733cc841c1e2c4"
   },
   {
    "name": "elephant",
@@ -3819,7 +4407,7 @@
     "trappedCleared": 0,
     "softEdge": 1014
    },
-   "key": "3d272c7d5fc349b876671fccfe5d4b6c898c1a0008e27538f8a9d8ddc4a09d2b"
+   "key": "c65c8b9cdee1ad1b2e58ed72f6a540cea12a041501963697b436c2677096662a"
   },
   {
    "name": "fan",
@@ -3864,7 +4452,7 @@
     "trappedCleared": 0,
     "softEdge": 1709
    },
-   "key": "3d9cb769e4ea1912d3c39aacab37c9937a2b01ade71220193f466f12cf1cf1aa"
+   "key": "7f3c761582a381cb01eb5cae00c58b949c731d3de25f528773cb4424965f56d1"
   },
   {
    "name": "flag",
@@ -3909,7 +4497,7 @@
     "trappedCleared": 0,
     "softEdge": 2322
    },
-   "key": "941ffbf8dea868220457fb294a272f56d04a3f004326af2e95db28b93394da3e"
+   "key": "3a284635f6ad67bc358f86bf12c959144d633f9b728e6e878f4b9c046bc9a4a7"
   },
   {
    "name": "fork",
@@ -3954,7 +4542,7 @@
     "trappedCleared": 0,
     "softEdge": 809
    },
-   "key": "fe63c8a99aae06503addc7ba2dd04f1baba555f87d08f93606d124c400b5a841"
+   "key": "df6809b09e1c62fa38e15eb169df4c8870ac32c69ae32702aa96f3d17c3db516"
   },
   {
    "name": "frock",
@@ -3999,7 +4587,7 @@
     "trappedCleared": 0,
     "softEdge": 1433
    },
-   "key": "f92eeca6a8ef0642fd928c79e43631dff0994b4291c0661b0b48683f6c4ac17c"
+   "key": "564f4543f05861a7141d6312610f828b56cf28cadf880df144c57639d5d431b4"
   },
   {
    "name": "hat",
@@ -4045,7 +4633,7 @@
     "trappedCleared": 0,
     "softEdge": 281
    },
-   "key": "c18293bd1bf25bcba4afcb086cfb07d40376d928dab910b5757b948470ffd29e"
+   "key": "5affc557611f657475e1207ffeeaf155be33bcf50d22178c3deb5432aa2c6752"
   },
   {
    "name": "heart",
@@ -4091,7 +4679,7 @@
     "trappedCleared": 0,
     "softEdge": 739
    },
-   "key": "2fe88020bf87cea8b0f949f2a87f4c842cd293f0a8c654d529ae389bd98d0408"
+   "key": "1e3df3c70d4419a6814fa974bbb1d56001f0dbf83093c75808dca1bf465814db"
   },
   {
    "name": "honey",
@@ -4136,7 +4724,7 @@
     "trappedCleared": 0,
     "softEdge": 434
    },
-   "key": "a57f71e5f792b9add4b46e6178e8a21caa4f635093cb65997237c09e8b8544ed"
+   "key": "115b8299219ecad3068f1848c65a8a2f1931eb20043c9b80d66353c008f3d3f4"
   },
   {
    "name": "ice-cream",
@@ -4180,7 +4768,7 @@
     "trappedCleared": 0,
     "softEdge": 561
    },
-   "key": "9798255c49f839652de92d344dec32cba3417c254f9f903b359e0e745c9af345"
+   "key": "38aa413037abee1a81fb9475fbe31b3244077810b20310bd634d7b0a03d91200"
   },
   {
    "name": "ink",
@@ -4225,7 +4813,7 @@
     "trappedCleared": 0,
     "softEdge": 578
    },
-   "key": "a2b338fbe42197e654bfb59382819c8b222a3d3860a952f1033c6bac3519d82a"
+   "key": "2e609a63afd2a36b984d2b85b3fa8d5a19de1da96407ef2544ea8cebfd32c8c8"
   },
   {
    "name": "insect",
@@ -4270,7 +4858,7 @@
     "trappedCleared": 0,
     "softEdge": 877
    },
-   "key": "14a2a3158549422dbc3e892426c364d836355dea4fa44e5140076db5604f0bb2"
+   "key": "36bbf8363e25aaf9ad86bc2eb97c4f47f6a19b49e8d652e20ee01741798cc7a6"
   },
   {
    "name": "lamp",
@@ -4315,7 +4903,7 @@
     "trappedCleared": 0,
     "softEdge": 431
    },
-   "key": "2fa8d2a34ae4abeac525f184f90f7bcaa257a92a1b271baa8bd9d21831e018b4"
+   "key": "f6749b055ae40e7a7c422bbcd121eacbe3ca68425d0b4dfce1167f4388768262"
   },
   {
    "name": "lemon",
@@ -4365,7 +4953,7 @@
     "trappedCleared": 0,
     "softEdge": 1361
    },
-   "key": "57276658f8544216408440d7220c2092e86a710f8847bc88e7828d86b9ac3eb1"
+   "key": "f08e3c28a16f44f570b6db6321473aa7b26b3c6e7e58de008e0b31324005e260"
   },
   {
    "name": "lunchbox",
@@ -4410,7 +4998,7 @@
     "trappedCleared": 0,
     "softEdge": 1543
    },
-   "key": "bddb47211e8536bd98124973755620159fef6648b8fad598dc410e59bc2c6136"
+   "key": "05ae12dcf94fbfb303c7c7a3f54a0bceb2c9d63ce8cdbd1950e00cf5b7a5efa9"
   },
   {
    "name": "teddy",
@@ -4457,7 +5045,7 @@
     "trappedCleared": 0,
     "softEdge": 740
    },
-   "key": "d586fce5d2e5076d3b42eb1dd5fb7fb58f6444305d82f53fb2280a088bc9e79a"
+   "key": "5b9d350747a18ab4627b39b3a05e09d27ef16ff58a50208d0cae8af9dc42acaf"
   },
   {
    "name": "tiger",
@@ -4503,7 +5091,7 @@
     "trappedCleared": 0,
     "softEdge": 777
    },
-   "key": "e8fff31c40803fa3a88536899d52b13320f6db0968290034a489e1802d5efb80"
+   "key": "1cd24426e0a5bff16cd0be6a0b8dbae94ffb08686d856d559c34d05f459bb290"
   },
   {
    "name": "tomato",
@@ -4551,7 +5139,7 @@
     "trappedCleared": 0,
     "softEdge": 1088
    },
-   "key": "3c3d5dc930ef1f0ffcf8a4e5d9c93fb26fc0b494458356d0722b3f56736d3ed1"
+   "key": "1b6b74c6958071bc10b40988cdc84c2a7e496eed3bcab3f6e6a474a1642c05f1"
   },
   {
    "name": "apple",
@@ -4601,7 +5189,7 @@
     "trappedCleared": 0,
     "softEdge": 1140
    },
-   "key": "61d3598044a1aed45bfc868135a88cc027a60f2a24865d769bccb94ff34fff75"
+   "key": "48c8673be2504973ce49d2f2057b6c7c15119855407eadd8d27c63d5e0112e36"
   },
   {
    "name": "ant",
@@ -4646,7 +5234,7 @@
     "trappedCleared": 0,
     "softEdge": 785
    },
-   "key": "ccbf18353c63c8ba9c74b1bcd74fcb56a6be52c58d544b39007e1115205cd85e"
+   "key": "90a43a328490d8dab4461f04c9d33efe7de3727022d4616ab685817deaee0d61"
   },
   {
    "name": "alligator",
@@ -4692,7 +5280,7 @@
     "trappedCleared": 0,
     "softEdge": 772
    },
-   "key": "19f4ba01a4aad289db73a4d6fc1037e085576533e209b62bf64d1461b22312f3"
+   "key": "eab2754715b2b1f75ff862822ecb3c6a07b0bbf9b582df16b90e54858ac9e8cb"
   },
   {
    "name": "ball",
@@ -4741,7 +5329,7 @@
     "trappedCleared": 0,
     "softEdge": 398
    },
-   "key": "eca54cb803fdc7d69d9703f4b66bb9e4e44a382e354eed9ce855b439d011ee5a"
+   "key": "874bb435b0cb16a0131901856548511c26c35a30b14608e8847927622abd9d10"
   },
   {
    "name": "banana",
@@ -4791,7 +5379,7 @@
     "trappedCleared": 0,
     "softEdge": 1161
    },
-   "key": "ba987fdb37e6685ae382df343daa021542d86ae925b0f46487c68571c347ba32"
+   "key": "cb574191120c09e88c8b78c5d75b1ad868019976e65afd8b143f478c509f52a4"
   },
   {
    "name": "bus",
@@ -4836,7 +5424,7 @@
     "trappedCleared": 0,
     "softEdge": 1560
    },
-   "key": "6e1a861de645b3678eda8f2afede04ccdc65f724a10de9802efc783e35e5bacf"
+   "key": "1855470a05acb7c60ee9cd2efbbe319247e98bcbea2e7c2c9419f5535e8514b9"
   },
   {
    "name": "cat",
@@ -4881,7 +5469,7 @@
     "trappedCleared": 0,
     "softEdge": 897
    },
-   "key": "5276e7be654c7f09ad01a36efdeb8b82edaac0ebaee66eda739fab411c248805"
+   "key": "7cfa51e69978acef3c03ef793e3ddf9e504121c789272f03b8f14711dc1a5731"
   },
   {
    "name": "cup",
@@ -4928,7 +5516,7 @@
     "trappedCleared": 0,
     "softEdge": 1819
    },
-   "key": "8d3abddda3136e5add407be8094dd93fcc05f8dfcceab5977ee65bd65ff01fe8"
+   "key": "438efdf26573b0c0ef428042fc4c4e6507cd0a74da4f51dc9192a6280a126bc5"
   },
   {
    "name": "cake",
@@ -4973,7 +5561,7 @@
     "trappedCleared": 0,
     "softEdge": 848
    },
-   "key": "37ca4c9f633ebd994295420d3e67b1eb445c51a17da482fcff5f7d9be064eeef"
+   "key": "d709c7cf1f805232bad73f92ecb53dd4d0f8b9e3ed96a9eb9656e01ba4b4842d"
   },
   {
    "name": "dog",
@@ -5020,7 +5608,7 @@
     "trappedCleared": 0,
     "softEdge": 362
    },
-   "key": "5d5c5e8e7d2810d4c90ad08e9402dd486c3bbb44f64cb35a4b00380d713ceb49"
+   "key": "4d757ee2d85793ed1c76062447e768b098bef12c8315dec584df31886e568b96"
   },
   {
    "name": "duck",
@@ -5067,7 +5655,7 @@
     "trappedCleared": 0,
     "softEdge": 1394
    },
-   "key": "4d4b61eba6d3a45127ae361d5fb7b2de8ee45fd03101fba045ad396a95c33b14"
+   "key": "b86f87e73c2a1a780a4a7c3d92b1d9844a8fd61d497ca459650b6135ab8f223e"
   },
   {
    "name": "drum",
@@ -5112,7 +5700,7 @@
     "trappedCleared": 0,
     "softEdge": 1567
    },
-   "key": "046b486f7da3919ff904f0f6d42dc09e3dbcc9277b3a553ebc1666aa316f0139"
+   "key": "3170f729c6497023fc046d386dcdb85e44e37e30a696999c241d1d5b48467245"
   },
   {
    "name": "envelope",
@@ -5156,7 +5744,7 @@
     "trappedCleared": 0,
     "softEdge": 2779
    },
-   "key": "86f7f607f1c14752f3b6b8835e562842c087db84ed94bf743c142ae3c12b5f1d"
+   "key": "f4edb2f7fa22b85be9c840e2a5a51445250d45eb861f85cdeca9bdabf6bdcfdc"
   },
   {
    "name": "fish",
@@ -5204,7 +5792,7 @@
     "trappedCleared": 0,
     "softEdge": 743
    },
-   "key": "95b3765a8df7d1dd20ccaef04ee5c5f654b9eb23b933d2cbe29ad24581703382"
+   "key": "47b3023b69b9b888784fca54d33d59b38656ca3f445f3e896112ab761c119ea9"
   },
   {
    "name": "goat",
@@ -5250,7 +5838,7 @@
     "trappedCleared": 0,
     "softEdge": 414
    },
-   "key": "e2087aab6036319417f51dd9fc62c610c8a841ad7515d42383018f229d70b065"
+   "key": "1ddb265891fe5ecb0f220f656f0c632cb440baf0138acb5cdecf654f3d66d704"
   },
   {
    "name": "gift",
@@ -5296,7 +5884,7 @@
     "trappedCleared": 0,
     "softEdge": 1896
    },
-   "key": "c1453794d92bf105fbe3e9720e8d635ba4a7f77e12bde132e719667c757d816c"
+   "key": "5f8e070adb392b8c8f5f861110830bd8008224d862a1c79278d0331723d5e34a"
   },
   {
    "name": "grapes",
@@ -5345,7 +5933,7 @@
     "trappedCleared": 0,
     "softEdge": 1379
    },
-   "key": "6f06933b9577533a6ba9a31dd15e0ad7e8e17bbb9bcaf2daad2fc50af93d4381"
+   "key": "504785e24759ef9c5bfa74531eef64a09400566bdafaad605dcd176f6981cf81"
   },
   {
    "name": "horse",
@@ -5391,7 +5979,7 @@
     "trappedCleared": 0,
     "softEdge": 584
    },
-   "key": "f7445dc94bf68af5d5c8378ec97924b82367d77c6815d66c47285c7245255f01"
+   "key": "4687d4814bfaca838b5618d671a009f54390fca3f4e6c8f5082f10febb4a3e09"
   },
   {
    "name": "igloo",
@@ -5436,7 +6024,7 @@
     "trappedCleared": 0,
     "softEdge": 1786
    },
-   "key": "2c093dcc0b732e7c27d497a675b318c4ca9488cad88847e4a26964b4f884e95f"
+   "key": "b9ba0253d15d7b85fe192116b59e419658fc1d5d1780267abd3f254d2bdeccb9"
   },
   {
    "name": "jug",
@@ -5482,7 +6070,7 @@
     "trappedCleared": 0,
     "softEdge": 1734
    },
-   "key": "9b682460bbe4c847c9416973344d8e165d5f940a58b286257e90e82f9ac1819d"
+   "key": "a387089c2e06dc580a8108e32b633ec9959baa436fe4e8b53b01b6f04629c4e6"
   },
   {
    "name": "jellyfish",
@@ -5527,7 +6115,7 @@
     "trappedCleared": 0,
     "softEdge": 2577
    },
-   "key": "72894d2afa747c887077d46aa69fd770bf4ae264292171103a70e34c2093857a"
+   "key": "5b22a9648d1c7503438e4f049ea39c6678827cfb00ab9202bd2ed15107964fda"
   },
   {
    "name": "juice",
@@ -5572,7 +6160,7 @@
     "trappedCleared": 0,
     "softEdge": 1162
    },
-   "key": "aa30c0e95b6f87552ef8ee38ef63d6fc5e024f0ca0d09bd731a6d09f50eea340"
+   "key": "7a1a024c8666d4b8042981e7d31694e7336f6b1fa5ef9f2863a4120bdac06ba1"
   },
   {
    "name": "kite",
@@ -5620,7 +6208,7 @@
     "trappedCleared": 0,
     "softEdge": 1951
    },
-   "key": "91c1b9aaec94ed3cbf1ccfa34e935a86a4be9fd294ecd39a22ff893478509d5b"
+   "key": "b39d859bbc3a1fb4a612d0c82d75323a3fe7863117f188c8aba8a75c63596bbf"
   },
   {
    "name": "key",
@@ -5665,7 +6253,7 @@
     "trappedCleared": 0,
     "softEdge": 892
    },
-   "key": "c82496077dee2b79b23c5d868ed9cf78e872b45e020d7ce00eb504a190900010"
+   "key": "097e0d4dbff7950bbadee98d3d60139fc8a6404488c600fd89efa7ab11f77ce6"
   },
   {
    "name": "kettle",
@@ -5710,7 +6298,7 @@
     "trappedCleared": 0,
     "softEdge": 1917
    },
-   "key": "9a9738e7b90ca5929570bc27a2af69ded61d9e4d9ba66ad34e743eddd6019931"
+   "key": "f638fb0bcdc8820f5f49682cd9c4ea5ebcd54d074cda6be6f82fd5fdfa2977a0"
   },
   {
    "name": "lion",
@@ -5756,7 +6344,7 @@
     "trappedCleared": 0,
     "softEdge": 1167
    },
-   "key": "36bfc68b2854a38d0206d6737fddc8b9686926c50389ba37a9b2162067eb55ac"
+   "key": "eb40b9f18ad98e657b77ea9b67814693c54511cde0dd18ace8cf97233d79d6d0"
   },
   {
    "name": "moon",
@@ -5803,7 +6391,7 @@
     "trappedCleared": 0,
     "softEdge": 1569
    },
-   "key": "bf92710bed67e811708b0e92ae8296557c6d49a46192e08a86bac4461555156b"
+   "key": "3db510e8c32a153d3d49af66db0eb4015e9cfb81ec610557d3ec5f6db2d483c9"
   },
   {
    "name": "mango",
@@ -5848,7 +6436,7 @@
     "trappedCleared": 0,
     "softEdge": 674
    },
-   "key": "2cfdb9c95c41761ddf2556994f51a150a1bb159e42e9fb17253a660a473b81ce"
+   "key": "bdbe62d09c5a6068bfac4fc04f42d819e44b7fbed00b9df4fe70dd5967c1eb0b"
   },
   {
    "name": "milk",
@@ -5893,7 +6481,7 @@
     "trappedCleared": 0,
     "softEdge": 964
    },
-   "key": "ae30a817888ce924e9ad76cbf649fe86150651393c0dcfebedb44e9ee6df9ed2"
+   "key": "da20098ed519a59c69ccc42d755b06b02c901f79c23a3cf13ba0e3b4def63c13"
   },
   {
    "name": "nest",
@@ -5939,7 +6527,7 @@
     "trappedCleared": 0,
     "softEdge": 237
    },
-   "key": "607a4323dabfde48f5550ae88746f7ee43ee53398f1a924f27ad2e63561ed105"
+   "key": "e339ed48888bff093cf5d237739710d68dfa707d64acad04dc7be11b45dec478"
   },
   {
    "name": "nut",
@@ -5983,7 +6571,7 @@
     "trappedCleared": 0,
     "softEdge": 220
    },
-   "key": "eabed7b42e70af1c68476d27ea3912afc5de53deb5e0b1652bbbcc2e0e32e1ab"
+   "key": "b9035ba98c3b04cad56835bd47b3aa4efaf4e6d3dc04b2a168f248e6a02eadfd"
   },
   {
    "name": "net",
@@ -6028,7 +6616,7 @@
     "trappedCleared": 0,
     "softEdge": 1974
    },
-   "key": "444c254eebc513331ac57b3d10ec08924e76172c9109a7e09e93a47e85ef7525"
+   "key": "74593a302201651f454bf9529d1585a4e59daf8cd576075b5fec95210419e4dd"
   },
   {
    "name": "octopus",
@@ -6074,7 +6662,7 @@
     "trappedCleared": 0,
     "softEdge": 1866
    },
-   "key": "bc36d73e953be3ea260d51cebed0a2663edea9601610cd86fc639c569f9014da"
+   "key": "0994424814c1b18a4877112dc526c5cda4c7590614b292ecb160dd0c51a9c5df"
   },
   {
    "name": "orange",
@@ -6122,7 +6710,7 @@
     "trappedCleared": 0,
     "softEdge": 830
    },
-   "key": "7dff752ed29c72ac6ec3db9493d00c544dfc920e61e66dc2439e4309f05cf297"
+   "key": "6b8f47ab9e7cc4a6ca122fcd672653e98b3090ce539cafb18d3063143a72bdc2"
   },
   {
    "name": "olive",
@@ -6167,7 +6755,7 @@
     "trappedCleared": 0,
     "softEdge": 905
    },
-   "key": "ed424904f2cb132f6a54933196e9e7f79917e6dfd67537f14130e35503da7f9a"
+   "key": "cc69f46cdb6094047f7475bfd725a4d68d52273a85cdda5a3b6fbdd60eb6cd2f"
   },
   {
    "name": "pencil",
@@ -6212,7 +6800,7 @@
     "trappedCleared": 0,
     "softEdge": 772
    },
-   "key": "a892ae597d933b6a0426f9d24f539afa41c98b5ccea18bf79d48444cf180613a"
+   "key": "c7069e1f4c695165626e04d329c4823263acad2e548db5215e3775666b73ef9c"
   },
   {
    "name": "pear",
@@ -6259,7 +6847,7 @@
     "trappedCleared": 0,
     "softEdge": 533
    },
-   "key": "53b201b5c4357df1b0080a0946acf29bc199372e9b0b639c360417046be6d41a"
+   "key": "7c274ea616e920cf917d1c562f8f638828b43ed28a4b19928282c09bfb56e78e"
   },
   {
    "name": "parrot",
@@ -6306,7 +6894,7 @@
     "trappedCleared": 0,
     "softEdge": 707
    },
-   "key": "598bf24fd165b97d8198ec9871e32c0ec7506fa9053d5c2e1d64381b1280e587"
+   "key": "802735dc3f9e635b97c689e7d06ec439c3fce26071e908a3583406c60348645a"
   },
   {
    "name": "queen",
@@ -6351,7 +6939,7 @@
     "trappedCleared": 0,
     "softEdge": 711
    },
-   "key": "c716a991e50799a73444de75565a9fbf5370132a88c067ef4d239b81fdbaa262"
+   "key": "2c4ad410250b407236fb6cc6e15a689f487349b6bea6bef170e5cedb5c8092d1"
   },
   {
    "name": "quilt",
@@ -6395,7 +6983,7 @@
     "trappedCleared": 0,
     "softEdge": 1456
    },
-   "key": "9a9b5a8458faf9ec47ee293e324e0dc25ff59cd02a9b51f07b8d6c5c0174890d"
+   "key": "8c3a7a34e16a2ad9f4f934171dcc9b11b7c84689e9a3303ed571e0a8895bf847"
   },
   {
    "name": "rabbit",
@@ -6442,7 +7030,7 @@
     "trappedCleared": 0,
     "softEdge": 894
    },
-   "key": "a6675b1c0a0afd88140f6a4dfc3bc86c0b6cc0efdf48ef0fde96780e4448d3d6"
+   "key": "84815c04671a2058fc261d454bc54acc98f11b46cb473fcd5aadbe65ba9bebe6"
   },
   {
    "name": "ring",
@@ -6487,7 +7075,7 @@
     "trappedCleared": 0,
     "softEdge": 1078
    },
-   "key": "63aeed11087426ae117a06833f2502e159b526427e204063f00de8c47055944f"
+   "key": "a651c1422631298f67fe2969d52cbb2e7a902467e7db6bb1baa7911ff34c0d12"
   },
   {
    "name": "rainbow",
@@ -6532,7 +7120,7 @@
     "trappedCleared": 0,
     "softEdge": 1292
    },
-   "key": "f9420d57de27ab4a1604f3bf474b0b821ee7552879c4f4f8a427f6a88b75947a"
+   "key": "a6c616c6707b998ca4ea7eb4fb7adeec67da68676ee47d062fe0bacad580edf2"
   },
   {
    "name": "sun",
@@ -6578,7 +7166,7 @@
     "trappedCleared": 0,
     "softEdge": 1592
    },
-   "key": "8b63ebd84d5a37098148df6658ac65b3e578b2b3b668b95df01a1a96fe41f363"
+   "key": "0fb9e1efb27a2dc757e8ab56b07116d1f9e88e6cfa94390aadc70cdcb8bb438c"
   },
   {
    "name": "sock",
@@ -6627,7 +7215,7 @@
     "trappedCleared": 0,
     "softEdge": 1124
    },
-   "key": "8f486504b701ea31e5ffafb169fd5a06d1a72712d62ccf36f1bad25fe305f389"
+   "key": "0deb14d0eb2f9e3c76a832809639942d8b6365ecc26ae240e791df259828eb63"
   },
   {
    "name": "star",
@@ -6674,7 +7262,7 @@
     "trappedCleared": 0,
     "softEdge": 1500
    },
-   "key": "9cf0bdf6e450a4474d4979c8488b010324b57ccf2e6b6495906083b677fed90b"
+   "key": "cea8f6fb8858f24064d4e39a2a70ff8a9403a0c351212319afc6ee4cfb3af2b1"
   },
   {
    "name": "umbrella",
@@ -6719,7 +7307,7 @@
     "trappedCleared": 0,
     "softEdge": 831
    },
-   "key": "41f1d6d1e5ab44822ad7a61d048541e63f0979ddfd5dc8aa1cd5d74d61315a51"
+   "key": "b2bcdfdc34e88d82dc85fb53fdc21952031fdb0c19ccd0230ec3abe8d42ff2e7"
   },
   {
    "name": "umpire",
@@ -6764,7 +7352,7 @@
     "trappedCleared": 0,
     "softEdge": 614
    },
-   "key": "beb32a2c6b6e609ddaa3babe722d558ba36ec379d591e627086dcbbea500d9d5"
+   "key": "01f4d3e94c806e305ca122650aa071df8d5848f43b4b7cb0ad18f2f3c0710783"
   },
   {
    "name": "van",
@@ -6809,7 +7397,7 @@
     "trappedCleared": 0,
     "softEdge": 1169
    },
-   "key": "aa0a7d20ecb20ed4ace6af63410293b98e2b2a0f8f9eb28a75254a9b26b78ac2"
+   "key": "b95073f09f01638ceab4e1166fa200123f073a3be0a16725c68717ddf7e0135e"
   },
   {
    "name": "vase",
@@ -6854,7 +7442,7 @@
     "trappedCleared": 0,
     "softEdge": 2075
    },
-   "key": "82e71edf5b95d2be28b876a2b5cf66a3024176274fe4802f2b4072d629153c5d"
+   "key": "7579119b2c770f60953e325210cb9cf5e49b258264b05f457910c60410abf9ac"
   },
   {
    "name": "violin",
@@ -6899,7 +7487,7 @@
     "trappedCleared": 0,
     "softEdge": 941
    },
-   "key": "414678dd93faf205048b5b9fece13c9b726d7c43b5b500c70514a60faa33af50"
+   "key": "a2d9f3e041857a1ee7dcc2d8070bb60015ce19dc30449dc3946a954554b0decb"
   },
   {
    "name": "watch",
@@ -6944,7 +7532,7 @@
     "trappedCleared": 0,
     "softEdge": 229
    },
-   "key": "ee8c9a3e6e4a9f701a246beb6eda6fee54a941d90c7399a4c9ae4d84c7cb3f43"
+   "key": "150a61098d4a47f972fedbaed85309ef715263623ff52a2a148e01a32a90d94a"
   },
   {
    "name": "whale",
@@ -6992,7 +7580,7 @@
     "trappedCleared": 0,
     "softEdge": 1625
    },
-   "key": "4b3fcc63efdb4e2615ec0fb6adda8f5d2a75cb983a0032ad9c71b0d3cf7387e7"
+   "key": "4e8125eb8448aaa140e85be5cc763e6df7b97f12a629ad6dc05948463e5a6dc6"
   },
   {
    "name": "worm",
@@ -7037,7 +7625,7 @@
     "trappedCleared": 0,
     "softEdge": 1097
    },
-   "key": "e3f5f0244634f495e7a12cb259330478423ef92cebb4c159ebd258a8d8c60a82"
+   "key": "dddf3ca57ac517563cc176c66ecff2faa311de5802a25de76a8ce2dc987a5e42"
   },
   {
    "name": "yoyo",
@@ -7084,7 +7672,7 @@
     "trappedCleared": 0,
     "softEdge": 931
    },
-   "key": "5839f418a4736cc8c0951381d1b7d8b707bf3d9a5e17cc7b776784a7744b74a1"
+   "key": "ed105e95a48bf7367f3efc6a9fefe54c87ca94202a41ba1d525c2b25c52dfa72"
   },
   {
    "name": "yak",
@@ -7129,7 +7717,7 @@
     "trappedCleared": 0,
     "softEdge": 324
    },
-   "key": "3a4d6c439b5a93c99648961571bc446262b77149a09ccc45eb142b8e32bacef0"
+   "key": "47c2057146acc3d5f5b23092ea9013a59694bf27d53d2f18e8a393b59cde6b58"
   },
   {
    "name": "yogurt",
@@ -7174,7 +7762,7 @@
     "trappedCleared": 0,
     "softEdge": 1217
    },
-   "key": "2ff1eddf75494ec69e622ffdcc215ac1f7cd7039b225aedecedd92ef1bf25979"
+   "key": "17d22cbe59465c2c41f9fa24eb0dcb5c4f57634279f342e4c76e861ecf930db7"
   },
   {
    "name": "zebra",
@@ -7219,7 +7807,7 @@
     "trappedCleared": 0,
     "softEdge": 726
    },
-   "key": "d573cc4f4fb3a6ed9c4653e0b102cf2f0e67fef801b054fd27a7f9ee94d30deb"
+   "key": "fb04c09ae7e11a54a7c3128e943b956c557decb97be50c485f5aa30dd9ad403c"
   },
   {
    "name": "zip",
@@ -7263,7 +7851,7 @@
     "trappedCleared": 0,
     "softEdge": 2038
    },
-   "key": "f2dff08e554d6e8210db0324255061dbfa15c0cb21079d25441c12ee3e64ed94"
+   "key": "8495a456583e94f4f358df3853a78d1e4a433abe6ae53efed11eca023316f241"
   },
   {
    "name": "butterfly",
@@ -7306,7 +7894,7 @@
     "trappedCleared": 0,
     "softEdge": 1950
    },
-   "key": "187fa7e29a849ee68d817ea9a2fa6f657ed8af15876902e9a7d231de6d475d20"
+   "key": "c0e6e1a6e6d57360498375c9816027cd561d826f9c17b870241d63b5aecd8a31"
   },
   {
    "name": "door",
@@ -7350,7 +7938,7 @@
     "trappedCleared": 0,
     "softEdge": 197
    },
-   "key": "3cdf370ef51c9d7706a23cccd8e7d895d1a4041369c69ed723d9009878314e9d"
+   "key": "40ee89dffda0578c3765c45afca4000395429391b7a6ac4734733ffda9166ee6"
   },
   {
    "name": "dhol",
@@ -7393,7 +7981,7 @@
     "trappedCleared": 0,
     "softEdge": 813
    },
-   "key": "6d64ad64cc5925850eda4a55d7c2adb660e4bef592ef1c198a65726b0f84284e"
+   "key": "d8217ee946f51e28b6d4b8791bf76fb4b8eb808fad33e500528330a945101724"
   },
   {
    "name": "bear",
@@ -7436,7 +8024,7 @@
     "trappedCleared": 0,
     "softEdge": 422
    },
-   "key": "3802eee61c35d941ad6d828d0c0cbd68f121aca94bf5480a3fd149ab3fb47dcf"
+   "key": "2c6949b73bbe7c32875c9db678a0c739ad4e99201db30277c982b0b154548434"
   },
   {
    "name": "car",
@@ -7482,7 +8070,7 @@
     "trappedCleared": 0,
     "softEdge": 858
    },
-   "key": "8b6bb6d52f0028979b7cb61fa3d838c738fa2937cd183f453db135941cf6a352"
+   "key": "3453687604d7170020f3e00beb8d7b15b80d1636a7acf970337034a251b756f1"
   },
   {
    "name": "giraffe",
@@ -7525,7 +8113,7 @@
     "trappedCleared": 0,
     "softEdge": 1017
    },
-   "key": "d858b429cce8716119e51a3006af11053dd3f25c4705ba8ae9b9f65e7560b989"
+   "key": "80cb509d1bf2608105f6c6e0f68ccd43efe947c4e164dbcb7cac2360085c5c0f"
   },
   {
    "name": "sofa",
@@ -7569,7 +8157,7 @@
     "trappedCleared": 0,
     "softEdge": 466
    },
-   "key": "331f267167e9e28410ef4e673b60c6b7ac63afc8cd89963aab373e7d3d2dfb62"
+   "key": "3015f9f441a64383238666fdd4b0e127c2f64732441b0327110286fbce708391"
   },
   {
    "name": "glasses",
@@ -7612,7 +8200,7 @@
     "trappedCleared": 0,
     "softEdge": 1128
    },
-   "key": "dd159ddf714b26fe9ddb2858fc41f4b16631a582b2aea7460f164ba839d1c164"
+   "key": "7d8f739585dc7479a2a88597744a21bb50825218ec6d5aaefffa66ea661128c6"
   },
   {
    "name": "balloon",
@@ -7657,7 +8245,7 @@
     "trappedCleared": 0,
     "softEdge": 713
    },
-   "key": "cfdec9a943b7e0a82f770ad40d2a2db9f827f1e490180886ce74d1756281be30"
+   "key": "954e1db7a4a0d1cbab239637bb82cbbe0bc451dedca0263629199359d0b4a651"
   },
   {
    "name": "scissors",
@@ -7700,7 +8288,7 @@
     "trappedCleared": 0,
     "softEdge": 1770
    },
-   "key": "383f8dbc1e845b5608f170c8b9c34cb0316c77697a691d5eacd22150ac6c5aa5"
+   "key": "0a9d7a67306c47ad4fef6d1f8074397c138d8c0243b3ec6d286db436e7830364"
   },
   {
    "name": "cow",
@@ -7744,7 +8332,7 @@
     "trappedCleared": 0,
     "softEdge": 2433
    },
-   "key": "d215633508676cc55a6a82d493a44823a40890a071996a555c4028fb25a6fdb8"
+   "key": "3f5a8c0464b06a1e1f1a128bce87f23696894aa8fb0c28d7e956fee64b5dada3"
   },
   {
    "name": "nose",
@@ -7787,7 +8375,7 @@
     "trappedCleared": 0,
     "softEdge": 179
    },
-   "key": "5ecdc50ca7f705876ab34746ceb25d583c63a7842b729656fd3152dff95b1b3f"
+   "key": "ad21c809b8549775c701efdc62245c3f012610606d216dfc3aee5f6f02bcf7c4"
   },
   {
    "name": "chair",
@@ -7830,7 +8418,7 @@
     "trappedCleared": 0,
     "softEdge": 1381
    },
-   "key": "08ebd1de491bdca8e3bd4f12585e3656bfa6e0b0dd8247b6d6cbfaac0391add7"
+   "key": "9ff229de798096fd82ba208c3ff6d5f6aec7e91156992f672d311b1feaa6d6b2"
   },
   {
    "name": "tea",
@@ -7873,7 +8461,7 @@
     "trappedCleared": 0,
     "softEdge": 351
    },
-   "key": "7fbaf22b623e9ab31110eadb8d749dd62fa7d780970cc4cf10b3d15e1b481514"
+   "key": "ebf2395817035b0214ceed9494023d056bcca46c624f2c3eada3866c31792bf6"
   },
   {
    "name": "strawberry",
@@ -7917,7 +8505,7 @@
     "trappedCleared": 0,
     "softEdge": 941
    },
-   "key": "bbd2c3bf3f39250f1b5b8ea55a7531b1c071ccf550d77cc42060844641ea436a"
+   "key": "b31a3ca6a184c0a4046d11f8107e94b06e2146f1119cb74e2b1b1581e1e64329"
   },
   {
    "name": "aubergine",
@@ -7960,7 +8548,7 @@
     "trappedCleared": 0,
     "softEdge": 892
    },
-   "key": "fe10c97bbd3c15d1e5ba3cef0028322900269e724bd38df11a077a21ab83285b"
+   "key": "b6a577da8e33b43cfaa86c983080e2783d4f1bc0882f6c2ce3df3515577646e2"
   },
   {
    "name": "carrot",
@@ -8003,7 +8591,7 @@
     "trappedCleared": 0,
     "softEdge": 1012
    },
-   "key": "47b0803e60be2c0aad98e8e605fc4bd9554d8cf4caa5498eb376f46db1affddc"
+   "key": "d19e4193bdd0515ebdaff4dda9515b7f1d1b889116c1769c95f9943ba92483ed"
   },
   {
    "name": "plum",
@@ -8046,7 +8634,7 @@
     "trappedCleared": 0,
     "softEdge": 897
    },
-   "key": "987e16fc1a349c9ee9d27f218445a7812f12d35b72165c302fd67a4a39ac587f"
+   "key": "cfb8d2dff2e32af05132294a7a08032d1a920f64b55a2dde7d97d801724b6208"
   },
   {
    "name": "crayon",
@@ -8092,7 +8680,7 @@
     "trappedCleared": 0,
     "softEdge": 816
    },
-   "key": "7be3ad3d8cdd6fa53e1f3203dc9eb74d3f6cbc662c727dc706ed9171cfc6d9ca"
+   "key": "43114d1a93fe9f7e4d4be8875eb4087ea4adb9baa3086717ee4a86bc2eee15e3"
   },
   {
    "name": "book",
@@ -8138,7 +8726,7 @@
     "trappedCleared": 0,
     "softEdge": 1012
    },
-   "key": "b65e1353be6fb9622ab1e3af191c3496e2d85be525ae93d813a733a6f0854c23"
+   "key": "d7fbfda768017b93518b41e4acd9ff954644b66621a1d31d6d6ea4c8deb0ee76"
   },
   {
    "name": "tshirt",
@@ -8183,7 +8771,7 @@
     "trappedCleared": 0,
     "softEdge": 1532
    },
-   "key": "ba3c5b57bec2d0e1f94ffadc5d9f147dc73be96518e50b7ffe41b3d195da151d"
+   "key": "310dc680211e731ed5f7c7fc8b6caff73c79676839dea260470e56a8e556d422"
   },
   {
    "name": "socks",
@@ -8226,7 +8814,7 @@
     "trappedCleared": 0,
     "softEdge": 2335
    },
-   "key": "3390c29b1f7e2f8c1ef06749ea65e46c883d2f4ac0e448161b21a94fb6782e27"
+   "key": "641143a7fa8bef932b57a7cf8b578d0bfb544c48a322328e0a25aa6398d9f640"
   },
   {
    "name": "scarf",
@@ -8269,7 +8857,7 @@
     "trappedCleared": 0,
     "softEdge": 2014
    },
-   "key": "d150a684977d595d7b44e6329232ba2020dad45afbd1532886d3e71ce3ec556a"
+   "key": "a6eb7513677599d1014abcffb4c9a84f41480968a83d2bc24b93941f2e4b365f"
   },
   {
    "name": "jeans",
@@ -8312,7 +8900,7 @@
     "trappedCleared": 0,
     "softEdge": 1398
    },
-   "key": "23b750ea21cafbaa441e81826684a7ca486f9119dfed4b43237b816200d7b186"
+   "key": "5eaf2f7a9c68c30eaf38799323d41755de754b1bc476e5ef0058845fc5e594a3"
   },
   {
    "name": "chick",
@@ -8356,7 +8944,7 @@
     "trappedCleared": 0,
     "softEdge": 1097
    },
-   "key": "d1f407f3bdbbbc7a9160f2ed97be7e98a09186321571169fab064be9c58a9ac4"
+   "key": "1ef19790f6172ecdff451b98e0427b6bd2ce65189c184b266367f5a634725887"
   },
   {
    "name": "frog",
@@ -8400,7 +8988,7 @@
     "trappedCleared": 0,
     "softEdge": 924
    },
-   "key": "d629be231c76b1769c6e1950fc393cbd737f6e5f67a266722d35eca0b5a5e664"
+   "key": "b3d8e44c3e5fb6c39698b39c4eb264015c9e7e6e92c04652fa39acdaf0367bbb"
   },
   {
    "name": "pig",
@@ -8443,7 +9031,7 @@
     "trappedCleared": 0,
     "softEdge": 1282
    },
-   "key": "03b0340f9e8426c2bbb15956bfb7693d0834f2b3e11745aa037e1480de97a1b2"
+   "key": "21f80c212dec339c427dab0ab997c414cbf319f6ffe4863dd9d1a6925eddd198"
   },
   {
    "name": "bee",
@@ -8487,7 +9075,7 @@
     "trappedCleared": 0,
     "softEdge": 722
    },
-   "key": "a866d0eb434201998c83f3c35b7286998ac4561f5418ad0c19f7622a3d880d9b"
+   "key": "25cbbd8a5f1dc589e40ab8e1aff2ad7a9ec9307c33d608462393228d26742a37"
   },
   {
    "name": "bird",
@@ -8530,7 +9118,7 @@
     "trappedCleared": 0,
     "softEdge": 896
    },
-   "key": "771e88e941d242ec14ccf8f80916d7a5b84049b1ec35e6d0641f884186aa6d8e"
+   "key": "f5db66190abe1aeac36b0e17d161436bdbc6749506922b53f24c9c5c898efc51"
   },
   {
    "name": "spider",
@@ -8573,7 +9161,7 @@
     "trappedCleared": 0,
     "softEdge": 1052
    },
-   "key": "cd6f35cd378bc83ab864531eb19b0e9baadc37a4a15c9a01c118ef505b4b692c"
+   "key": "682434de12f8c4fa7ce02f07f3cb6f5291aae1ec0274b152a1a65d9b4cb77da0"
   },
   {
    "name": "tree",
@@ -8616,7 +9204,7 @@
     "trappedCleared": 0,
     "softEdge": 619
    },
-   "key": "a88aca78e0b83cfad7bec2669fc0b97a97ba642999e452e4c81146188222f020"
+   "key": "beceae29b44e8babe5e48786d682c4112fd7c4f1df852b77db6693ed438ea97f"
   },
   {
    "name": "pink-heart",
@@ -8659,7 +9247,7 @@
     "trappedCleared": 0,
     "softEdge": 1081
    },
-   "key": "ffac02b51ea29606cf2322f6d1878c082be5ff0d3b85775aa637b2b0b94429a7"
+   "key": "ec2c7f56afbfe252920b9e6159b80c9f775b65dea17c45642c11b95a9fbaf695"
   },
   {
    "name": "spoon",
@@ -8702,7 +9290,7 @@
     "trappedCleared": 0,
     "softEdge": 545
    },
-   "key": "5f63b69d73d7ebe3a97cf2b3fb9095f37378879645eaedafa4dfb44fb6e56bcc"
+   "key": "41c7c85c53606783908c2ef3fdfb663c7357608a4a78d5199370074e0011f309"
   },
   {
    "name": "cookie",
@@ -8746,7 +9334,7 @@
     "trappedCleared": 0,
     "softEdge": 597
    },
-   "key": "179527ca031363f6ce2203060fa1fd2036cc898f5ad67d7529f10578ac6b16a3"
+   "key": "da9e9e747eeb4d418398e678435856cc96d15d4b4f90930af34cb64b133a2480"
   },
   {
    "name": "flower",
@@ -8789,7 +9377,7 @@
     "trappedCleared": 0,
     "softEdge": 1414
    },
-   "key": "787106a291e9998e8adb8ba15eecff65e709f58701d070bb955ee8fee596f7d6"
+   "key": "2abf844401c40389ca6f005590c62d0aa6c44479280dfa87ed45a13fc6c439e5"
   },
   {
    "name": "block",
@@ -8833,7 +9421,7 @@
     "trappedCleared": 0,
     "softEdge": 510
    },
-   "key": "3b7455d79c63b9c1e500fa3226b089307673d706adf6d866af0d7d870ab306ed"
+   "key": "06d427c4b5886e79106943b0b786c27e3e623dac95e62346bc4b4acfdad33230"
   },
   {
    "name": "clock",
@@ -8876,7 +9464,7 @@
     "trappedCleared": 0,
     "softEdge": 1238
    },
-   "key": "0ab81911c5cd74ccd1a6fb0974c7d7f13777b88af1aa96fba54fd0fd32fd134d"
+   "key": "ad8566effeb5133cb4f65b497693f39f76891fff86ce479b59029590862bc351"
   },
   {
    "name": "window",
@@ -8919,7 +9507,7 @@
     "trappedCleared": 0,
     "softEdge": 594
    },
-   "key": "0bde83a912e161732f6b6f8ad97b435db055aeb1ce6675c49719430c17db7973"
+   "key": "d0bbe67db429f5ed1b8a8e5565769fc2419d03de4be451dad95ecb363f7a2127"
   },
   {
    "name": "roof",
@@ -8962,7 +9550,7 @@
     "trappedCleared": 0,
     "softEdge": 1206
    },
-   "key": "f2be0b40d2175cdb3620c4a65a95c289f2b9def945f1f518240eec7baded955b"
+   "key": "f1d661a227aa15769820dd6efafc3947124aa10f38e7b45c7ca29e7a077a58bb"
   },
   {
    "name": "slice",
@@ -9005,7 +9593,7 @@
     "trappedCleared": 0,
     "softEdge": 674
    },
-   "key": "e5292c01ef704f850e2cb6b9f4e4edf1e59d65a03ebdaff236a8ecadbd0bbd0e"
+   "key": "d347c124052d4c4dd9bfb1586e5ecb938cf36e4a6a243fadf1f7d0fbf81f91dc"
   },
   {
    "name": "button",
@@ -9048,7 +9636,7 @@
     "trappedCleared": 339,
     "softEdge": 1379
    },
-   "key": "6d79d3a7aa51f2bb5f7fb007b8fc7047388bb350d98cbcea8f25d51dbd0c7f93"
+   "key": "d9a7445309d07eed4f093422caa3c9522f79ca90bdeca8f958106c0c8034d9b1"
   },
   {
    "name": "dice",
@@ -9091,7 +9679,7 @@
     "trappedCleared": 0,
     "softEdge": 564
    },
-   "key": "2df7767e25e3c9e9b663ec575193043a05159bb5d7cad2f5c39abcd8cf806454"
+   "key": "edc84b753a917e4f90f0d1aba10c06e7d3ce33d312494f50f846b51e09b9454d"
   },
   {
    "name": "tent",
@@ -9134,7 +9722,7 @@
     "trappedCleared": 0,
     "softEdge": 905
    },
-   "key": "4a6e9327d185b02e4fa0165aa9cef213f890783287bb7835186d7a9ed0c19ac7"
+   "key": "9881d03b22eaf6222e5936a4c412e8f3f1bd652a40d5e264ac00ed22f1974a5c"
   },
   {
    "name": "party-hat",
@@ -9177,7 +9765,7 @@
     "trappedCleared": 0,
     "softEdge": 302
    },
-   "key": "6e03c7437135e47ed91bf8cbf2e8b05455d7b99df1358d252e34db67a7716cab"
+   "key": "3bbdd433d66d10395378a0fe4b18210d5ff5ea37df55238f6bbab4a5c4e9c65a"
   },
   {
    "name": "phone",
@@ -9220,7 +9808,7 @@
     "trappedCleared": 0,
     "softEdge": 395
    },
-   "key": "82c2131717730c4478cfae267ce2add242428c5da5ed33a5766420d85a8e8849"
+   "key": "111621b821f551f21a8e4fe5a1e51959c2309b805ca8d0edc32a8bb8e63aac4f"
   },
   {
    "name": "fridge",
@@ -9263,7 +9851,7 @@
     "trappedCleared": 0,
     "softEdge": 342
    },
-   "key": "7f5d6739bca640ce1ef342bfbf0291eb32ab62384406077831a18e99fbb828d1"
+   "key": "5545129a8ccd3e4717d1feadfa2f3f87207af44f6aad35b381f949620f74732c"
   },
   {
    "name": "ball-red",
@@ -9313,7 +9901,7 @@
     "trappedCleared": 0,
     "softEdge": 813
    },
-   "key": "4f11d38dcfd4829886e5462b739fbe86eba4e7741ef68919fed156e80775c3cc"
+   "key": "f13da3c163ddca252054ba073f329057564673431d2a9e838f299bacf65f0cd4"
   },
   {
    "name": "ball-blue",
@@ -9363,7 +9951,7 @@
     "trappedCleared": 0,
     "softEdge": 970
    },
-   "key": "433e6ad5fb2bf985641793ee5925fc09e39c0a72d4e2fe0a315ce1a1d3db74f7"
+   "key": "922515ff81cb810187b95171f8db0cc1851f902e67e1b3d28f1c35e10c7104d7"
   },
   {
    "name": "ball-yellow",
@@ -9413,7 +10001,7 @@
     "trappedCleared": 0,
     "softEdge": 835
    },
-   "key": "e5fad4d9c89d6895c5c04e6bc839508cf2b08c4c443bcdebf6cbe5dd58925bc5"
+   "key": "15116fa3845ef613c48748342a73829c6c2be212c9528eb9eb2be0af31f7a085"
   },
   {
    "name": "ball-green",
@@ -9463,7 +10051,7 @@
     "trappedCleared": 0,
     "softEdge": 395
    },
-   "key": "9c339d7659ddd3227a4cbfec57d24de7c7a4575de2a53b1e9072738036415e99"
+   "key": "42c84faf36c29146c18d126c107e69afc2df38ba3d006d1ae2f85330e4114bbb"
   },
   {
    "name": "car-red",
@@ -9513,7 +10101,7 @@
     "trappedCleared": 0,
     "softEdge": 870
    },
-   "key": "de0c3d44ddf4e9c934634631b4dc4b1aa6875ea46b807c9375d9ff0b1a43a62c"
+   "key": "4cb2df3bf9c1c39dc68c4822d677e67b412c784cf9a54f83b4896d45c4c61c24"
   },
   {
    "name": "car-blue",
@@ -9564,7 +10152,7 @@
     "trappedCleared": 0,
     "softEdge": 871
    },
-   "key": "3b9ebe3418d64c7d319c37c9de26029f619e0ae901d5a8d1b69a78bf3219b3fc"
+   "key": "79437608422fc7ea15c145eb06415fc737e0ca9f8b143466300c60a24304cbb8"
   },
   {
    "name": "car-yellow",
@@ -9614,7 +10202,7 @@
     "trappedCleared": 0,
     "softEdge": 878
    },
-   "key": "7470edb17dabac990d2f82ed4f83b34740260cbf359f923003a46197259eecc5"
+   "key": "db2ac6395029801dcc92eedd5c715875f15ca099db38546399f34b4d54ce9a1e"
   },
   {
    "name": "car-green",
@@ -9664,7 +10252,7 @@
     "trappedCleared": 0,
     "softEdge": 348
    },
-   "key": "57627b262b897e58da3126484362193be8d91ebb9638c127d318abb33d47c4ae"
+   "key": "ddc4575b925d01f1b6219220273d14d5655cb2cee91186bdd6cf9e78196c96ec"
   },
   {
    "name": "balloon-red",
@@ -9714,7 +10302,7 @@
     "trappedCleared": 0,
     "softEdge": 793
    },
-   "key": "90d0250c08b67a08e1a29c1524dbda9f2d10dba15fb6feb22b1495bd91a4dbd3"
+   "key": "112aa96fe8e9db61b041edcb40e9d538ece1fdfb44b682d205c7fa02bd658130"
   },
   {
    "name": "balloon-blue",
@@ -9764,7 +10352,7 @@
     "trappedCleared": 0,
     "softEdge": 819
    },
-   "key": "b4675f8d95f49550d4581b7a1dfb696bb78d6d859b78fd25dcd4fa51b51b0794"
+   "key": "07d9890616633b2424e2224b428b794d66a42df20d149aa1b9e6dae240cfdcf8"
   },
   {
    "name": "balloon-yellow",
@@ -9814,7 +10402,7 @@
     "trappedCleared": 0,
     "softEdge": 730
    },
-   "key": "43353f39393da52d989c04229b499a004d7e8540ce4b4c06a10fdff21bec7c46"
+   "key": "cc522f58ad801dd2c33e36443a403cfff889dafdfd71d861ee3f573cd4e18bd5"
   },
   {
    "name": "balloon-green",
@@ -9864,7 +10452,7 @@
     "trappedCleared": 0,
     "softEdge": 330
    },
-   "key": "f484f5d9ef50b513e69007714dbb2eba335631ff244ecd18d1a462186f1da9b6"
+   "key": "cbc4fe92d2ad15b576459a25fd4f702da217f14719497473b5f75a9750586c2b"
   },
   {
    "name": "sock-red",
@@ -9914,7 +10502,7 @@
     "trappedCleared": 0,
     "softEdge": 997
    },
-   "key": "5ee38d1a689302a632e54651334d5b41a7f75f4aa45a2497c9f71bc108176557"
+   "key": "7bc268f873e1801f9c1fcb818b27ad6ffd018e338108ea797a8399713891fd69"
   },
   {
    "name": "sock-blue",
@@ -9964,7 +10552,7 @@
     "trappedCleared": 0,
     "softEdge": 1025
    },
-   "key": "62d668f32569f9423ad98e5f1e113d5d8a7f022d0312672df0e21a09cea01b1e"
+   "key": "10b63416a8f482bca46b095ee6285b96a8f5ac27c2046d0e06355443ebd2033f"
   },
   {
    "name": "sock-yellow",
@@ -10014,7 +10602,7 @@
     "trappedCleared": 0,
     "softEdge": 1018
    },
-   "key": "7391ff7fed52a056a5ca00b5b7f822026b01374e556c8d528f6de120f25495c0"
+   "key": "a352a119bdacddfc5956d3cd8376b2384112da71e9cb9b3464e1f8077e84e01d"
   },
   {
    "name": "sock-green",
@@ -10064,7 +10652,7 @@
     "trappedCleared": 0,
     "softEdge": 1051
    },
-   "key": "4bd11fdd89a17da040d3a3bb1c1a2961ac0257a3528170ef6d8f3eff98652c71"
+   "key": "285d7e584befef53ac6baae1357665f1d3f402a74b529ac8045bc13e72330968"
   },
   {
    "name": "tshirt-red",
@@ -10114,7 +10702,7 @@
     "trappedCleared": 0,
     "softEdge": 1332
    },
-   "key": "05c685ceb148549883a5fd3956d848918c45f3d1820142a362098bf329ae68bd"
+   "key": "5b66be22f805a3b0f14b9ccbb34e2d26558f697e4e63e8f7d1e771431186febe"
   },
   {
    "name": "tshirt-blue",
@@ -10164,7 +10752,7 @@
     "trappedCleared": 0,
     "softEdge": 1225
    },
-   "key": "4e83053d80fb8404b8fcbea8c1fe11ffba41ce52d8fb5656a078e224633d2154"
+   "key": "1372fbe1b13cc4c79f8dd279e780322aebf6ed6f418c020db6c22523c4de8df3"
   },
   {
    "name": "tshirt-yellow",
@@ -10214,7 +10802,7 @@
     "trappedCleared": 0,
     "softEdge": 1336
    },
-   "key": "888c838aed14679d48c39e016a660a80ccffc7cec09547a33e33bddfda9a3f95"
+   "key": "ffe1c9679bdfadaf83ab9ff5b9eb5add406e23c945d3774a9e48094a9332ffcc"
   },
   {
    "name": "tshirt-green",
@@ -10264,7 +10852,7 @@
     "trappedCleared": 0,
     "softEdge": 1335
    },
-   "key": "76f344871d75c64a8bb29fbecbadbb6edac602a6b169f90c9ca434a87e44e430"
+   "key": "bb9b169f3af5b5e69884c5c65278c9b3ad1f7034c963795a8156e397a4f7d3ed"
   },
   {
    "name": "cap-red",
@@ -10314,7 +10902,7 @@
     "trappedCleared": 0,
     "softEdge": 1123
    },
-   "key": "8b07f3389c64c69c4c078532c45a2f44aeb953eae4fd0ec75919c64077b980a5"
+   "key": "a26c3f8365c47ef082e1c5091addaf1415e0e06c23c658571797769d9417aa50"
   },
   {
    "name": "cap-blue",
@@ -10367,7 +10955,7 @@
     "trappedCleared": 0,
     "softEdge": 1332
    },
-   "key": "3e44502eb36b2623142b08f75b3d1b4109bfb12f4578775f567957ff5d4dfee8"
+   "key": "0f391a2de56fb66cd51c6971a58817b28db077802d67d80e1cd85109ac10411b"
   },
   {
    "name": "cap-yellow",
@@ -10417,7 +11005,7 @@
     "trappedCleared": 0,
     "softEdge": 1259
    },
-   "key": "77c90bbd8cbef3a878c132c5d8c275960338f922276c33127c51622e51332b10"
+   "key": "959e8fd32ebfc3e0481cf38dc856e51507da9596dbd71fa9033572ef4ee4c769"
   },
   {
    "name": "cap-green",
@@ -10467,7 +11055,7 @@
     "trappedCleared": 0,
     "softEdge": 477
    },
-   "key": "42ab44c3a6a49205cfe89ed907aadc247c094c68c2b508014194f39ce41baa40"
+   "key": "f990dfe24fd011f3aab6c8334fffd9891ef45b80cdaf493254fb080ce0cf3026"
   },
   {
    "name": "cup-red",
@@ -10517,7 +11105,7 @@
     "trappedCleared": 0,
     "softEdge": 1476
    },
-   "key": "4643a38b76be0745d74bfae5e22ac854ab2aa173979ced114ea50c6d0d41c013"
+   "key": "deba9b293fa9b76109026e288e9da3ff106b907c534a982a67dda2b280b03266"
   },
   {
    "name": "cup-blue",
@@ -10567,7 +11155,7 @@
     "trappedCleared": 0,
     "softEdge": 1575
    },
-   "key": "79ac5d15edb4d751d323b77329495d7abdeefe06387d62aef05072e7bf10b8c4"
+   "key": "9418aca3d23220a00e1665cca1ad278126367464cce434885fd8aebd13cd1702"
   },
   {
    "name": "cup-yellow",
@@ -10617,7 +11205,7 @@
     "trappedCleared": 0,
     "softEdge": 1423
    },
-   "key": "e3af3ec005fe29d42847df8dc00933d4eb9218deceece08df10caeede178d3e5"
+   "key": "e549ca404110732e553da6a05301b6fa387fc6d0f846615c15d34c093a26ff31"
   },
   {
    "name": "cup-green",
@@ -10667,7 +11255,7 @@
     "trappedCleared": 0,
     "softEdge": 695
    },
-   "key": "fcd73fbcf6ea0a37f3f473113d8175c5d2c7a1217cd68f0a83949accb1e72d33"
+   "key": "30905bd6156ae6804915146da44071837937e2bdbb6f9d788b7660aec5403b83"
   },
   {
    "name": "crayon-red",
@@ -10717,7 +11305,7 @@
     "trappedCleared": 0,
     "softEdge": 937
    },
-   "key": "b5787d2e5684be32986b4de9d8896b0af35edee869760f489ef0160b031af923"
+   "key": "2588cceccb530b5e75823b82586e36fbf5f4f4d3afac9a7ba1709cf885deb5b5"
   },
   {
    "name": "crayon-blue",
@@ -10767,7 +11355,7 @@
     "trappedCleared": 0,
     "softEdge": 996
    },
-   "key": "192e31023601b745e64ff077c236f4337f330df1e6f621c9b71b842ca63a450d"
+   "key": "57bfef22a64df579db931c281434196515c69370297c08d8ed196c6aee366594"
   },
   {
    "name": "crayon-yellow",
@@ -10817,7 +11405,7 @@
     "trappedCleared": 0,
     "softEdge": 612
    },
-   "key": "70d45530beb7578aac56c336c1c4ed12cbd505e29e9a860669efa6700827078f"
+   "key": "230336e3fa7d1a72520833c18890af432afaca4e36db8de5f8f66b0e1f8e23ac"
   },
   {
    "name": "crayon-green",
@@ -10867,7 +11455,7 @@
     "trappedCleared": 0,
     "softEdge": 387
    },
-   "key": "f538251c8580062852ebb57a6b861a631893ac77ce41dc888c17a82dcf6cab6d"
+   "key": "679a20d0775a9970b1e0a0793665e5229bac6122831fd186941e03643f96f14d"
   },
   {
    "name": "home-hive",
@@ -10910,7 +11498,7 @@
     "trappedCleared": 0,
     "softEdge": 412
    },
-   "key": "d6df872c03ca03cb8790c1cdf059b655c9a0713fd1293d8e0ce8cc65caa5cf39"
+   "key": "9e96262a9b78e3f90cf2d8660c5b798f1dcef5eacf00279428e29f67da1fdf6b"
   },
   {
    "name": "home-pond",
@@ -10953,7 +11541,7 @@
     "trappedCleared": 0,
     "softEdge": 1256
    },
-   "key": "a74df84523d05252e4b7e3d8bbf5e545d42f72bfab245196302f67da89c50f56"
+   "key": "3d8c6754ba9044e0b6cc64b87fd24136ad845f1fcb7faf4633d40c50040df398"
   },
   {
    "name": "home-kennel",
@@ -10996,7 +11584,7 @@
     "trappedCleared": 0,
     "softEdge": 1254
    },
-   "key": "80565a0ba905a3ebaea4607953a8c9d90ada62a889b73e75f92c28b9e5667b8f"
+   "key": "08942db9ecff1d87737c0f5397771050e20e74a1542ef711aed71c53b9cf5eef"
   },
   {
    "name": "home-bowl",
@@ -11039,7 +11627,7 @@
     "trappedCleared": 0,
     "softEdge": 875
    },
-   "key": "23233595a256360a0aa2d642d57a053efd48f493695135171dc631b00687b53e"
+   "key": "4f4e4631bdac9ea5b3d4777fcafa5cb4d41de1993c7ff22b23bc91076bea7bab"
   },
   {
    "name": "home-hutch",
@@ -11082,7 +11670,7 @@
     "trappedCleared": 0,
     "softEdge": 305
    },
-   "key": "767f993a599353a6339a918b7c55336e62432cf0b51425855fed70d6bf1d3579"
+   "key": "bd032c1f53610e7650ae789ed09618012e5aa3bd9f3c6e3a037b3d223a4e0469"
   },
   {
    "name": "home-barn",
@@ -11125,7 +11713,7 @@
     "trappedCleared": 0,
     "softEdge": 713
    },
-   "key": "805c2908d1c1cab5483924da9fa52a44bdfd5d314c916a39fd5bead6f5d6a005"
+   "key": "9eb530db7c562f1a0a148846f1301ce20cdd7f8ba16c106f37cf23967a06aa0a"
   },
   {
    "name": "home-web",
@@ -11168,7 +11756,7 @@
     "trappedCleared": 0,
     "softEdge": 2748
    },
-   "key": "53fccd065df4b0ab9e02be9a42642356ce382e9a2dec80e8b6b826db1beda63b"
+   "key": "25b1cf2e9d770cf91dffb156fdc43e24d0c5c9680e525896e045203fb507265a"
   },
   {
    "name": "furniture-bed",
@@ -11211,7 +11799,7 @@
     "trappedCleared": 0,
     "softEdge": 1459
    },
-   "key": "14582673cdb0ec72621a077b1b18bc40e213921af1c00a8816f3946bfb58fcf0"
+   "key": "f73641810b76f1379c4adca63ce3928161b44f3226ae3be8e760982304ce039b"
   },
   {
    "name": "furniture-stove",
@@ -11254,7 +11842,7 @@
     "trappedCleared": 0,
     "softEdge": 1199
    },
-   "key": "2a7dc3245b6be1e679652a4f4eb6e1a8b408f76244cc10de2fb9af8dbbd33f0d"
+   "key": "e50f9f4952f2eeb6b384130ec00c177116178cab6eb4ed1759084b7b4e14800d"
   },
   {
    "name": "furniture-bathtub",
@@ -11297,7 +11885,7 @@
     "trappedCleared": 0,
     "softEdge": 983
    },
-   "key": "6519e1f333b8ab138ceea6888e632baa54a34dd6d6d0c32bede883ade8694889"
+   "key": "e5c474f9233b0fc70ab9258c2f409f448c6b3a1cd5bb6c4418561078e19cf977"
   },
   {
    "name": "basket",
@@ -11340,7 +11928,7 @@
     "trappedCleared": 0,
     "softEdge": 1252
    },
-   "key": "7142cef34cfc0c44913f2372b4d0a5c3d1b36070bbc4f34df4f6c1a135b70077"
+   "key": "192859c369dc6ef874f1eca88f447ae14e0db8a5e5c7cdd92fc649087c2e23f2"
   },
   {
    "name": "toybox",
@@ -11383,7 +11971,7 @@
     "trappedCleared": 0,
     "softEdge": 2092
    },
-   "key": "054799feb07f0b7563c92c2d702d752a6be3fa9d71435e444381b9ab5f861d91"
+   "key": "7ac9fc9911bf6cde7845e762aecd67976706daa2738041dc43460469e3e63cfd"
   },
   {
    "name": "jugnu-wave",
@@ -11426,7 +12014,7 @@
     "trappedCleared": 0,
     "softEdge": 1269
    },
-   "key": "a720d817e640b371c63f243999ebdd370825bd9bb252d3e8c49f125f100774c9"
+   "key": "593edaa2124ae787d6196dd52113209ac06a90fe6c72b36269e57049e7487110"
   },
   {
    "name": "jugnu-cheer",
@@ -11469,7 +12057,7 @@
     "trappedCleared": 0,
     "softEdge": 1180
    },
-   "key": "b38aeccfc6df904e087271d23fc49382fda8832f612a7bb16e523dedcc048cc1"
+   "key": "3be9244c5579753e1b6261939ab5fa9694fe0c3c7bd6396bbf430ade0cce70bf"
   },
   {
    "name": "jugnu-point",
@@ -11512,7 +12100,7 @@
     "trappedCleared": 0,
     "softEdge": 1557
    },
-   "key": "55f517d7b9d6377fe118c2dfb0dad71cab9bbac88639c87d3c7020727e16c0fb"
+   "key": "581df77813b60eed3a488743671ac0fb9e7c3820c8418aa76b6be50a15ae07c8"
   },
   {
    "name": "jugnu-think",
@@ -11555,7 +12143,7 @@
     "trappedCleared": 0,
     "softEdge": 1251
    },
-   "key": "70b6bd4a07899c1ebe9c6d0049a5de1814520b9e52a238bb822aa14e1b6e4424"
+   "key": "1883aba52719eececbdb304cdd2abee6e42faa708b6739783ee3d80289da7b69"
   },
   {
    "name": "jugnu-sleep",
@@ -11598,7 +12186,7 @@
     "trappedCleared": 0,
     "softEdge": 1605
    },
-   "key": "37987ca5b4492974c32a071e4e3e28e3d259d094cf8610b67c6e5051685d576a"
+   "key": "8dd51d5644b26f06350b1016ba342793dff25992abc59aeed894b86438fd6ad3"
   },
   {
    "name": "jugnu-front",
@@ -11641,7 +12229,7 @@
     "trappedCleared": 0,
     "softEdge": 1298
    },
-   "key": "de28f2465d0baa6606948fb58bd767502973aab5449df02ca2e1effcdd131c56"
+   "key": "8cd94d05bb8717fa672d666c4d4c346be34742a53775ba4d40da71e6894b5dc3"
   },
   {
    "name": "jugnu-side",
@@ -11684,7 +12272,7 @@
     "trappedCleared": 0,
     "softEdge": 2376
    },
-   "key": "580a89775786d0d2a22b83383a061af6f99ac0a9c013e488a46ddb42d0ceffdc"
+   "key": "7c72969a13693905d2ce47c273eddb421df25b49c9ec0f41a09c136730da622a"
   },
   {
    "name": "jugnu-back",
@@ -11727,7 +12315,7 @@
     "trappedCleared": 0,
     "softEdge": 1384
    },
-   "key": "22b834544799e693d0cd8d523c2a67bfb1734f4718ff13d94dec255ad53482ff"
+   "key": "7064b0ea87e5afe351c140a13e617001dfe12163d045aa06ce4b1f76f2c54670"
   },
   {
    "name": "jugnu-body",
@@ -11770,7 +12358,7 @@
     "trappedCleared": 0,
     "softEdge": 1392
    },
-   "key": "85cb727e66f1d894d9157cf9718facacb2c8b4549a8e619b5a637bcde938c4c3"
+   "key": "9176b4e0fc2fe9fe2857f06f278c8a2dab6b32d997f3256a1cfa4a7027afb310"
   },
   {
    "name": "jugnu-wing-left",
@@ -11813,7 +12401,7 @@
     "trappedCleared": 0,
     "softEdge": 1023
    },
-   "key": "ca5cad4a12652241dcc29ef7832a45a5c4a3aff242bdb5f66ab5d0c06743d6ce"
+   "key": "cd2f8b9720fe6087d11c6548668c8fbb87e36441a7fd675c02974e970f3cc519"
   },
   {
    "name": "jugnu-wing-right",
@@ -11856,7 +12444,1477 @@
     "trappedCleared": 0,
     "softEdge": 976
    },
-   "key": "930efc1c46a69060887221ffe8ab7064946d607fd74e9955ab34c3986c912e3a"
+   "key": "11f05b065a5b6144e28c81946b3591e8c982e6edd694f2f0962e9b8ab4208f4d"
+  },
+  {
+   "name": "story-dino-1",
+   "file": "assets/art/story/story-dino-1.webp",
+   "category": "story",
+   "source": "story-dino.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    162,
+    799,
+    982,
+    1396
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 0,
+   "width": 310,
+   "height": 440,
+   "bytes": 16850,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "color": {
+    "target": "#6D9861",
+    "before": "#538A4F",
+    "after": "#6F9962",
+    "distance": 0.4,
+    "passes": 1
+   },
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 309,
+    "gapsCleared": 2,
+    "gapsFilled": 486,
+    "trappedCleared": 0,
+    "softEdge": 1655
+   },
+   "key": "fb249ab62618921917574fe62578767a626466a3bb2733c1b043ed4a46874ee4"
+  },
+  {
+   "name": "story-dino-2",
+   "file": "assets/art/story/story-dino-2.webp",
+   "category": "story",
+   "source": "story-dino.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1207,
+    925,
+    1131,
+    1269
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 1,
+   "width": 392,
+   "height": 440,
+   "bytes": 19084,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "color": {
+    "target": "#6D9861",
+    "before": "#4E8549",
+    "after": "#729A63",
+    "distance": 0.9,
+    "passes": 1
+   },
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 892,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1924
+   },
+   "key": "9c8d79f3250579d56933839a4c39bf1bf314bad325466bf480a6f9a4caf897bd"
+  },
+  {
+   "name": "story-dino-3",
+   "file": "assets/art/story/story-dino-3.webp",
+   "category": "story",
+   "source": "story-dino.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2170,
+    812,
+    907,
+    1384
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 2,
+   "width": 288,
+   "height": 440,
+   "bytes": 17076,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "color": {
+    "target": "#6D9861",
+    "before": "#52884C",
+    "after": "#709962",
+    "distance": 0.5,
+    "passes": 1
+   },
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 14011,
+    "shadowCleared": 880,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1170
+   },
+   "key": "42f73ba1d85c93a8cecb871214f72dbf6820557372523f0ac3819eba20c5c674"
+  },
+  {
+   "name": "story-dino-4",
+   "file": "assets/art/story/story-dino-4.webp",
+   "category": "story",
+   "source": "story-dino.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3130,
+    803,
+    1059,
+    1392
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 3,
+   "width": 335,
+   "height": 440,
+   "bytes": 18604,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "color": {
+    "target": "#6D9861",
+    "before": "#558B4F",
+    "after": "#719A63",
+    "distance": 0.8,
+    "passes": 1
+   },
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 232,
+    "shadowCleared": 774,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1450
+   },
+   "key": "c88a522439a7036479e50afed61217f128915ca68a19f700ea735d3ae37672c1"
+  },
+  {
+   "name": "story-dino-5",
+   "file": "assets/art/story/story-dino-5.webp",
+   "category": "story",
+   "source": "story-dino.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4198,
+    763,
+    994,
+    1387
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 4,
+   "width": 315,
+   "height": 440,
+   "bytes": 18074,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "color": {
+    "target": "#6D9861",
+    "before": "#53894D",
+    "after": "#709A62",
+    "distance": 0.7,
+    "passes": 1
+   },
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 818,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1067
+   },
+   "key": "e400316dad627e8472f7ef7a0ea7cef274410bd841c919e73915841cf86fb8c7"
+  },
+  {
+   "name": "story-dragon-1",
+   "file": "assets/art/story/story-dragon-1.webp",
+   "category": "story",
+   "source": "story-dragon.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    165,
+    911,
+    974,
+    1161
+   ],
+   "cell": [
+    0,
+    0,
+    1145,
+    2946
+   ],
+   "slot": 0,
+   "width": 369,
+   "height": 440,
+   "bytes": 23110,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 471,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1743
+   },
+   "key": "466bd67d4395d798192dbe94df0cecc6848aaa5c1160a2037a186f3adec7b21a"
+  },
+  {
+   "name": "story-dragon-2",
+   "file": "assets/art/story/story-dragon-2.webp",
+   "category": "story",
+   "source": "story-dragon.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1153,
+    953,
+    941,
+    1100
+   ],
+   "cell": [
+    1144,
+    0,
+    1098,
+    2946
+   ],
+   "slot": 1,
+   "width": 377,
+   "height": 440,
+   "bytes": 22668,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 426,
+    "gapsCleared": 944,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1943
+   },
+   "key": "2cfbf53b37da3e6653575866826de20da6325d37fa86d8ed2648990bcef329b4"
+  },
+  {
+   "name": "story-dragon-3",
+   "file": "assets/art/story/story-dragon-3.webp",
+   "category": "story",
+   "source": "story-dragon.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2377,
+    918,
+    782,
+    1140
+   ],
+   "cell": [
+    2242,
+    0,
+    919,
+    2946
+   ],
+   "slot": 2,
+   "width": 302,
+   "height": 440,
+   "bytes": 22770,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 8,
+    "shadowCleared": 1113,
+    "gapsCleared": 744,
+    "gapsFilled": 563,
+    "trappedCleared": 0,
+    "softEdge": 2342
+   },
+   "key": "aef5f1a019bcd2ca9f711015bdfaa374a44918031dd11a2e4b63503c2b4191fd"
+  },
+  {
+   "name": "story-dragon-4",
+   "file": "assets/art/story/story-dragon-4.webp",
+   "category": "story",
+   "source": "story-dragon.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3160,
+    880,
+    1011,
+    1007
+   ],
+   "cell": [
+    3160,
+    0,
+    1106,
+    2946
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 438,
+   "bytes": 24058,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 3,
+    "shadowCleared": 899,
+    "gapsCleared": 34,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1395
+   },
+   "key": "89e7e6129c064e8e44e9b905a59516f65451ab8b0096f792ec79e2c11daf0465"
+  },
+  {
+   "name": "story-dragon-5",
+   "file": "assets/art/story/story-dragon-5.webp",
+   "category": "story",
+   "source": "story-dragon.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4343,
+    925,
+    921,
+    1153
+   ],
+   "cell": [
+    4266,
+    0,
+    1110,
+    2946
+   ],
+   "slot": 4,
+   "width": 352,
+   "height": 440,
+   "bytes": 24982,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 741,
+    "gapsCleared": 401,
+    "gapsFilled": 0,
+    "trappedCleared": 1866,
+    "softEdge": 1614
+   },
+   "key": "d17ced56a00f5de45495d7db30ca59d22ea842fb3f50d360ac677d3059fe8483"
+  },
+  {
+   "name": "story-duck-1",
+   "file": "assets/art/story/story-duck-1.webp",
+   "category": "story",
+   "source": "story-duck.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    301,
+    872,
+    870,
+    1303
+   ],
+   "cell": [
+    0,
+    0,
+    1317,
+    2946
+   ],
+   "slot": 0,
+   "width": 294,
+   "height": 440,
+   "bytes": 20726,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 247,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2217
+   },
+   "key": "0e7236b98ff19185012a5572f2012ec8cbb443da0f29494ce85efe6886843815"
+  },
+  {
+   "name": "story-duck-2",
+   "file": "assets/art/story/story-duck-2.webp",
+   "category": "story",
+   "source": "story-duck.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1345,
+    929,
+    729,
+    1236
+   ],
+   "cell": [
+    1316,
+    0,
+    1001,
+    2946
+   ],
+   "slot": 1,
+   "width": 260,
+   "height": 440,
+   "bytes": 19330,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 286,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2233
+   },
+   "key": "b7aa8004dccd47f39056bc0930998f21aae60e8269cbc2a6c45c890ad338db45"
+  },
+  {
+   "name": "story-duck-3",
+   "file": "assets/art/story/story-duck-3.webp",
+   "category": "story",
+   "source": "story-duck.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2318,
+    907,
+    675,
+    1264
+   ],
+   "cell": [
+    2316,
+    0,
+    883,
+    2946
+   ],
+   "slot": 2,
+   "width": 235,
+   "height": 440,
+   "bytes": 18016,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 311,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1941
+   },
+   "key": "51bce18a19b858aec70c24e0d2e2e77ef5ad831b62d6f70db5996f5ff3f45678"
+  },
+  {
+   "name": "story-duck-4",
+   "file": "assets/art/story/story-duck-4.webp",
+   "category": "story",
+   "source": "story-duck.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3201,
+    891,
+    866,
+    1298
+   ],
+   "cell": [
+    3199,
+    0,
+    1024,
+    2946
+   ],
+   "slot": 3,
+   "width": 294,
+   "height": 440,
+   "bytes": 18598,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 291,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1874
+   },
+   "key": "5cfb04f196aad6b8a2000de8f401f1cb7c991f4e17b05a897034eb4175917992"
+  },
+  {
+   "name": "story-duck-5",
+   "file": "assets/art/story/story-duck-5.webp",
+   "category": "story",
+   "source": "story-duck.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4225,
+    781,
+    987,
+    1296
+   ],
+   "cell": [
+    4223,
+    0,
+    1153,
+    2946
+   ],
+   "slot": 4,
+   "width": 335,
+   "height": 440,
+   "bytes": 21258,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 390,
+    "gapsCleared": 110,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1632
+   },
+   "key": "9644d2da4f59a820ea894bdcc88ca2e49bcc7224ae884e894321482e56fa3eaf"
+  },
+  {
+   "name": "story-elephant-1",
+   "file": "assets/art/story/story-elephant-1.webp",
+   "category": "story",
+   "source": "story-elephant.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    286,
+    1078,
+    937,
+    899
+   ],
+   "cell": [
+    0,
+    0,
+    1223,
+    2946
+   ],
+   "slot": 0,
+   "width": 440,
+   "height": 422,
+   "bytes": 20162,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 106,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3848
+   },
+   "key": "d12b5edc62ad0d6a19181d966982932c8ae7fd9087aecd5d3c524c2643a80937"
+  },
+  {
+   "name": "story-elephant-2",
+   "file": "assets/art/story/story-elephant-2.webp",
+   "category": "story",
+   "source": "story-elephant.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1332,
+    1168,
+    774,
+    800
+   ],
+   "cell": [
+    1222,
+    0,
+    883,
+    2946
+   ],
+   "slot": 1,
+   "width": 426,
+   "height": 440,
+   "bytes": 22180,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 2,
+    "shadowCleared": 213,
+    "gapsCleared": 0,
+    "gapsFilled": 1682,
+    "trappedCleared": 0,
+    "softEdge": 4501
+   },
+   "key": "ab8b48ee571f2645d6683502c98e1a346cb001b6827312d4fbd2b43c36be728b"
+  },
+  {
+   "name": "story-elephant-3",
+   "file": "assets/art/story/story-elephant-3.webp",
+   "category": "story",
+   "source": "story-elephant.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2173,
+    1041,
+    796,
+    922
+   ],
+   "cell": [
+    2105,
+    0,
+    864,
+    2946
+   ],
+   "slot": 2,
+   "width": 380,
+   "height": 440,
+   "bytes": 19358,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 78,
+    "gapsCleared": 0,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 3940
+   },
+   "key": "4e71a0deafa39ac55ded776b4614875fa051e39eb03a46562f7c2abc1f3138fd"
+  },
+  {
+   "name": "story-elephant-4",
+   "file": "assets/art/story/story-elephant-4.webp",
+   "category": "story",
+   "source": "story-elephant.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3104,
+    1164,
+    1034,
+    808
+   ],
+   "cell": [
+    2969,
+    0,
+    1169,
+    2946
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 344,
+   "bytes": 21702,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 7,
+    "shadowCleared": 306,
+    "gapsCleared": 1609,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 3864
+   },
+   "key": "17c7c21762f99cf2036080583d61b145256732cd0ccd732f91e52dafc20d6914"
+  },
+  {
+   "name": "story-elephant-5",
+   "file": "assets/art/story/story-elephant-5.webp",
+   "category": "story",
+   "source": "story-elephant.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4229,
+    1177,
+    991,
+    791
+   ],
+   "cell": [
+    4137,
+    0,
+    1239,
+    2946
+   ],
+   "slot": 4,
+   "width": 440,
+   "height": 351,
+   "bytes": 19696,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 22,
+    "shadowCleared": 144,
+    "gapsCleared": 449,
+    "gapsFilled": 19,
+    "trappedCleared": 0,
+    "softEdge": 3937
+   },
+   "key": "d1e550b6c59702b754b664c5d5aa6164d552737e7d518f4089db01ea9b98bcb4"
+  },
+  {
+   "name": "story-lion-1",
+   "file": "assets/art/story/story-lion-1.webp",
+   "category": "story",
+   "source": "story-lion.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    153,
+    952,
+    960,
+    1046
+   ],
+   "cell": [
+    0,
+    0,
+    1114,
+    2946
+   ],
+   "slot": 0,
+   "width": 404,
+   "height": 440,
+   "bytes": 24512,
+   "budgetKB": 25,
+   "quality": 78,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 244,
+    "gapsCleared": 340,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3630
+   },
+   "key": "16da8d973e6009a26ea46efe0266dd1301a9fb542883e37833d55ac239e7b2ac"
+  },
+  {
+   "name": "story-lion-2",
+   "file": "assets/art/story/story-lion-2.webp",
+   "category": "story",
+   "source": "story-lion.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1119,
+    1196,
+    954,
+    790
+   ],
+   "cell": [
+    1113,
+    0,
+    1071,
+    2946
+   ],
+   "slot": 1,
+   "width": 440,
+   "height": 364,
+   "bytes": 23048,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 120,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3362
+   },
+   "key": "321f0518907affac40ecdc7d69f4d3cadbcb1e341b1363aa5978934ae14b9ca4"
+  },
+  {
+   "name": "story-lion-3",
+   "file": "assets/art/story/story-lion-3.webp",
+   "category": "story",
+   "source": "story-lion.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2213,
+    962,
+    878,
+    1029
+   ],
+   "cell": [
+    2184,
+    0,
+    985,
+    2946
+   ],
+   "slot": 2,
+   "width": 375,
+   "height": 440,
+   "bytes": 25356,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 182,
+    "gapsCleared": 0,
+    "gapsFilled": 1638,
+    "trappedCleared": 0,
+    "softEdge": 3500
+   },
+   "key": "a795e278ebcf66f8a7df78ecf793aa556901882d23cf6097be3dff55266d5208"
+  },
+  {
+   "name": "story-lion-4",
+   "file": "assets/art/story/story-lion-4.webp",
+   "category": "story",
+   "source": "story-lion.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3171,
+    990,
+    1025,
+    1007
+   ],
+   "cell": [
+    3168,
+    0,
+    1079,
+    2946
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 432,
+   "bytes": 25088,
+   "budgetKB": 25,
+   "quality": 78,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 397,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 5104
+   },
+   "key": "eb1e2f06c9d8300ed5d320f67ed0df8f0aa5c83905d5de453a3d01b222e511c7"
+  },
+  {
+   "name": "story-lion-5",
+   "file": "assets/art/story/story-lion-5.webp",
+   "category": "story",
+   "source": "story-lion.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4301,
+    912,
+    899,
+    1015
+   ],
+   "cell": [
+    4246,
+    0,
+    1130,
+    2946
+   ],
+   "slot": 4,
+   "width": 390,
+   "height": 440,
+   "bytes": 25180,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 442,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3516
+   },
+   "key": "ccce2e88eec006788822fdfd2b963a52e7338f2f3d7d2f03048f9a4f872e8b16"
+  },
+  {
+   "name": "story-rabbit-1",
+   "file": "assets/art/story/story-rabbit-1.webp",
+   "category": "story",
+   "source": "story-rabbit.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    295,
+    725,
+    798,
+    1406
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 0,
+   "width": 250,
+   "height": 440,
+   "bytes": 19000,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 728,
+    "gapsCleared": 124,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1082
+   },
+   "key": "449922a103028cf7f965ac4cf6a4288cedf1370ca012b4ccabaf5f849a3832ba"
+  },
+  {
+   "name": "story-rabbit-2",
+   "file": "assets/art/story/story-rabbit-2.webp",
+   "category": "story",
+   "source": "story-rabbit.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1286,
+    1180,
+    748,
+    946
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 1,
+   "width": 348,
+   "height": 440,
+   "bytes": 20932,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 8,
+    "shadowCleared": 997,
+    "gapsCleared": 194,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1841
+   },
+   "key": "25ed148d330fb3ad8260576cc46b8b524e64ec98779fc77bc58b7255c7917bbb"
+  },
+  {
+   "name": "story-rabbit-3",
+   "file": "assets/art/story/story-rabbit-3.webp",
+   "category": "story",
+   "source": "story-rabbit.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2141,
+    872,
+    705,
+    1250
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 2,
+   "width": 248,
+   "height": 440,
+   "bytes": 17992,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 3,
+    "shadowCleared": 888,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1100
+   },
+   "key": "066d4111f6e6023423395dfee02158dd317f029787c8ebfde9085ecfc2a5d016"
+  },
+  {
+   "name": "story-rabbit-4",
+   "file": "assets/art/story/story-rabbit-4.webp",
+   "category": "story",
+   "source": "story-rabbit.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3032,
+    1036,
+    1226,
+    992
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 356,
+   "bytes": 21390,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 2,
+    "shadowCleared": 1097,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1113
+   },
+   "key": "3a7e05b03d2e4e4a89401cf6d123e159b7732e8112d559a79f47d0165346e758"
+  },
+  {
+   "name": "story-rabbit-5",
+   "file": "assets/art/story/story-rabbit-5.webp",
+   "category": "story",
+   "source": "story-rabbit.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4330,
+    747,
+    781,
+    1390
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 4,
+   "width": 247,
+   "height": 440,
+   "bytes": 19894,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 3558,
+    "shadowCleared": 930,
+    "gapsCleared": 1,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1345
+   },
+   "key": "5b5bdbac13a4c1436a5ec40f575f1136b6f0122264e6afed7a17038516932193"
+  },
+  {
+   "name": "story-tortoise-1",
+   "file": "assets/art/story/story-tortoise-1.webp",
+   "category": "story",
+   "source": "story-tortoise.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    198,
+    1030,
+    1007,
+    978
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 0,
+   "width": 440,
+   "height": 427,
+   "bytes": 22042,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 4,
+    "shadowCleared": 1301,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 763
+   },
+   "key": "14ea0c81e66f85d3e2de6ebbc7538e60c8580d4cfbaf7abb6b7561c21d8742a1"
+  },
+  {
+   "name": "story-tortoise-2",
+   "file": "assets/art/story/story-tortoise-2.webp",
+   "category": "story",
+   "source": "story-tortoise.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1299,
+    1262,
+    765,
+    726
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 1,
+   "width": 440,
+   "height": 418,
+   "bytes": 23738,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 7,
+    "shadowCleared": 1056,
+    "gapsCleared": 249,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1436
+   },
+   "key": "55b1b0a9cc1d9234537d321793a77c23646eb5bde5ce1a7b49c49da4a88dfbde"
+  },
+  {
+   "name": "story-tortoise-3",
+   "file": "assets/art/story/story-tortoise-3.webp",
+   "category": "story",
+   "source": "story-tortoise.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2190,
+    1188,
+    840,
+    813
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 2,
+   "width": 440,
+   "height": 426,
+   "bytes": 22136,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 13,
+    "shadowCleared": 1928,
+    "gapsCleared": 0,
+    "gapsFilled": 181,
+    "trappedCleared": 0,
+    "softEdge": 1278
+   },
+   "key": "66a7b702532d44d4bed03d7981599076a9eff420d92eedf5db6ad25799636dc4"
+  },
+  {
+   "name": "story-tortoise-4",
+   "file": "assets/art/story/story-tortoise-4.webp",
+   "category": "story",
+   "source": "story-tortoise.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3117,
+    1255,
+    1099,
+    754
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 302,
+   "bytes": 20030,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 842,
+    "gapsCleared": 567,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 693
+   },
+   "key": "9c50243e31ffdbc9537f1335ca868e00b70ba7076fedfc6c5cec07e8d2c940ff"
+  },
+  {
+   "name": "story-tortoise-5",
+   "file": "assets/art/story/story-tortoise-5.webp",
+   "category": "story",
+   "source": "story-tortoise.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4283,
+    1134,
+    947,
+    878
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 4,
+   "width": 440,
+   "height": 408,
+   "bytes": 22286,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 1147,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 792
+   },
+   "key": "69a387a1d86bb55c6943947a1b1d71196e11931a740f5a1f43f3eac6eef0f5ed"
   },
   {
    "name": "home-tree",
@@ -11899,7 +13957,7 @@
     "trappedCleared": 0,
     "softEdge": 2261
    },
-   "key": "c81570ea435f2b27a08142f0cd34e4828290439c6564c8d24823cefd4f83cc08"
+   "key": "28f62280b51514781a7114fbba400a29ba78261b16047bb6fab4bee4f133c8a4"
   },
   {
    "name": "home-sun",
@@ -11942,7 +14000,7 @@
     "trappedCleared": 0,
     "softEdge": 4313
    },
-   "key": "be5051e09584990c99fb1f8e39a71495c4b8a94771ae88d2469fefb30d320fe6"
+   "key": "746ba95a9d1e36ed89cd5636da5a87f87b092d14e3bbf435d89352ab78050711"
   },
   {
    "name": "logo-little-lanterns",
@@ -11986,7 +14044,7 @@
     "trappedCleared": 0,
     "softEdge": 15025
    },
-   "key": "5e9ce11a365bf6167c405a4fe7ae29ffb7bdea99b59828832e19cbb5bd4f4f0f"
+   "key": "c47155a7dede75ad147bf8d7b83c45172c3d98a3090fe01e148d4a173a3e6f50"
   },
   {
    "name": "section-slate",
@@ -12029,7 +14087,7 @@
     "trappedCleared": 0,
     "softEdge": 2565
    },
-   "key": "3313999d6319a8d18b1218fde821aa89537f245f0b779730f585226db0be540f"
+   "key": "a3fa29735603364bb231c6bf4a9373eb1868163c328430d7272f63e388cd45ec"
   },
   {
    "name": "section-takhti",
@@ -12072,7 +14130,7 @@
     "trappedCleared": 0,
     "softEdge": 3980
    },
-   "key": "24a8e2f498224918a6b30943c7af3b3ad77a32b292e019fb54115b60719ce14b"
+   "key": "2ce2a404240e1f356cbfac531b4c6bb351ddb9af74ebf74fca26b2db9643ab54"
   },
   {
    "name": "section-abacus",
@@ -12115,7 +14173,7 @@
     "trappedCleared": 0,
     "softEdge": 5009
    },
-   "key": "3826dd9811c36d5e0fc1191dd1a51ea21166b19631939d4b24a84eddbc065c1e"
+   "key": "443ebbfe6af792cd029e8ce1a284c3f5955cb64ccc394c534683198797853cce"
   },
   {
    "name": "section-kite-lattu",
@@ -12158,7 +14216,7 @@
     "trappedCleared": 0,
     "softEdge": 1854
    },
-   "key": "69f9982d5824d86013814e16f504c862087ee0e66a2bf946934f8b7db52b68ca"
+   "key": "ab9b8d53c0c36f1a0e4cb9a0a70d1d8f9d8c494a7656a606cf0bb25458b45cfe"
   },
   {
    "name": "section-storybook",
@@ -12201,7 +14259,7 @@
     "trappedCleared": 0,
     "softEdge": 1843
    },
-   "key": "f8a5bababe64f6d50c91448d66f53bad646ee8220b241ba4941a95cb06ecc8eb"
+   "key": "4d1b921b603b01dbec51466bc6ede78f30f77c70c8100da5df96e3d5abbc4109"
   },
   {
    "name": "btn-drawing",
@@ -12244,7 +14302,7 @@
     "trappedCleared": 0,
     "softEdge": 1036
    },
-   "key": "85041c8bfe1ba65265fce846ab5e5c0864dccc06cd57a77db1ecf9291194c8ca"
+   "key": "76bec2c067021c51e9a9f25065c85b35c467e507b59e0ea3d88bf52cf3dd3eb6"
   },
   {
    "name": "btn-world",
@@ -12287,7 +14345,7 @@
     "trappedCleared": 0,
     "softEdge": 833
    },
-   "key": "e0a36a8370dd16e85116f7e22e7654e2be354c988b97d9a560761913b37ddae4"
+   "key": "3050b816eba968c70d172208b222574b0dd0b9ad5df4f351bf7703a643a81b44"
   },
   {
    "name": "btn-mydeen",
@@ -12330,7 +14388,7 @@
     "trappedCleared": 0,
     "softEdge": 1142
    },
-   "key": "bd1b483e63ed059a4c934acdc4f3a2e20a3f6c432d117b75e7d3f590addce254"
+   "key": "c7f63a8499b680762ee8300faf83ddb06e82f4c94c007dd6de1ee3c4112bedcb"
   },
   {
    "name": "btn-today",
@@ -12373,7 +14431,7 @@
     "trappedCleared": 0,
     "softEdge": 857
    },
-   "key": "b2e1923fef3e76cc053f07ae1ff7e0d3702a4812e6270d5c9453822b5ad2c653"
+   "key": "f6c317a5e15ec06b3de61885acb92ddd722d96a373f5ebc019dc885042955040"
   },
   {
    "name": "scene-living",
@@ -12404,7 +14462,7 @@
     "x": 0.5,
     "y": 0.78
    },
-   "key": "70d09a16d6746a7fdf8fd32ad700736f59571c03649a1d7e39f91065c559ecea"
+   "key": "9c546c8f5ad686ade5f6bb9f22685ae1036abbd218cbfbd6d2a54e7415918371"
   },
   {
    "name": "scene-kitchen",
@@ -12435,7 +14493,7 @@
     "x": 0.5,
     "y": 0.78
    },
-   "key": "74fed8f28122a5bae8ad6bb74dda86c0558f1a9c99460bc407a2f78640b81819"
+   "key": "fcc997b478935285f43c828886baf96aa83f619c7b7ec42dc669ead13ebd8940"
   },
   {
    "name": "scene-study",
@@ -12466,7 +14524,7 @@
     "x": 0.5,
     "y": 0.78
    },
-   "key": "d2fdfc8f14bbe2da0777afc357875624f5296164cc971b63a1af69a240d50f05"
+   "key": "896965d335989cdc86707a6eeb858a1b2ebe26f7885c888995476d29eff58176"
   },
   {
    "name": "scene-bedroom",
@@ -12497,7 +14555,7 @@
     "x": 0.5,
     "y": 0.78
    },
-   "key": "a1f27ccdc427c5a9dbe845957ed96473b0005bfb129ffff68979c5bb2de4feea"
+   "key": "2fa43ec71856f221c9b605de399756ae1c8f774200401d1f4dff2f83bd016816"
   },
   {
    "name": "scene-garden",
@@ -12528,7 +14586,7 @@
     "x": 0.5,
     "y": 0.8
    },
-   "key": "1b05f666a5b8f1b16c5fec335eb17b8c7660ebe1fbe9c4c6d1f5df89510c42a2"
+   "key": "355e7ba4611dd63110c9f021c9f5381d5b94bf2c953d2fa5d9f146669d9957f2"
   },
   {
    "name": "scene-zoo",
@@ -12559,7 +14617,7 @@
     "x": 0.5,
     "y": 0.8
    },
-   "key": "b21a253945f9070fb327e31c987eefd7d776d2273ef6a01408050fe31c057b04"
+   "key": "320d384b4c1a40400c336689e4190b19787d1a974db3b717456a543139933339"
   },
   {
    "name": "scene-sea",
@@ -12590,7 +14648,7 @@
     "x": 0.5,
     "y": 0.8
    },
-   "key": "2cb1847c5b57e0ba87584923e6ad2beac0ce4ff5ac0a53db39546dd5928b3f80"
+   "key": "6809db12abc5f2ae55e71537f7a55c20b9451063acfbddcce23138b666ddf8d0"
   },
   {
    "name": "home-background",
@@ -12621,7 +14679,881 @@
     "x": 0.5,
     "y": 0.75
    },
-   "key": "87ea357ae2b79747f21e3dff0331c1befd74b7bb0c64d9ee760e064cc2442a4c"
+   "key": "e8e139767770f982c4a07c8b71817954c5fae79222d1f2e484ce5f3b63e185bd"
+  },
+  {
+   "name": "room-learn",
+   "file": "assets/art/backdrops/room-learn.webp",
+   "category": "backdrop",
+   "source": "room-learn.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 82958,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Learn room (swap slice); its wall colour fills round the practice boards"
+   ],
+   "key": "00ee6ff7c465988fcb52de2c3834333889256a0c6fd3ddff5f5851ac50aa3d9f"
+  },
+  {
+   "name": "room-explore",
+   "file": "assets/art/backdrops/room-explore.webp",
+   "category": "backdrop",
+   "source": "room-explore.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 60942,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Explore room (swap slice)"
+   ],
+   "lift": {
+    "lift": 1.6,
+    "full": 2.07,
+    "target": 203
+   },
+   "key": "f3fec33699ed17121601608245a5276cc9a6a88e00a5520921be2a89180d0709"
+  },
+  {
+   "name": "room-play",
+   "file": "assets/art/backdrops/room-play.webp",
+   "category": "backdrop",
+   "source": "room-play.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 94888,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Play room (swap slice)"
+   ],
+   "key": "ea4aeaab9079ee6beab5119926b8233c709b1cc76da3ff6f57ca3b15695a739b"
+  },
+  {
+   "name": "room-mydeen",
+   "file": "assets/art/backdrops/room-mydeen.webp",
+   "category": "backdrop",
+   "source": "room-mydeen.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 62754,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "My Deen room (swap slice)"
+   ],
+   "key": "90ef1713101de85c57bfff91011bd6b59a745439335d04f5a045c5bde2542868"
+  },
+  {
+   "name": "inside-learn",
+   "file": "assets/art/backdrops/inside-learn.webp",
+   "category": "backdrop",
+   "source": "inside-learn.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 57614,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "inside Learn (swap slice)"
+   ],
+   "key": "076e699f9e16ad642b19488f34db9af289d1fa284226006cce3ed6b708d985ab"
+  },
+  {
+   "name": "inside-explore",
+   "file": "assets/art/backdrops/inside-explore.webp",
+   "category": "backdrop",
+   "source": "inside-explore.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 47466,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "inside Explore (swap slice)"
+   ],
+   "lift": {
+    "lift": 1.6,
+    "full": 2.07,
+    "target": 203
+   },
+   "key": "9eafb3fe28452b3b9a5af94236050b651b8678611733141bad637abab4caaf92"
+  },
+  {
+   "name": "inside-play",
+   "file": "assets/art/backdrops/inside-play.webp",
+   "category": "backdrop",
+   "source": "inside-play.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 54498,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "inside Play (swap slice)"
+   ],
+   "key": "adc862282eee7d81b16fda33f077e05d0a1f38c2c3e7c6ad50f3fc70265f60cd"
+  },
+  {
+   "name": "mydeen-base",
+   "file": "assets/art/backdrops/mydeen-base.webp",
+   "category": "backdrop",
+   "source": "mydeen-base.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 42214,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "My Deen base (swap slice)"
+   ],
+   "key": "71042052f275747809804de44237a653851da3b16400c6b0acb44663969ef4e0"
+  },
+  {
+   "name": "games-shelf",
+   "file": "assets/art/backdrops/games-shelf.webp",
+   "category": "backdrop",
+   "source": "games-shelf.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 79024,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "games shelf (swap slice)"
+   ],
+   "key": "e3ac17b3eeeb049bd96ef68e047f6ecfe30a8ef046e4976d7e20cc764a0bf186"
+  },
+  {
+   "name": "play-table",
+   "file": "assets/art/backdrops/play-table.webp",
+   "category": "backdrop",
+   "source": "play-table.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 60054,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "play table (swap slice)"
+   ],
+   "key": "ad350592ef95506a0d03185753821bfef432dffca3930c300554afca97ce1cdb"
+  },
+  {
+   "name": "week-train",
+   "file": "assets/art/backdrops/week-train.webp",
+   "category": "backdrop",
+   "source": "week-train.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 71516,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "week train (swap slice)"
+   ],
+   "key": "e751e793c619c7a643b559f94d3c2792a1f47e5489c83ef1c3c71192c6fb802c"
+  },
+  {
+   "name": "number-path",
+   "file": "assets/art/backdrops/number-path.webp",
+   "category": "backdrop",
+   "source": "number-path.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 90428,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "number path (swap slice)"
+   ],
+   "key": "3c7e723d5bd56f4ffcaaf1fc21f37699a44044abdc0db1320eb7e43af866792b"
+  },
+  {
+   "name": "gallery-frames",
+   "file": "assets/art/backdrops/gallery-frames.webp",
+   "category": "backdrop",
+   "source": "gallery-frames.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 57334,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "her gallery (swap slice)"
+   ],
+   "key": "c17d8e190ee233778b21ffd1a11ee038f465ce0cfcf6418ed14063a33cbb23fc"
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-build",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-build.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Nuh_A.S-build.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 90086,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "5cbfaa9210e20273cd820d4c7f2c640e51590b6571f3f72f14ba729f759062ed"
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-animals",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-animals.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Nuh_A.S-animals.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 80740,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "155a0e38f1c048ba034f578b47e27d24540b585b9d2587ee1adb422b611979dd"
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-flood",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-flood.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Nuh_A.S-flood.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 73662,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "0cd89576563158a36d86e30d851e34d863565ccc99a30faf3f68977ddf7a2d94"
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-calm",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-calm.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Nuh_A.S-calm.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 71250,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "d6038f9b4a6c810ff17b097afed246e16e30e9994be7d7658dbe4ac9ae481fa8"
+  },
+  {
+   "name": "story-Prophet_Nuh_A.S-land",
+   "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-land.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Nuh_A.S-land.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 84100,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "4140ea6cfbeb843d98f1fab53f5d3ff0ec5983eb36b2c412b747b0402fcfff76"
+  },
+  {
+   "name": "story-Prophet_Sulayman_A.S-ants",
+   "file": "assets/art/backdrops/story-Prophet_Sulayman_A.S-ants.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Sulayman_A.S-ants.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 130168,
+   "budgetKB": 150,
+   "quality": 82,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "b97be581b0f0c16f7e072ce2e671cc6ed06758ef0e06effb198a611f66cda49c"
+  },
+  {
+   "name": "story-Prophet_Yunus_A.S-storm",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-storm.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Yunus_A.S-storm.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 90572,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "b740bf1ad1cf576a09e889aa949112b4fd8d647f414f81f6699b1c0dac5d05f6"
+  },
+  {
+   "name": "story-Prophet_Yunus_A.S-fish",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-fish.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Yunus_A.S-fish.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 51076,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "f403abce20273d21497652ef9000b59ab5d04e0e03a0c1536d77e33c7a6b8d85"
+  },
+  {
+   "name": "story-Prophet_Yunus_A.S-shore",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-shore.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Yunus_A.S-shore.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 84010,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "441415224988cd62ee979073c7231947ded39463cc5e39a335a780678f6f0966"
+  },
+  {
+   "name": "board-chalk",
+   "file": "assets/art/boards/board-chalk.webp",
+   "category": "board",
+   "source": "board-chalk.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 47648,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "practice pages: English letters, numbers, her name"
+   ],
+   "board": {
+    "surface": [
+     0.1219,
+     0.137,
+     0.7625,
+     0.6955
+    ],
+    "frame": [
+     0.0563,
+     0.0304,
+     0.9068,
+     0.9696
+    ],
+    "surfacePx": [
+     234,
+     144,
+     1464,
+     731
+    ],
+    "framePx": [
+     108,
+     32,
+     1741,
+     1019
+    ],
+    "wall": "#e6d8c8"
+   },
+   "key": "060261118d76df19fa0702a7766ba3047d963ef495f1138603d8a2e07100a9d3"
+  },
+  {
+   "name": "board-takhti",
+   "file": "assets/art/boards/board-takhti.webp",
+   "category": "board",
+   "source": "board-takhti.png.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 30460,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "practice pages: Urdu letters"
+   ],
+   "board": {
+    "surface": [
+     0.3661,
+     0.2531,
+     0.2568,
+     0.5585
+    ],
+    "frame": [
+     0.3094,
+     0.04,
+     0.3385,
+     0.8478
+    ],
+    "surfacePx": [
+     703,
+     266,
+     493,
+     587
+    ],
+    "framePx": [
+     594,
+     42,
+     650,
+     891
+    ],
+    "wall": "#e6d8c8"
+   },
+   "key": "fcb8d4fea6f7714b7258174063aaf68ab78b88d32b878f56d6ab65924b5e792d"
+  },
+  {
+   "name": "swatch-cream",
+   "file": "assets/art/swatches/swatch-cream.webp",
+   "category": "swatch",
+   "source": "clay-swatches.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    727,
+    239,
+    1041,
+    1036
+   ],
+   "width": 256,
+   "height": 256,
+   "bytes": 692,
+   "budgetKB": 14,
+   "quality": 86,
+   "css": 128,
+   "usedIn": [
+    "practice pages: button faces"
+   ],
+   "key": "d8e7da38691a830c8bb19551491e7850dd2b8237e2488b1108b1f0de6c028ed0"
+  },
+  {
+   "name": "swatch-honey",
+   "file": "assets/art/swatches/swatch-honey.webp",
+   "category": "swatch",
+   "source": "clay-swatches.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2178,
+    239,
+    1037,
+    1036
+   ],
+   "width": 256,
+   "height": 256,
+   "bytes": 1554,
+   "budgetKB": 14,
+   "quality": 86,
+   "css": 128,
+   "usedIn": [
+    "practice pages: button faces"
+   ],
+   "key": "f2884f9ab04953dcb2ac1f03a28b8c91bd47f065b905d8efb522fd7bd5468fcc"
+  },
+  {
+   "name": "swatch-blue",
+   "file": "assets/art/swatches/swatch-blue.webp",
+   "category": "swatch",
+   "source": "clay-swatches.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3641,
+    239,
+    1037,
+    1036
+   ],
+   "width": 256,
+   "height": 256,
+   "bytes": 1076,
+   "budgetKB": 14,
+   "quality": 86,
+   "css": 128,
+   "usedIn": [
+    "practice pages: button faces"
+   ],
+   "key": "2bca38dc1d12696bb46015bca3b05660375a672846554ce9158bd8ad068b1bb1"
+  },
+  {
+   "name": "swatch-yellow",
+   "file": "assets/art/swatches/swatch-yellow.webp",
+   "category": "swatch",
+   "source": "clay-swatches.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    727,
+    1668,
+    1041,
+    1025
+   ],
+   "width": 256,
+   "height": 256,
+   "bytes": 1212,
+   "budgetKB": 14,
+   "quality": 86,
+   "css": 128,
+   "usedIn": [
+    "practice pages: button faces"
+   ],
+   "key": "7ca65c7195666b637120def343228fa3fcf04b3eb0a0354edb5d00d208e418f0"
+  },
+  {
+   "name": "swatch-red",
+   "file": "assets/art/swatches/swatch-red.webp",
+   "category": "swatch",
+   "source": "clay-swatches.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2178,
+    1668,
+    1037,
+    1025
+   ],
+   "width": 256,
+   "height": 256,
+   "bytes": 1362,
+   "budgetKB": 14,
+   "quality": 86,
+   "css": 128,
+   "usedIn": [
+    "practice pages: button faces"
+   ],
+   "key": "67ff4fe3687a581b8fcf4d8fe16b2188499dc3e806d45725e3735b8a4679bbd8"
+  },
+  {
+   "name": "swatch-green",
+   "file": "assets/art/swatches/swatch-green.webp",
+   "category": "swatch",
+   "source": "clay-swatches.jpg",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3641,
+    1668,
+    1037,
+    1025
+   ],
+   "width": 256,
+   "height": 256,
+   "bytes": 1082,
+   "budgetKB": 14,
+   "quality": 86,
+   "css": 128,
+   "usedIn": [
+    "practice pages: button faces"
+   ],
+   "key": "2cad20608cecd54b01e321a02348ecd0307df74468091146a35c8b2940fb9665"
   }
  ]
 }
