@@ -10,7 +10,11 @@
 //   1. page 3: strokes written anywhere (inside the lines, above, below, across
 //      them, near the edges) all stay where she drew them; undo takes only the last;
 //   2. the layout (lines, model) never moves while she writes;
-//   3. nothing resets or moves on by itself: a finished page stays until next;
+//   3. PR A: a passed page shows its star and the next page comes by itself;
+//      a page checked and not there yet (her H without its bar, پ without its
+//      dots, a scribble) fades her ink and makes the missed part glow, and after
+//      2 misses Jugnu flies it; page 3 has a very faint ghost and a green start
+//      dot; after page 3's star she is back on the board, the letter marked;
 //   4. "show me" on page 1 draws the page's own letter from its first stroke, on
 //      the layer under her ink, never over her strokes, and clears itself;
 //   5. a change of screen size (1280 x 800 -> 1280 x 626 -> back) keeps every
@@ -94,6 +98,13 @@ const tap = (page, sel) => page.evaluate((sel) => document.querySelector(sel).cl
 const visible = (page, sel) => page.evaluate((sel) => { const el = document.querySelector(sel); return !!el && !el.hidden; }, sel);
 const rescues = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('td.rescues') || '[]'));
 const lit = (page) => page.evaluate(() => [...document.querySelectorAll('#rounds .rl')].map((e) => (e.classList.contains('done') ? 'done' : e.classList.contains('now') ? 'now' : 'next')).join(','));
+// PR A: the fireflies of page n (1, 2 or 3) while she is on it.
+const ON_PAGE = ['now,next,next', 'done,now,next', 'done,done,now'];
+const onPage = (page, n, ms = 8000) => until(page, async () => (await lit(page)) === ON_PAGE[n - 1], ms);
+const screenIs = (page, name) => page.evaluate(() => document.body.dataset.screen).then((s) => s === name);
+const noteOn = (page) => page.evaluate(() => document.getElementById('note').classList.contains('on'));
+// The missed part glowing on the layer under her ink (#demo): a polyline or a pulsing ring.
+const glowing = (page) => page.evaluate(() => document.querySelectorAll('#demo polyline, #demo circle').length);
 async function until(page, fn, ms = 20000) {
   const t0 = Date.now();
   while (Date.now() - t0 < ms) { if (await fn()) return true; await page.waitForTimeout(200); }
@@ -146,7 +157,8 @@ async function tracePage1(page, strokes) {
 // ---- 1-5: a letter's three pages, on one screen size ----
 async function letterPages(browser, base, screen, id, { shots = false } = {}) {
   const tag = `${id} ${screen.join('x')}`;
-  const { page, errors } = await openApp(browser, base, `?practice=${id}`, screen);
+  // Practice opens only on a starred letter (as on her board).
+  const { page, errors } = await openApp(browser, base, `?practice=${id}`, screen, { 'td.child.c1.stars': JSON.stringify([id]) });
   const shot = (n) => (shots ? page.screenshot({ path: path.join(SHOTS, `${screen.join('x')}-${id}-${n}.png`) }) : null);
   const strokes = await letterPx(page);
   await page.waitForTimeout(2500); // Jugnu's flight over the first stroke
@@ -176,85 +188,134 @@ async function letterPages(browser, base, screen, id, { shots = false } = {}) {
   await page.waitForTimeout(800);
   // The rest of page 1.
   await tracePage1(page, [strokes[0].slice(1)]);
-  const done1 = await until(page, () => visible(page, '#nextpage'), 15000);
-  check(`${tag} page 1 traced: the next tile shows`, done1);
-  const inkPage1 = strokes[0].filter((s) => s.kind === 'line').map((s) => s.pts[Math.floor(s.pts.length / 2)]);
-  await page.waitForTimeout(8000);
-  check(`${tag} page 1 done: after 8 s it is still page 1, her strokes still there, next still waiting`,
-    (await lit(page)) === 'done,next,next' && (await visible(page, '#nextpage')) && (await inkAt(page, inkPage1)).every(Boolean), await lit(page));
+  const star1 = await until(page, () => page.evaluate(() => !!document.querySelector('.page-star')), 6000);
+  check(`${tag} page 1 traced: a star`, star1);
   await shot('2-page1-done');
+  check(`${tag} page 1 traced: page 2 comes by itself, no next tile`, (await onPage(page, 2)) && !(await visible(page, '#nextpage')), await lit(page));
 
-  // Page 2: the faint guide; a part does not finish it, the rest does.
-  await tap(page, '#nextpage');
-  await page.waitForTimeout(1500);
+  // Page 2: the faint guide. Only some strokes and done: not there yet.
+  await page.waitForTimeout(1200);
   const g2 = await guide(page);
   check(`${tag} page 2: a faint dotted guide, no boxes`, g2.ghost > 0 && g2.boxes === 0, JSON.stringify(g2));
-  await draw(page, tryOf(strokes[0][0]));
+  const p2 = await letterPx(page);
+  const lines2 = p2[0].filter((st) => st.kind === 'line');
+  await draw(page, tryOf(p2[0][0]));
   await page.waitForTimeout(1200);
-  check(`${tag} page 2: one stroke of the letter does not finish it (no popup, nothing else)`, !(await visible(page, '#nextpage')) && (await page.evaluate(() => document.getElementById('note').classList.contains('on'))) === false);
-  for (const s of strokes[0].slice(1)) { await draw(page, tryOf(s)); await page.waitForTimeout(400); }
-  const done2 = await until(page, () => visible(page, '#nextpage'), 5000);
-  check(`${tag} page 2: her ink over the guide finishes it`, done2);
-  await shot('3-page2-done');
+  check(`${tag} page 2: one stroke of the letter does not finish it`, (await lit(page)) === ON_PAGE[1] && !(await noteOn(page)));
+  if (lines2.length >= 3) await draw(page, tryOf(p2[0][1]));
+  await page.waitForTimeout(300);
+  await tap(page, '#done');
+  await page.waitForTimeout(350);
+  const miss1 = { note: await noteOn(page), glow: await glowing(page), page: await lit(page) };
+  check(`${tag} page 2 miss: done with a part missing: the note, the missed part glows, still page 2`, miss1.note && miss1.glow > 0 && miss1.page === ON_PAGE[1], JSON.stringify(miss1));
+  await shot('3-page2-missed');
+  await page.waitForTimeout(900);
+  const mid0 = tryOf(p2[0][0])[Math.floor(tryOf(p2[0][0]).length / 2)];
+  check(`${tag} page 2 miss: her ink has faded out`, (await inkAt(page, [mid0])).every((x) => !x));
+  // A second miss: Jugnu flies the missed part once.
+  await draw(page, tryOf(p2[0][0]));
+  if (lines2.length >= 3) await draw(page, tryOf(p2[0][1]));
+  await tap(page, '#done');
+  const missed = p2[0][p2[0].length - 1]; // A: the bar, the last stroke
+  const flew = await until(page, () => page.evaluate((pts) => {
+    const j = document.getElementById('jugnu').getBoundingClientRect();
+    const a = document.getElementById('area').getBoundingClientRect();
+    const c = [j.left + j.width / 2 - a.left, j.top + j.height / 2 - a.top];
+    return pts.some((q) => Math.hypot(q[0] - c[0], q[1] - c[1]) < 90);
+  }, missed.pts), 4000);
+  check(`${tag} page 2, 2nd miss: Jugnu flies the missed part`, flew);
+  await page.waitForTimeout(3500);
+  for (const st of p2[0]) { await draw(page, tryOf(st)); await page.waitForTimeout(300); }
+  const star2 = await until(page, () => page.evaluate(() => !!document.querySelector('.page-star')), 3000);
+  check(`${tag} page 2: the whole letter: a star, then page 3 by itself`, star2 && (await onPage(page, 3)), await lit(page));
 
-  // Page 3: lines and the model only.
-  await tap(page, '#nextpage');
+  // Page 3: lines, the model, a very faint ghost and a green start dot.
   await page.waitForTimeout(1500);
   const g3 = await guide(page);
-  check(`${tag} page 3: the writing lines and a model above them, no boxes or frames, no guide`,
-    g3.card !== null && g3.boxes === 0 && g3.ghost === 0 && g3.lines.length >= 2 && g3.lines.every((l) => l.y > g3.card.y + g3.card.h), JSON.stringify(g3));
+  const dot3 = await page.evaluate(() => [...document.querySelectorAll('#lines .copy-dot')].map((c) => c.getAttribute('fill')));
+  const ghostOp = await page.evaluate(() => Number(document.querySelector('#lines .copy-ghost')?.getAttribute('stroke-opacity')));
+  check(`${tag} page 3: the writing lines, the model above them, a faint ghost and one green start dot, no boxes`,
+    g3.card !== null && g3.boxes === 0 && g3.ghost > 0 && g3.lines.length >= 2 && g3.lines.every((l) => l.y > g3.card.y + g3.card.h) && dot3.length === 1 && dot3[0] === '#3FB56B', JSON.stringify({ g3, dot3 }));
+  check(`${tag} page 3: its ghost is fainter than page 2's`, ghostOp > 0 && ghostOp < 0.3, String(ghostOp));
   check(`${tag} page 3: done shows, show me does not`, (await visible(page, '#done')) && !(await visible(page, '#showme')));
-  const [w, h] = screen;
+  await shot('4-page3-ghost');
+  const [w] = screen;
   const sky = g3.lines[0].y;
   const base3 = g3.lines.find((l) => l.at === 1).y;
   const left = g3.lines[0].x1;
   const right = g3.lines[0].x2;
   const mid = (left + right) / 2;
+  // Two strokes anywhere (fewer than the letter's parts, so no check yet): they stay; the layout never moves.
   const free = [
-    line([mid - 80, sky + 20], [mid - 20, base3 - 10]),          // inside the lines
     line([mid + 20, sky - 60], [mid + 120, sky - 30]),            // above the top line
-    line([mid - 120, base3 + 30], [mid + 60, base3 + 50]),        // below the baseline
     line([mid + 160, sky - 40], [mid + 170, base3 + 40]),         // across every line
-    line([Math.max(left - 10, 150), base3 - 30], [Math.max(left - 10, 150) + 40, base3 - 60]), // near the left end
-    line([right - 20, sky + 30], [Math.min(w - 20, right + 10), sky + 80]),                     // near the right end
-    [[mid - 60, sky - 40]],                                       // a dot (clear of the others on every screen)
   ];
   for (const s of free) {
     await draw(page, s);
     await page.waitForTimeout(300);
-    const now = await guide(page);
-    if (JSON.stringify(now) !== JSON.stringify(g3)) { check(`${tag} page 3: the layout never moves while she writes`, false, JSON.stringify(now)); break; }
   }
   check(`${tag} page 3: the layout never moves while she writes`, JSON.stringify(await guide(page)) === JSON.stringify(g3));
   const probes = free.map((s) => s[Math.floor(s.length / 2)]);
-  check(`${tag} page 3: every stroke stays where she drew it, inside and outside the lines`, (await inkAt(page, probes)).every(Boolean), JSON.stringify(await inkAt(page, probes)));
-  await page.waitForTimeout(9000);
-  check(`${tag} page 3: 9 s later nothing has reset, faded or moved on`,
-    (await inkAt(page, probes)).every(Boolean) && JSON.stringify(await guide(page)) === JSON.stringify(g3) && (await lit(page)) === 'done,done,now' && (await visible(page, '#done')));
-  await shot('4-page3-written');
-  // Undo: the last stroke only.
+  check(`${tag} page 3: every stroke stays where she drew it`, (await inkAt(page, probes)).every(Boolean), JSON.stringify(await inkAt(page, probes)));
+  // Undo: the last stroke only (then fewer strokes than any letter has parts, so no check yet).
   await tap(page, '#undo');
   await page.waitForTimeout(400);
   const afterUndo = await inkAt(page, probes);
-  check(`${tag} page 3: undo takes away her last stroke only`, afterUndo.slice(0, -1).every(Boolean) && afterUndo.at(-1) === false, JSON.stringify(afterUndo));
-  await draw(page, free.at(-1));
-  await page.waitForTimeout(300);
-  // Done: a star, and she stays on her page.
+  check(`${tag} page 3: undo takes away her last stroke only`, afterUndo[0] && !afterUndo[1], JSON.stringify(afterUndo));
+  await page.waitForTimeout(6000);
+  check(`${tag} page 3: 6 s later (fewer strokes than the letter has) nothing has reset, faded or moved on`,
+    (await inkAt(page, probes.slice(0, 1))).every(Boolean) && JSON.stringify(await guide(page)) === JSON.stringify(g3) && (await lit(page)) === ON_PAGE[2] && (await visible(page, '#done')));
+  // A scribble over the board, then done: too much stray ink, not there yet.
+  const scrib = [];
+  for (let i = 0; i < 40; i++) scrib.push([Math.max(140, left - 40) + ((i * 97) % Math.max(200, Math.min(w - 160, right + 40) - left)), sky - 60 + ((i * 53) % Math.round(base3 - sky + 120))]);
+  await draw(page, scrib, 2);
   await tap(page, '#done');
-  await page.waitForTimeout(1200);
-  const starred = await page.evaluate(() => !!document.querySelector('.page-star'));
-  check(`${tag} page 3 done: a star, the next tile, her strokes all there`, starred && (await visible(page, '#nextpage')) && (await inkAt(page, probes)).every(Boolean));
-  await page.waitForTimeout(8000);
-  check(`${tag} page 3 done: 8 s later she is still on her finished page`, (await lit(page)) === 'done,done,done' && (await inkAt(page, probes)).every(Boolean) && (await visible(page, '#nextpage')));
-  await shot('5-page3-done');
+  await page.waitForTimeout(350);
+  check(`${tag} page 3: a scribble over the board is not the letter`, (await noteOn(page)) && (await lit(page)) === ON_PAGE[2], await lit(page));
+  await page.waitForTimeout(1500);
+  // Her letter on the ghost: a star, a short celebration, then the board, the letter marked.
+  const p3 = await letterPx(page);
+  for (const st of p3[0]) { await draw(page, tryOf(st)); await page.waitForTimeout(250); }
+  const star3 = await until(page, () => page.evaluate(() => !!document.querySelector('.page-star')), 3000);
+  check(`${tag} page 3: her letter on the lines: a star`, star3);
+  await page.waitForTimeout(700);
+  await shot('5-page3-star');
+  const back = await until(page, () => screenIs(page, 'board'), 6000);
+  await page.waitForTimeout(900);
+  const marked = await page.evaluate((id) => {
+    const t = document.querySelector(`.tile[aria-label="${id}"]`);
+    return !!t && t.classList.contains('practised') && !!t.querySelector('.star.new');
+  }, id);
+  check(`${tag} after page 3's star: back on the letter board, the letter marked (no page 1 again)`, back && marked, `${back} ${marked}`);
+  await shot('6-back-on-board');
   const pages = await page.evaluate(() => JSON.parse(localStorage.getItem('td.child.c1.pages') || '{}'));
   check(`${tag} page 3 done: the page counts for her sticker`, Object.values(pages).some((n) => n >= 1), JSON.stringify(pages));
-  // Next: a fresh page 1.
-  await tap(page, '#nextpage');
-  await page.waitForTimeout(1500);
-  check(`${tag} next after page 3: a fresh page 1`, (await lit(page)) === 'now,next,next' && (await inkAt(page, probes)).every((x) => !x));
   const r = await rescues(page);
   check(`${tag}: no page errors, no rescue`, errors.length === 0 && r.length === 0, `${errors.join('; ')} ${JSON.stringify(r)}`);
+  await page.close();
+}
+
+// PR A: پ on page 2 without its dots is not there yet: a dot pulses; with them it passes.
+async function urduDots(browser, base) {
+  const id = 'ur-pe';
+  const { page, errors } = await openApp(browser, base, `?practice=${id}`, TABLET);
+  const strokes = await letterPx(page);
+  await page.waitForTimeout(2500);
+  await tracePage1(page, strokes);
+  check('پ page 1 traced: page 2 by itself', await onPage(page, 2, 10000), await lit(page));
+  await page.waitForTimeout(1500);
+  const p2 = await letterPx(page);
+  await draw(page, tryOf(p2[0][0]));
+  await page.waitForTimeout(300);
+  await tap(page, '#done');
+  await page.waitForTimeout(350);
+  const pulse = await page.evaluate(() => document.querySelectorAll('#demo circle').length);
+  check('پ page 2: the body without its dots is not there yet, a dot pulses', pulse > 0 && (await noteOn(page)) && (await lit(page)) === ON_PAGE[1], `${pulse}`);
+  await page.screenshot({ path: path.join(SHOTS, 'urdu-pe-dots-missing.png') });
+  await page.waitForTimeout(1500);
+  for (const st of p2[0]) { await draw(page, tryOf(st)); await page.waitForTimeout(250); }
+  check('پ page 2: with its three dots it passes, page 3 by itself', await onPage(page, 3), await lit(page));
+  check('پ: no page errors', errors.length === 0, errors.join('; '));
   await page.close();
 }
 
@@ -265,21 +326,18 @@ async function resizeCheck(browser, base, id) {
   const strokes = await letterPx(page);
   await page.waitForTimeout(2500);
   await tracePage1(page, strokes);
-  await until(page, () => visible(page, '#nextpage'), 15000);
-  await tap(page, '#nextpage');
+  await onPage(page, 2, 10000);
   await page.waitForTimeout(1200);
-  for (const s of strokes[0]) { await draw(page, tryOf(s)); await page.waitForTimeout(300); }
-  await until(page, () => visible(page, '#nextpage'), 5000);
-  await tap(page, '#nextpage');
+  for (const s of (await letterPx(page))[0]) { await draw(page, tryOf(s)); await page.waitForTimeout(300); }
+  await onPage(page, 3);
   await page.waitForTimeout(1200);
   const g0 = await guide(page);
   const sky = g0.lines[0].y;
   const grass = g0.lines.find((l) => l.at === 1).y;
   const x0 = g0.lines[0].x1;
+  // Two strokes (fewer than A's three parts, so the page is not checked meanwhile).
   const free = [
     line([500, sky + 30], [560, grass - 20]),
-    line([700, sky - 50], [820, sky - 20]),
-    line([400, grass + 40], [600, grass + 60]),
     line([900, sky - 30], [910, grass + 30]),
   ];
   for (const s of free) { await draw(page, s); await page.waitForTimeout(250); }
@@ -332,15 +390,13 @@ async function namePages(browser, base, screen) {
   await until(page, () => page.evaluate(() => document.querySelectorAll('#demo polyline').length === 0), 30000);
   await page.waitForTimeout(600);
   await tracePage1(page, strokes);
-  check(`${tag} page 1 traced`, await until(page, () => visible(page, '#nextpage'), 15000));
-  await tap(page, '#nextpage');
+  check(`${tag} page 1 traced: page 2 by itself`, await onPage(page, 2, 15000));
   await page.waitForTimeout(1200);
-  for (const l of strokes) for (const s of l) { await draw(page, tryOf(s)); await page.waitForTimeout(150); }
-  check(`${tag} page 2 covered`, await until(page, () => visible(page, '#nextpage'), 5000));
-  await tap(page, '#nextpage');
+  for (const l of await letterPx(page)) for (const s of l) { await draw(page, tryOf(s)); await page.waitForTimeout(150); }
+  check(`${tag} page 2 covered: page 3 by itself`, await onPage(page, 3));
   await page.waitForTimeout(1200);
   const g = await guide(page);
-  check(`${tag} page 3: lines and the name's model, no boxes`, g.card !== null && g.boxes === 0 && g.ghost === 0, JSON.stringify(g));
+  check(`${tag} page 3: lines, the name's model and its faint ghost, no boxes`, g.card !== null && g.boxes === 0 && g.ghost > 0, JSON.stringify(g));
   const sky = g.lines[0].y;
   const grass = g.lines.find((l) => l.at === 1).y;
   const mid = (g.lines[0].x1 + g.lines[0].x2) / 2;
@@ -348,10 +404,11 @@ async function namePages(browser, base, screen) {
   for (const s of free) { await draw(page, s); await page.waitForTimeout(250); }
   const probes = free.map((s) => s[Math.floor(s.length / 2)]);
   check(`${tag} page 3: the layout never moves and her strokes stay`, JSON.stringify(await guide(page)) === JSON.stringify(g) && (await inkAt(page, probes)).every(Boolean));
-  await tap(page, '#done');
-  await page.waitForTimeout(6000);
-  check(`${tag} page 3 done: she stays on her page`, (await visible(page, '#nextpage')) && (await inkAt(page, probes)).every(Boolean));
+  for (let i = free.length; i > 0; i--) { await tap(page, '#undo'); await page.waitForTimeout(150); }
+  for (const l of await letterPx(page)) for (const s of l) { await draw(page, tryOf(s)); await page.waitForTimeout(150); }
+  await page.waitForTimeout(800);
   await page.screenshot({ path: path.join(SHOTS, `${screen.join('x')}-name-page3-done.png`) });
+  check(`${tag} page 3: her name on the lines: back to her name's book`, await until(page, () => screenIs(page, 'name'), 6000));
   const r = await rescues(page);
   check(`${tag}: no page errors, no rescue`, errors.length === 0 && r.length === 0, `${errors.join('; ')} ${JSON.stringify(r)}`);
   await page.close();
@@ -387,12 +444,10 @@ async function urduPage3(browser, base) {
   const strokes = await letterPx(page);
   await page.waitForTimeout(2500);
   await tracePage1(page, strokes);
-  const one = await until(page, () => visible(page, '#nextpage'), 15000);
-  await tap(page, '#nextpage');
+  const one = await onPage(page, 2, 15000);
   await page.waitForTimeout(1200);
-  for (const s of strokes[0]) { await draw(page, tryOf(s)); await page.waitForTimeout(300); }
-  const two = await until(page, () => visible(page, '#nextpage'), 5000);
-  await tap(page, '#nextpage');
+  for (const s of (await letterPx(page))[0]) { await draw(page, tryOf(s.kind === 'line' ? s : { ...s, kind: 'line' })); await page.waitForTimeout(300); }
+  const two = await onPage(page, 3);
   await page.waitForTimeout(1200);
   const g = await guide(page);
   check('آ: pages 1 and 2 finish (the madd tapped on page 1)', one && two);
@@ -463,8 +518,7 @@ async function boardChecks(browser, base, screen, id, kind) {
   await shoot(1);
   // Page 1 traced, then "show me" on page 2 (its trail is a colour her ink never is).
   await tracePage1(page, strokes);
-  check(`${tag}: page 1 traced`, await until(page, () => visible(page, '#nextpage'), 15000));
-  await tap(page, '#nextpage');
+  check(`${tag}: page 1 traced, page 2 by itself`, await onPage(page, 2, 15000));
   await page.waitForTimeout(1500);
   await tap(page, '#showme');
   await page.waitForTimeout(700);
@@ -474,10 +528,11 @@ async function boardChecks(browser, base, screen, id, kind) {
   await page.waitForTimeout(1200);
   await shoot('2-show-me');
   await until(page, () => page.evaluate(() => document.querySelectorAll('#demo polyline').length === 0), 30000);
-  for (const st of strokes.flat()) { await draw(page, tryOf(st)); await page.waitForTimeout(200); }
-  check(`${tag}: page 2 covered`, await until(page, () => visible(page, '#nextpage'), 5000));
+  const s2 = (await letterPx(page)).flat();
+  for (const st of s2.slice(0, -1)) { await draw(page, tryOf(st)); await page.waitForTimeout(200); }
   await shoot(2);
-  await tap(page, '#nextpage');
+  await draw(page, tryOf(s2.at(-1)));
+  check(`${tag}: page 2 covered, page 3 by itself`, await onPage(page, 3));
   await page.waitForTimeout(1500);
   const g3 = await guide(page);
   const b3 = await boardState(page);
@@ -491,7 +546,7 @@ async function boardChecks(browser, base, screen, id, kind) {
   const cx1 = (Math.min(...xs) + Math.max(...xs)) / 2;
   const cx3 = (g3.lines[0].x1 + g3.lines[0].x2) / 2;
   const own = strokes.flat().map((st) => tryOf(st).map(([x, y]) => [cx3 + (x - cx1) * k, at(g3, 0) + (y - at(g, 0)) * k]));
-  for (const st of own) { await draw(page, st); await page.waitForTimeout(150); }
+  for (const st of own.slice(0, -1)) { await draw(page, st); await page.waitForTimeout(150); }
   await page.waitForTimeout(600);
   await shoot(3);
   const r = await rescues(page);
@@ -515,10 +570,14 @@ async function main() {
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
   try {
+    // --letter=M: only that letter's three pages, on 1280 x 626.
+    const one = process.argv.find((a) => a.startsWith('--letter='));
+    if (one) { await letterPages(browser, base, TABLET_BARS, one.slice(9)); return; }
     const onlyBoards = process.argv.includes('--boards');
     if (onlyBoards) await boards(browser, base);
     if (!onlyBoards) await letterPages(browser, base, TABLET, 'A', { shots: true });
     if (!onlyBoards) await resizeCheck(browser, base, 'A');
+    if (!onlyBoards && process.argv.includes('--quick')) await urduDots(browser, base);
     if (!onlyBoards && !process.argv.includes('--quick')) {
       await letterPages(browser, base, TABLET_BARS, 'M');
       await letterPages(browser, base, PHONE, 'A', { shots: true });
@@ -526,6 +585,7 @@ async function main() {
       await namePages(browser, base, PHONE);
       await nameReview(browser, base);
       await urduPage3(browser, base);
+      await urduDots(browser, base);
       for (const s of [TABLET, TABLET_BARS, PHONE, [640, 360]]) await buttons(browser, base, s);
       await boards(browser, base);
     }
