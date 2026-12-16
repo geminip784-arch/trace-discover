@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { artAssets, appUses, APP_ALIASES, SHEETS, VARIANT_COLORS, VARIANT_TOLERANCE, CATEGORIES, FULL_SCREEN, NOT_YET, BOARDS, STORY_COLORS } from '../data/art-assets.js';
+import { artAssets, appUses, APP_ALIASES, SHEETS, VARIANT_COLORS, VARIANT_TOLERANCE, CATEGORIES, FULL_SCREEN, NOT_YET, BOARDS, STORY_COLORS, DINO_GREEN } from '../data/art-assets.js';
 import { BOARD_ART, WALL, SWATCHES } from '../data/boards.js';
 import { sniffFormat, webpSize } from '../tools/art/fit.js';
 
@@ -125,11 +125,19 @@ test('Slice A2: names drop only the extra ".png"; story scenes keep their full n
   assert.ok(![...names].some((n) => n.includes('.png')));
 });
 
+test('Slice A2: the dino green is one named setting, RGB(109, 152, 97), used nowhere else as a literal', () => {
+  assert.equal(DINO_GREEN.toUpperCase(), '#6D9861');
+  for (const f of ['data/art-assets.js', 'tools/art.js', 'tools/art-before-after.js']) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.equal((text.match(/#6D9861/gi) ?? []).length, f === 'data/art-assets.js' ? 1 : 0, f);
+  }
+});
+
 test('Slice A2: the dino is recoloured to its green, the lion has its shadow', () => {
   for (const n of [1, 2, 3, 4, 5]) {
     const d = build.assets.find((a) => a.name === `story-dino-${n}`);
     assert.equal(d.color.target, STORY_COLORS[`story-dino-${n}`]);
-    assert.equal(STORY_COLORS[`story-dino-${n}`].toUpperCase(), '#6D9861'); // RGB(109, 152, 97)
+    assert.equal(STORY_COLORS[`story-dino-${n}`], DINO_GREEN);
     assert.ok(d.color.distance <= VARIANT_TOLERANCE, `${d.name}: ${d.color.after}`);
     assert.equal(list.find((a) => a.name === `story-lion-${n}`).options.contactShadow, true);
   }

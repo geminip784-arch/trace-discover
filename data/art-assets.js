@@ -245,9 +245,12 @@ export const OPTIONS = {
   ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-lion-${n}`, { contactShadow: true }])),
 };
 
-// Slice A2: the dino's body green (its pale green moves to this, shading kept;
-// tools/art/color.js normalizeVariant, as the colour variants).
-export const STORY_COLORS = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-dino-${n}`, '#6D9861']));
+// Slice A2: the dino's body green, RGB(109, 152, 97): the one setting for it.
+// The median of all its green pixels, shading included, moves to this; each
+// pixel keeps its own shading (tools/art/color.js normalizeVariant, as the colour
+// variants). Change it here and run `npm run art`.
+export const DINO_GREEN = '#6D9861';
+export const STORY_COLORS = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-dino-${n}`, DINO_GREEN]));
 
 // The hard cases the review page lists first.
 export const HARD_CASES = [

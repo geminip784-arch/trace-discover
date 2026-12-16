@@ -9,12 +9,16 @@
 //   lion.jpg          a lion on a honey floor without (left) and with (right) its contact shadow
 //   boards.jpg        both boards with the measured writing surface (red) and frame (blue)
 //   swatches.jpg      the swatch sheet with the middle 80% used (red), and the six results
+//   dino-duck-rabbit.jpg  a recoloured dino pose beside a duck and a rabbit pose,
+//                     each the same height, on cream and on the honey floor
+// Give picture names to write only those: node tools/art-before-after.js dino-duck-rabbit
 
 import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { artAssets, BOARDS, LIFT, SWATCHES } from '../data/art-assets.js';
+import { artAssets, BOARDS, LIFT, SWATCHES, DINO_GREEN } from '../data/art-assets.js';
+import { hexToRgb } from './art/color.js';
 import { centreBox, liftTable, applyTable, addContactShadow } from './art/adjust.js';
 import { loadModel } from './art/model.js';
 import { cutOut } from './art/cutout.js';
@@ -44,9 +48,12 @@ const strip = async (buf, width) => {
   return { buf: b, h: (await sharp(b).metadata()).height };
 };
 const text = (w, t) => ({ buf: label(w, t), h: 40 });
+const ONLY = process.argv.slice(2);
+const want = (name) => !ONLY.length || ONLY.includes(name);
+const DINO_RGB = `RGB(${hexToRgb(DINO_GREEN).join(',')})`;
 
 // The dino: sheet as drawn / the five cut-outs, recoloured.
-{
+if (want('dino')) {
   const W = 1500;
   const before = await strip(await sharp(raw('story-dino.jpg')).resize({ width: W }).toBuffer(), W);
   const tiles = await Promise.all([1, 2, 3, 4, 5].map((n) => sharp(path.join(ROOT, asset(`story-dino-${n}`).file)).resize({ height: 380 }).toBuffer()));
@@ -54,11 +61,11 @@ const text = (w, t) => ({ buf: label(w, t), h: 40 });
   const slot = W / 5;
   const after = await sharp({ create: { width: W, height: 420, channels: 3, background: CREAM } })
     .composite(tiles.map((t, i) => ({ input: t, left: Math.round(i * slot + (slot - metas[i].width) / 2), top: 20 }))).png().toBuffer();
-  await stack([text(W, 'Before: story-dino.jpg as drawn'), before, text(W, 'After: the cut-outs, body green moved to RGB(109,152,97), shading kept'), { buf: after, h: 420 }], W, 'dino.jpg');
+  await stack([text(W, 'Before: story-dino.jpg as drawn'), before, text(W, `After: the cut-outs, body green moved to ${DINO_RGB}, shading kept`), { buf: after, h: 420 }], W, 'dino.jpg');
 }
 
 // The explore rooms: before, after, and inside-play for comparison.
-{
+if (want('explore-rooms')) {
   const W = 760;
   const lift = built(LIFT.rooms[0]).lift;
   const row = async (bufs) => {
@@ -82,7 +89,7 @@ const text = (w, t) => ({ buf: label(w, t), h: 40 });
 }
 
 // The lion: without and with the contact shadow, on a honey floor.
-{
+if (want('lion')) {
   const a = asset('story-lion-1');
   const b = built('story-lion-1');
   const bytes = readFileSync(raw(a.source));
@@ -100,7 +107,7 @@ const text = (w, t) => ({ buf: label(w, t), h: 40 });
 }
 
 // The boards, measured.
-{
+if (want('boards')) {
   const W = 960;
   const parts = [];
   for (const bd of BOARDS) {
@@ -114,7 +121,7 @@ const text = (w, t) => ({ buf: label(w, t), h: 40 });
 }
 
 // The swatches: what is used of each.
-{
+if (want('swatches')) {
   const W = 1200;
   const meta = await sharp(raw(SWATCHES.source)).metadata();
   const px = ([x, y, w, h]) => [Math.round(x * meta.width), Math.round(y * meta.height), Math.round(w * meta.width), Math.round(h * meta.height)];
@@ -123,4 +130,17 @@ const text = (w, t) => ({ buf: label(w, t), h: 40 });
   const tiles = await Promise.all(SWATCHES.swatches.map((s) => sharp(path.join(ROOT, asset(s.name).file)).resize(180, 180).png().toBuffer()));
   const row = await sharp({ create: { width: W, height: 200, channels: 3, background: '#fff' } }).composite(tiles.map((input, i) => ({ input, left: 10 + i * 198, top: 10 }))).png().toBuffer();
   await stack([text(W, 'clay-swatches.jpg: only the middle 80% of each square is used (red)'), sheet, text(W, 'The six swatch files'), { buf: row, h: 200 }], W, 'swatches.jpg');
+}
+
+// The recoloured dino beside a duck and a rabbit, each the same height, on the
+// cream wall and on the honey floor: are they equally soft side by side?
+if (want('dino-duck-rabbit')) {
+  const H = 420, W = 1500, slot = W / 3;
+  const names = ['story-dino-1', 'story-duck-1', 'story-rabbit-1'];
+  const tiles = await Promise.all(names.map((n) => sharp(path.join(ROOT, asset(n).file)).resize({ height: H - 40 }).toBuffer()));
+  const metas = await Promise.all(tiles.map((t) => sharp(t).metadata()));
+  const row = (bg) => sharp({ create: { width: W, height: H, channels: 3, background: bg } })
+    .composite(tiles.map((t, i) => ({ input: t, left: Math.round(i * slot + (slot - metas[i].width) / 2), top: 20 }))).png().toBuffer();
+  await stack([text(W, `story-dino-1 (green ${DINO_RGB}), story-duck-1, story-rabbit-1: same height, on cream`), { buf: await row(CREAM), h: H },
+    text(W, 'The same three on the honey floor'), { buf: await row(HONEY), h: H }], W, 'dino-duck-rabbit.jpg');
 }
