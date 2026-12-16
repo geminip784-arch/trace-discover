@@ -41,7 +41,7 @@ export const BOARD_ART = {
   }
 };
 
-export const WALL = "#e6d8c8";
+export const WALL = "#e5d7c6";
 
 export const SWATCHES = {
   "cream": "assets/art/swatches/swatch-cream.webp",

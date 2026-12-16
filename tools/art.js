@@ -22,7 +22,6 @@ import { labPlanes, deltaE } from './art/color.js';
 import { sniffFormat, baseName, padBox, scaleBox, fitLong, QUALITY_STEPS } from './art/fit.js';
 import { loadModel } from './art/model.js';
 import { cutOut } from './art/cutout.js';
-import { PLACE_ART } from '../data/room-art.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const INCOMING = path.join(ROOT, 'art/incoming');
@@ -72,8 +71,7 @@ async function main() {
   const model = async () => (session ??= await loadModel());
 
   // Every raw file is either on the list or set aside on purpose (NOT_YET).
-  // (the home's place pictures are cut by `npm run art:rooms`, data/room-art.js PLACE_ART)
-  const listed = new Set([...assets.map((a) => a.source), ...Object.values(PLACE_ART)]);
+  const listed = new Set(assets.map((a) => a.source));
   for (const f of readdirSync(INCOMING)) {
     if (f === 'README.md' || listed.has(f) || NOT_YET[f]) continue;
     failures.push(`${f}: in art/incoming but neither listed nor set aside (NOT_YET in data/art-assets.js)`);

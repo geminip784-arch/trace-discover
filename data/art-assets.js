@@ -97,18 +97,7 @@ export const SHEETS = [
 
 // One object on its own sheet.
 export const SINGLES = [
-  { name: 'home-tree', category: 'home-art', usedIn: ['home screen'] },
-  { name: 'home-sun', category: 'home-art', usedIn: ['home screen'] },
   { name: 'logo-little-lanterns', category: 'logo', usedIn: ['home screen', 'credits'] },
-  { name: 'section-slate', category: 'tile', usedIn: ['home screen: section tile'] },
-  { name: 'section-takhti', category: 'tile', usedIn: ['home screen: section tile'] },
-  { name: 'section-abacus', category: 'tile', usedIn: ['home screen: section tile'] },
-  { name: 'section-kite-lattu', category: 'tile', usedIn: ['home screen: section tile'] },
-  { name: 'section-storybook', category: 'tile', usedIn: ['home screen: section tile'] },
-  { name: 'btn-drawing', category: 'tile', usedIn: ['home screen: Drawing book button'] },
-  { name: 'btn-world', category: 'tile', usedIn: ['home screen: World book button'] },
-  { name: 'btn-mydeen', category: 'tile', usedIn: ['home screen: My Deen book button'] },
-  { name: 'btn-today', category: 'tile', usedIn: ["home screen: Today button (today's review letters)"] },
 ];
 
 // Full-bleed pictures. Exported whole at 16:9 (1920 x 1080), never pre-cropped:
@@ -124,7 +113,6 @@ export const SCENES = [
   { name: 'scene-garden', place: 'garden', focal: { x: 0.5, y: 0.8 } },
   { name: 'scene-zoo', place: 'zoo', focal: { x: 0.5, y: 0.8 } },
   { name: 'scene-sea', place: 'sea', focal: { x: 0.5, y: 0.8 } },
-  { name: 'home-background', place: 'home', focal: { x: 0.5, y: 0.75 } },
 ];
 
 // Slice A2: full-screen pictures (rooms, bases, story scenes, the play table),
@@ -138,7 +126,8 @@ const STORY_SCENES = [
   'story-Prophet_Yunus_A.S-storm', 'story-Prophet_Yunus_A.S-fish', 'story-Prophet_Yunus_A.S-shore',
 ];
 export const BACKDROPS = [
-  { source: 'room-learn.png.jpg', usedIn: ['Learn room (swap slice); its wall colour fills round the practice boards'] },
+  // PR B: the new Learn room (the parrot gone, a child's desk with a name plate).
+  { source: 'room-learn.jpg', usedIn: ['Learn room; its wall colour fills round the practice boards'] },
   { source: 'room-explore.png.jpg', usedIn: ['Explore room (swap slice)'] },
   { source: 'room-play.png.jpg', usedIn: ['Play room (swap slice)'] },
   { source: 'room-mydeen.jpg', usedIn: ['My Deen room (swap slice)'] },
@@ -152,6 +141,11 @@ export const BACKDROPS = [
   { source: 'week-train.jpg', usedIn: ['week train (swap slice)'] },
   { source: 'number-path.jpg', usedIn: ['number path (swap slice)'] },
   { source: 'gallery-frames.jpg', usedIn: ['her gallery (swap slice)'] },
+  // PR B: the whole home in one painting (its five objects are cut out of it by
+  // `npm run art:rooms`, against home-empty), and the front door, shut and open.
+  { source: 'home-scene.jpg', usedIn: ['home screen (the five objects are cut out of it)'] },
+  { source: 'front-door.jpg', usedIn: ['front door: the children\'s tiles on its path'] },
+  { source: 'front-door-open.jpg', usedIn: ['front door: open, as a child goes in'] },
   ...STORY_SCENES.map((n) => ({ source: `${n}.jpg`, usedIn: ['Stories book (Slice 12)'] })),
 ];
 
@@ -185,7 +179,7 @@ export const BOARDS = [
 ];
 // The classroom wall in room-learn (a plain patch right of the takhti, shares
 // of the picture): the colour round a board where the screen is wider or taller than it.
-export const WALL = { source: 'room-learn.png.jpg', box: [0.6, 0.17, 0.25, 0.18] };
+export const WALL = { source: 'room-learn.jpg', box: [0.6, 0.17, 0.25, 0.18] };
 
 // Slice A2: the six clay swatches (two rows of three), as shares of the sheet,
 // measured by eye on the master. Only the middle 80% of each is used: the
@@ -209,6 +203,20 @@ export const NOT_YET = {
   'grid-skies-5.jpg': 'an object sheet: the room-objects slice',
   'grid-ui-kit.jpg': 'an object sheet: the room-objects slice',
   'clock-kit.jpg': 'an object sheet: the room-objects slice',
+  // PR B: the old meadow home and its pieces, the old Today button and the four
+  // place tiles: the home is one painting now (home-scene), so they are no longer shipped.
+  'home-background.png.jpg': 'the old meadow home: replaced by home-scene (PR B)',
+  'home-sun.png.jpg': 'the old meadow home: replaced by home-scene (PR B)',
+  'home-tree.png.jpg': 'the old meadow home: replaced by home-scene (PR B)',
+  'btn-today.png.jpg': 'the old Today button: the lantern in home-scene is Today now (PR B)',
+  'place-learn.png.jpg': 'an old home place: the schoolhouse is cut out of home-scene now (PR B)',
+  'place-play.png.jpg': 'an old home place: the playground is cut out of home-scene now (PR B)',
+  'place-explore.png.jpg': 'an old home place: the globe table is cut out of home-scene now (PR B)',
+  'place-mydeen.png.jpg': 'an old home place: the mosque is cut out of home-scene now (PR B)',
+  // The old meadow's section tiles and round book buttons (Slice H1): no screen draws them since the rooms (H2).
+  ...Object.fromEntries(['section-slate', 'section-takhti', 'section-abacus', 'section-kite-lattu', 'section-storybook', 'btn-drawing', 'btn-world', 'btn-mydeen']
+    .map((n) => [`${n}.png.jpg`, 'the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)'])),
+  'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
 // Jugnu's flying rig: where each layer turns, as shares of its own trimmed
@@ -235,8 +243,6 @@ export const OPTIONS = {
   // The model barely sees the cloth's lower corner and the cow's white back: a fainter guess counts.
   flag: { faint: 0.03 },
   cow: { faint: 0.03 },
-  // The takhti's cream writing face: the model reads it as paper.
-  'section-takhti': { faint: 0.02 },
   // Slice A2: the lion is honey on honey floors: a soft contact shadow keeps him standing on them.
   ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-lion-${n}`, { contactShadow: true }])),
 };
