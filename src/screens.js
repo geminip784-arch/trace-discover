@@ -10,7 +10,7 @@
 import {
   BOARDS, todayLetter, BOARD_BOX, boardTiles, boardSpace, boardGrid, localDay,
   startScreen, navigate, tuneFor, bookOf, tileColorOf, REVIEW_ORDER, booksWithDue, pageNow, pageSwitch, NAME_BOOK,
-  hasPencil, nameTile, hasDetective, DETECTIVE_LEVELS,
+  hasPencil, nameTile, hasDetective, DETECTIVE_LEVELS, glyphOf,
 } from './session.js';
 import {
   readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
@@ -19,15 +19,15 @@ import {
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
   finishOldPractices, readChildren, chooseChild, currentChild, readWelcomed,
 } from './storage.js';
-import { needsSetup, childTileGrid, tileFontSize, childById, LOCK_MS } from './children.js';
+import { needsSetup, tileFontSize, childById, LOCK_MS } from './children.js';
 import { drawChildrenPage } from './setup.js';
 import { createHold } from './hold.js';
 import {
   enrolStars, pickToday, dueToday, recordPractice, recordReview, reviewLogEntry, isDay,
 } from './review.js';
 import { unlock, doorSound, popSound, chime, twinkleSound } from './audio.js';
-import { homeLayout, zoomInto as homeZoom, HOME_PIECES, HOME_ART, HOME_FOCAL, avatarArt, usAvatars, isTappable, ZOOM_MS } from './home-layout.js';
-import { ROOMS, BOARD_OBJECTS, SHELF_ART, CUBBIES, GALLERY_ART, FRAMES, GALLERY_PLACES } from './rooms.js';
+import { homeLayout, zoomInto as homeZoom, HOME_ART, SCENE_ART, OBJECT_IDS, avatarArt, usAvatars, ZOOM_MS, doorLayout, DOOR_ART } from './home-layout.js';
+import { hitTest, decodeShape, LEARN_LABELS, NAME_PLATE, namePlate, ROOMS, BOARD_OBJECTS, SHELF_ART, CUBBIES, GALLERY_ART, FRAMES, GALLERY_PLACES } from './rooms.js';
 import { ROOMS_ART } from '../data/rooms.js';
 import { PLACES as FIND_PLACES } from '../data/finds.js';
 import { drawPicture } from './room-view.js';
@@ -36,7 +36,7 @@ import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
 import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
-import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
+import { ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
 import { startScene } from './scene.js';
@@ -68,7 +68,8 @@ const GAME_COLORS = {
   'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
 };
 
-const DOOR_OPEN_MS = 1100; // the door swings open, then the home meadow
+const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
+const DOOR_ZOOM_MS = 700;  // then a gentle zoom into the doorway, then home
 const TILES_AWAY_MS = 450; // Slice 8A: the other children's tiles fade, then the door opens
 const CHEER_MS = 1500;     // Slice H1: Jugnu's cheer pose on the meadow, then his wave again
 const TILE_PICK_MS = 220;  // a bright character pops, then writing starts
@@ -159,9 +160,9 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   };
   showMusicIcon();
   setMusicOn(musicOn);
-  // Slice H1: the meadow's art is fetched once, now, so home appears whole
+  // The home's art is fetched once, now, so home appears whole
   // (and Jugnu's cheer pose is ready the moment he cheers).
-  for (const src of Object.values(HOME_ART)) Object.assign(new Image(), { src });
+  for (const src of [...Object.values(HOME_ART), ...SCENE_ART.objects.map((o) => o.file)]) Object.assign(new Image(), { src });
 
   els.home.addEventListener('click', () => go(navigate(state, { type: 'home' })));
   // Slice 8A: home's switch-child button (the child's own picture) goes back to the tiles.
@@ -289,35 +290,55 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   // ---- the front door (Slice 8A: one tile per child; the gear for a grown-up) ----
+  // PR B: the clay painting front-door, full-bleed. The children's tiles sit on
+  // the path in the bottom third, Jugnu stands left of the step, and the gear
+  // (press and hold) stays bottom left. Where each goes: src/home-layout.js doorLayout.
   function drawDoor(view) {
     const kids = readChildren().list;
-    view.innerHTML = `<div class="house">${HOUSE}
-      <div class="door ready" role="button" aria-label="Open the door">${DOOR}</div>
-      ${JUGNU_IMG.replace('buddy', 'buddy by-door')}</div>
+    view.innerHTML = `<div class="door-scene"><img class="door-pic" src="${DOOR_ART.closed}" alt="" draggable="false"><img class="door-pic door-open" src="${DOOR_ART.open}" alt="" draggable="false"></div>
+      <img class="door-jugnu" src="${HOME_ART.jugnu}" alt="" draggable="false">
       <div class="kid-tiles"></div>
       <div class="gear" role="button" aria-label="Children (press and hold)">${GEAR}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100"/></svg></div>`;
-    const door = view.querySelector('.door');
+    const scene = view.querySelector('.door-scene');
+    const buddy = view.querySelector('.door-jugnu');
     const tiles = view.querySelector('.kid-tiles');
-    const grid = childTileGrid(kids.length, innerWidth, innerHeight);
-    tiles.style.setProperty('--size', `${grid.size}px`);
-    tiles.style.setProperty('--gap', `${grid.gap}px`);
-    tiles.style.gridTemplateColumns = `repeat(${grid.cols}, ${grid.size}px)`;
-    for (const kid of kids) {
+    const made = kids.map((kid) => {
       const el = document.createElement('div');
       el.className = 'kid-tile';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', kid.name);
       el.style.background = kid.color;
       el.innerHTML = `<div class="kid-pic">${ANIMAL_ART[kid.animal]}</div><div class="kid-name"></div>`;
-      const label = el.querySelector('.kid-name');
-      label.textContent = kid.name;
-      label.style.fontSize = `${tileFontSize(kid.name, grid.size)}px`;
-      el.addEventListener('click', () => enter(kid, el));
+      el.querySelector('.kid-name').textContent = kid.name;
+      el.addEventListener('click', (e) => { e.stopPropagation(); enter(kid, el); });
       tiles.appendChild(el);
+      return { kid, el };
+    });
+    let layout = null;
+    const px = (b) => ({ left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+    function place() {
+      layout = doorLayout(kids.length, innerWidth, innerHeight);
+      const { fit, tiles: g } = layout;
+      const [W, H] = DOOR_ART.size;
+      Object.assign(scene.style, px({ x: fit.x, y: fit.y, w: W * fit.s, h: H * fit.s }));
+      Object.assign(tiles.style, px(g));
+      tiles.style.setProperty('--size', `${g.size}px`);
+      tiles.style.setProperty('--gap', `${g.gap}px`);
+      tiles.style.gridTemplateColumns = `repeat(${g.cols}, ${g.size}px)`;
+      for (const { kid, el } of made) el.querySelector('.kid-name').style.fontSize = `${tileFontSize(kid.name, g.size)}px`;
+      buddy.hidden = !layout.jugnu;
+      if (layout.jugnu) Object.assign(buddy.style, px(layout.jugnu));
     }
+    place();
+    const onResize = () => {
+      if (!view.isConnected) return window.removeEventListener('resize', onResize);
+      if (!busy) place();
+    };
+    window.addEventListener('resize', onResize);
 
-    // A child taps their tile: the other tiles fade, the door swings open, and
-    // the bookshelf opens as that child.
+    // A child taps their tile: the other tiles fade, the door opens (a
+    // crossfade to the open painting), home comes closer through the doorway,
+    // and home opens as that child.
     function enter(kid, el) {
       if (busy) return;
       busy = true;
@@ -327,18 +348,22 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       tiles.classList.add('going');
       popSound();
       setTimeout(() => {
-        door.classList.remove('ready');
-        door.classList.add('open');
+        view.classList.add('opening');
         doorSound();
         saveLastVisit(localDay(new Date()));
         setTimeout(() => {
-          busy = false;
-          go(navigate(state, { type: 'openDoor' }));
+          const d = layout.doorway;
+          scene.style.transformOrigin = `${d.x - layout.fit.x}px ${d.y - layout.fit.y}px`;
+          view.classList.add('entering');
+          setTimeout(() => {
+            busy = false;
+            go(navigate(state, { type: 'openDoor' }));
+          }, DOOR_ZOOM_MS);
         }, DOOR_OPEN_MS);
       }, TILES_AWAY_MS);
     }
-    // The door itself is a picture now: a tap wiggles the tiles, to show where to tap.
-    door.addEventListener('click', () => { if (!busy) wiggle(tiles); });
+    // The painting is not a button: a tap anywhere else wiggles the tiles, to show where to tap.
+    view.addEventListener('click', () => { if (!busy) wiggle(tiles); });
 
     // The gear: press and hold for LOCK_MS (a ring fills round it) to open the children page.
     const gear = view.querySelector('.gear');
@@ -358,6 +383,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       hold.tick(now);
       requestAnimationFrame(step);
     };
+    gear.addEventListener('click', (e) => e.stopPropagation()); // the hold is the gear's only answer
     gear.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (busy || holdId !== null) return;
@@ -390,81 +416,115 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     });
   }
 
-  // ---- the clay home (Slice H2; it replaces the meadow, and the screen keeps its name 'shelf') ----
-  // The four clay places (Learn, Play, Explore and My Deen) on the home
-  // background, the logo, Jugnu and Today. Where each goes: src/home-layout.js.
-  // A place opens its room (the home zooms into it first). A letter due for
-  // review today gives the Learn place a slow, soft glow (never a flash) until
-  // it is done; Today glows the same way while there is something to open.
+  // ---- the clay home (PR B: one painting; the screen keeps its name 'shelf') ----
+  // home-scene full-bleed, its five objects cut out of it and laid over the
+  // same pixels (data/rooms.js HOME_ART): the school, the swings, the globe,
+  // the mosque (each opens its room) and the lantern (Today). An object is
+  // taken by its own shape (src/rooms.js hitTest), pops with the rooms' press
+  // glow, then home zooms into it. Where everything sits: src/home-layout.js
+  // (a small phone gets the cut-outs in a row over the painting, blurred).
+  // A letter due today: the school and the lantern glow slowly and softly
+  // (never a flash), and today's letter is drawn in code on a cream disc over
+  // the lantern's glass. Jugnu on the grass bottom left; the logo in the sky.
   function drawHome(view) {
     const due = dueNow();
     const name = nameOf(readProfile().name);
     const todayId = todayLetter(due, manifest, name.ok);
     const learnDue = booksWithDue(due).some((b) => BOARD_OBJECTS[b]) || (name.ok && due.includes(NAME_ID));
-    const bg = document.createElement('img');
-    bg.className = 'home-bg';
-    bg.src = HOME_ART.background;
-    bg.alt = '';
-    bg.draggable = false;
-    bg.style.objectPosition = `${HOME_FOCAL.x * 100}% ${HOME_FOCAL.y * 100}%`;
+    const fill = Object.assign(document.createElement('img'), { className: 'pic-fill', src: HOME_ART.scene, alt: '', draggable: false });
+    const pic = document.createElement('div');
+    pic.className = 'pic';
+    pic.appendChild(Object.assign(document.createElement('img'), { className: 'pic-bg', src: HOME_ART.scene, alt: '', draggable: false }));
+    view.append(fill, pic);
+    const objects = {};
+    SCENE_ART.objects.forEach((o, i) => {
+      const el = Object.assign(document.createElement('img'), { className: `hp-obj obj-${o.id}`, src: o.file, alt: '', draggable: false });
+      el.dataset.place = o.id;
+      el.style.setProperty('--d', `${(i * 2.3 + 1.5) % 9}s`);
+      if ((o.id === 'learn' && learnDue) || (o.id === 'today' && todayId)) el.classList.add('due');
+      objects[o.id] = el;
+      view.appendChild(el);
+    });
+    // Today's letter, drawn in code on a soft glowing cream disc (only when something is due).
+    let disc = null;
+    if (todayId) {
+      disc = document.createElement('div');
+      disc.className = 'today-disc';
+      const urdu = bookOf(todayId) === 'urdu';
+      disc.classList.toggle('ur', urdu);
+      disc.innerHTML = '<span></span>';
+      disc.firstChild.textContent = todayId === NAME_ID ? name.word[0] : glyphOf(todayId);
+      view.appendChild(disc);
+    }
+    const logo = Object.assign(document.createElement('img'), { className: 'hp-logo', src: HOME_ART.logo, alt: '', draggable: false });
     const glow = document.createElement('div');
     glow.className = 'home-glow'; // Jugnu's light, drawn in code, behind him
-    view.append(bg, glow);
-    const pieces = {};
-    for (const p of HOME_PIECES) {
-      const el = document.createElement('div');
-      el.className = `hp hp-${p.id} hp-${p.kind}`;
-      el.dataset.piece = p.id;
-      el.innerHTML = `<img src="${HOME_ART[p.id]}" alt="" draggable="false">`;
-      if (isTappable(p)) {
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', p.id);
+    const jugnu = document.createElement('div');
+    jugnu.className = 'hp-jugnu';
+    jugnu.setAttribute('role', 'button');
+    jugnu.setAttribute('aria-label', 'Jugnu');
+    jugnu.innerHTML = `<img src="${HOME_ART.jugnu}" alt="" draggable="false">`;
+    jugnu.addEventListener('click', (e) => { e.stopPropagation(); if (!busy) cheer(jugnu); });
+    view.append(logo, glow, jugnu);
+
+    let layout = null;
+    const shaped = SCENE_ART.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
+    const px = (b) => ({ left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
+    function place() {
+      layout = homeLayout(innerWidth, innerHeight);
+      view.classList.toggle('home-row', layout.mode === 'row');
+      pic.hidden = layout.mode === 'row';
+      if (layout.fit) {
+        const [W, H] = SCENE_ART.size;
+        Object.assign(pic.style, { left: `${layout.fit.x}px`, top: `${layout.fit.y}px`, width: `${W * layout.fit.s}px`, height: `${H * layout.fit.s}px` });
       }
-      if ((p.id === 'learn' && learnDue) || (p.id === 'today' && todayId)) el.classList.add('due');
-      el.addEventListener('click', () => {
-        if (busy) return;
-        if (p.kind === 'jugnu') return cheer(pieces.jugnu);
-        if (p.id === 'today' && !todayId) return cheer(pieces.jugnu); // nothing due today: Jugnu cheers, nothing else
-        const next = p.id === 'today' ? { type: 'openToday', due, manifest, nameOk: name.ok } : { type: 'openRoom', room: p.id };
-        busy = true;
-        popSound();
-        zoomInto(view, el);
-        setTimeout(() => {
-          busy = false;
-          go(navigate(state, next));
-        }, ZOOM_MS);
-      });
-      pieces[p.id] = el;
-      view.appendChild(el);
+      for (const [id, el] of Object.entries(objects)) Object.assign(el.style, px(layout.objects[id]));
+      logo.hidden = !layout.logo;
+      if (layout.logo) Object.assign(logo.style, px(layout.logo));
+      Object.assign(jugnu.style, px(layout.jugnu));
+      const j = layout.jugnu, r = Math.max(j.w, j.h) * 0.75;
+      Object.assign(glow.style, px({ x: j.x + j.w / 2 - r, y: j.y + j.h / 2 - r, w: 2 * r, h: 2 * r }));
+      if (disc) {
+        const d = layout.disc;
+        Object.assign(disc.style, px({ x: d.x - d.r, y: d.y - d.r, w: 2 * d.r, h: 2 * d.r }));
+        disc.style.fontSize = `${d.r * (disc.classList.contains('ur') ? 1.25 : 1.3)}px`;
+      }
     }
-    placeHome(view);
+    place();
+    const onResize = () => {
+      if (!view.isConnected) return window.removeEventListener('resize', onResize);
+      if (!busy) place();
+    };
+    window.addEventListener('resize', onResize);
+
+    // A tap: on an object's own shape (the painting), or in its square (the phone row).
+    view.addEventListener('click', (e) => {
+      if (busy) return;
+      const x = e.clientX, y = e.clientY;
+      const id = layout.mode === 'scene'
+        ? hitTest(shaped, layout.fit, x, y, { cell: SCENE_ART.cell })
+        : OBJECT_IDS.find((k) => { const b = layout.objects[k]; return x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h; });
+      if (!id) return;
+      if (id === 'today' && !todayId) {
+        objects.today.classList.add('picked');
+        setTimeout(() => objects.today.classList.remove('picked'), 300);
+        return cheer(jugnu); // nothing due today: Jugnu cheers, nothing else
+      }
+      const next = id === 'today' ? { type: 'openToday', due, manifest, nameOk: name.ok } : { type: 'openRoom', room: id };
+      busy = true;
+      popSound();
+      objects[id].classList.add('picked');
+      zoomInto(view, layout.objects[id], objects[id]);
+      setTimeout(() => {
+        busy = false;
+        go(navigate(state, next));
+      }, ZOOM_MS);
+    });
   }
 
-  // Each piece in its box for this screen size (again after a resize).
-  function placeHome(view) {
-    const { boxes } = homeLayout(innerWidth, innerHeight);
-    for (const el of view.querySelectorAll('.hp')) {
-      const box = boxes[el.dataset.piece];
-      el.hidden = !box;
-      if (!box) continue;
-      Object.assign(el.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
-    }
-    const j = boxes.jugnu;
-    const glow = view.querySelector('.home-glow');
-    if (glow && j) {
-      const r = Math.max(j.w, j.h) * 0.75;
-      Object.assign(glow.style, { left: `${j.x + j.w / 2 - r}px`, top: `${j.y + j.h / 2 - r}px`, width: `${2 * r}px`, height: `${2 * r}px` });
-    }
-  }
-  window.addEventListener('resize', () => {
-    const view = els.shell.querySelector('.view-shelf');
-    if (view && state.screen === 'shelf' && !busy) placeHome(view);
-  });
-
-  // Home grows from the tapped place's centre and the other pieces fade; then the room opens.
-  function zoomInto(view, el) {
-    const r = el.getBoundingClientRect();
-    const z = homeZoom({ x: r.left, y: r.top, w: r.width, h: r.height }, innerWidth, innerHeight);
+  // Home grows from the tapped object's centre and the rest of the overlay fades; then the room opens.
+  function zoomInto(view, box, el) {
+    const z = homeZoom(box, innerWidth, innerHeight);
     view.style.transformOrigin = `${z.ox}px ${z.oy}px`;
     el.classList.add('zoom-target');
     view.classList.add('zooming');
@@ -493,15 +553,15 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   // brings Jugnu, thinking, with his glow and a soft chime (comingSoon). Decor
   // answers a tap with a little sound and sparkle, and never moves. A letter
   // board with a letter due today glows softly on its object (the blackboard,
-  // the takhti, the abacus; her name: the parrot), until it is done.
+  // the takhti, the abacus; her name: the desk), until it is done.
   function drawRoom(view) {
     const room = state.room;
     const art = ROOMS_ART[room];
     const due = dueNow();
     const name = nameOf(readProfile().name);
     const dueObjects = new Set(booksWithDue(due).map((b) => BOARD_OBJECTS[b]).filter(Boolean));
-    if (name.ok && due.includes(NAME_ID)) dueObjects.add('parrot');
-    // Slice 5U: the parrot opens her name to write in one tap once it can be
+    if (name.ok && due.includes(NAME_ID)) dueObjects.add('desk');
+    // Slice 5U: the desk opens her name to write in one tap once it can be
     // written (its letters' files are there and it fits, as on the name book);
     // until then, the name book.
     let nameReady = false;
@@ -516,6 +576,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     ];
     const pic = drawPicture(view, {
       backdrop: art.backdrop, size: art.size, cell: art.cell, targets,
+      labels: room === 'learn' ? learnLabels(name) : '',
       onTap: (id, kind, point) => {
         if (busy) return;
         if (kind === 'decor') return sparkle(view, point);
@@ -524,6 +585,35 @@ export function startShell(els, { manifest, params, now = new Date() }) {
         pick(el, { type: 'openObject', object: id, ready: nameReady, review: due.includes(NAME_ID) });
       },
     });
+  }
+
+  // The Learn room's labels, drawn in code (PR B; where: src/rooms.js
+  // LEARN_LABELS): A on the blackboard in chalk, آ on the takhti, 123 on a cream
+  // tag hung on the abacus, and her name on the desk's plate (the app font,
+  // dark honey-brown, fitted) with her avatar badge at its left end if it fits.
+  function learnLabels(name) {
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+    const FONT = { latin: 'Fredoka, system-ui, sans-serif', urdu: "'Noto Naskh Arabic', serif" };
+    const text = (l, x, y) => `<text x="${x}" y="${y}" font-family="${FONT[l.font]}" font-weight="${l.font === 'urdu' ? 700 : 600}" font-size="${l.size}" fill="${l.color}" text-anchor="middle" dominant-baseline="central">${esc(l.text)}</text>`;
+    const { blackboard: bb, takhti: tk, abacus: ab } = LEARN_LABELS;
+    const mid = (l) => [l.box[0] + l.box[2] / 2, l.box[1] + l.box[3] / 2];
+    const [ax, ay] = ab.box, t = ab.tag;
+    let out = `<g class="lbl-chalk" opacity="0.92">${text(bb, ...mid(bb))}</g>`
+      + text(tk, mid(tk)[0], mid(tk)[1] + 14)
+      + `<g class="lbl-tag"><path d="M${ax + ab.hook.x} ${ay + ab.hook.y} L${ax + t.x + t.w / 2} ${ay + t.y + 6}" stroke="#8A6A44" stroke-width="3" fill="none"/>`
+      + `<rect x="${ax + t.x}" y="${ay + t.y}" width="${t.w}" height="${t.h}" rx="10" fill="#FFF4DA" stroke="#D9B98A" stroke-width="3"/>`
+      + `<circle cx="${ax + t.x + t.w / 2}" cy="${ay + t.y + 8}" r="3.5" fill="#B08A5A"/>`
+      + text(ab, ax + t.x + t.w / 2, ay + t.y + t.h / 2 + 4) + '</g>';
+    const word = name.ok ? name.word : readProfile().name;
+    if (word) {
+      const kid = childById(readChildren(), currentChild());
+      const p = namePlate(word, { avatar: !!kid });
+      const badge = p.badge;
+      if (badge) out += `<circle cx="${badge.x + badge.w / 2}" cy="${badge.y + badge.h / 2}" r="${badge.w / 2}" fill="${kid.color}" opacity="0.9"/>`
+        + `<image href="${avatarArt(kid.animal)}" x="${badge.x + 4}" y="${badge.y + 4}" width="${badge.w - 8}" height="${badge.h - 8}"/>`;
+      out += `<text class="lbl-name" x="${p.text.x}" y="${p.text.y}" font-family="${FONT.latin}" font-weight="600" font-size="${p.size}" fill="${NAME_PLATE.color}" text-anchor="middle" dominant-baseline="central">${esc(word)}</text>`;
+    }
+    return out;
   }
 
   // A tap pops what she tapped, then opens what it holds.

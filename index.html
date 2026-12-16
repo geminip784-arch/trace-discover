@@ -213,39 +213,24 @@
     @keyframes bob { 50% { transform: translateY(-12px); } }
     [role=button] { cursor: pointer; }
 
-    /* The front door: the house covers the screen (2 : 1, centered). */
-    .view-door { background: #BFE6FF; }
-    .house {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: max(100vw, 200vh);
-      height: calc(max(100vw, 200vh) / 2);
-      transform: translate(-50%, -50%);
-    }
-    .house > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    /* The doorway in the picture: x 580, y 360, 120 x 204 of 1280 x 640. */
-    .door {
-      position: absolute;
-      left: 45.3125%;
-      top: 56.25%;
-      width: 9.375%;
-      height: 31.875%;
-      transform-origin: 0 50%;
-      transition: transform 1s ease;
-      touch-action: none;
-    }
-    .door svg { width: 100%; height: 100%; display: block; }
-    .door.ready { animation: door-pulse 1.4s ease-in-out infinite; }
-    @keyframes door-pulse { 50% { filter: drop-shadow(0 0 22px #FFD43B); transform: scale(1.03); } }
-    .door.open { transform: perspective(900px) rotateY(-78deg); animation: none; }
-    .by-door { left: 56%; top: 57%; width: 9%; animation-name: bob, glow; animation-duration: 2.6s, 1.4s; animation-iteration-count: infinite; }
+    /* The front door (PR B): the clay painting, full-bleed (src/home-layout.js
+       doorLayout); the open door crossfades in over it, then the painting grows
+       gently into the doorway (src/screens.js drawDoor). */
+    .view-door { background: #F4E6CC; touch-action: none; }
+    .door-scene { position: absolute; transition: transform 0.7s cubic-bezier(0.5, 0, 0.75, 0.4), opacity 0.7s ease-in; } /* DOOR_ZOOM_MS */
+    .door-pic { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+    .door-open { opacity: 0; transition: opacity 0.3s ease; } /* DOOR_OPEN_MS */
+    .view-door.opening .door-open { opacity: 1; }
+    .view-door.entering .door-scene { transform: scale(2.6); opacity: 0.85; }
+    .view-door.entering .door-jugnu, .view-door.entering .gear { opacity: 0; }
+    .door-jugnu { position: absolute; object-fit: contain; object-position: 50% 100%; pointer-events: none; user-select: none;
+      animation: bob 2.6s ease-in-out infinite, glow 1.4s ease-in-out infinite; transition: opacity 0.3s ease; }
     @keyframes glow { 50% { filter: drop-shadow(0 0 26px #FFE066) brightness(1.15); } }
 
-    /* Slice 8A: one tile per child in front of the house (at least 160 px:
-       src/children.js childTileGrid), and the gear for a grown-up, bottom left. */
+    /* Slice 8A: one tile per child on the path (at least 160 px on a tablet:
+       src/home-layout.js doorLayout), and the gear for a grown-up, bottom left. */
     .kid-tiles {
-      position: absolute; left: 136px; right: 24px; top: 24px; bottom: 24px;
+      position: absolute; /* its box: src/home-layout.js doorLayout */
       display: grid; justify-content: center; align-content: center; gap: var(--gap, 24px);
       transition: opacity 0.4s ease; z-index: 2;
     }
@@ -282,20 +267,28 @@
     #switch .us-3 img:nth-child(2) { left: 38px; top: 36px; }
     #switch .us-3 img:nth-child(3) { left: 23px; top: 10px; z-index: -1; }
 
-    /* Slice H2: the clay home (the screen is still 'shelf' inside the app).
-       Each piece's box comes from src/home-layout.js (left, top, width, height
-       set in src/screens.js); the art fills it, standing on its bottom edge. */
-    .view-shelf { background: #BFE3F7; transition: transform 0.65s cubic-bezier(0.5, 0, 0.75, 0.4); } /* ZOOM_MS */
-    .home-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
-    .hp { position: absolute; box-sizing: border-box; touch-action: none; transition: opacity 0.4s ease; }
-    .hp > img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; pointer-events: none; user-select: none;
-      filter: drop-shadow(0 6px 5px rgba(60, 40, 20, 0.22)); }
-    .hp[role="button"] { cursor: pointer; }
-    .hp-art { pointer-events: none; }
-    .hp-logo > img { object-position: 0% 50%; filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.18)); }
-    .hp-jugnu > img { object-position: 50% 50%; filter: none; animation: bob 3.2s ease-in-out infinite; }
-    .hp-today > img { object-position: 50% 50%; }
-    .hp[role="button"]:active > img { transform: translateY(4px); }
+    /* PR B: the clay home, one painting (the screen is still 'shelf' inside the app).
+       The painting (.pic) and every box come from src/home-layout.js (set in
+       src/screens.js drawHome). Each object is its cut-out laid over the same
+       pixels; a tap is judged by its shape, so the cut-outs take no pointer. */
+    .view-shelf { background: #BFE3F7; touch-action: none; transition: transform 0.65s cubic-bezier(0.5, 0, 0.75, 0.4); } /* ZOOM_MS */
+    .hp-obj { position: absolute; display: block; pointer-events: none; user-select: none; transition: opacity 0.4s ease;
+      animation: obj-light 9s ease-in-out var(--d, 0s) infinite; }
+    .hp-obj.picked { animation: obj-pick 0.22s ease-out; }
+    /* A small phone: the cut-outs in a row over the painting, blurred. */
+    .home-row .hp-obj { object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 6px 5px rgba(60, 40, 20, 0.22)); }
+    .hp-logo { position: absolute; display: block; object-fit: contain; object-position: 0% 50%; pointer-events: none; user-select: none;
+      filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.18)); transition: opacity 0.4s ease; }
+    .hp-jugnu { position: absolute; box-sizing: border-box; touch-action: none; cursor: pointer; transition: opacity 0.4s ease; }
+    .hp-jugnu > img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none; animation: bob 3.2s ease-in-out infinite; }
+    .hp-jugnu:active > img { transform: translateY(4px); }
+    /* Today's letter on the lantern: drawn in code, dark on a soft glowing cream disc. */
+    .today-disc { position: absolute; border-radius: 50%; pointer-events: none; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle, #FFFBEA 0%, #FFF3CC 62%, rgba(255, 238, 190, 0.85) 100%);
+      box-shadow: 0 0 14px 6px rgba(255, 236, 160, 0.75); animation: disc-glow 5s ease-in-out infinite; transition: opacity 0.4s ease; }
+    .today-disc span { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; line-height: 1; color: #6B3E12; }
+    .today-disc.ur span { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; line-height: 1.6; direction: rtl; }
+    @keyframes disc-glow { 50% { box-shadow: 0 0 22px 10px rgba(255, 236, 160, 0.95); } }
     /* Jugnu's light: a soft warm glow behind him, slowly pulsing. */
     .home-glow { position: absolute; border-radius: 50%; pointer-events: none;
       background: radial-gradient(circle, rgba(255, 236, 140, 0.85) 0%, rgba(255, 214, 80, 0.45) 35%, rgba(255, 214, 80, 0) 70%);
@@ -303,17 +296,17 @@
     @keyframes home-glow { 50% { transform: scale(1.18); opacity: 0.7; } }
     .wiggle { animation: wiggle 0.6s ease; }
     @keyframes wiggle { 25% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
-    /* Due for review today (the Learn place, Today, and the due object in the Learn
-       room): a slow, soft gold glow that breathes in and out. Never a flash. */
-    .hp.due > img, .pic .obj.due { animation: soft-due 5s ease-in-out infinite; }
+    /* Due for review today (the school and the lantern at home, and the due
+       object in the Learn room): a slow, soft gold glow that breathes in and out. Never a flash. */
+    .hp-obj.due, .pic .obj.due { animation: soft-due 5s ease-in-out infinite; }
     @keyframes soft-due {
       0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 214, 90, 0.35)); }
       50% { filter: drop-shadow(0 0 12px rgba(255, 214, 90, 0.8)) drop-shadow(0 0 26px rgba(255, 220, 120, 0.45)); }
     }
-    /* Jugnu's cheer (a tap on him, or Today with nothing due). */
+    /* Jugnu's cheer (a tap on him, or the lantern with nothing due). */
     .hp-jugnu.cheering > img { animation: cheer 0.5s ease-in-out 3; }
-    /* Opening a place: home zooms into it and the rest fades (src/screens.js zoomInto). */
-    .view-shelf.zooming .hp:not(.zoom-target), .view-shelf.zooming .home-glow { opacity: 0; }
+    /* Opening a place: home zooms into it and the overlay fades (src/screens.js zoomInto). */
+    .view-shelf.zooming .hp-jugnu, .view-shelf.zooming .home-glow, .view-shelf.zooming .hp-logo, .view-shelf.zooming .today-disc { opacity: 0; }
 
     /* Slice H2: a clay picture screen (src/room-view.js): a room, the games shelf,
        her gallery. The picture (.pic) is placed by src/rooms.js fitPicture; any
@@ -324,6 +317,9 @@
     .pic { position: absolute; pointer-events: none; }
     .pic > img, .pic > div { position: absolute; user-select: none; }
     .pic-bg { left: 0; top: 0; width: 100%; height: 100%; }
+    /* PR B: the Learn room's code-drawn labels, over the picture and its cut-outs; no taps. */
+    .pic > .pic-labels { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+    .pic-labels .lbl-chalk { filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.35)); }
     /* An object's cut-out lies exactly on the picture; now and then its light comes round. */
     .pic .obj { animation: obj-light 9s ease-in-out var(--d, 0s) infinite; }
     @keyframes obj-light {

@@ -326,11 +326,11 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //   { type: 'togglePractice' }           board (ABC or 123) or the name book -> the same, with practice mode on, or off
 //   { type: 'openPractice', id, manifest, stars } board in practice mode -> practice (starred, bright tiles only)
 //   { type: 'openPractice', id: 'name', stars, ready } the name book in practice mode, or its finish screen
-//                                        after the parrot (Slice 5U, H2: { screen: 'name', finish: true }) -> her name's practice page
+//                                        after the desk (Slice 5U, H2: { screen: 'name', finish: true }) -> her name's practice page
 //                                        (only with the name's star, and a name that can be written)
 //   { type: 'openScene' }                write -> find (the same char and book)
 //   { type: 'letterDone' }               write or find -> its board, on the letter's page (or the shelf);
-//                                        her name -> the name book (from the parrot: its finish screen); from Today -> the shelf (home);
+//                                        her name -> the name book (from the desk: its finish screen); from Today -> the shelf (home);
 //                                        a gallery scene -> the gallery
 //   { type: 'openToday', due, manifest, nameOk } shelf -> write: the first of today's due
 //                                        letters (her name first) as a review, from: 'today';
@@ -422,7 +422,7 @@ export function navigate(state, event) {
       if (screen !== 'write' && screen !== 'find') return state;
       if (state.from === 'today') return SHELF; // Slice H1: Today leads back home
       if (state.from === 'gallery') return { screen: 'gallery' }; // Slice H2
-      // Slice 5U: from the parrot, her name's finish screen: the name book with
+      // Slice 5U: from the desk, her name's finish screen: the name book with
       // its pencil tile opening her name's practice page in one tap (once it has its star).
       if (state.book === NAME_BOOK) return state.from === 'room' ? { screen: NAME_BOOK, finish: true } : { screen: NAME_BOOK };
       return state.book ? boardState(state.book, pageOf(state.char)) : SHELF;

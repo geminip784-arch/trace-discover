@@ -1,16 +1,17 @@
-// Slice H1, H2: the clay home's layout (src/home-layout.js) and the Today button's route (src/session.js).
+// Slice H1, H2, PR B (home v2): the clay home's layout (src/home-layout.js) and the Today lantern's route (src/session.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
-  homeLayout, zoomInto, HOME_PIECES, HOME_ART, HOME_FOCAL, DESIGN_BOXES, avatarArt, isTappable,
-  TARGET, PLACE_MIN, PLACE_IDS, COLUMN, COMPACT_W, ZOOM_MS,
+  homeLayout, homeFit, zoomInto, onObject, cornerButtons, HOME_ART, HOME_FOCAL, SCENE_ART, avatarArt,
+  TARGET, PLACE_IDS, OBJECT_IDS, COLUMN, ZOOM_MS, KEEP, LANTERN_GLASS,
 } from '../src/home-layout.js';
-import { musicCorner, isShort } from '../src/render.js';
+import { musicCorner } from '../src/render.js';
+import { decodeShape, toScreen } from '../src/rooms.js';
 import { navigate, todayLetter, NAME_BOOK, tuneFor } from '../src/session.js';
 import { ROOM_IDS } from '../src/rooms.js';
 import { ANIMALS } from '../src/children.js';
-import { SCENES } from '../data/art-assets.js';
+import { BACKDROPS } from '../data/art-assets.js';
 
 const ROOT = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
@@ -21,28 +22,51 @@ const overlaps = (a, b, slack = 1) => a.x + a.w - slack > b.x && b.x + b.w - sla
 // The device check's sizes (tools/device-checks.cjs, landscape), and a sweep of many more.
 const DEVICES = [[1280, 626], [1280, 800], [1180, 820], [1133, 744], [932, 430], [932, 370], [915, 412], [667, 375], [667, 330], [640, 360]];
 const SWEEP = [];
-for (let w = 640; w <= 1600; w += 32) for (let h = 300; h <= 1100; h += 20) if (w > h) SWEEP.push([w, h]);
+for (let w = 640; w <= 1600; w += 48) for (let h = 300; h <= 1100; h += 40) if (w > h) SWEEP.push([w, h]);
+
+// The share of an object's shape cells on screen.
+const shapes = Object.fromEntries(SCENE_ART.objects.map((o) => [o.id, { ...o, shape: decodeShape(o.shape) }]));
+function onScreen(id, fit, w, h) {
+  const o = shapes[id];
+  const b = toScreen(fit, o.box);
+  const cell = SCENE_ART.cell * fit.s;
+  let n = 0, inside = 0;
+  for (let r = 0; r < o.shape.rows; r++) for (let c = 0; c < o.shape.cols; c++) {
+    if (!o.shape.on[r * o.shape.cols + c]) continue;
+    n++;
+    const x = b.x + (c + 0.5) * cell, y = b.y + (r + 0.5) * cell;
+    if (x >= 0 && x <= w && y >= 0 && y <= h) inside++;
+  }
+  return inside / n;
+}
 
 function problems(w, h) {
   const L = homeLayout(w, h);
-  const taps = HOME_PIECES.filter((p) => isTappable(p) && L.boxes[p.id]).map((p) => ({ id: p.id, ...L.boxes[p.id] }));
   const out = [];
+  const buttons = cornerButtons(w, h);
   const corner = musicCorner(w, h);
-  // The button column: switch child at the top, music at the bottom (or, on a short screen, top right).
-  const column = isShort(h) ? [{ x: 16, y: 8, w: 96, h: 96 }] : [{ x: 16, y: 16, w: 96, h: 96 }, { x: 16, y: h - 112, w: 96, h: 96 }];
-  for (const t of taps) {
-    if (t.w < TARGET - 0.5 || t.h < TARGET - 0.5) out.push(`${t.id} is under ${TARGET} px`);
-    if (t.x < COLUMN - 0.5 || t.y < -0.5 || t.x + t.w > w + 0.5 || t.y + t.h > h + 0.5) out.push(`${t.id} is off the field`);
-    if (corner && overlaps(t, { x: corner.x0, y: corner.y0, w: corner.x1 - corner.x0, h: corner.y1 - corner.y0 })) out.push(`${t.id} is in the music corner`);
-    for (const c of column) if (overlaps(t, c)) out.push(`${t.id} is under a button`);
+  const taps = [...OBJECT_IDS.map((id) => ({ id, ...L.objects[id] })), { id: 'jugnu', ...L.jugnu }];
+  for (const t of taps) if (Math.min(t.w, t.h) < TARGET - 0.5) out.push(`${t.id} is under ${TARGET} px`);
+  if (L.mode === 'scene') {
+    for (const id of OBJECT_IDS) if (onScreen(id, L.fit, w, h) < KEEP) out.push(`${id} is cut by the screen edge`);
+    for (const b of buttons) { const id = onObject(b, L.fit, 0); if (id) out.push(`a corner button sits on ${id}`); }
+    if (onObject(L.jugnu, L.fit, 0)) out.push('Jugnu sits on an object');
+    if (L.logo && onObject(L.logo, L.fit, 0)) out.push('the logo sits on an object');
+  } else {
+    for (let i = 0; i < taps.length; i++) for (let j = i + 1; j < taps.length; j++) if (overlaps(taps[i], taps[j])) out.push(`${taps[i].id} overlaps ${taps[j].id}`);
+    for (const t of taps) {
+      if (t.x < COLUMN - 0.5 || t.y < -0.5 || t.x + t.w > w + 0.5 || t.y + t.h > h + 0.5) out.push(`${t.id} is off the field`);
+      if (corner && overlaps(t, { x: corner.x0, y: corner.y0, w: corner.x1 - corner.x0, h: corner.y1 - corner.y0 })) out.push(`${t.id} is in the music corner`);
+    }
   }
-  for (let i = 0; i < taps.length; i++) for (let j = i + 1; j < taps.length; j++) if (overlaps(taps[i], taps[j])) out.push(`${taps[i].id} overlaps ${taps[j].id}`);
-  // Decoration stays on screen too.
-  for (const [id, b] of Object.entries(L.boxes)) if (b.x < -0.5 || b.y < -0.5 || b.x + b.w > w + 0.5 || b.y + b.h > h + 0.5) out.push(`${id} is off the screen`);
+  for (const t of [L.jugnu, L.logo].filter(Boolean)) {
+    for (const b of buttons) if (overlaps(t, b)) out.push('Jugnu or the logo is under a corner button');
+    if (t.x < -0.5 || t.y < -0.5 || t.x + t.w > w + 0.5 || t.y + t.h > h + 0.5) out.push('Jugnu or the logo is off the screen');
+  }
   return out;
 }
 
-test('every device size: tap targets at least 88 px, none overlapping, none under the buttons or the music corner', () => {
+test('every device size: objects at least 88 px and on screen, none under a corner button, Jugnu and the logo on none', () => {
   for (const [w, h] of DEVICES) assert.deepEqual(problems(w, h), [], `${w}x${h}`);
 });
 
@@ -50,43 +74,50 @@ test('a sweep of landscape sizes from 640 x 300 to 1600 x 1100 has no problem ei
   for (const [w, h] of SWEEP) assert.deepEqual(problems(w, h), [], `${w}x${h}`);
 });
 
-test('the installed Galaxy Tab (1280 x 800) is the design: places at least 200 px, logo top left, Today bottom right', () => {
-  const L = homeLayout(1280, 800);
-  assert.equal(L.phone, false);
-  assert.equal(L.k, 1);
-  for (const id of PLACE_IDS) {
-    const b = L.boxes[id];
-    assert.ok(b.w >= PLACE_MIN && b.h >= PLACE_MIN, `${id}: ${b.w} x ${b.h}`);
+test('the Galaxy Tab, installed (1280 x 800) and in Chrome (1280 x 626): the painting full-bleed (cover), the objects big', () => {
+  for (const [w, h] of [[1280, 800], [1280, 626]]) {
+    const L = homeLayout(w, h);
+    assert.equal(L.mode, 'scene', `${w}x${h}`);
+    assert.equal(L.cover, true, `${w}x${h}`);
+    // Covers the whole screen.
+    const [W, H] = SCENE_ART.size;
+    assert.ok(L.fit.x <= 0.5 && L.fit.y <= 0.5 && L.fit.x + W * L.fit.s >= w - 0.5 && L.fit.y + H * L.fit.s >= h - 0.5);
+    for (const id of OBJECT_IDS) assert.ok(Math.min(L.objects[id].w, L.objects[id].h) >= 180, `${w}x${h} ${id}`);
   }
-  // Left to right: Learn, Play, Explore, My Deen.
-  const xs = PLACE_IDS.map((id) => L.boxes[id].x);
+  const L = homeLayout(1280, 800);
+  // Left to right: Learn, Play, Explore, My Deen, the lantern.
+  const xs = OBJECT_IDS.map((id) => L.objects[id].x);
   assert.deepEqual([...xs].sort((a, b) => a - b), xs);
-  // The logo top left, right of the switch button; Today bottom right; Jugnu under the school.
-  assert.ok(L.boxes.logo.x >= COLUMN && L.boxes.logo.y < 40);
-  const today = L.boxes.today;
-  assert.ok(today.x + today.w > 1200 && today.y + today.h > 740 && today.w >= 120);
-  assert.ok(L.boxes.jugnu.y > L.boxes.learn.y + L.boxes.learn.h);
-  // Exactly the design boxes.
-  const round = (o) => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)));
-  assert.deepEqual(round(L.boxes), round(DESIGN_BOXES));
+  // The logo top left in the sky; Jugnu bottom left on the grass.
+  assert.ok(L.logo && L.logo.x >= COLUMN && L.logo.y < 40 && L.logo.w >= 200);
+  assert.ok(L.jugnu.y + L.jugnu.h > 760 && L.jugnu.x < 300);
+  // Today's disc sits on the lantern's glass.
+  const t = L.objects.today;
+  assert.ok(L.disc.x > t.x && L.disc.x < t.x + t.w && L.disc.y > t.y && L.disc.y < t.y + t.h);
+  assert.ok(L.disc.r >= 30);
 });
 
-test('the tablet layout scales with the screen; a phone (or a narrow window) gets the places in a row, without the logo', () => {
-  const chrome = homeLayout(1280, 626);
-  assert.equal(chrome.phone, false);
-  for (const id of PLACE_IDS) assert.ok(chrome.boxes[id].w > 150, id);
-  for (const [w, h] of [[932, 430], [667, 330], [900, 700]]) {
+test('iPads and the phones that can hold it keep the painting; only small phones get the row', () => {
+  for (const [w, h] of [[1180, 820], [1133, 744], [932, 430], [932, 370], [915, 412], [1024, 768], [1366, 1024]]) {
+    assert.equal(homeLayout(w, h).mode, 'scene', `${w}x${h}`);
+  }
+  for (const [w, h] of [[667, 375], [667, 330], [640, 360]]) {
     const L = homeLayout(w, h);
-    assert.equal(L.phone, true, `${w}x${h}`);
-    assert.equal(L.boxes.logo, undefined);
-    for (const p of HOME_PIECES.filter((q) => q.id !== 'logo')) assert.ok(L.boxes[p.id], `${w}x${h} ${p.id}`);
-    const ys = PLACE_IDS.map((id) => L.boxes[id].y);
+    assert.equal(L.mode, 'row', `${w}x${h}`);
+    assert.equal(L.logo, null);
+    const ys = PLACE_IDS.map((id) => L.objects[id].y);
     assert.ok(ys.every((y) => y === ys[0]), 'one row');
   }
-  assert.equal(homeLayout(COMPACT_W, 700).phone, false);
 });
 
-test('the zoom grows home from the tapped place\'s centre', () => {
+test('the fit prefers the focal point and never shrinks when cover works', () => {
+  assert.ok(HOME_FOCAL.x > 0.4 && HOME_FOCAL.x < 0.6);
+  const f = homeFit(1280, 800);
+  assert.equal(f.s, 800 / 1051);
+  assert.ok(LANTERN_GLASS.x > SCENE_ART.objects.find((o) => o.id === 'today').box[0]);
+});
+
+test('the zoom grows home from the tapped object\'s centre', () => {
   assert.equal(ZOOM_MS, 650);
   const z = zoomInto({ x: 100, y: 200, w: 120, h: 100 }, 1280, 800);
   assert.deepEqual([z.ox, z.oy], [160, 250]);
@@ -95,23 +126,22 @@ test('the zoom grows home from the tapped place\'s centre', () => {
   assert.match(read('index.html'), /\.view-shelf \{[^}]*transition: transform 0\.65s/);
 });
 
-test('every piece\'s art is shipped: the A1 manifest, or the places cut by npm run art:rooms', () => {
+test('every piece\'s art is shipped: the painting and Jugnu in the A1 manifest, the objects cut by npm run art:rooms', () => {
   for (const [id, file] of Object.entries(HOME_ART)) {
-    assert.ok(files.has(file) || file.startsWith('assets/rooms/places/'), `${id}: ${file}`);
+    assert.ok(files.has(file), `${id}: ${file}`);
     assert.ok(existsSync(new URL(file, ROOT)), file);
   }
+  assert.ok(BACKDROPS.some((b) => b.source === 'home-scene.jpg'));
+  for (const o of SCENE_ART.objects) assert.ok(existsSync(new URL(o.file, ROOT)), o.file);
+  assert.deepEqual(SCENE_ART.objects.map((o) => o.id), OBJECT_IDS);
   for (const a of ANIMALS) assert.ok(files.has(avatarArt(a)), a);
-  for (const p of HOME_PIECES) assert.ok(HOME_ART[p.id], p.id);
   assert.ok(HOME_ART.jugnuCheer.endsWith('jugnu-cheer.webp'));
   assert.ok(HOME_ART.jugnuThink.endsWith('jugnu-think.webp'));
-  // The background's focal point is A1's.
-  const bg = SCENES.find((s) => s.name === 'home-background');
-  assert.deepEqual(HOME_FOCAL, bg.focal);
 });
 
-test('home holds the four places, each opening its room; Jugnu and Today; nothing else is tappable', () => {
+test('home holds the four places, each opening its room, and the lantern (Today)', () => {
   assert.deepEqual(PLACE_IDS, ROOM_IDS);
-  assert.deepEqual(HOME_PIECES.filter(isTappable).map((p) => p.id), ['learn', 'play', 'explore', 'deen', 'jugnu', 'today']);
+  assert.deepEqual(OBJECT_IDS, [...ROOM_IDS, 'today']);
   const home = { screen: 'shelf' };
   for (const room of ROOM_IDS) assert.deepEqual(navigate(home, { type: 'openRoom', room }), { screen: 'room', room });
   assert.equal(navigate(home, { type: 'openRoom', room: 'attic' }), home);

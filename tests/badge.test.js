@@ -1,4 +1,4 @@
-// Slice 5U: her name opens to write in one tap (since Slice H2 from the parrot
+// Slice 5U: her name opens to write in one tap (since Slice H2 from the desk
 // in the Learn room; it was her badge on the meadow); after it, her name's
 // finish screen has a pencil tile that opens her name's practice page in one
 // tap (once her name has its star).
@@ -10,8 +10,8 @@ import { navigate } from '../src/session.js';
 const LEARN = { screen: 'room', room: 'learn' };
 const src = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('one tap on the parrot: her name to write (a review when due), or her name book when it cannot be written', () => {
-  const tap = (extra) => navigate(LEARN, { type: 'openObject', object: 'parrot', ...extra });
+test('one tap on the desk: her name to write (a review when due), or her name book when it cannot be written', () => {
+  const tap = (extra) => navigate(LEARN, { type: 'openObject', object: 'desk', ...extra });
   assert.deepEqual(tap({ ready: true }), { screen: 'write', char: 'name', book: 'name', from: 'room' });
   assert.deepEqual(tap({ ready: true, review: true }), { screen: 'write', char: 'name', book: 'name', review: true, from: 'room' });
   assert.deepEqual(tap({ ready: false }), { screen: 'name' }, 'a name that cannot be written: the name book (its grey line says why)');
@@ -24,7 +24,7 @@ test('from the name book it is as before', () => {
   assert.deepEqual(navigate({ screen: 'write', char: 'name', book: 'name' }, { type: 'letterDone' }), { screen: 'name' });
 });
 
-test("after writing from the parrot: her name's finish screen, and the pencil opens practice in one tap", () => {
+test("after writing from the desk: her name's finish screen, and the pencil opens practice in one tap", () => {
   const done = navigate({ screen: 'write', char: 'name', book: 'name', from: 'room' }, { type: 'letterDone' });
   assert.deepEqual(done, { screen: 'name', finish: true });
   assert.deepEqual(navigate(done, { type: 'openPractice', id: 'name', stars: ['name'], ready: true }), { screen: 'practice', char: 'name', book: 'name' });
@@ -34,7 +34,7 @@ test("after writing from the parrot: her name's finish screen, and the pencil op
   assert.deepEqual(navigate({ screen: 'name' }, { type: 'openPractice', id: 'name', stars: ['name'], ready: true }), { screen: 'name' });
 });
 
-test('the Learn room wires the parrot to her name once it can be written', () => {
+test('the Learn room wires the desk to her name once it can be written', () => {
   const s = src('src/screens.js');
   assert.match(s, /\{ type: 'openObject', object: id, ready: nameReady, review: due\.includes\(NAME_ID\) \}/);
   assert.match(s, /nameReady = chars\.every\(Boolean\) && nameFits\(spacedNameWidth\(chars\)\);/);

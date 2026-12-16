@@ -8,20 +8,22 @@
 // shape (src/rooms.js hitTest), never by a rectangle. Decor takes a tap too
 // (screens.js: a little sound and sparkle), but never glows or moves.
 //
-// drawPicture(view, { backdrop, size, cell, targets, onTap, back }) where
+// drawPicture(view, { backdrop, size, cell, targets, onTap, back, labels }) where
 //   targets: [{ id, kind, box: [x, y, w, h] picture px, shape?, file?, due?, html? }]
 //     kind 'object': a cut-out that glows now and then (and steadily when `due`)
 //     kind 'spot':   a place in the picture (a cubby, a frame): a soft light now and then; `html` drawn in it
 //     kind 'decor':  part of the picture only: taken as an ellipse, no light
 //   onTap(id, kind, { x, y }): a tap on a target (screen px).
 //   back: the back button shows too (src/rooms.js fitPicture keeps it clear).
+//   labels: SVG markup in picture px (PR B: the Learn room's code-drawn labels),
+//     laid over the picture and its cut-outs; it scales with the picture and takes no tap.
 // Returns { fit(), screenBox(id), el(id) }.
 
 import { fitPicture, toScreen, hitTest, decodeShape } from './rooms.js';
 
 const PULSE_EVERY = 9; // s: how often an object's light comes round (each starts at its own time)
 
-export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap, back = false }) {
+export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap, back = false, labels = '' }) {
   const [W, H] = size;
   const pct = (v, of) => `${(100 * v) / of}%`;
   const fill = img('pic-fill', backdrop);
@@ -44,6 +46,7 @@ export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap, ba
     els[t.id] = el;
     pic.appendChild(el);
   });
+  if (labels) pic.insertAdjacentHTML('beforeend', `<svg class="pic-labels" viewBox="0 0 ${W} ${H}" aria-hidden="true">${labels}</svg>`);
   view.append(fill, pic);
 
   const shaped = targets.map((t) => (t.shape ? { ...t, shape: decodeShape(t.shape) } : t));

@@ -3,7 +3,7 @@
 import { navigate } from '../src/session.js';
 
 export const OBJECT_OF = {
-  abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'], name: ['learn', 'parrot'],
+  abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'], name: ['learn', 'desk'],
   shapes: ['learn', 'shapes'], games: ['play', 'chest'], drawing: ['play', 'easel'],
   gallery: ['explore', 'frame'], finds: ['explore', 'map'],
 };

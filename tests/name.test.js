@@ -279,7 +279,7 @@ test('the name log entry: type name, with each letter\'s result', () => {
 // ---------------------------------------------------------------------------
 // The name book
 
-test('the parrot in the Learn room opens her name book (Slice H2), and the book opens to her name', () => {
+test('the desk in the Learn room opens her name book (Slice H2), and the book opens to her name', () => {
   assert.equal(NAME_BOOK, NAME_ID);
   const shelf = { screen: 'shelf' };
   const book = openFromHome(NAME_BOOK);
@@ -289,7 +289,7 @@ test('the parrot in the Learn room opens her name book (Slice H2), and the book 
   assert.equal(navigate(book, { type: 'openName' }), book);
   const write = navigate(book, { type: 'openName', ready: true });
   assert.deepEqual(write, { screen: 'write', char: 'name', book: 'name' });
-  // From the name book, or (Slice 5U) the parrot in one tap; no other screen.
+  // From the name book, or (Slice 5U) the desk in one tap; no other screen.
   assert.deepEqual(openFromHome(NAME_BOOK, { ready: true }), { ...write, from: 'room' });
   assert.equal(navigate(shelf, { type: 'openName', ready: true }), shelf);
   assert.equal(navigate({ screen: 'board', book: 'abc' }, { type: 'openName', ready: true }).screen, 'board');
