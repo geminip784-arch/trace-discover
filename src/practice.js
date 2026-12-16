@@ -54,11 +54,15 @@ export const fireflies = (s) => Array.from({ length: PAGES }, (_, i) => {
 //
 // The guide is sampled every `step` line units along each of its line strokes
 // (a dot or a small mark is one point, at its middle). A guide point is covered
-// when some part of her ink passes within `reach` line units of it (or within
-// `minPx` screen px, whichever is wider, so small lines are never stricter).
+// when some part of her ink passes within `reach` line units of it: a share of
+// the letter's height (one line unit, sky to grass, is a capital's height), so
+// the check is the same on every screen size. 0.155 keeps the 1280x800 tablet
+// at the 45 px it had (A's first stroke covers about 62% there); a fixed 45 px
+// on a phone's smaller letters let one stroke of A finish the page (Slice A2).
+// `minPx` is only a small floor for very tiny letters.
 // The page is done when at least `share` of the guide points are covered.
 // Order, direction and the number of strokes do not matter. Tune `share` here.
-export const COVERAGE = { share: 0.7, reach: 0.15, minPx: 45, step: 0.05 };
+export const COVERAGE = { share: 0.7, reach: 0.155, minPx: 16, step: 0.05 };
 
 // The reach in line units on a screen where one line unit is `unit` px.
 export const coverageReach = (unit, cfg = COVERAGE) => Math.max(cfg.reach, unit > 0 ? cfg.minPx / unit : cfg.reach);

@@ -29,7 +29,7 @@ import {
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
   setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT,
 } from './render.js';
-import { boardFor, placeBoard, surfaceAspect, pageBox, onSurface, fitBoard, WALL } from './board.js';
+import { boardFor, pageOnBoard, virtualScreen, fitBoard, WALL } from './board.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import { variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk, markRings } from './variants.js';
@@ -84,7 +84,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
   setLook(kind);
   // A page is laid out for a screen of the surface's shape (as tall as the real
   // one, with the button column's room beside it), then put on the surface.
-  const virtual = (w, h) => ({ w: Math.round(h * surfaceAspect(kind)) + BUTTONS_RIGHT, h });
+  const virtual = (w, h) => virtualScreen(kind, w, h, BUTTONS_RIGHT);
   // The letters in the page's units: her name spaced (no letter crowds the next)
   // and, on a small screen, on two rows (chosen once, for the whole sitting).
   const flat = isName ? spaceLetters(loaded) : placeLetters(loaded);
@@ -260,11 +260,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
 
   // The page's own layout, for a w x h screen: on the board's writing surface (Slice A2).
   function pageLayout(w, h) {
-    const board = placeBoard(kind, w, h);
-    const v = virtual(w, h);
-    const raw = rawLayout(v.w, v.h);
-    const box = pageBox(raw.layout, raw.offset, { letters: letterBox, ys: lineYs });
-    return { ...onSurface(raw.layout, raw.offset, box, board.surface, w, h, { left: BUTTONS_RIGHT }), board };
+    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT });
   }
   // The page as laid out before Slice A2, for a w x h screen.
   function rawLayout(w, h) {

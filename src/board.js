@@ -92,6 +92,21 @@ export function onSurface(layout, offset, box, surface, w, h, { left = 0 } = {})
   return { layout: out, offset: offset + (moved.originX - originX) / moved.unit };
 }
 
+// A whole page on a board, for a w x h screen (src/practice-pages.js uses it):
+// the page is laid out by `raw(vw, vh)` ({ layout, offset }) for a screen of the
+// surface's shape, as tall as the real one with `left` px of button column
+// beside it, then put on the surface (pageBox, onSurface).
+// Returns { layout, offset, board }.
+export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0 }) {
+  const board = placeBoard(kind, w, h);
+  const v = virtualScreen(kind, w, h, left);
+  const r = raw(v.w, v.h);
+  const box = pageBox(r.layout, r.offset, { letters, ys });
+  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left }), board };
+}
+// The screen a page is first laid out for: the surface's shape, as tall as the real one.
+export const virtualScreen = (kind, w, h, left = 0) => ({ w: Math.round(h * surfaceAspect(kind)) + left, h });
+
 // A rect { x, y, w, h } on a w0 x h0 screen, moved as fitPage moves a page to w x h
 // (src/practice.js): the board stays under the page when the screen changes size.
 export function fitRect(r, w0, h0, w, h) {
