@@ -212,3 +212,18 @@ export function agreement(a, b, thr = 0.5) {
   }
   return either ? both / either : 1;
 }
+
+// A tap shape, made whole (PR #77 fix): a cut-out's own alpha can leave gaps
+// in it (a sphere's shading, a thin stand) that a child's tap would fall into.
+// Closing (grow r, fill holes, shrink r, on a grid padded by r so its edges
+// are not eaten) joins gaps up to 2r cells and fills every enclosed hole; it
+// never removes a cell. on: 0/1 per cell, row by row.
+export function closeShape(on, cols, rows, r = 2) {
+  const W = cols + 2 * r, H = rows + 2 * r;
+  const pad = new Uint8Array(W * H);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) pad[(y + r) * W + x + r] = on[y * cols + x] ? 1 : 0;
+  const closed = erode(fillHoles(dilate(pad, W, H, r), W, H), W, H, r);
+  const out = new Uint8Array(cols * rows);
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) out[y * cols + x] = on[y * cols + x] || closed[(y + r) * W + x + r] ? 1 : 0;
+  return out;
+}

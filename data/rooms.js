@@ -38,7 +38,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 31,
      "rows": 45,
-     "bits": "AA+AAAA/gAAAf4AAAf8AAAP+AAAH/gAAB/wAAA/4AAAP8AAP//8A////w////4f///+f////v////3/////////9///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+/////f////v/////////4"
+     "bits": "AA+AAAA/gAAAf4AAAf8AAAP+AAAH/gAAD/wAAB/4AAA/8AAP//8A////w////4f///+f////v////3//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////4"
     }
    },
    {
@@ -68,7 +68,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 49,
      "rows": 31,
-     "bits": "AP//8AAAH////wAAD////8AAB/////AAA/////gAAf////wAAP////4AAH////8AAD////+AAB/////AAA/////gAAf////wAAP////4AAH////8AAD////+AAB/////AAA/////gAAf////wAwP////+A8H/////g/H/////4fj/////8f7/////+P9//////P///////n///////3/3/////7/7///7/9/w/+B4/8AAH+A8AAAAAAAcAAAAA"
+     "bits": "AP//8AAAH////wAAD////8AAB/////AAA/////gAAf////wAAP////4AAH////8AAD////+AAB/////AAA/////gAAf////wAAP////4AAH////8AAD////+AAB/////AAA/////gAAf////wAwP////+A8H///////H///////j///////7///////9////////////////////////3///////7///////w/////8AAH+A8AAAAAAAcAAAAA"
     }
    },
    {
@@ -83,7 +83,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 18,
      "rows": 43,
-     "bits": "DwAH4AP8Af8A/+A/+A/+A/+Af/gH/wH/wP/4H/4H/8H/8D/+B/+//8//8//+f/+A/+AceAcPAcHAcDAcAAcAAcAAcAAcAAcAAcAAcAAcAAcAH/w//+////////+P/8AMA"
+     "bits": "DwAH4AP8Af8A/+A/+A/+A/+Af/gP/wP/wP/4P/4P/8P/8P/+P/+//+//+//+f/+A/+Af+Af/Af/Af/AcAAcAAcAAcAAcAAcAAcAAcAAcAAcAH/w//+////////+P/8AMA"
     }
    }
   ],
@@ -128,7 +128,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 51,
      "rows": 56,
-     "bits": "AAAAADAAAAAAAD+AAAAAAA/4AAAAAP//gAAAA///+AAAB////wAD//////AA//////4AP//////AD//////wAf/////+AH//////gA//////8AH//////gA//////4AH//////AA//////wAH/////+AA//////gAH/////9wA//////eAD//////gAf/////+AD//////4AP//////wB///////AP///////g///////+H///////w///////+P///////x///////+P///////5////////H///////4////////H///////5////////H///////4////////H///////4////////H///////4///////+H///////wf//////8B///////AH/////4AAH////4AAAf///4AAAB///4AAAAH//wAAAAAf/wAAAAAB/wAAAAAAH8AAAAAAAAAAAAA"
+     "bits": "AAAAADAAAAAAAD+AAAAAAA/4AAAAAP//gAAAA///+AAAB////wAD//////AA//////4AP//////AD//////wAf/////+AH//////gA//////8AH//////gA//////8AH//////gA//////8AH//////gA//////8AH//////wA//////+AD//////wAf/////+AD//////4AP//////wB///////AP///////h///////+P///////x///////+P///////x///////+P///////5////////P///////5////////P///////5////////H///////4////////H///////4////////H///////4///////+H///////wf//////8B///////AH/////4AAH////4AAAf///4AAAB///4AAAAH//wAAAAAf/wAAAAAB/wAAAAAAH8AAAAAAAAAAAAA"
     }
    },
    {
@@ -143,7 +143,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 37,
      "rows": 71,
-     "bits": "AABwAAAAB8AAAAA+AAAAAfAAAAAPggAAPHx4AAHz58AAD58+AAB4+PAAB///gAA///4Af////4P////+H/////D/////h/////x/////4/////8f////+P/////H/////h/////w/////4f////8P////+H/////D/////h/////w/////4f////8f////+H/////D/////h/////w/////4f////8P////+H/////D/////h/////w/////4f////8P////+H/////D/////h/////w/////4f////8P////+H/////P////////////////////////f//4f+B8B8B8B8A+AeA+AfAPgfAPgHwPgHwD4HwD4B8D4AAA+D4AAAPB8AAAHw+AAAD4fAAAB8PgAAA+HwAAAfH4AAAPh4AAADwYAAAAw"
+     "bits": "AABwAAAAB8AAAAA+AAAAAfAAAAAP/gAAP//4AAH//8AAD//+AAB///AAB///gAA///4Af////4P////+H/////D/////h/////x/////4/////8f////+P/////H/////h/////w/////4f////8P////+H/////D/////h/////w/////4f////8f////+H/////D/////h/////w/////4f////8P////+H/////D/////h/////w/////4f////8P////+H/////D/////h/////w/////4f////8P////+H/////P////////////////////////f////+D8B8B+B8A+AfA+AfAPgfAPgHwPgHwD4HwD4B8D4AAA+D4AAAPB8AAAHw+AAAD4fAAAB8PgAAA+HwAAAfH4AAAPh4AAADwYAAAAw"
     }
    },
    {
@@ -158,7 +158,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 54,
      "rows": 40,
-     "bits": "AACAAAAAAAAH4AAAAAAAP/AAAAAAAf/wAAAAAA//8AAAAAD//+Af/AAH///D//AAP///n//AAf//////gA///////gA///////AB///////AB///////wB///////4D///////8H////////P////////f////////////////+////////8////////8f///////8f///////+f///////+f///////+f////////f////////f////////P///////+P///////+H///////+D///////8B///////8A///////4AP//////gAD//////AAA/////+AAAH////wAAAA///8AAAAAAf/AAA"
+     "bits": "AACAAAAAAAAH4AAAAAAAP/AAAAAAAf/wAAAAAA//8AAAAAD//+Af/AAH//////AAP//////AAf//////gA///////gA///////gB///////gB///////wB///////4D///////8H////////P////////f////////////////+////////+////////+f///////+f///////+f///////+f///////+f////////f////////f////////P///////+P///////+H///////+D///////8B///////8A///////4AP//////gAD//////AAA/////+AAAH////wAAAA///8AAAAAAf/AAA"
     }
    }
   ],
@@ -236,7 +236,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 39,
      "rows": 53,
-     "bits": "AAPAAAAAD4AAAAA/gAAAAf4AAAAP+fAAAD8B8AAA+GPgAAPg78AAD4H/wAA/g//AAHsB/4AB7wf/gAf+P/8AD/7//gAf///4AH////AA////8AH////gA/////cH/////2//////3/////+//////3/////+//////j/////8f/////j/////4f/////B/////wP////+A/////gD7///4AP///8AA////wAD+/g+AAP/A/4AAf//+AAA///gAAAf+AAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAPgAfAAD///4AAP///AAH///gAB///gAAIAQAAA"
+     "bits": "AAPAAAAAD4AAAAA/gAAAAf8AAAAP//AAAD//8AAA///gAAP//8AAD///wAA////AAH///4AB////gAf///8AD////gAf///8AH////gA////8AH////gA/////8H/////+//////3/////+//////3/////+//////j/////8f/////j/////4f/////B/////wP////+A/////gD////4AP////AA////4AD////AAP///4AAf//+AAA///gAAAf+AAAAAPwAAAAB+AAAAAPwAAAAB+AAAAAPwAAAAB+AAAAAP/4AAP///AAD///4AAf///AAH///gAB///gAAIAQAAA"
     }
    },
    {
@@ -296,7 +296,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 58,
      "rows": 82,
-     "bits": "AAAAP8AAAAAAAH/8AAAAAAB//4AAAAAAP//wAAAAAD///wAAAAA////gAAAAH////gAAAB/////AAAAP////+AAAB/////8AAAP/////4AAB//////wAAP//////gAB///////AAP//////+AB///8f//4AH///gf//wA///8A///gH///AB//+Af//4AB//8D///AAD//wP//4AAP//g///AAAf/+H//8AAB//4f//gAAD//x//+AAAP//H//wAAAf/8f//AAAB//z//8AAAH//P//wAAAf/8///AAAB//z//8AAAD//v//wAAAP/+///AAAA//7//4AAAD//v//gAAAP/+//+AAAA//7//4AAAD//v//gAAAP/+//+AAAA//7//8AAAD//v//wAAAf/+///AAAA//7//8AAAD//v//wAAAP/+///AAAA//7//8AAAD//v//wAAAP/+///AAAA//7//8AAAD//v//wAAAP/+f//AAAA//5//8AAAD//n//wAAAP/+f//AAAA//5//8AAAD//n//wAAAP/+f//AAAA//5//8AAAD//3//wAAAP//f//AAAA//9//8AAAD//3//wAAAP//f//AAAA//9//8AAAD//3//wAAAP//f//AAAA//9//8AgAD//3//wHAAP//f///wAA//9//+AAAB//3//4AAAH//f//gAAAf/5//+AAAA//D//4AAAAHAP//gAAAAAA//+AAAAAAD//4AAAAAAP//gAAAAAAf/8AAAAAAA//wAAAAAAAeAAAAAAAA"
+     "bits": "AAAAP8AAAAAAAH/8AAAAAAB//4AAAAAAP//wAAAAAD///wAAAAA////gAAAAH////gAAAB/////AAAAP////+AAAB/////8AAAP/////4AAB//////wAAP//////gAB///////AAP//////+AB///////4AH///////wA///8A///gH///AB//+Af//4AB//8D///AAD//wP//4AAP//g///AAAf/+H//8AAB//4f//gAAD//x//+AAAP//H//wAAAf/8f//AAAB//z//8AAAH//P//wAAAf/8///AAAB//z//8AAAD//v//wAAAP/+///AAAA//7//8AAAD//v//wAAAP/+///AAAA//7//8AAAD//v//wAAAP/+///AAAA//7//8AAAD//v//wAAAf/+///AAAA//7//8AAAD//v//wAAAP/+///AAAA//7//8AAAD//v//wAAAP/+///AAAA//7//8AAAD//v//wAAAP/+f//AAAA//5//8AAAD//n//wAAAP/+f//AAAA//5//8AAAD//n//wAAAP/+f//AAAA//5//8AAAD//3//wAAAP//f//AAAA//9//8AAAD//3//wAAAP//f//AAAA//9//8AAAD//3//wAAAP//f//AAAA//9//8AgAD//3//wHAAP//f///wAA//9//+AAAB//3//4AAAH//f//gAAAf/5//+AAAA//D//4AAAAHAP//gAAAAAA//+AAAAAAD//4AAAAAAP//gAAAAAAf/8AAAAAAA//wAAAAAAAeAAAAAAAA"
     }
    },
    {
@@ -311,7 +311,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 63,
      "rows": 27,
-     "bits": "Af//8B///gAD///gP//8AAf///////wAH///////+AA////////wAP////////AB////////4Af////////gD////////8Af////////wH////////+A/////////4P/////////B/////////4P////////+D/////////4f/////////D/////////43/////////H/////////8v/////////l/////////8v/////////z//////////AmAAAYAAAAAAAAADAAAAAAAAAAQAAAAA"
+     "bits": "Af//8B///gAD///gP//8AAf///////wAH///////+AA////////wAP////////AB////////4Af////////gD////////8Af////////wH////////+A/////////4P/////////B/////////4P/////////D/////////4f/////////D/////////4//////////H/////////8//////////n/////////8//////////z//////////A+AAAYAAAAAAAAADAAAAAAAAAAQAAAAA"
     }
    },
    {
@@ -326,7 +326,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 44,
      "rows": 31,
-     "bits": "AB/AAAAAP/8AAAAf//wAAAP//+AAAH///4AAD////AAG////8A/v////h/4////9/8H/////8A/////+AH////+AAf///+AAD///+AAAf//+AAAD///gAAAP//8AAAD///wAAB///+AAB////wAB/////AB/////4B//////A//////8f//////n//////4//////+AAB////AAAAH/4AAAAAf8AAAAAA+AA"
+     "bits": "AB/AAAAAP/8AAAAf//wAAAP//+AAAH///4AAD////AAG////8A/v//////4//////8H/////8A/////+AH////+AAf///+AAD////gAA////4AAP///+AAD////gAA////4AAP///+AAD////wAB/////AB/////4B//////A//////8f//////n//////4//////+AAB////AAAAH/4AAAAAf8AAAAAA+AA"
     }
    },
    {
@@ -341,7 +341,7 @@ export const ROOMS_ART = {
     "shape": {
      "cols": 21,
      "rows": 34,
-     "bits": "AHAAA8AAPgAB+AA/4AP/wD/+Af/4H//B//8f//z//+f//x//8P//h//8P//h//8P//h//8P//x//8P//h//8P//h//8P//h//8f//n//+///3//+f//gZwA"
+     "bits": "AHAAA8AAPgAB+AA/4AP/wD/+Af/4H//B//8f//z//+f//x//8P//h//8P//h//8P//h//8P//x//8P//h//8P//h//8P//h//8f//n//+///3//+f//gfwA"
     }
    }
   ],

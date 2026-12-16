@@ -123,3 +123,44 @@ test('a target smaller than a child\'s finger on screen still takes a tap 88 px 
   assert.equal(hitTest([t], fit, 120 + 50, 120), null);
   assert.equal(TARGET, 88);
 });
+
+test('the rolled map in Explore is a tappable cut-out that opens her finds, along its whole length', async () => {
+  const { navigate } = await import('../src/session.js');
+  assert.equal(ROOMS.explore.map, 'finds');
+  assert.deepEqual(navigate({ screen: 'room', room: 'explore' }, { type: 'openObject', object: 'map' }), { screen: 'toys' });
+  const art = ROOMS_ART.explore;
+  const map = art.objects.find((o) => o.id === 'map');
+  assert.ok(existsSync(new URL(map.file, ROOT)));
+  const targets = art.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
+  const t = targets.find((o) => o.id === 'map');
+  for (const [w, h] of SIZES) {
+    const fit = fitPicture(w, h, art.size, art.objects.map((o) => o.box));
+    // The middle cell of every 4th row of its shape, top to bottom.
+    for (let r = 0; r < t.shape.rows; r += 4) {
+      const row = [...Array(t.shape.cols).keys()].filter((c) => t.shape.on[r * t.shape.cols + c]);
+      if (!row.length) continue;
+      const c = row[row.length >> 1];
+      const x = fit.x + (t.box[0] + (c + 0.5) * art.cell) * fit.s, y = fit.y + (t.box[1] + (r + 0.5) * art.cell) * fit.s;
+      assert.equal(hitTest(targets, fit, x, y, { cell: art.cell }), 'map', `${w}x${h} row ${r}`);
+    }
+  }
+});
+
+test('no tap shape has a hole a tap could fall into', () => {
+  for (const r of ROOM_IDS) for (const o of ROOMS_ART[r].objects) {
+    const { cols, rows, on } = decodeShape(o.shape);
+    const out = new Uint8Array(cols * rows);
+    const stack = [];
+    for (let c = 0; c < cols; c++) stack.push(c, (rows - 1) * cols + c);
+    for (let y = 0; y < rows; y++) stack.push(y * cols, y * cols + cols - 1);
+    while (stack.length) {
+      const i = stack.pop();
+      if (out[i] || on[i]) continue;
+      out[i] = 1;
+      const x = i % cols, y = (i / cols) | 0;
+      if (x > 0) stack.push(i - 1); if (x < cols - 1) stack.push(i + 1); if (y > 0) stack.push(i - cols); if (y < rows - 1) stack.push(i + cols);
+    }
+    const holes = [...on.keys()].filter((i) => !on[i] && !out[i]).length;
+    assert.equal(holes, 0, `${r} ${o.id}`);
+  }
+});

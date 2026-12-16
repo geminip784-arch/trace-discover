@@ -8,16 +8,18 @@
 //   art/rooms-build.json               the full record (method, sizes, areas)
 //   docs/screenshots/rooms/<room>-outlines.jpg and <room>-cutouts.jpg (the check images)
 // Uses sharp and the cut-out model (npm run art:setup), like `npm run art`.
+//   npm run art:rooms -- --shapes     only rebuilds the tap shapes in data/rooms.js and
+//                                     the outline check images, from the shipped cut-outs (no cutting)
 
 import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOM_ART, PLACE_ART, ROOM_OUT } from '../data/room-art.js';
-import { DIFF, toneFit, applyTone, boxBlur, shiftedDiff, softAlpha, objectMask, dilate, boxPx, bounds, isGreen } from './art/diffmask.js';
+import { DIFF, toneFit, applyTone, boxBlur, shiftedDiff, softAlpha, objectMask, dilate, erode, boxPx, bounds, isGreen, closeShape } from './art/diffmask.js';
 import { loadModel, predictAlpha } from './art/model.js';
 import { cutOut } from './art/cutout.js';
-import { maskToCells } from '../src/rooms.js';
+import { maskToCells, decodeBits, encodeBits } from '../src/rooms.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const IN = path.join(ROOT, 'art/incoming');
@@ -44,7 +46,62 @@ const CHECKER = (w, h) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out.fill(((x >> 4) + (y >> 4)) & 1 ? 208 : 162, (y * w + x) * 3, (y * w + x) * 3 + 3);
   return out;
 };
-const COLORS = [[255, 0, 200], [0, 170, 255], [255, 150, 0], [40, 200, 40], [150, 70, 255]];
+// Outline colours: strong, and none close to the rooms' cream, wood and clay.
+const COLORS = [[255, 0, 200], [0, 110, 255], [0, 200, 90], [150, 60, 255], [0, 210, 230]];
+
+// An object's tap shape: the cells its cut-out covers (alpha at least half),
+// closed so no gap or hole inside it misses a tap (closeShape).
+function tapShape(mask, w, box) {
+  const cells = maskToCells(mask, w, box, ROOM_OUT.cell);
+  const on = closeShape(decodeBits(cells.bits, cells.cols * cells.rows), cells.cols, cells.rows, 3);
+  return { cols: cells.cols, rows: cells.rows, bits: encodeBits(on) };
+}
+// The shipped cut-out's alpha as a picture-sized 0/1 mask.
+async function shippedMask(o, w, h) {
+  const [bx, by, bw, bh] = o.box;
+  const { data } = await sharp(path.join(ROOT, o.file)).ensureAlpha().resize(bw, bh).raw().toBuffer({ resolveWithObject: true });
+  const mask = new Uint8Array(w * h);
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if (data[(y * bw + x) * 4 + 3] >= 128) mask[(y + by) * w + x + bx] = 1;
+  return mask;
+}
+
+// The outline check image of a room: each tappable object's tap shape (the
+// cells data/rooms.js holds, the area a tap counts on), drawn as a thick
+// coloured band with a dark edge outside it, and its name on a label (drawn in
+// code, for a grown-up).
+async function drawOutlines(id, backdrop, objects) {
+  const shown = await rgbOf(path.join(ROOT, backdrop));
+  const { w, h } = shown;
+  const out = Buffer.from(shown.data);
+  const labels = [];
+  for (const [k, o] of objects.entries()) {
+    const [bx, by, bw, bh] = o.box;
+    const { cols, rows, bits } = o.shape;
+    const on = decodeBits(bits, cols * rows);
+    const cell = ROOM_OUT.cell;
+    const mask = new Uint8Array(w * h);
+    for (let y = by; y < Math.min(h, by + bh); y++) for (let x = bx; x < Math.min(w, bx + bw); x++) {
+      if (on[Math.floor((y - by) / cell) * cols + Math.floor((x - bx) / cell)]) mask[y * w + x] = 1;
+    }
+    const inner = erode(mask, w, h, 7), outer = dilate(mask, w, h, 4);
+    const c = COLORS[k % COLORS.length];
+    for (let i = 0; i < w * h; i++) {
+      if (mask[i] && !inner[i]) out.set(c, i * 3);
+      else if (outer[i] && !mask[i]) out.set([20, 20, 30], i * 3);
+    }
+    labels.push({ text: o.id, x: bx, y: by, c });
+  }
+  const s = 1280 / w;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="${Math.round(h * s)}">${labels.map((l) => {
+    const tw = 12 + l.text.length * 11;
+    const x = Math.max(4, Math.min(1280 - tw - 4, l.x * s)), y = Math.max(4, l.y * s - 30);
+    return `<rect x="${x}" y="${y}" width="${tw}" height="26" rx="6" fill="rgb(${l.c.join(',')})" stroke="#14141e" stroke-width="2"/><text x="${x + tw / 2}" y="${y + 19}" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="700" fill="#fff" stroke="#14141e" stroke-width="3" paint-order="stroke">${l.text}</text>`;
+  }).join('')}</svg>`;
+  const shots = path.join(ROOT, 'docs/screenshots/rooms');
+  mkdirSync(shots, { recursive: true });
+  const base = await sharp(out, { raw: { width: w, height: h, channels: 3 } }).resize(1280).png().toBuffer();
+  await sharp(base).composite([{ input: Buffer.from(svg) }]).jpeg({ quality: 82 }).toFile(path.join(shots, `${id}-outlines.jpg`));
+}
 
 // The cut-out model's 0..1 alpha for a box of the shown picture.
 async function modelAlpha(shown, w, x0, y0, bw, bh, session) {
@@ -67,7 +124,6 @@ async function doRoom(id, spec, session, record, rooms) {
   const owner = (x, y) => spec.objects.findIndex((o) => inBox(o.box, x, y) && !(o.cut ?? []).some((c) => inBox(c, x, y)));
   const dir = path.join(ROOT, ROOM_OUT.dir, id);
   mkdirSync(dir, { recursive: true });
-  const outline = Buffer.from(shown.data);
   const sheet = [];
   const objects = [];
   for (const [k, o] of spec.objects.entries()) {
@@ -133,17 +189,12 @@ async function doRoom(id, spec, session, record, rooms) {
       rgba[q + 3] = Math.round(v * 255);
       if (v >= 0.5) { mask[i] = 1; area++; }
     }
-    // Outline for the check image: shape pixels with an outside pixel 3 px away.
-    const inMask = (x, y) => x >= 0 && y >= 0 && x < w && y < h && mask[y * w + x];
-    for (let y = y0 + cy; y < y0 + cy + ch; y++) for (let x = x0 + cx; x < x0 + cx + cw; x++) {
-      if (inMask(x, y) && (!inMask(x - 3, y) || !inMask(x + 3, y) || !inMask(x, y - 3) || !inMask(x, y + 3))) outline.set(COLORS[k % COLORS.length], (y * w + x) * 3);
-    }
     const file = `${ROOM_OUT.dir}/${id}/${o.id}.webp`;
     const buf = await sharp(rgba, { raw: { width: cw, height: ch, channels: 4 } }).webp({ quality: ROOM_OUT.quality, alphaQuality: ROOM_OUT.alphaQuality, effort: 6 }).toBuffer();
     writeFileSync(path.join(ROOT, file), buf);
     sheet.push(await sharp(rgba, { raw: { width: cw, height: ch, channels: 4 } }).png().toBuffer());
     const box = [x0 + cx, y0 + cy, cw, ch];
-    objects.push({ id: o.id, file, box, shape: maskToCells(mask, w, box, ROOM_OUT.cell) });
+    objects.push({ id: o.id, file, box, shape: tapShape(mask, w, box) });
     record.objects.push({ room: id, id: o.id, via: o.via, file, box, area, bytes: buf.length });
   }
   const decor = spec.decor.map((d) => { const [x0, y0, x1, y1] = boxPx(d.box, w, h); return { id: d.id, box: [x0, y0, x1 - x0, y1 - y0] }; });
@@ -153,7 +204,7 @@ async function doRoom(id, spec, session, record, rooms) {
   // The check images.
   const shots = path.join(ROOT, 'docs/screenshots/rooms');
   mkdirSync(shots, { recursive: true });
-  await sharp(outline, { raw: { width: w, height: h, channels: 3 } }).resize(1280).jpeg({ quality: 80 }).toFile(path.join(shots, `${id}-outlines.jpg`));
+  await drawOutlines(id, spec.backdrop, objects);
   const H = 300;
   const tiles = [];
   for (const s of sheet) {
@@ -188,6 +239,29 @@ async function doPlaces(session, record) {
   return places;
 }
 
+if (process.argv.includes('--shapes')) {
+  const { ROOMS_ART, PLACES_ART } = await import('../data/rooms.js');
+  for (const [id, room] of Object.entries(ROOMS_ART)) {
+    const [w, h] = room.size;
+    for (const o of room.objects) o.shape = tapShape(await shippedMask(o, w, h), w, o.box);
+    await drawOutlines(id, room.backdrop, room.objects);
+    console.log(`${id}: tap shapes and ${id}-outlines.jpg: ${room.objects.map((o) => o.id).join(', ')}`);
+  }
+  writeRoomsData(ROOMS_ART, PLACES_ART);
+  process.exit(0);
+}
+
+function writeRoomsData(rooms, places) {
+  const text = `// data/rooms.js — written by \`npm run art:rooms\` (tools/art-rooms.js, Slice H2). Do not edit by hand.
+// Each room: its picture (backdrop, size in px), the tappable objects cut out of
+// it (file, box [x, y, w, h] in picture px, shape: a grid of cell px cells,
+// src/rooms.js decodeBits), and the decor's tap boxes. PLACES: the home's places.
+export const ROOMS_ART = ${JSON.stringify(rooms, null, 1)};
+export const PLACES_ART = ${JSON.stringify(places, null, 1)};
+`;
+  writeFileSync(path.join(ROOT, 'data/rooms.js'), text);
+}
+
 const session = await loadModel();
 const record = { rooms: {}, objects: [], places: [] };
 const rooms = {};
@@ -198,13 +272,6 @@ if (only && !only.includes('places')) {
   const places = await doPlaces(session, record);
   record.totals = { bytes: [...record.objects, ...record.places].reduce((t, o) => t + o.bytes, 0) };
   writeFileSync(path.join(ROOT, 'art/rooms-build.json'), `${JSON.stringify(record, null, 1)}\n`);
-  const text = `// data/rooms.js — written by \`npm run art:rooms\` (tools/art-rooms.js, Slice H2). Do not edit by hand.
-// Each room: its picture (backdrop, size in px), the tappable objects cut out of
-// it (file, box [x, y, w, h] in picture px, shape: a grid of cell px cells,
-// src/rooms.js decodeBits), and the decor's tap boxes. PLACES: the home's places.
-export const ROOMS_ART = ${JSON.stringify(rooms, null, 1)};
-export const PLACES_ART = ${JSON.stringify(places, null, 1)};
-`;
-  writeFileSync(path.join(ROOT, 'data/rooms.js'), text);
+  writeRoomsData(rooms, places);
   console.log(`Wrote data/rooms.js; cut-outs and places: ${record.totals.bytes} bytes`);
 }

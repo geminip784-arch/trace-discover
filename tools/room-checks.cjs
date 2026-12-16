@@ -225,6 +225,36 @@ async function main() {
       await page.close();
     }
 
+    // 3b. The rolled map (PR #77): a cut-out object in the Explore room; taps at
+    // its top, middle and bottom each open her collection of finds.
+    for (const part of ['top', 'middle', 'bottom']) {
+      const { page, errors } = await openHome(browser, base, size);
+      await openRoom(page, 'explore');
+      const p = await page.evaluate(async (part) => {
+        const R = await import('/src/rooms.js');
+        const { ROOMS_ART } = await import('/data/rooms.js');
+        const art = ROOMS_ART.explore;
+        const o = art.objects.find((q) => q.id === 'map');
+        const el = document.querySelector('.pic img.obj[data-target="map"]');
+        const t = { ...o, shape: R.decodeShape(o.shape) };
+        const ons = [];
+        for (let r = 0; r < t.shape.rows; r++) for (let c = 0; c < t.shape.cols; c++) if (t.shape.on[r * t.shape.cols + c]) ons.push([c, r]);
+        const rows = [...new Set(ons.map(([, r]) => r))];
+        const r = rows[Math.round({ top: 0.12, middle: 0.5, bottom: 0.88 }[part] * (rows.length - 1))];
+        const inRow = ons.filter(([, q]) => q === r);
+        const [c] = inRow[inRow.length >> 1];
+        const pic = document.querySelector('.pic').getBoundingClientRect();
+        const s = pic.width / art.size[0];
+        return { cutout: !!el && el.complete && el.naturalWidth > 0, x: pic.left + (o.box[0] + (c + 0.5) * art.cell) * s, y: pic.top + (o.box[1] + (r + 0.5) * art.cell) * s };
+      }, part);
+      await page.mouse.click(p.x, p.y);
+      await page.waitForTimeout(PICK_WAIT);
+      const finds = await page.evaluate(() => !!document.querySelector('.finds'));
+      if (part === 'middle' && tag === '1280x800') await page.screenshot({ path: shotName('map-opens-finds') });
+      check(`${tag} explore: the rolled map is a cut-out; a tap at its ${part} opens her finds`, p.cutout && (await screenOf(page)) === 'toys' && finds && !errors.length, errors.join('; '));
+      await page.close();
+    }
+
     // 4. The gallery: every frame opens a find scene; back returns to the gallery, then to Explore.
     {
       const { page, errors } = await openHome(browser, base, size);

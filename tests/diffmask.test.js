@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   toneFit, applyTone, boxBlur, shiftedDiff, softAlpha, keepLarge, dilate, erode, open, fillHoles,
-  objectMask, bounds, agreement, isGreen, boxPx, label,
+  objectMask, bounds, agreement, isGreen, boxPx, label, closeShape,
 } from '../tools/art/diffmask.js';
 
 // A w x h RGB picture filled with `bg`, with rectangles [x, y, w, h, rgb] painted on.
@@ -104,4 +104,19 @@ test('bounds, boxPx, agreement and the bush colour', () => {
   assert.equal(isGreen(90, 160, 80), true);  // a bush
   assert.equal(isGreen(120, 170, 220), false); // the blue wall
   assert.equal(isGreen(230, 215, 180), false); // cream clay
+});
+
+test('closeShape fills a tap shape\'s holes and small gaps, keeps its edges, and never removes a cell', () => {
+  const cols = 12, rows = 10;
+  const on = new Uint8Array(cols * rows);
+  // A ring (a hole in the middle) touching the top and left edges, and a stand
+  // under it with a 2-cell gap, as on the globe.
+  for (let y = 0; y < 6; y++) for (let x = 0; x < 8; x++) on[y * cols + x] = y === 0 || y === 5 || x === 0 || x === 7 ? 1 : 0;
+  on[8 * cols + 3] = on[9 * cols + 3] = on[9 * cols + 4] = 1;
+  const out = closeShape(on, cols, rows, 2);
+  for (let i = 0; i < on.length; i++) if (on[i]) assert.equal(out[i], 1, `cell ${i} kept`);
+  for (let y = 1; y < 5; y++) for (let x = 1; x < 7; x++) assert.equal(out[y * cols + x], 1, `hole ${x},${y} filled`);
+  assert.equal(out[6 * cols + 3] && out[7 * cols + 3], 1, 'the gap to the stand is joined');
+  assert.equal(out[0], 1); // the corner at the grid's edge stays
+  assert.equal(out[2 * cols + 11], 0); // far from the shape: still empty
 });
