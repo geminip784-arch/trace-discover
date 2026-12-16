@@ -73,12 +73,15 @@ export function pageBox(layout, offset, { letters, ys }) {
 // Put a page on the board's surface: the page's box (pageBox) scaled as one,
 // as large as fits in the surface, and centred there; then the writing lines
 // run from one edge of the surface to the other (the letters stay where they
-// are: `offset` moves with the lines' start). w x h: the screen.
+// are: `offset` moves with the lines' start). w x h: the screen. `left`: the
+// letters stay right of it (the button column, BUTTONS_RIGHT in src/render.js),
+// where the surface reaches under the buttons; the lines still run under them.
 // Returns { layout, offset }.
-export function onSurface(layout, offset, box, surface, w, h) {
+export function onSurface(layout, offset, box, surface, w, h, { left = 0 } = {}) {
   const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
-  const s = Math.min(surface.w / bw, surface.h / bh);
-  const tx = surface.x + (surface.w - bw * s) / 2 - box.x0 * s;
+  const rx = Math.max(surface.x, left), rw = surface.x + surface.w - rx;
+  const s = Math.min(rw / bw, surface.h / bh);
+  const tx = rx + (rw - bw * s) / 2 - box.x0 * s;
   const ty = surface.y + (surface.h - bh * s) / 2 - box.y0 * s;
   const moved = moveLayout(layout, s, tx, ty, w, h);
   const inset = SURFACE_PAD.lines * moved.unit;

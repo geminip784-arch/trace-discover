@@ -264,7 +264,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
     const v = virtual(w, h);
     const raw = rawLayout(v.w, v.h);
     const box = pageBox(raw.layout, raw.offset, { letters: letterBox, ys: lineYs });
-    return { ...onSurface(raw.layout, raw.offset, box, board.surface, w, h), board };
+    return { ...onSurface(raw.layout, raw.offset, box, board.surface, w, h, { left: BUTTONS_RIGHT }), board };
   }
   // The page as laid out before Slice A2, for a w x h screen.
   function rawLayout(w, h) {

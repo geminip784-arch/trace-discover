@@ -217,7 +217,7 @@ async function letterPages(browser, base, screen, id, { shots = false } = {}) {
     line([mid + 160, sky - 40], [mid + 170, base3 + 40]),         // across every line
     line([Math.max(left - 10, 150), base3 - 30], [Math.max(left - 10, 150) + 40, base3 - 60]), // near the left end
     line([right - 20, sky + 30], [Math.min(w - 20, right + 10), sky + 80]),                     // near the right end
-    [[mid + 250, (sky + base3) / 2]],                             // a dot
+    [[mid - 60, sky - 40]],                                       // a dot (clear of the others on every screen)
   ];
   for (const s of free) {
     await draw(page, s);

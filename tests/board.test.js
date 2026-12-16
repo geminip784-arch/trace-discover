@@ -135,3 +135,17 @@ test('the practice pages set the board\'s look and put paper back when they stop
   // The page rules are untouched: the coverage share, undo, done, next, show me.
   assert.match(src, /COVERAGE/);
 });
+
+test('a long page stays right of the button column, where the surface reaches under it', () => {
+  const left = 136;
+  for (const [w, h] of SCREENS.filter(([w, h]) => w > h)) {
+    const b = placeBoard('chalk', w, h);
+    const raw = computeLayout(4000, h, 6);
+    const off = letterOffset(raw, 6);
+    const box = pageBox(raw, off, { letters: [0, 0, 6, 1], ys: [0, 1.5] });
+    const { layout, offset } = onSurface(raw, off, box, b.surface, w, h, { left });
+    const x0 = layout.originX + (offset - 0.16) * layout.unit;
+    assert.ok(x0 >= left - 1e-6, `${w}x${h}: letters start at ${x0.toFixed(1)}, right of ${left}`);
+    assert.ok(layout.originX <= Math.max(b.surface.x, 0) + 0.06 * layout.unit + 1e-6, `${w}x${h}: the lines still start at the surface's edge`);
+  }
+});
