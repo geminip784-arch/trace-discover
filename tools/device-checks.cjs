@@ -28,6 +28,7 @@
 //   - the letter itself is not cut off and not smaller than MIN_UNIT.
 // It plays a made-up child ("Mina").
 
+const { openFromHome, tapTarget } = require('./room-path.cjs');
 const { chromium, webkit } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -62,6 +63,13 @@ const DEVICES = [
 
 const SCREENS = [
   { id: '1-home', url: '' },
+  // Slice H2: the four rooms, the games shelf and her gallery.
+  { id: '1-room-learn', room: 'learn' },
+  { id: '1-room-play', room: 'play' },
+  { id: '1-room-explore', room: 'explore' },
+  { id: '1-room-deen', room: 'deen' },
+  { id: '1-games-shelf', book: 'games' },
+  { id: '1-gallery', book: 'gallery' },
   { id: '2-english-letter', url: '?char=A', wait: 3500 },
   { id: '3-urdu-letter', url: '?char=ur-be', wait: 3500 },
   { id: '4-name', url: '?char=name', wait: 3500 },
@@ -73,7 +81,7 @@ const SCREENS = [
   // Slice 5S: every game (one set of each kind and every level) and every board.
   { id: 'g-match-colors', game: ['match', 'colors'] },
   { id: 'g-match-shapes', game: ['match', 'shapes'] },
-  { id: 'g-match-count-1', game: ['match', 'count-1'] },
+  { id: 'g-count-1', game: ['count', 'count-1'] },
   { id: 'g-path-rooms', game: ['path', 'path-rooms'] },
   { id: 'g-sort-colors', game: ['sort', 'sort-colors'] },
   { id: 'g-sort-kinds', game: ['sort', 'sort-kinds'] },
@@ -154,9 +162,10 @@ async function tap(page, selector) {
   return true;
 }
 
+// Slice H2: through the Play room's toy chest and the games shelf's cubby.
 async function openGame(page, [kind, game]) {
-  if (!(await tap(page, '.hp[aria-label="games"]'))) return false;
-  if (!(await tap(page, `[data-kind="${kind}"]`))) return false;
+  if (!(await openFromHome(page, 'games'))) return false;
+  if (!(await tapTarget(page, kind))) return false;
   if (!(await tap(page, `[data-game="${game}"]`))) return false;
   await page.waitForTimeout(2500);
   return true;
@@ -267,7 +276,8 @@ async function main() {
       // Upright, the turn picture covers everything: that picture is the screenshot.
       const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
       if (s.game && !upright) ok = await openGame(page, s.game);
-      if (s.book && !upright) ok = await tap(page, `.hp[aria-label="${s.book}"]`);
+      if (s.book && !upright) ok = await openFromHome(page, s.book);
+      if (s.room && !upright) ok = await tap(page, `.hp[aria-label="${s.room}"]`);
       // ?debug=1's own panels (grown-up tools) are not part of the layout.
       if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
       await page.waitForTimeout(s.wait ?? 600);
