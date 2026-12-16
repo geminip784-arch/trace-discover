@@ -99,13 +99,17 @@ export const FRAMES = [
 // short screen, music sits top right, render.js MUSIC_CORNER). Then it is
 // scaled down just enough, and the strips left over show a blurred copy of the
 // room (its own colours). boxes: the targets' boxes [x, y, w, h] in picture px.
+// back: the screen shows the back button too, under home (the games shelf, the
+// gallery), so the top-left corner kept clear reaches below it.
 // Returns { s, x, y }: the picture's scale and its top-left on screen.
 export const COLUMN = 124;     // the button column (as home-layout.js): a target beside a corner button starts right of it
 export const CORNER = 120;     // a corner button's height, with room (16 + 96 + 8)
+export const BACK_CORNER = { tall: 232, short: 216 }; // home and back, stacked (index.html #back), with room
 export const EDGE = 2;         // a target stays whole on screen (this close to the edge at most)
-export function fitPicture(w, h, [W, H], boxes) {
+export function fitPicture(w, h, [W, H], boxes, { back = false } = {}) {
   const short = isShort(h);
-  const left = short ? [[0, CORNER]] : [[0, CORNER], [h - CORNER, h]];
+  const top = back ? BACK_CORNER[short ? 'short' : 'tall'] : CORNER;
+  const left = short ? [[0, top]] : [[0, top], [h - CORNER, h]];
   const right = short ? [[0, MUSIC_CORNER.h]] : [];
   const beside = (y0, y1, zones) => zones.some(([a, b]) => y0 < b && y1 > a);
   // Within lo..hi; inside the strip-free range when it can; as near the middle as it can.

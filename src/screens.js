@@ -586,7 +586,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   function drawGamesShelf(view) {
     const stars = readGameStars();
     drawPicture(view, {
-      backdrop: SHELF_ART.backdrop, size: SHELF_ART.size,
+      backdrop: SHELF_ART.backdrop, size: SHELF_ART.size, back: true,
       targets: CUBBIES.map((c) => {
         const n = kindStars(c.kind, stars);
         return { id: c.kind, kind: 'spot', box: c.box, html: n ? `<span class="gm-stars">${STAR.repeat(n)}</span>` : '' };
@@ -602,12 +602,12 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   function drawGallery(view) {
     const pct = (v, of) => `${(100 * v) / of}%`;
     drawPicture(view, {
-      backdrop: GALLERY_ART.backdrop, size: GALLERY_ART.size,
+      backdrop: GALLERY_ART.backdrop, size: GALLERY_ART.size, back: true,
       targets: FRAMES.map((f, i) => {
         const [bx, by, bw, bh] = f.box;
         const [ix, iy, iw, ih] = f.inner;
         const style = `left:${pct(ix - bx, bw)};top:${pct(iy - by, bh)};width:${pct(iw, bw)};height:${pct(ih, bh)}`;
-        return { id: GALLERY_PLACES[i], kind: 'spot', box: f.box, html: `<div class="thumb" style="${style}">${FIND_PLACES[GALLERY_PLACES[i]].backdrop}</div>` };
+        return { id: GALLERY_PLACES[i], kind: 'spot', box: f.box, html: `<div class="thumb" style="${style}">${FIND_PLACES[GALLERY_PLACES[i]].backdrop.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>` };
       }),
       onTap: (place) => {
         const el = view.querySelector(`[data-target="${place}"]`);

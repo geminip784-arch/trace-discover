@@ -67,18 +67,20 @@ test('the games shelf has a cubby per kind; the gallery a frame per find place, 
 test('on every screen the picture keeps its shape, every target is on screen and clear of the corner buttons', () => {
   const pictures = [
     ...ROOM_IDS.map((r) => [r, ROOMS_ART[r].size, ROOMS_ART[r].objects.map((o) => o.box)]),
-    ['games shelf', SHELF_ART.size, CUBBIES.map((c) => c.box)],
-    ['gallery', GALLERY_ART.size, FRAMES.map((f) => f.box)],
+    ['games shelf', SHELF_ART.size, CUBBIES.map((c) => c.box), true],
+    ['gallery', GALLERY_ART.size, FRAMES.map((f) => f.box), true],
   ];
   for (const [w, h] of SIZES) {
     const buttons = isShort(h) ? [{ x: 0, y: 0, w: COLUMN, h: CORNER }, { x: w - MUSIC_CORNER.w, y: 0, w: MUSIC_CORNER.w, h: MUSIC_CORNER.h }]
       : [{ x: 0, y: 0, w: COLUMN, h: CORNER }, { x: 0, y: h - CORNER, w: COLUMN, h: CORNER }];
-    for (const [name, size, boxes] of pictures) {
-      const fit = fitPicture(w, h, size, boxes);
+    for (const [name, size, boxes, back] of pictures) {
+      const fit = fitPicture(w, h, size, boxes, { back });
+      // The back button (index.html #back: 96 px under home) on the screens that show it.
+      const all = back ? [...buttons, { x: 0, y: isShort(h) ? 112 : 128, w: COLUMN, h: 96 }] : buttons;
       for (const b of boxes) {
         const s = toScreen(fit, b);
         assert.ok(s.x >= EDGE - 0.01 && s.y >= EDGE - 0.01 && s.x + s.w <= w - EDGE + 0.01 && s.y + s.h <= h - EDGE + 0.01, `${w}x${h} ${name}: ${JSON.stringify(s)}`);
-        for (const btn of buttons) assert.ok(!overlaps(s, btn), `${w}x${h} ${name} under a button`);
+        for (const btn of all) assert.ok(!overlaps(s, btn), `${w}x${h} ${name} under a button`);
       }
     }
   }

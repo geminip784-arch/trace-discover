@@ -8,19 +8,20 @@
 // shape (src/rooms.js hitTest), never by a rectangle. Decor takes a tap too
 // (screens.js: a little sound and sparkle), but never glows or moves.
 //
-// drawPicture(view, { backdrop, size, cell, targets, onTap }) where
+// drawPicture(view, { backdrop, size, cell, targets, onTap, back }) where
 //   targets: [{ id, kind, box: [x, y, w, h] picture px, shape?, file?, due?, html? }]
 //     kind 'object': a cut-out that glows now and then (and steadily when `due`)
 //     kind 'spot':   a place in the picture (a cubby, a frame): a soft light now and then; `html` drawn in it
 //     kind 'decor':  part of the picture only: taken as an ellipse, no light
 //   onTap(id, kind, { x, y }): a tap on a target (screen px).
+//   back: the back button shows too (src/rooms.js fitPicture keeps it clear).
 // Returns { fit(), screenBox(id), el(id) }.
 
 import { fitPicture, toScreen, hitTest, decodeShape } from './rooms.js';
 
 const PULSE_EVERY = 9; // s: how often an object's light comes round (each starts at its own time)
 
-export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap }) {
+export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap, back = false }) {
   const [W, H] = size;
   const pct = (v, of) => `${(100 * v) / of}%`;
   const fill = img('pic-fill', backdrop);
@@ -52,7 +53,7 @@ export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap }) 
   let fit = null;
   function place() {
     const r = view.getBoundingClientRect();
-    fit = fitPicture(r.width || innerWidth, r.height || innerHeight, size, boxes);
+    fit = fitPicture(r.width || innerWidth, r.height || innerHeight, size, boxes, { back });
     Object.assign(pic.style, { left: `${fit.x}px`, top: `${fit.y}px`, width: `${W * fit.s}px`, height: `${H * fit.s}px` });
   }
   place();
