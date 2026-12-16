@@ -86,14 +86,13 @@ export const GAME_NOTES = {
   odd: 'Tap the one that is different',
   missing: 'Drag each piece into its gap',
   memory: 'Find two cards that are the same', // Slice 5N
+  count: 'Count them, then tap the number', // Slice 5N; its own kind since Slice H2
 };
 
 export const gameNote = (kind) => GAME_NOTES[kind] ?? null;
 
-// Slice 5N: a set with its own line, in place of its kind's (Count, then pick
-// the number is in Match, but she counts and taps instead of drawing a line).
+// A set with its own line, in place of its kind's.
 export const SET_NOTES = {
-  count: 'Count them, then tap the number',
   // Slice 10F: Dot Detective (from the Urdu board), levels 1 and 2, and level 3 (its own line).
   detective: 'Pick the dots that finish the letter',
   'detective-3': 'Tap the dots onto the letter',
@@ -120,6 +119,11 @@ export const NAME_NOTES = {
   'too-long': 'Her name is too long for one line. See the setup page.',
 };
 export const nameNote = (reason) => NAME_NOTES[reason] ?? null;
+
+// Slice H2: an object in a room that is not built yet (the storybook, the
+// globe, My Deen). Jugnu thinks and glows; this short line is for a grown-up,
+// small at the top, and it says what is coming, never that something is wrong.
+export const SOON_NOTE = 'Coming soon';
 
 // Slice 5Q: on an iPad or iPhone, Safari may clear a website's saved data after
 // some days unused; an app added to the Home Screen keeps it. So the first time

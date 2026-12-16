@@ -23,23 +23,23 @@ import { shuffle, groupWord, looksAlike, inScenes, makeGroup, makeTenFrames, fra
 // The menu: one row of picture tiles per kind of game, one tile per set. Each
 // tile is its own game: it earns its own star and its id goes in the log.
 export const GAME_ROWS = [
-  { kind: 'match', games: ['numbers', 'colors', 'letters', 'shadows', 'shapes', 'count-1', 'count-2'] }, // Slice 5N: count, then pick the number
+  { kind: 'match', games: ['numbers', 'colors', 'letters', 'shadows', 'shapes'] },
   { kind: 'path', games: ['path', 'path-rooms'] },
   { kind: 'sort', games: ['sort-colors', 'sort-kinds'] },
   { kind: 'odd', games: ['odd-kinds', 'odd-colors'] },
   { kind: 'missing', games: ['missing-1', 'missing-2', 'missing-3', 'missing-4'] }, // Slice 5H: one tile per level
   { kind: 'memory', games: ['memory-1', 'memory-2', 'memory-3'] }, // Slice 5N: one tile per level
+  // Slice 5N's count, then pick the number (played on its own screen, count.js):
+  // in Match until Slice H2, now its own cubby on the games shelf (the bears).
+  { kind: 'count', games: ['count-1', 'count-2'] },
 ];
-// The menu has two steps: a tile per kind of game (GAME_KINDS), then that
-// kind's sets. Both steps are one row of tiles, so they stay big.
+// The menu has two steps: the games shelf, a cubby per kind of game (GAME_KINDS,
+// src/rooms.js CUBBIES; Slice H2), then that kind's sets in one row of tiles.
 export const GAME_KINDS = GAME_ROWS.map((r) => r.kind);
 export const gamesOf = (kind) => GAME_ROWS.find((r) => r.kind === kind)?.games ?? [];
 export const GAMES = GAME_ROWS.flatMap((r) => r.games);
-// Slice 5N: Match also holds Count, then pick the number (one tile per level),
-// which is played on its own screen (count.js); MATCH_GAMES are the
-// draw-a-line sets only.
-export const COUNT_GAMES = ['count-1', 'count-2'];
-export const MATCH_GAMES = GAME_ROWS.find((r) => r.kind === 'match').games.filter((g) => !COUNT_GAMES.includes(g));
+export const COUNT_GAMES = gamesOf('count');
+export const MATCH_GAMES = gamesOf('match'); // the draw-a-line sets
 export const kindOf = (game) => GAME_ROWS.find((r) => r.games.includes(game))?.kind ?? null;
 
 // Step 1: how many of a kind's sets she has finished (stars: her saved game ids).
@@ -97,17 +97,6 @@ export const MENU_TILE = { max: 200, min: 140, gap: 28, left: 136, right: 24, sp
 export const menuTileSize = (w, h, n, m = MENU_TILE) =>
   Math.min(m.max, (w - m.left - m.right - (n - 1) * m.gap) / n, h - m.spare);
 
-// Slice 5N: a kind's sets in rows. Match shows two: the five draw-a-line sets,
-// then the two Count levels below, so every tile stays as big as with five.
-// Every other kind is one row.
-export const menuRows = (kind) => (kind === 'match' ? [MATCH_GAMES, COUNT_GAMES] : [gamesOf(kind)]);
-// The tile side for rows of tiles: the longest row sets it, and all the rows
-// must fit down, with 100 px to spare (index.html's .gm-menu.rows-2 rule).
-export function menuRowsTileSize(w, h, rows, m = MENU_TILE) {
-  const k = rows.length;
-  const t = menuTileSize(w, h, Math.max(...rows.map((r) => r.length)), m);
-  return k === 1 ? t : Math.min(t, (h - 100 - (k - 1) * m.gap) / k);
-}
 
 // Slice 5M: Jugnu never makes a move for her. Every set of every game is hers
 // from the start; the instruction line and "show me" (below) help instead.

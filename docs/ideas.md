@@ -305,17 +305,24 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Swapping in a landscape takhti needs no code change: the app reads the writing surface and frame only from the measurement `npm run art` makes (`data/boards.js`, the same numbers as `assets/art/manifest.json`; `tests/art-assets.test.js` and `tests/board.test.js` check this). Put the new picture in `art/incoming/`, point `board-takhti`'s `source` in `data/art-assets.js` at it, check its measuring hints there (`seed`, the colour tests, `frameSides` and the handle's `gap`, set for the portrait picture), run `npm run art`, and look at the box on `node tools/art-before-after.js boards`.
 - **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
 - **[later]** `explore-base.png.jpg` is a near copy of the empty den and is not used (`NOT_YET`); delete it from `art/incoming/` if it is not needed.
-- **[later]** Still to cut out (the room-objects slice): `place-*` tiles, `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit`, `clock-kit` (`NOT_YET`).
-- **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was).
+- **[later]** Still to cut out: `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit`, `clock-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
+- **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was, which left the old design shipped; fixed in PR #77: every manifest entry now records `sourceSha` and `fileSha`, and `tests/art-assets.test.js` fails if a shipped picture is not built from its current master).
 - **[later]** On the blackboard the guide lines are chalk white and soft yellow with only a hint of sky blue and grass green. If she relies on the line colours by name, the hints could be stronger.
+
+## Slice H2: the clay home and its rooms
+
+- **[later]** Some H1 art is no longer shown anywhere: `home-sun`, `home-tree`, the five `section-*` objects and the round `btn-drawing`, `btn-world`, `btn-mydeen` buttons (about 0.4 MB in `assets/art/ui/`). They stay in the A1 list for now; dropping them from `data/art-assets.js` and running `npm run art` would make the site smaller.
+- **[later]** The home button keeps its small red house icon on the cream clay button. A clay house icon (from `grid-ui-kit`, not cut yet) would match the rooms better.
+- **[later]** In the rooms there is no Jugnu until she taps something that is not built yet. A resting Jugnu in a corner of each room (like the boards' Jugnu) could come later if she misses him.
+- **[later]** A few cut-outs carry a sliver of floor at their foot (the prayer mat's sides, the shape sorter's base, the globe's stand). It does not show, because each cut-out lies on the same pixels of the room; it only shows on the checkerboard sheets.
+- **[later]** My Deen's arch and lantern stand at the picture's far edges, so on the tablet that room is about 6% smaller than the screen, with thin blurred strips at the top and bottom. A wider-cropped picture of the room would let it fill the screen.
+- **[later]** The storybook (stories), the globe (World) and the four My Deen objects bring "coming soon". When stories, World or My Deen are built, each needs only its line in `src/rooms.js` `ROOMS` and a route in `src/session.js` `openObject`.
+- **[later]** The gallery picks one of her starred letters whose pictures live in that place; before she has any, any letter that fits. A frame could show which letter it holds (a small clay tag) once she has many.
 
 ## Slice H1: the home meadow
 
 - **[later]** Rename the screen `'shelf'` to `'home'` inside the app (`src/session.js`, `src/screens.js`, `index.html`'s `.view-shelf`, the music tune name, about 50 test lines). Nothing she sees changes; kept for now to keep the slice small.
 - **[later]** The approved mockup image (`docs/mockups/home-base-mockup.png`) was not in the repository when H1 was built; the layout follows the agreed plan (tree as the hero on the left, sections in a zigzag across the meadow, the bottom row of round buttons). Each piece's place is one line in `src/home-layout.js` (`DESIGN_BOXES`), so matching the picture later is a small change.
-- **[later]** Her animal shows twice on the meadow: the small switch-child button (top left, code-drawn, for a grown-up) and her clay badge (her name book). If that confuses her, the switch button could show a "people" picture instead.
-- **[later]** On a phone (and a narrow window) the meadow drops the tree, logo and sun and sets the pieces in three rows. A phone-only arrangement that keeps a small tree could come with a later art slice.
-- **[later]** The shapes book is in `BOOKS` but not on the meadow until Slice 11; it will need a section object and a place in `DESIGN_BOXES`.
 - **[soon]** Found by H1's device check, and already on `main` before H1: on the iPad sizes (1180 x 820 and 1133 x 744, checked in Chromium because WebKit is not installed in the cloud machine) the 123 board's tiles are 80 to 85 px, under the 88 px rule. The board now holds 0 to 20 plus the pencil tile; its grid needs a second page or narrower gaps there. The Galaxy Tab and phones pass.
 
 ## Slice 5U: fair judging
@@ -331,3 +338,5 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[soon]** On a phone held sideways (a short screen) the practice pages' "show me" and done buttons sit at the bottom beside undo, where a large letter (some Urdu letters, long names on page 3) can reach under them. The left column has no room for a fourth button there. Her tablet is not affected (`tests/layout.test.js` checks tall screens). A later fix could make the phone layout leave room at the bottom, or move undo, show me and done into one row.
 - **[later]** Page 2's check (`COVERAGE.share`, 0.7) was chosen by reasoning, not with her. If page 2 feels too easy or too hard on the tablet, tune that one number.
 - **[later]** Her name's review is free writing and always counts as clean, so her name moves along the 1, 3, 7, 21-day schedule without a check. If a parent wants it judged again, a gentle page-2 style coverage check could be used, never the old letter boxes.
+
+- **[later]** The Explore globe's cut-out misses the top right of the sphere (the cut-out model lost it). Its tap shape still covers the stand and most of the sphere; a hand box or `cut` fix in `data/room-art.js` and `npm run art:rooms` would restore it.

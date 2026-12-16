@@ -4,11 +4,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { artAssets, appUses, APP_ALIASES, SHEETS, VARIANT_COLORS, VARIANT_TOLERANCE, CATEGORIES, FULL_SCREEN, NOT_YET, BOARDS, STORY_COLORS, DINO_GREEN } from '../data/art-assets.js';
 import { BOARD_ART, WALL, SWATCHES } from '../data/boards.js';
 import { sniffFormat, webpSize } from '../tools/art/fit.js';
+import { PLACE_ART } from '../data/room-art.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const list = artAssets();
@@ -109,7 +111,8 @@ test('the build record matches the published files (run `npm run art` after chan
 });
 
 test('Slice A2: every raw file is either processed or set aside with a reason; inside-explore is the one den', () => {
-  const sources = new Set(list.map((a) => a.source));
+  // Slice H2: the place tiles are cut out by `npm run art:rooms` (data/room-art.js).
+  const sources = new Set([...list.map((a) => a.source), ...Object.values(PLACE_ART)]);
   const raw = fs.readdirSync(path.join(ROOT, 'art/incoming')).filter((f) => f !== 'README.md');
   assert.deepEqual(raw.filter((f) => !sources.has(f) && !NOT_YET[f]), []);
   for (const f of Object.keys(NOT_YET)) assert.ok(!sources.has(f), `${f} is both used and set aside`);
@@ -164,4 +167,30 @@ test('Slice A2: data/boards.js matches the build (run `npm run art` after changi
   assert.match(WALL, /^#[0-9a-f]{6}$/);
   assert.deepEqual(Object.keys(SWATCHES).sort(), ['blue', 'cream', 'green', 'honey', 'red', 'yellow']);
   for (const f of Object.values(SWATCHES)) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
+});
+
+// PR #77 fix: an old design must never stay shipped. Every shipped picture was
+// built from today's master in art/incoming (the same checksum `npm run art`
+// recorded as sourceSha), and is the very file it wrote (fileSha). Changing a
+// master without running `npm run art`, or putting an old WebP back by hand, fails here.
+const sha256 = (file) => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+test('every shipped picture matches its current master in art/incoming, and is the file the pipeline wrote', () => {
+  const stale = [];
+  for (const a of manifest.assets) {
+    assert.match(a.sourceSha ?? '', /^[0-9a-f]{64}$/, `${a.name}: no source checksum`);
+    const listed = list.find((l) => l.name === a.name);
+    assert.equal(a.source, listed.source, a.name);
+    if (sha256(path.join(ROOT, 'art/incoming', a.source)) !== a.sourceSha) stale.push(`${a.name}: built from an older ${a.source}`);
+    if (sha256(path.join(ROOT, a.file)) !== a.fileSha) stale.push(`${a.name}: ${a.file} is not the file npm run art wrote`);
+  }
+  assert.deepEqual(stale, []);
+});
+
+test('the shipped logo is the approved master: yellow letters on the light-blue plaque, cut from its cream background', () => {
+  const logo = byName.get('logo-little-lanterns');
+  assert.equal(logo.source, 'logo-little-lanterns.png.jpg');
+  assert.equal(logo.sourceSha, sha256(path.join(ROOT, 'art/incoming/logo-little-lanterns.png.jpg')));
+  assert.equal(logo.fileSha, sha256(path.join(ROOT, logo.file)));
+  // The plaque's shape (about 2.1 : 1), not the old two-line coloured letters (2.5 : 1).
+  assert.ok(logo.width / logo.height < 2.3, `${logo.width} x ${logo.height}`);
 });

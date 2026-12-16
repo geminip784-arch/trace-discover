@@ -11,7 +11,7 @@ import {
 } from '../src/games.js';
 import { looksAlike } from '../src/finds.js';
 import { OBJECTS, LOOKALIKES } from '../data/finds.js';
-import { MENU, KIND_MENU, MEMORY_BACK, memoryFaceArt, SHADOW_LOOKALIKES } from '../data/games.js';
+import { MENU, MEMORY_BACK, memoryFaceArt, SHADOW_LOOKALIKES } from '../data/games.js';
 import { navigate } from '../src/session.js';
 import { gameNote } from '../src/notes.js';
 import { MEMORY_KEY, readMemoryBoards, addMemoryBoard, childStore } from '../src/storage.js';
@@ -45,7 +45,6 @@ test('Memory is the sixth kind, with one tile per level', () => {
     assert.ok(isInlineSvg(MENU[id]), id);
   }
   assert.deepEqual(MEMORY_GAMES.map(memoryLevel), [1, 2, 3]);
-  assert.ok(isInlineSvg(KIND_MENU.memory));
   const sets = navigate({ screen: 'games' }, { type: 'openKind', kind: 'memory' });
   assert.deepEqual(sets, { screen: 'games', kind: 'memory' });
   for (const game of MEMORY_GAMES) {

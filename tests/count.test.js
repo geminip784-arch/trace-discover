@@ -38,19 +38,20 @@ const src = readFileSync(new URL('../src/count.js', import.meta.url), 'utf8');
 
 // ---- the menu ----
 
-test('two tiles in Match, one per level; the draw-a-line sets are unchanged', () => {
+test('its own cubby on the games shelf (Slice H2), one tile per level; the draw-a-line sets are unchanged', () => {
   assert.deepEqual(COUNT_GAMES, ['count-1', 'count-2']);
-  assert.deepEqual(gamesOf('match').slice(-2), COUNT_GAMES);
+  assert.deepEqual(gamesOf('count'), COUNT_GAMES);
+  assert.deepEqual(gamesOf('match'), MATCH_GAMES);
   assert.deepEqual(MATCH_GAMES, ['numbers', 'colors', 'letters', 'shadows', 'shapes']);
   for (const id of COUNT_GAMES) {
-    assert.equal(kindOf(id), 'match');
+    assert.equal(kindOf(id), 'count');
     assert.ok(isInlineSvg(MENU[id]), id);
     // Slice 5R: level 2 opens after 2 finished plays of level 1 (tests/unlocks.test.js).
     assert.equal(gameTile(id, [], {}, {}).locked, id === 'count-2', `${id}: only level 1 is open at first`);
     assert.equal(gameTile(id, [id], {}, {}).star, true, `${id}: its own star`);
   }
   assert.deepEqual(COUNT_GAMES.map(countLevel), [1, 2]);
-  const sets = { screen: 'games', kind: 'match' };
+  const sets = { screen: 'games', kind: 'count' };
   for (const game of COUNT_GAMES) {
     const play = navigate(sets, { type: 'openGame', game });
     assert.deepEqual(play, { screen: 'play', game });
@@ -60,7 +61,8 @@ test('two tiles in Match, one per level; the draw-a-line sets are unchanged', ()
 });
 
 test('its own instruction line, with a voice clip; the draw-a-line sets keep theirs', () => {
-  assert.equal(SET_NOTES.count, 'Count them, then tap the number');
+  assert.equal(gameNote('count'), 'Count them, then tap the number');
+  assert.equal(SET_NOTES.count, undefined);
   for (const id of COUNT_GAMES) assert.equal(setNote(id, kindOf(id)), 'Count them, then tap the number');
   for (const id of MATCH_GAMES) assert.equal(setNote(id, 'match'), gameNote('match'));
   assert.equal(setNote('odd-kinds', 'odd'), gameNote('odd'));

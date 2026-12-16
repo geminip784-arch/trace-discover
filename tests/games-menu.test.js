@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { navigate, GAME_KINDS as NAV_KINDS } from '../src/session.js';
 import {
   GAME_ROWS, GAME_KINDS, GAMES, gamesOf, kindOf, kindStars, gameTile, menuTileSize, MENU_TILE, MISSING,
-  menuRows, menuRowsTileSize,
 } from '../src/games.js';
-import { MENU, KIND_MENU } from '../data/games.js';
+import { MENU } from '../data/games.js';
+import { openFromHome } from './rooms-nav.js';
+import { CUBBIES } from '../src/rooms.js';
 import { readGameStars, saveGameStar, GAME_STARS_KEY } from '../src/storage.js';
 
 const SHELF = { screen: 'shelf' };
@@ -25,26 +26,26 @@ function memoryStore(data = {}) {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) };
 }
 
-// Slice 5N: Count's two levels, last in Match, and Memory's three levels, last of all.
+// Slice 5N: Memory's three levels; Count's two, in their own kind since Slice H2.
 const COUNT_IDS = ['count-1', 'count-2'];
 const NEW_IDS = ['memory-1', 'memory-2', 'memory-3'];
 
-test('six kinds, in order, and every game id kept in its kind', () => {
-  assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory']);
-  assert.deepEqual(GAMES, [...OLD_IDS.slice(0, 5), ...COUNT_IDS, ...OLD_IDS.slice(5), ...NEW_IDS]);
+test('seven kinds, in order, and every game id kept in its kind', () => {
+  assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'count']);
+  assert.deepEqual(GAMES, [...OLD_IDS, ...NEW_IDS, ...COUNT_IDS]);
   assert.deepEqual(Object.keys(NAV_KINDS), GAME_KINDS, 'src/session.js agrees with src/games.js');
   for (const kind of GAME_KINDS) assert.deepEqual(NAV_KINDS[kind], gamesOf(kind), kind);
   for (const id of OLD_IDS) assert.ok(gamesOf(kindOf(id)).includes(id), id);
   assert.deepEqual(gamesOf('chess'), []);
 });
 
-test('every kind and every set has its own picture', () => {
-  for (const kind of GAME_KINDS) assert.match(KIND_MENU[kind], /^<svg /, kind);
+test('every kind has its cubby on the games shelf (Slice H2), and every set its own picture', () => {
+  assert.deepEqual(CUBBIES.map((c) => c.kind).sort(), [...GAME_KINDS].sort());
   for (const id of GAMES) assert.match(MENU[id], /^<svg /, id);
 });
 
-test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to the shelf', () => {
-  const step1 = navigate(SHELF, { type: 'openBook', book: 'games' });
+test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to the Play room', () => {
+  const step1 = openFromHome('games');
   assert.deepEqual(step1, STEP1);
   for (const kind of GAME_KINDS) {
     const step2 = navigate(step1, { type: 'openKind', kind });
@@ -58,7 +59,7 @@ test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to
     assert.deepEqual(navigate(step2, { type: 'back' }), STEP1);
     assert.deepEqual(navigate(step2, { type: 'home' }), SHELF);
   }
-  assert.deepEqual(navigate(step1, { type: 'back' }), SHELF);
+  assert.deepEqual(navigate(step1, { type: 'back' }), { screen: 'room', room: 'play' });
   assert.deepEqual(navigate(step1, { type: 'home' }), SHELF);
 });
 
@@ -73,31 +74,18 @@ test('a tile only opens what its step holds', () => {
   assert.equal(navigate(SHELF, { type: 'openKind', kind: 'match' }), SHELF);
 });
 
-test('every tile is at least 140 px on both steps, and each row fits across', () => {
-  // Slice 5N: a kind's sets may stand in rows (Match: two); each row is checked.
-  const rowLengths = GAME_KINDS.flatMap((k) => menuRows(k).map((r) => r.length));
-  const most = Math.max(GAME_KINDS.length, ...rowLengths);
+test('every set tile is at least 140 px, and each kind\'s row fits across', () => {
   for (const [w, h] of [[1280, 626], [1280, 800]]) {
-    for (const n of [GAME_KINDS.length, ...rowLengths]) {
+    for (const k of GAME_KINDS) {
+      const n = gamesOf(k).length;
       const t = menuTileSize(w, h, n);
-      assert.ok(t >= MENU_TILE.min && t >= 140, `${n} tiles at ${w}x${h}: ${t}`);
+      assert.ok(t >= MENU_TILE.min && t >= 140, `${k}: ${n} tiles at ${w}x${h}: ${t}`);
       const row = n * t + (n - 1) * MENU_TILE.gap;
-      assert.ok(row <= w - MENU_TILE.left - MENU_TILE.right + 0.001, `${n} tiles fit across at ${w}x${h}`);
-      assert.ok(t <= h - 100, `${n} tiles fit down at ${w}x${h}`);
+      assert.ok(row <= w - MENU_TILE.left - MENU_TILE.right + 0.001, `${k} fits across at ${w}x${h}`);
+      assert.ok(t <= h - 100, `${k} fits down at ${w}x${h}`);
     }
   }
-  assert.equal(most, 6, 'six kinds on step 1 (Slice 5N)');
   assert.equal(menuTileSize(1280, 626, 5), 200);
-  assert.equal(Math.floor(menuTileSize(1280, 626, 6)), 163);
-  // Match's two rows keep 200 px tiles, and both rows fit down with room to spare.
-  for (const [w, h] of [[1280, 626], [1280, 800]]) {
-    const rows = menuRows('match');
-    const t = menuRowsTileSize(w, h, rows);
-    assert.equal(t, 200, `match at ${w}x${h}`);
-    assert.ok(rows.length * t + (rows.length - 1) * MENU_TILE.gap <= h - 100, 'both rows fit down');
-  }
-  assert.deepEqual(menuRows('match'), [['numbers', 'colors', 'letters', 'shadows', 'shapes'], ['count-1', 'count-2']]);
-  for (const k of GAME_KINDS.filter((x) => x !== 'match')) assert.deepEqual(menuRows(k), [gamesOf(k)], k);
 });
 
 test('stars saved by the old menu still show: on their set, and counted on their kind', () => {
@@ -106,15 +94,15 @@ test('stars saved by the old menu still show: on their set, and counted on their
   const stars = readGameStars(store);
   assert.deepEqual(stars, saved);
   for (const id of GAMES) assert.equal(gameTile(id, stars, {}).star, saved.includes(id), id);
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, stars)), [2, 1, 1, 1, 1, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, stars)), [2, 1, 1, 1, 1, 0, 0]);
   assert.equal(GAME_KINDS.reduce((n, k) => n + kindStars(k, stars), 0), saved.length);
   // Every old star at once: each kind counts all its sets.
   const all = memoryStore({ [GAME_STARS_KEY]: JSON.stringify(OLD_IDS) });
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, readGameStars(all))), [5, 2, 2, 2, 4, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, readGameStars(all))), [5, 2, 2, 2, 4, 0, 0]);
   // A new star still lands in the same place.
   saveGameStar('letters', store);
   assert.equal(kindStars('match', readGameStars(store)), 3);
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0, 0]);
 });
 
 test('Missing piece levels 2 to 4 stay locked until earned; every other set but Memory\'s and Count\'s level 2 is open', () => {
@@ -133,8 +121,6 @@ test('the tile rule in index.html matches menuTileSize', async () => {
   const { readFile } = await import('node:fs/promises');
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(html.includes('--t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc(100vh - 120px));'));
-  // Slice 5N: two rows (menuRowsTileSize: height - 100 - 28, shared by two).
-  assert.ok(html.includes('.gm-menu.rows-2 .gm-tile { --t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100vh - 128px) / 2)); }'));
   assert.equal(MENU_TILE.left + MENU_TILE.right, 160);
   assert.match(html, /\.view-games, \.view-play \{ touch-action: none; \}/);
   assert.match(html, /\.gm-tile \{[^}]*touch-action: none;/);

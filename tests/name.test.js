@@ -11,7 +11,8 @@ import {
 import { DEFAULTS, MIN_LEEWAY_PX, withMinLeeway, scoreStroke, scoreDot, createLiveTracker } from '../src/geometry.js';
 import { computeLayout, letterToPx, TAIL_LINE } from '../src/render.js';
 import { startNameRound, finishNameLetter } from '../src/progress.js';
-import { navigate, startScreen, bookOf, tuneFor, BOOKS, NAME_BOOK, charFile } from '../src/session.js';
+import { navigate, startScreen, bookOf, tuneFor, NAME_BOOK, charFile } from '../src/session.js';
+import { openFromHome } from './rooms-nav.js';
 import { nameNote, NAME_NOTES } from '../src/notes.js';
 import {
   resetName, readStars, saveStar, readRounds, saveRounds, readHelper, saveHelper, readReviews, saveReviews,
@@ -278,23 +279,23 @@ test('the name log entry: type name, with each letter\'s result', () => {
 // ---------------------------------------------------------------------------
 // The name book
 
-test('the name book comes first (her badge on the meadow) and opens to her name', () => {
-  assert.equal(BOOKS[0].id, NAME_BOOK);
+test('the parrot in the Learn room opens her name book (Slice H2), and the book opens to her name', () => {
   assert.equal(NAME_BOOK, NAME_ID);
   const shelf = { screen: 'shelf' };
-  const book = navigate(shelf, { type: 'openBook', book: NAME_BOOK });
+  const book = openFromHome(NAME_BOOK);
   assert.deepEqual(book, { screen: 'name' });
   // No name to write: the tile does nothing.
   assert.equal(navigate(book, { type: 'openName', ready: false }), book);
   assert.equal(navigate(book, { type: 'openName' }), book);
   const write = navigate(book, { type: 'openName', ready: true });
   assert.deepEqual(write, { screen: 'write', char: 'name', book: 'name' });
-  // From the name book, or (Slice 5U) her badge on the meadow in one tap; no other screen.
-  assert.deepEqual(navigate(shelf, { type: 'openName', ready: true }), { ...write, from: 'home' });
+  // From the name book, or (Slice 5U) the parrot in one tap; no other screen.
+  assert.deepEqual(openFromHome(NAME_BOOK, { ready: true }), { ...write, from: 'room' });
+  assert.equal(navigate(shelf, { type: 'openName', ready: true }), shelf);
   assert.equal(navigate({ screen: 'board', book: 'abc' }, { type: 'openName', ready: true }).screen, 'board');
-  // Done: back to the name book; back and home: the shelf.
+  // Done: back to the name book; back: the Learn room; home: the shelf.
   assert.deepEqual(navigate(write, { type: 'letterDone' }), { screen: 'name' });
-  assert.deepEqual(navigate(book, { type: 'back' }), shelf);
+  assert.deepEqual(navigate(book, { type: 'back' }), { screen: 'room', room: 'learn' });
   assert.deepEqual(navigate(write, { type: 'home' }), shelf);
   assert.equal(bookOf('name'), 'name');
   assert.deepEqual(startScreen({ today: '2026-11-16', lastVisit: '2026-11-16', char: 'name' }), { screen: 'write', char: 'name', book: 'name' });

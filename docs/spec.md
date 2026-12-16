@@ -31,9 +31,9 @@ Trace & Discover is a short, daily writing-practice app for one 4-year-old girl.
 
 ### Front door (Slice 8A: the children's tiles)
 
-The front of a house with a closed door, and one big tile per child in front of it: the child's animal picture on their color, with their name under it (as big as fits, at least 160 px; one row, or two rows of up to 3; `childTileGrid` in `src/children.js`). A child taps their tile: the other tiles fade, the door swings open with a warm light and a door sound, and the bookshelf appears, as that child. A tap on the door itself wiggles the tiles.
+The front of a house with a closed door, and one big tile per child in front of it: the child's animal picture on their color, with their name under it (as big as fits, at least 160 px; one row, or two rows of up to 3; `childTileGrid` in `src/children.js`). A child taps their tile: the other tiles fade, the door swings open with a warm light and a door sound, and home appears, as that child. A tap on the door itself wiggles the tiles.
 
-- **When it shows.** With 2 or more children, at every fresh open of the app. With 1 child, the first visit of the day (by the tablet's own date); later visits that day go straight to the bookshelf. `?door=1` always shows it, and so does the shelf's switch-child button.
+- **When it shows.** With 2 or more children, at every fresh open of the app. With 1 child, the first visit of the day (by the tablet's own date); later visits that day go straight home. `?door=1` always shows it, and so does home's switch-child button.
 - **The gear** (bottom left, for a grown-up): press and hold for 3 seconds while a gold ring fills round it (`LOCK_MS`); a shorter press only wiggles it. Then the children page opens.
 
 ### First run and the children page (Slice 8A part 2)
@@ -49,11 +49,34 @@ It lists each child (picture, name, how the voice says it) with Change and Remov
 - **Remove** asks twice ("Remove Sara?", then "Are you sure? This cannot be undone.") and deletes only that child's keys (test-mode copies too). The last child cannot be removed. Ids are never given again, so a new child never gets old progress.
 - **Done** goes back to the front door.
 
-### Bookshelf (home)
+### Home and the four rooms (Slice H2)
 
-Eight books stand on a shelf, left to right: **her name** (Slice 9C), **ABC**, **123**, **Urdu**, **Shapes**, **Games**, **Drawing**, **Stories**. Shapes and Stories are faint with a lock: a tap makes them wiggle and does nothing else (they come in Slices 11 and 12). Tapping an open book opens its cover, then its screen. A toy box on the shelf opens her shelf of finds.
+Home is a clay meadow with the Little Lanterns logo (top left, beside the switch-child button), Jugnu, the Today button (bottom right) and four clay places: **Learn** (the little school), **Play** (the slide and swing), **Explore** (the globe and the map) and **My Deen** (the little mosque). Where each sits on any screen: `src/home-layout.js`; on a phone the four places stand in a row. A place zooms in and opens its room.
 
-The home button (top of the left column) always returns here. The back button goes one step up. The music button turns the music on or off.
+In a room the objects are the buttons. Each is cut out of the room picture itself, lies on exactly the same pixels, and takes a tap by its own shape (`src/rooms.js` `hitTest`; a target smaller than 88 px on screen still takes a tap 88 px across). Now and then a tappable object's light comes round, softly. Decor answers a tap with a little sparkle and three tiny notes and never moves. The room fills the screen without stretching (cropped evenly, or slid); when that would cut an object or put one beside a corner button, it is a little smaller and the strips show a blurred copy of the room (`fitPicture`).
+
+| Room | Object | Opens |
+| --- | --- | --- |
+| Learn | blackboard · takhti · abacus | the ABC · Urdu · 123 board |
+| Learn | shape sorter | Match's shapes set; back returns to the room |
+| Learn | parrot | her name to write in one tap (as the badge did since Slice 5U), or her name book when it cannot be written |
+| Learn | blocks, flower pot | decor |
+| Play | toy chest | the games shelf (below) |
+| Play | easel | the Drawing book |
+| Play | storybook | coming soon |
+| Play | slide, swing, two balls | decor |
+| Explore | picture frame | her gallery (below) |
+| Explore | globe | coming soon |
+| Explore | rolled map | her collection of finds |
+| Explore | window, rug | decor |
+| My Deen | arch, prayer mat, rehal, lantern | coming soon |
+| My Deen | the bushes | decor |
+
+- **Coming soon.** Jugnu flies in beside the object in his thinking pose, with his glow and a soft chime; the object glows; a small grey line at the top says "Coming soon" for a grown-up (`SOON_NOTE`). After 3 seconds he flies off. Nothing else changes.
+- **Her gallery.** Seven frames on a wall, each showing one find place, drawn from the scene's own backdrop: kitchen, living room, bedroom, study, garden, zoo, sea. A frame opens a find scene in that place for one of her starred letters whose pictures live there (before she has one, any letter that fits; `galleryLetter` in `src/finds.js`). After the scene, or with back, she is in the gallery again.
+- **Due glow.** A letter due today gives the Learn place a slow, soft gold glow (never a flash), and the same on its object in the Learn room (the parrot for her name). It stops once the letter is done. Today glows the same way while something is due.
+
+The home button (top of the left column) is on every room and screen and always returns home. The back button goes one step up and, from a screen a room opened, back to that room. In the rooms, the games shelf, the gallery and her finds the buttons are cream clay. The music button turns the music on or off.
 
 ### Her name's book (Slice 9C)
 
@@ -206,7 +229,7 @@ Letters come back on later days, so what she has learned stays learned (`src/rev
 | A sitting that puts it on the practice-more list | Back to 1 day |
 | A clean replay of a letter already on the schedule | No change, so replaying never undoes her progress |
 
-- **What she sees.** On a board, today's due letters glow gently, with a small firefly light at the corner opposite the star. On the bookshelf, a book holding one of them glows softly. No text.
+- **What she sees.** On a board, today's due letters glow gently, with a small firefly light at the corner opposite the star. At home, the Learn place glows softly, and in the Learn room the board's object (Slice H2). No text.
 - **A review** is the copy-it round (one round light; since Slice 5K the only place it is used), then the letter's find scene, pass or fail. A review never adds or takes away a star, and never touches a practice she left part way.
 - **Never homework.** At most 2 letters are due each day: most overdue first, ties in board order (ABC capitals, ABC lowercase, 123, Urdu). They are picked the first time she sees the shelf or a board that day, and stay fixed all day; a finished review is not replaced by another.
 - **Days** are the tablet's calendar days. An overdue letter waits for her, and its next interval counts from the day she does the review.
@@ -270,16 +293,16 @@ Every find and every counted group joins her collection.
 
 ### Her shelf of finds
 
-The toy box on the bookshelf opens her collection: the newest 24 finds stand on wooden planks, and her name card (Slice 9C) once she has written her name, and a page sticker for each letter or number she has filled a practice page with (Slice 5L part 2), and one for her name (Slice 5L part 3, two places wide). A sticker is the letter, in its tile color, on a little lined page, with a stack of sheets behind it (one per page she has done, up to 5 in all) and the number of pages in a gold badge at the top right; it takes one place on a plank. Another page moves it to the newest place, with the new count. These are the objects she found and the groups she counted. Up to 500 are kept (`td.finds`).
+The rolled map in the Explore room (Slice H2; the toy box on the bookshelf before) opens her collection: the newest 24 finds stand on wooden planks, and her name card (Slice 9C) once she has written her name, and a page sticker for each letter or number she has filled a practice page with (Slice 5L part 2), and one for her name (Slice 5L part 3, two places wide). A sticker is the letter, in its tile color, on a little lined page, with a stack of sheets behind it (one per page she has done, up to 5 in all) and the number of pages in a gold badge at the top right; it takes one place on a plank. Another page moves it to the newest place, with the new count. These are the objects she found and the groups she counted. Up to 500 are kept (`td.finds`).
 
 ### Games book
 
 A two-step menu, so the tiles stay big as more games come:
 
-1. **Kinds.** Opening the book shows one row of 6 big picture tiles, one per kind of game: Match, Follow the path, Sort it, Odd one out, Missing piece, Memory (Slice 5N). Each picture is a small fan of cards with that kind's first set on the front. Under it, a tiny gold star for each of that kind's sets she has finished (no numbers).
-2. **Sets.** Tapping a kind shows its sets (the rows below) as one row of big tiles; Match's seven show in two rows (the five draw-a-line sets, then Count's two levels below), still 200 px (`menuRows` in `src/games.js`). Each game ends after a few sets, and finishing one gives its tile a star. Missing piece levels 2 to 4 and Memory levels 2 and 3 are faint and wiggle until earned.
+1. **The games shelf (Slice H2).** The toy chest in the Play room opens a clay shelf with a cubby per kind of game: Match, Follow the path, Sort it, Odd one out, Missing piece, Memory and Count (the bears; its own cubby since Slice H2, no longer in Match). In each cubby, a tiny gold star for each of that kind's sets she has finished (no numbers).
+2. **Sets.** Tapping a cubby shows its sets (the rows below) as one row of big tiles. Each game ends after a few sets, and finishing one gives its tile a star. Missing piece levels 2 to 4, Memory levels 2 and 3 and Count level 2 are faint and wiggle until earned.
 
-Back goes up one step: from a game to its kind's sets, from the sets to the kinds, from the kinds to the bookshelf. Finishing a game also returns to its kind's sets, where the new star appears. Home always goes to the bookshelf. Tiles are 200 px at 1280 x 626 (never under 140 px; `src/games.js` `menuTileSize`); with six kinds the first step's tiles are 163 px. Every game keeps its own id, so stars, last plays and log entries from the one-step menu carry over.
+Back goes up one step: from a game to its kind's sets, from the sets to the shelf, from the shelf to the Play room. Finishing a game also returns to its kind's sets, where the new star appears. Home always goes home. Tiles are 200 px at 1280 x 626 (never under 140 px; `src/games.js` `menuTileSize`). Every game keeps its own id, so stars, last plays and log entries from the one-step menu carry over.
 
 | Kind | Sets | How it plays |
 | --- | --- | --- |
@@ -346,7 +369,7 @@ A play never repeats a set (or board, or row) from the play before it of the sam
 
 ### Music
 
-Gentle background music is generated in the browser (Web Audio, no files). There are three tunes: one for the bookshelf and her shelf of finds, one for boards, games and drawing, and a slow, soft one at a third of the volume while she writes. There is no music at the door. Music is off until it is turned on, and the choice is remembered.
+Gentle background music is generated in the browser (Web Audio, no files). There are three tunes: one for home, the rooms and her finds, one for boards, games, the gallery and drawing, and a slow, soft one at a third of the volume while she writes. There is no music at the door. Music is off until it is turned on, and the choice is remembered.
 
 ### Parent tools (built so far)
 
@@ -364,7 +387,7 @@ Gentle background music is generated in the browser (Web Audio, no files). There
 The tablet can hold up to 6 children (`td.children`: each has an id `c1`, `c2`, ... never given twice, a name, how to say it, one of 8 animals and a color; `src/children.js`). Everything personal is saved per child: stars, rounds, helper levels, reviews and the practice-more list, finds and stickers, the name book, the last play per game, missing-piece rounds, drawing stars and the attempt log, under `td.child.<id>.` (td.stars for c1 is `td.child.c1.stars`). Each log entry also carries `child`. Shared by the device: music, the last visit (the daily door rule), the voice pack and the recorder. `td.current` remembers who plays.
 
 - **The migration.** The first open after the update copies every old key to the first child, named from the setup page's old `td.profile`. The old keys stay untouched as a backup. Each copy is read back and compared, and only then is `td.migration` set to `done`. If it stops part way (the app closed, storage full) the app plays on the old keys as before and copies again at the next open, so nothing is lost.
-- **Switch child.** On the bookshelf, under the toy box, a picture-only button (the child's own animal on their color) goes back to the children's tiles. Test mode (`?debug=1&today=`) works per child in the same way.
+- **Switch child.** At home, top left, a picture-only button (with two or more children their clay animals, overlapping; with one, a small front door) goes back to the children's tiles, where the gear opens the children page. Test mode (`?debug=1&today=`) works per child in the same way.
 
 ### Voice, for now
 
@@ -495,7 +518,7 @@ Behind a gate (press and hold for 3 seconds, then a simple sum): daily limit, se
 
 | Area | Rule |
 | --- | --- |
-| Choices | At most 3 choices per question or prompt. Menus (the bookshelf, the boards, the games and drawing menus) are exempt |
+| Choices | At most 3 choices per question or prompt. Menus (home and its rooms, the boards, the games and drawing menus) are exempt |
 | Text | She never needs to read. Child screens have no instructions for her in text; the words she sees are the characters themselves and an object's word in a find scene. Short parent-facing lines (game instructions, and why a stroke or copy did not count) are allowed in small type at the top, beside the visual reaction (Slice 5J) |
 | Touch targets | At least 88 CSS px, well spaced |
 | Gestures | Tap and drag only. No pinch, long-press or swipe navigation. Context menu, text selection, scrolling and pull-to-refresh are blocked |

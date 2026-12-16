@@ -24,6 +24,7 @@ What the app does today is in `docs/spec.md`.
 | 5G ✅ | Docs and housekeeping; sound-first find pictures for every letter but U and X, the farm-garden, zoo and sea, and `finds.html` |
 | A1 ✅ | The art pipeline (dev only): 207 clay pictures cut out of the raw sheets in `art/incoming/` into `assets/art/` (3.5 MB of WebP), `art-review.html`, and a published site without raw art, docs or dev pages. Nothing on her screens changes yet |
 | A2 ✅ | The new clay art processed (rooms, insides, bases, story scenes, the play table, the boards, swatches and 35 story-animal poses; 5.8 MB of WebP in all) with per-picture fixes, and the practice pages written on the clay blackboard (Urdu on the takhti), in chalk and takhti-ink colours |
+| H2 ✅ | The clay home: four clay places (Learn, Play, Explore, My Deen) open four rooms whose objects are the buttons, cut out of the room pictures (tapped by their own shape). The games shelf (Count gets its own cubby), her gallery of find places, the rolled map for her finds, "coming soon" for what is not built yet, and the gentle due glow. The H1 meadow is gone |
 | 8A ✅ | Children's profiles: up to 6 children, each with their own progress; first-run setup, the children's tiles at the door, switch child, and the children page behind a 3-second lock |
 
 ---

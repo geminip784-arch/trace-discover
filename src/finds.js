@@ -117,9 +117,10 @@ export function preferPlace(list, place, count, rand = Math.random) {
 // { room, targets, items }: `targets` (3, or 2) pictures that start with her
 // letter and others up to 7 that do not, each on its own spot of the place, in
 // random order. item: { ...object, right, spot }. null when the letter has no scene.
-export function letterScene(letter, rand = Math.random, objects = libraryFor(letter)) {
+// place (Slice H2, a frame of her gallery): the scene's place, in place of roomFor's.
+export function letterScene(letter, rand = Math.random, objects = libraryFor(letter), place = null) {
   if (!hasLetterScene(letter, objects)) return null;
-  const room = roomFor(letter, rand, objects);
+  const room = place && PLACES[place] ? place : roomFor(letter, rand, objects);
   const targets = targetsFor(letter, objects);
   const groups = lookalikeGroupsFor(letter);
   const right = withoutLookalikes(preferPlace(objectsFor(letter, objects), room, Infinity, rand), [], (o) => o.id, groups).slice(0, targets);
@@ -426,4 +427,20 @@ export function findLogEntry({ char, scene, step, word, count, ok, ms, now = new
   entry.ok = ok === true;
   entry.ms = Math.max(0, Math.round(ms));
   return entry;
+}
+
+// ---------------------------------------------------------------------------
+// Her gallery (Slice H2): seven frames in the Explore room, one per place.
+
+// Find letters: capitals, lowercase and Urdu letters with a scene.
+const isFindLetter = (id) => (/^[A-Za-z]$/.test(id) || isUrduLetter(id)) && hasLetterScene(id);
+// The letter a frame's scene asks her to find: one of her starred letters with
+// at least one picture that lives in `place` (a lowercase star counts as its
+// capital); with none, any letter (A to Z) that has one. null if no letter fits.
+export function galleryLetter(place, stars = [], rand = Math.random) {
+  const fits = (id) => isFindLetter(id) && roomCounts(id)[place] > 0;
+  const mine = [...new Set(stars.filter(fits).map((id) => (isUrduLetter(id) ? id : sceneLetter(id))))];
+  if (mine.length) return pick(mine, rand);
+  const any = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(fits);
+  return any.length ? pick(any, rand) : null;
 }

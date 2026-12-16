@@ -2,9 +2,10 @@
 // The pure parts of the app shell: first visit of the day, the boards, navigation.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { openFromHome } from './rooms-nav.js';
 import {
-  BOARDS, URDU, BOOKS, TILE_COLORS, boardTiles, bookOf, canLoad, gridFor, boardSpace, BOARD_BOX,
-  localDay, isFirstVisitToday, startScreen, navigate, tuneFor, isBookOpen,
+  BOARDS, URDU, TILE_COLORS, boardTiles, bookOf, canLoad, gridFor, boardSpace, BOARD_BOX,
+  localDay, isFirstVisitToday, startScreen, navigate, tuneFor,
   pagesOf, pageTiles, pageNow, pageOf, pageSwitch,
 } from '../src/session.js';
 import { tileColorOf } from '../src/session.js';
@@ -143,18 +144,6 @@ test('gridFor picks the column count with the biggest tiles', () => {
 });
 
 // ---------------------------------------------------------------------------
-// The books (on the home meadow since Slice H1)
-
-test('ten books, her name first; name, ABC, 123, Urdu, Games and Drawing open, the rest locked', () => {
-  assert.deepEqual(BOOKS.map((b) => b.id), ['name', 'abc', 'num', 'urdu', 'shapes', 'games', 'drawing', 'stories', 'world', 'deen']); // Slice 9C: her name first; Slice H1: World and My Deen
-  assert.equal(isBookOpen('world'), false);
-  assert.equal(isBookOpen('deen'), false);
-  assert.deepEqual(BOOKS.filter((b) => b.open).map((b) => b.id), ['name', 'abc', 'num', 'urdu', 'games', 'drawing']); // Slice 5E opens Drawing
-  assert.equal(isBookOpen('shapes'), false);
-  assert.equal(isBookOpen('nope'), false);
-});
-
-// ---------------------------------------------------------------------------
 // Navigation
 
 const DOOR = { screen: 'door' };
@@ -166,15 +155,14 @@ test('door -> shelf', () => {
   assert.equal(navigate(SHELF, { type: 'openDoor' }), SHELF);
 });
 
-test('shelf -> each open book; locked books do nothing', () => {
-  assert.deepEqual(navigate(SHELF, { type: 'openBook', book: 'abc' }), ABC);
-  assert.deepEqual(navigate(SHELF, { type: 'openBook', book: 'num' }), { screen: 'board', book: 'num' });
-  assert.deepEqual(navigate(SHELF, { type: 'openBook', book: 'urdu' }), { screen: 'board', book: 'urdu' });
-  assert.deepEqual(navigate(SHELF, { type: 'openBook', book: 'games' }), { screen: 'games' });
-  for (const book of ['shapes', 'stories', 'nope']) {
-    assert.equal(navigate(SHELF, { type: 'openBook', book }), SHELF, book);
-  }
-  assert.equal(navigate(ABC, { type: 'openBook', book: 'num' }), ABC);
+test('Slice H2: shelf -> a room -> each object opens its book (the boards are in Learn)', () => {
+  assert.deepEqual(openFromHome('abc'), ABC);
+  assert.deepEqual(openFromHome('num'), { screen: 'board', book: 'num' });
+  assert.deepEqual(openFromHome('urdu'), { screen: 'board', book: 'urdu' });
+  assert.deepEqual(openFromHome('games'), { screen: 'games' });
+  assert.equal(navigate(ABC, { type: 'openRoom', room: 'learn' }), ABC);
+  assert.equal(navigate(SHELF, { type: 'openRoom', room: 'attic' }), SHELF);
+  assert.equal(navigate(SHELF, { type: 'openObject', object: 'blackboard' }), SHELF);
 });
 
 test('board -> write for a bright character only', () => {
@@ -191,18 +179,22 @@ test('write -> back to its board when the letter is done', () => {
   assert.equal(navigate(ABC, { type: 'letterDone' }), ABC);
 });
 
-test('home returns to the shelf from any screen; back leaves the games book', () => {
-  for (const s of [DOOR, ABC, { screen: 'games' }, { screen: 'write', char: 'L', book: 'abc' }]) {
+test('home returns to the shelf from any screen; back leads to the room (Slice H2)', () => {
+  for (const s of [DOOR, ABC, { screen: 'games' }, { screen: 'write', char: 'L', book: 'abc' }, { screen: 'room', room: 'play' }]) {
     assert.deepEqual(navigate(s, { type: 'home' }), SHELF, s.screen);
   }
   assert.equal(navigate(SHELF, { type: 'home' }), SHELF);
-  assert.deepEqual(navigate({ screen: 'games' }, { type: 'back' }), SHELF);
-  assert.equal(navigate(ABC, { type: 'back' }), ABC);
+  assert.deepEqual(navigate({ screen: 'games' }, { type: 'back' }), { screen: 'room', room: 'play' });
+  assert.deepEqual(navigate(ABC, { type: 'back' }), { screen: 'room', room: 'learn' });
+  assert.deepEqual(navigate({ screen: 'room', room: 'deen' }, { type: 'back' }), SHELF);
+  assert.equal(navigate(SHELF, { type: 'back' }), SHELF);
   assert.equal(navigate(ABC, { type: 'nothing' }), ABC);
 });
 
 test('music: the shelf tune, the board tune, silence at the door, a calm tune while she writes', () => {
   assert.equal(tuneFor('shelf'), 'shelf');
+  assert.equal(tuneFor('room'), 'shelf'); // Slice H2: the rooms are part of home
+  assert.equal(tuneFor('gallery'), 'board');
   assert.equal(tuneFor('games'), 'board'); // Slice 5D: the games play the board tune
   assert.equal(tuneFor('board'), 'board');
   assert.equal(tuneFor('write'), 'write');
@@ -218,7 +210,7 @@ test('the writing tune is calmer and plays at a third of the volume', async () =
   assert.ok(rests(TUNES.write) > rests(TUNES.board));
 });
 
-test('Slice 5C: write -> find scene -> its board; the shelf -> her finds and back', () => {
+test('Slice 5C: write -> find scene -> its board; the Explore room\'s map -> her finds and back', () => {
   const write = { screen: 'write', char: 'E', book: 'abc' };
   const find = navigate(write, { type: 'openScene' });
   assert.deepEqual(find, { screen: 'find', char: 'E', book: 'abc' });
@@ -226,11 +218,10 @@ test('Slice 5C: write -> find scene -> its board; the shelf -> her finds and bac
   assert.deepEqual(navigate({ screen: 'find', char: '4', book: 'num' }, { type: 'letterDone' }), { screen: 'board', book: 'num' });
   assert.equal(navigate(ABC, { type: 'openScene' }), ABC);
   assert.deepEqual(navigate(find, { type: 'home' }), SHELF);
-  const toys = navigate(SHELF, { type: 'openToys' });
+  const toys = openFromHome('finds');
   assert.deepEqual(toys, { screen: 'toys' });
   assert.deepEqual(navigate(toys, { type: 'home' }), SHELF);
-  assert.deepEqual(navigate(toys, { type: 'back' }), SHELF);
-  assert.equal(navigate(ABC, { type: 'openToys' }), ABC);
+  assert.deepEqual(navigate(toys, { type: 'back' }), { screen: 'room', room: 'explore' });
   assert.equal(tuneFor('find'), 'board');
   assert.equal(tuneFor('toys'), 'shelf');
 });
@@ -243,7 +234,7 @@ test('a character\'s tile color, for her letter in a find scene', () => {
 });
 
 test('Slice 5D: games -> a game -> back to its sets; home goes to the shelf', () => {
-  const games = navigate(SHELF, { type: 'openBook', book: 'games' });
+  const games = openFromHome('games');
   assert.deepEqual(games, { screen: 'games' });
   for (const game of GAMES) {
     const sets = navigate(games, { type: 'openKind', kind: kindOf(game) });
@@ -261,7 +252,7 @@ test('Slice 5D: games -> a game -> back to its sets; home goes to the shelf', ()
 });
 
 test('Slice 5E: shelf -> drawing -> a picture or the paper -> back to drawing; home to the shelf', () => {
-  const drawing = navigate(SHELF, { type: 'openBook', book: 'drawing' });
+  const drawing = openFromHome('drawing');
   assert.deepEqual(drawing, { screen: 'drawing' });
   const dots = navigate(drawing, { type: 'openPicture', level: 1, picture: 'house' });
   assert.deepEqual(dots, { screen: 'dots', level: 1, picture: 'house' });
@@ -276,7 +267,7 @@ test('Slice 5E: shelf -> drawing -> a picture or the paper -> back to drawing; h
   assert.deepEqual(paper, { screen: 'paper' });
   assert.deepEqual(navigate(paper, { type: 'back' }), drawing);
   assert.deepEqual(navigate(paper, { type: 'home' }), SHELF);
-  assert.deepEqual(navigate(drawing, { type: 'back' }), SHELF);
+  assert.deepEqual(navigate(drawing, { type: 'back' }), { screen: 'room', room: 'play' }); // Slice H2: back to the Play room
   assert.equal(navigate(SHELF, { type: 'openPaper' }), SHELF);
   for (const screen of ['drawing', 'dots', 'paper']) assert.equal(tuneFor(screen), 'board');
 });
@@ -319,7 +310,7 @@ test('tapping a due tile opens a review; any other tile, a practice', () => {
 // ---- the ABC book's two pages (Slice 9A) ----
 
 test('the ABC book opens on its capitals page; the switch turns to lowercase and back', () => {
-  const abc = navigate({ screen: 'shelf' }, { type: 'openBook', book: 'abc' });
+  const abc = openFromHome('abc');
   assert.deepEqual(abc, { screen: 'board', book: 'abc' });
   assert.equal(pageNow(abc), 'upper');
   const lower = navigate(abc, { type: 'turnPage' });
@@ -407,7 +398,8 @@ test('the pencil tile turns practice mode on and off; leaving the board ends it'
   assert.deepEqual(navigate({ screen: 'board', book: 'urdu' }, { type: 'togglePractice' }), { screen: 'board', book: 'urdu', practice: true });
   // Home leaves the board: practice mode is gone when she comes back.
   assert.deepEqual(navigate(on, { type: 'home' }), { screen: 'shelf' });
-  assert.deepEqual(navigate(navigate(on, { type: 'home' }), { type: 'openBook', book: 'abc' }), board);
+  assert.equal(navigate(on, { type: 'home' }).screen, 'shelf');
+  assert.deepEqual(openFromHome('abc'), board);
 });
 
 test('in practice mode a starred tile opens its practice page; back returns to its board, practice mode off', () => {

@@ -282,7 +282,7 @@
     #switch .us-3 img:nth-child(2) { left: 38px; top: 36px; }
     #switch .us-3 img:nth-child(3) { left: 23px; top: 10px; z-index: -1; }
 
-    /* Slice H1: the home meadow (the screen is still 'shelf' inside the app).
+    /* Slice H2: the clay home (the screen is still 'shelf' inside the app).
        Each piece's box comes from src/home-layout.js (left, top, width, height
        set in src/screens.js); the art fills it, standing on its bottom edge. */
     .view-shelf { background: #BFE3F7; transition: transform 0.65s cubic-bezier(0.5, 0, 0.75, 0.4); } /* ZOOM_MS */
@@ -292,40 +292,76 @@
       filter: drop-shadow(0 6px 5px rgba(60, 40, 20, 0.22)); }
     .hp[role="button"] { cursor: pointer; }
     .hp-art { pointer-events: none; }
-    .hp-logo > img { object-position: 50% 50%; filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.18)); }
-    .hp-sun > img { object-position: 50% 50%; filter: none; }
-    .hp-tree > img { filter: drop-shadow(0 10px 8px rgba(40, 60, 20, 0.25)); }
+    .hp-logo > img { object-position: 0% 50%; filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.18)); }
     .hp-jugnu > img { object-position: 50% 50%; filter: none; animation: bob 3.2s ease-in-out infinite; }
-    .hp-button > img { object-position: 50% 50%; }
-    /* Her animal badge: her own picture on her color, a white rim, like the switch-child button. */
-    .hp-avatar { display: flex; flex-direction: column; align-items: center; }
-    .hp-avatar .badge { height: 74%; aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; background: var(--c, #F9A825); border: 6px solid #fff; box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18); }
-    .hp-avatar .badge img { width: 74%; height: 74%; margin: 13%; display: block; object-fit: contain; pointer-events: none; }
-    .hp-avatar .badge-name { height: 26%; width: 100%; pointer-events: none; }
-    .hp-avatar .badge-name svg { width: 100%; height: 100%; display: block; overflow: visible; }
-    .hp-avatar.due .badge { animation: piece-due 2.8s ease-in-out infinite; }
-    .hp-avatar:active .badge { transform: translateY(4px); }
+    .hp-today > img { object-position: 50% 50%; }
     .hp[role="button"]:active > img { transform: translateY(4px); }
     /* Jugnu's light: a soft warm glow behind him, slowly pulsing. */
     .home-glow { position: absolute; border-radius: 50%; pointer-events: none;
       background: radial-gradient(circle, rgba(255, 236, 140, 0.85) 0%, rgba(255, 214, 80, 0.45) 35%, rgba(255, 214, 80, 0) 70%);
       animation: home-glow 2.6s ease-in-out infinite; }
     @keyframes home-glow { 50% { transform: scale(1.18); opacity: 0.7; } }
-    /* Locked (Stories, World, My Deen): faded, with the small lock; a tap wiggles. */
-    .hp.locked > img { opacity: 0.5; filter: saturate(0.6); }
-    .hp .lock { position: absolute; right: 2%; bottom: 2%; width: max(30px, 24%); aspect-ratio: 1; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2)); }
-    .hp .lock svg { width: 100%; height: 100%; display: block; }
-    .hp.wiggle { animation: wiggle 0.6s ease; }
+    .wiggle { animation: wiggle 0.6s ease; }
     @keyframes wiggle { 25% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
-    /* Due for review today: the gold glow and the firefly light, as the books had. */
-    .hp.due > img { animation: piece-due 2.8s ease-in-out infinite; }
-    .hp .due-mark { width: max(36px, 30%); height: auto; aspect-ratio: 1; top: -6px; left: -6px; }
-    /* Jugnu's cheer (a tap on him, or Today with nothing due) and the sun's twinkle. */
+    /* Due for review today (the Learn place, Today, and the due object in the Learn
+       room): a slow, soft gold glow that breathes in and out. Never a flash. */
+    .hp.due > img, .pic .obj.due { animation: soft-due 5s ease-in-out infinite; }
+    @keyframes soft-due {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 214, 90, 0.35)); }
+      50% { filter: drop-shadow(0 0 12px rgba(255, 214, 90, 0.8)) drop-shadow(0 0 26px rgba(255, 220, 120, 0.45)); }
+    }
+    /* Jugnu's cheer (a tap on him, or Today with nothing due). */
     .hp-jugnu.cheering > img { animation: cheer 0.5s ease-in-out 3; }
-    .hp-sun.twinkle > img { animation: twinkle 0.9s ease; }
-    @keyframes twinkle { 30% { transform: rotate(-12deg) scale(1.1); filter: brightness(1.25) drop-shadow(0 0 22px #FFE066); } 65% { transform: rotate(8deg) scale(1.05); filter: brightness(1.15) drop-shadow(0 0 14px #FFE066); } }
-    /* Opening a piece: the meadow zooms into it and the rest fades (src/screens.js zoomInto). */
+    /* Opening a place: home zooms into it and the rest fades (src/screens.js zoomInto). */
     .view-shelf.zooming .hp:not(.zoom-target), .view-shelf.zooming .home-glow { opacity: 0; }
+
+    /* Slice H2: a clay picture screen (src/room-view.js): a room, the games shelf,
+       her gallery. The picture (.pic) is placed by src/rooms.js fitPicture; any
+       strip it leaves shows a soft, blurred copy of it (.pic-fill). */
+    .view-room, .view-gallery, .view-games:has(.pic) { background: #E9DCC6; touch-action: none; }
+    .pic-fill { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover;
+      filter: blur(24px) saturate(0.9) brightness(1.02); pointer-events: none; user-select: none; }
+    .pic { position: absolute; pointer-events: none; }
+    .pic > img, .pic > div { position: absolute; user-select: none; }
+    .pic-bg { left: 0; top: 0; width: 100%; height: 100%; }
+    /* An object's cut-out lies exactly on the picture; now and then its light comes round. */
+    .pic .obj { animation: obj-light 9s ease-in-out var(--d, 0s) infinite; }
+    @keyframes obj-light {
+      0%, 78%, 100% { filter: none; }
+      86% { filter: brightness(1.07) drop-shadow(0 0 10px rgba(255, 232, 150, 0.85)); }
+    }
+    .pic .obj.picked { animation: obj-pick 0.22s ease-out; }
+    @keyframes obj-pick { 50% { filter: brightness(1.12) drop-shadow(0 0 16px rgba(255, 232, 150, 1)); transform: translateY(-3px); } }
+    .pic .obj.thinking { animation: obj-think 3.2s ease-in-out; }
+    @keyframes obj-think { 20%, 75% { filter: brightness(1.06) drop-shadow(0 0 14px rgba(255, 232, 150, 0.9)); } }
+    /* A spot (a cubby, a frame): a soft warm light that comes round now and then. */
+    .pic .spot { border-radius: 18px; }
+    .pic .spot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+      background: radial-gradient(ellipse at 50% 50%, rgba(255, 240, 180, 0.55), rgba(255, 240, 180, 0) 70%);
+      animation: spot-light 9s ease-in-out var(--d, 0s) infinite; }
+    @keyframes spot-light { 0%, 78%, 100% { opacity: 0; } 86% { opacity: 1; } }
+    .pic .spot.picked { animation: pick 0.22s ease-out; }
+    .pic .spot.wig { animation: wiggle 0.6s ease; }
+    .pic .spot .gm-stars { bottom: 2%; }
+    .pic .thumb { position: absolute; overflow: hidden; border-radius: 4px; }
+    .pic .thumb svg { width: 100%; height: 100%; display: block; }
+    /* Coming soon: Jugnu thinking, in his glow, beside the object; then he flies off. */
+    .soon { position: absolute; pointer-events: none; animation: soon-in 0.5s ease-out both; transition: opacity 0.5s, transform 0.5s; }
+    .soon img { position: relative; width: 100%; height: 100%; object-fit: contain; animation: bob 2.6s ease-in-out infinite; }
+    .soon .soon-glow { position: absolute; inset: -30%; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 236, 140, 0.85) 0%, rgba(255, 214, 80, 0.4) 40%, rgba(255, 214, 80, 0) 70%);
+      animation: home-glow 2.6s ease-in-out infinite; }
+    .soon.away { opacity: 0; transform: translateY(-40px); }
+    @keyframes soon-in { from { opacity: 0; transform: translateY(30px) scale(0.8); } }
+    /* A tap on decor: a little sparkle. */
+    .sparkle { position: absolute; width: 80px; height: 80px; pointer-events: none; animation: sparkle 0.9s ease-out both; }
+    .sparkle svg { width: 100%; height: 100%; display: block; }
+    @keyframes sparkle { from { opacity: 0; transform: scale(0.3) rotate(-30deg); } 30% { opacity: 1; } to { opacity: 0; transform: scale(1.1) rotate(20deg); } }
+    /* In the rooms, the games shelf and the gallery the buttons are clay, like the practice pages'. */
+    body[data-screen="room"] .btn, body[data-screen="gallery"] .btn, body[data-screen="games"] .btn, body[data-screen="toys"] .btn {
+      background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover;
+      box-shadow: 0 7px 0 #C79A5E, inset 0 0 0 3px rgba(199, 154, 94, 0.55);
+    }
 
     /* A letter board: a cream board in a peach frame on a soft sky blue. */
     .view-board { background: #CFE9FB; }
@@ -442,10 +478,6 @@
     [dir=rtl] .due-mark { left: auto; right: -12px; }
     .due-mark svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 6px rgba(255, 212, 59, 0.9)); }
     @keyframes due-bob { 50% { transform: translateY(-4px); } }
-    @keyframes piece-due {
-      0%, 100% { filter: drop-shadow(0 0 8px rgba(255, 212, 59, 0.6)); }
-      50% { filter: drop-shadow(0 0 14px #FFD43B) drop-shadow(0 0 30px rgba(255, 212, 59, 0.85)); }
-    }
     [dir=rtl] .star { right: auto; left: -10px; }
     .star svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 6px rgba(255, 194, 26, 0.8)); }
     .star.new { animation: star-in 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s both; }
@@ -593,9 +625,6 @@
     @keyframes hint-glow { 0%, 100% { box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12); } 30%, 60% { box-shadow: 0 0 0 10px rgba(255, 212, 59, 0.85), 0 0 34px 12px rgba(255, 194, 26, 0.7); transform: scale(1.05); } }
     /* Slice 5N: Match's sets in two rows (src/games.js menuRowsTileSize): the
        draw-a-line sets, then Count's two levels; the tiles stay as big as with five. */
-    .gm-menu.rows-2 { flex-wrap: wrap; align-content: center; row-gap: 28px; }
-    .gm-menu.rows-2 .gm-tile { --t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100vh - 128px) / 2)); }
-    .gm-break { flex-basis: 100%; height: 0; }
     .gm-tile {
       /* src/games.js menuTileSize: min(200, (width - 160 - (n - 1) x 28) / n, height - 120) */
       --t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc(100vh - 120px));
@@ -926,8 +955,8 @@
       .gm-phone .od-band { stroke-width: 5; }
       /* Slice 5S: a game menu (the kinds, or one kind's sets) wraps onto up to 3
          rows of tiles at least 88 px, between the buttons and the music corner. */
-      .gm-menu, .gm-menu.rows-2 { left: 128px; right: 124px; gap: 10px; row-gap: 10px; flex-wrap: wrap; align-content: center; }
-      .gm-menu .gm-tile, .gm-menu.rows-2 .gm-tile { --t: clamp(88px, min(calc((100vh - 36px) / 3), calc((100vw - 272px) / 3)), 140px); padding: 10px; border-width: 6px; border-radius: 24px; }
+      .gm-menu { left: 128px; right: 124px; gap: 10px; row-gap: 10px; flex-wrap: wrap; align-content: center; }
+      .gm-menu .gm-tile { --t: clamp(88px, min(calc((100vh - 36px) / 3), calc((100vw - 272px) / 3)), 140px); padding: 10px; border-width: 6px; border-radius: 24px; }
       .board { right: 124px; } /* MUSIC_CORNER.w: a letter board ends left of music (src/session.js boardSpace) */
       /* Slice 5S: a letter board on a phone (src/phone-layout.js BOARD_PHONE): pages of
          88 px tiles, a thin frame (4 px border + 6 px padding), and the music corner

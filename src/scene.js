@@ -46,9 +46,9 @@ function replay(el, cls) {
 // view: the screen's element. char: 'E' or '4'. color: her character's color.
 // lastKind: the kind of her last counted group. onDone(): back to the board.
 // Returns { stop, pause, resume }, or null when the character has no scene.
-export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random }) {
+export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null }) {
   const isNumber = /^\d+$/.test(char); // 1 to 9, and 10 to 20 (Slice 9B part 3)
-  const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand);
+  const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand, undefined, place); // place: from her gallery (Slice H2)
   if (!scene) return null;
 
   const opened = performance.now();

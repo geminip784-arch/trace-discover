@@ -8,7 +8,7 @@
 // float on the left.
 
 import {
-  BOARDS, isBookOpen, todayLetter, BOARD_BOX, boardTiles, boardSpace, boardGrid, localDay,
+  BOARDS, todayLetter, BOARD_BOX, boardTiles, boardSpace, boardGrid, localDay,
   startScreen, navigate, tuneFor, bookOf, tileColorOf, REVIEW_ORDER, booksWithDue, pageNow, pageSwitch, NAME_BOOK,
   hasPencil, nameTile, hasDetective, DETECTIVE_LEVELS,
 } from './session.js';
@@ -27,19 +27,23 @@ import {
 } from './review.js';
 import { unlock, doorSound, popSound, chime, twinkleSound } from './audio.js';
 import { homeLayout, zoomInto as homeZoom, HOME_PIECES, HOME_ART, HOME_FOCAL, avatarArt, usAvatars, isTappable, ZOOM_MS } from './home-layout.js';
+import { ROOMS, BOARD_OBJECTS, SHELF_ART, CUBBIES, GALLERY_ART, FRAMES, GALLERY_PLACES } from './rooms.js';
+import { ROOMS_ART } from '../data/rooms.js';
+import { PLACES as FIND_PLACES } from '../data/finds.js';
+import { drawPicture } from './room-view.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
 import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
-import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, LOCK_BADGE, badgeName, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
+import { HOUSE, DOOR, ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
 import { startScene } from './scene.js';
-import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
-import { GAME_KINDS, kindStars, gameTile, gameGlow, kindOf, menuRows, COUNT_GAMES } from './games.js';
-import { setNote, nameNote, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
-import { MENU, KIND_MENU } from '../data/games.js';
+import { afterWriting, lastGroupKind, galleryLetter, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
+import { kindStars, gameTile, gameGlow, kindOf, gamesOf, COUNT_GAMES } from './games.js';
+import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
+import { MENU } from '../data/games.js';
 import { playMatch } from './match.js';
 import { playPath } from './path.js';
 import { playSort } from './sort.js';
@@ -63,8 +67,6 @@ const GAME_COLORS = {
   'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
   'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
 };
-// The first step's tiles: each kind of game's frame color.
-const KIND_COLORS = { match: '#1E88E5', path: '#43A047', sort: '#E8590C', odd: '#C2185B', missing: '#5E35B1', memory: '#3949AB' };
 
 const DOOR_OPEN_MS = 1100; // the door swings open, then the home meadow
 const TILES_AWAY_MS = 450; // Slice 8A: the other children's tiles fade, then the door opens
@@ -251,7 +253,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       els.switch.classList.toggle('one', !us);
       els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : ICONS.door;
     }
-    els.back.hidden = !['games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective'].includes(screen);
+    // Back: one step up; from a room's screen, back to the room (Slice H2). In a room, home is the way out.
+    els.back.hidden = !(screen === 'find' && state.from === 'gallery') && !['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'toys', 'gallery'].includes(screen);
     els.music.hidden = screen === 'door' || screen === 'children';
     if (els.showme) els.showme.hidden = screen !== 'play';
     showGameNote(screen === 'play' ? setNote(state.game, kindOf(state.game)) : null); // Slice 5N: a set may have its own line
@@ -266,11 +269,13 @@ export function startShell(els, { manifest, params, now = new Date() }) {
 
     els.shell.replaceChildren();
     const view = document.createElement('div');
-    view.className = `view view-${screen}${screen === 'play' ? ` view-play-${state.game}` : ''}`;
+    view.className = `view view-${screen}${screen === 'play' ? ` view-play-${state.game}` : ''}${screen === 'room' ? ` view-room-${state.room}` : ''}`;
     els.shell.appendChild(view);
     if (screen === 'door') drawDoor(view);
     else if (screen === 'children') drawChildren(view);
     else if (screen === 'shelf') drawHome(view);
+    else if (screen === 'room') drawRoom(view);
+    else if (screen === 'gallery') drawGallery(view);
     else if (screen === 'board') drawBoard(view, extra.newStar);
     else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar);
     else if (screen === 'games') drawGames(view, extra.newGameStar);
@@ -385,27 +390,17 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     });
   }
 
-  // ---- the home meadow (Slice H1; it replaces the bookshelf, and the screen keeps its name 'shelf') ----
-  // The A1 clay art on the meadow background: the five sections, the four round
-  // buttons, her animal badge (her name book), the toy box (her finds), the tree
-  // with Jugnu, the logo and the sun. Where each goes: src/home-layout.js. A
-  // locked piece is faded with a small lock and wiggles; a piece holding one of
-  // today's due letters glows and carries the firefly light; opening one zooms
-  // into it, then its screen opens as before.
+  // ---- the clay home (Slice H2; it replaces the meadow, and the screen keeps its name 'shelf') ----
+  // The four clay places (Learn, Play, Explore and My Deen) on the home
+  // background, the logo, Jugnu and Today. Where each goes: src/home-layout.js.
+  // A place opens its room (the home zooms into it first). A letter due for
+  // review today gives the Learn place a slow, soft glow (never a flash) until
+  // it is done; Today glows the same way while there is something to open.
   function drawHome(view) {
     const due = dueNow();
-    const glowing = booksWithDue(due);
     const name = nameOf(readProfile().name);
     const todayId = todayLetter(due, manifest, name.ok);
-    const me = childById(readChildren(), currentChild());
-    // Slice 5U: her badge opens her name in one tap once it can be written (its
-    // letters' files are there and it fits, as on the name book); until then, the name book.
-    let nameReady = false;
-    if (name.ok) {
-      Promise.all(name.letters.map((id) => loadChar(id, manifest))).then((chars) => {
-        nameReady = chars.every(Boolean) && nameFits(spacedNameWidth(chars));
-      });
-    }
+    const learnDue = booksWithDue(due).some((b) => BOARD_OBJECTS[b]) || (name.ok && due.includes(NAME_ID));
     const bg = document.createElement('img');
     bg.className = 'home-bg';
     bg.src = HOME_ART.background;
@@ -420,39 +415,17 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       const el = document.createElement('div');
       el.className = `hp hp-${p.id} hp-${p.kind}`;
       el.dataset.piece = p.id;
-      const src = p.kind === 'avatar' ? avatarArt(me?.animal ?? 'cat') : HOME_ART[p.id];
-      el.innerHTML = p.kind === 'avatar'
-        // Her clay badge with her name under it (the four little lines when it cannot be written yet).
-        ? `<span class="badge"><img src="${src}" alt="" draggable="false"></span><span class="badge-name">${badgeName(name.ok ? name.word : '')}</span>`
-        : `<img src="${src}" alt="" draggable="false">`;
-      if (p.kind === 'avatar' && me?.color) el.style.setProperty('--c', me.color);
+      el.innerHTML = `<img src="${HOME_ART[p.id]}" alt="" draggable="false">`;
       if (isTappable(p)) {
         el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', p.book ?? p.id);
+        el.setAttribute('aria-label', p.id);
       }
-      const locked = p.book ? !isBookOpen(p.book) : false;
-      const isDue = !locked && (p.id === 'today' ? !!todayId
-        : p.kind === 'avatar' ? name.ok && due.includes(NAME_ID)
-          : p.book ? glowing.includes(p.book) : false);
-      if (locked) {
-        el.classList.add('locked');
-        el.insertAdjacentHTML('beforeend', `<span class="lock">${LOCK_BADGE}</span>`);
-      }
-      if (isDue) {
-        el.classList.add('due');
-        el.insertAdjacentHTML('beforeend', `<span class="due-mark">${DUE_MARK}</span>`);
-      }
+      if ((p.id === 'learn' && learnDue) || (p.id === 'today' && todayId)) el.classList.add('due');
       el.addEventListener('click', () => {
         if (busy) return;
-        if (locked) return wiggle(el);
         if (p.kind === 'jugnu') return cheer(pieces.jugnu);
-        if (p.kind === 'sun') return twinkle(el);
         if (p.id === 'today' && !todayId) return cheer(pieces.jugnu); // nothing due today: Jugnu cheers, nothing else
-        // Slice 5U: her badge opens her name to write in one tap (a review when it is due).
-        const next = p.id === 'today' ? { type: 'openToday', due, manifest, nameOk: name.ok }
-          : p.kind === 'toys' ? { type: 'openToys' }
-            : p.kind === 'avatar' && nameReady ? { type: 'openName', ready: true, review: due.includes(NAME_ID) }
-              : { type: 'openBook', book: p.book };
+        const next = p.id === 'today' ? { type: 'openToday', due, manifest, nameOk: name.ok } : { type: 'openRoom', room: p.id };
         busy = true;
         popSound();
         zoomInto(view, el);
@@ -488,8 +461,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (view && state.screen === 'shelf' && !busy) placeHome(view);
   });
 
-  // The meadow grows from the tapped piece's centre (about as long as the old
-  // book opening), the other pieces fade; then the screen changes.
+  // Home grows from the tapped place's centre and the other pieces fade; then the room opens.
   function zoomInto(view, el) {
     const r = el.getBoundingClientRect();
     const z = homeZoom({ x: r.left, y: r.top, w: r.width, h: r.height }, innerWidth, innerHeight);
@@ -515,10 +487,135 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     }, CHEER_MS);
   }
 
-  // The sun twinkles: a little spin and sparkle, three tiny notes. Nothing else.
-  function twinkle(el) {
-    wiggle(el, 'twinkle');
+  // ---- a room (Slice H2): the objects in it are the buttons ----
+  // The room picture with each tappable object's cut-out laid over it (src/room-view.js).
+  // An object opens what src/rooms.js ROOMS says; one not built yet ('soon')
+  // brings Jugnu, thinking, with his glow and a soft chime (comingSoon). Decor
+  // answers a tap with a little sound and sparkle, and never moves. A letter
+  // board with a letter due today glows softly on its object (the blackboard,
+  // the takhti, the abacus; her name: the parrot), until it is done.
+  function drawRoom(view) {
+    const room = state.room;
+    const art = ROOMS_ART[room];
+    const due = dueNow();
+    const name = nameOf(readProfile().name);
+    const dueObjects = new Set(booksWithDue(due).map((b) => BOARD_OBJECTS[b]).filter(Boolean));
+    if (name.ok && due.includes(NAME_ID)) dueObjects.add('parrot');
+    // Slice 5U: the parrot opens her name to write in one tap once it can be
+    // written (its letters' files are there and it fits, as on the name book);
+    // until then, the name book.
+    let nameReady = false;
+    if (room === 'learn' && name.ok) {
+      Promise.all(name.letters.map((id) => loadChar(id, manifest))).then((chars) => {
+        nameReady = chars.every(Boolean) && nameFits(spacedNameWidth(chars));
+      });
+    }
+    const targets = [
+      ...art.objects.map((o) => ({ ...o, kind: 'object', due: dueObjects.has(o.id) })),
+      ...art.decor.map((d) => ({ ...d, kind: 'decor' })),
+    ];
+    const pic = drawPicture(view, {
+      backdrop: art.backdrop, size: art.size, cell: art.cell, targets,
+      onTap: (id, kind, point) => {
+        if (busy) return;
+        if (kind === 'decor') return sparkle(view, point);
+        const el = pic.el(id);
+        if (ROOMS[room][id] === 'soon') return comingSoon(view, pic.screenBox(id), el);
+        pick(el, { type: 'openObject', object: id, ready: nameReady, review: due.includes(NAME_ID) });
+      },
+    });
+  }
+
+  // A tap pops what she tapped, then opens what it holds.
+  function pick(el, event) {
+    if (busy) return;
+    busy = true;
+    popSound();
+    el?.classList.add('picked');
+    setTimeout(() => {
+      busy = false;
+      go(navigate(state, event));
+    }, TILE_PICK_MS);
+  }
+
+  // Not built yet: Jugnu flies in beside the object in his thinking pose, with
+  // his glow and a soft chime; the object glows too, and a short grey line at
+  // the top tells a grown-up it is coming. Then he flies off. Nothing else
+  // changes: it never looks like an error.
+  const SOON_MS = 3200;
+  function comingSoon(view, box, el) {
+    view.querySelector('.soon')?.remove();
+    const mine = state;
+    const size = Math.max(TARGET_PX, Math.min(150, box.h * 0.6));
+    const right = box.x + box.w + size + 8 <= view.clientWidth - 8;
+    const soon = document.createElement('div');
+    soon.className = 'soon';
+    soon.innerHTML = `<span class="soon-glow"></span><img src="${HOME_ART.jugnuThink}" alt="" draggable="false">`;
+    Object.assign(soon.style, {
+      left: `${right ? box.x + box.w + 4 : Math.max(TARGET_PX + 40, box.x - size - 4)}px`,
+      top: `${Math.max(8, Math.min(view.clientHeight - size - 8, box.y + box.h / 2 - size / 2))}px`,
+      width: `${size}px`, height: `${size}px`,
+    });
+    view.appendChild(soon);
+    if (el) wiggle(el, 'thinking');
+    chime();
+    showGameNote(SOON_NOTE);
+    clearTimeout(soonTimer);
+    soonTimer = setTimeout(() => {
+      soon.classList.add('away');
+      setTimeout(() => soon.remove(), 500);
+      if (state === mine) showGameNote(null);
+    }, SOON_MS);
+  }
+  let soonTimer = 0;
+  const TARGET_PX = 88;
+
+  // A tap on decor: a little sparkle where she tapped and three tiny notes. Nothing moves.
+  function sparkle(view, { x, y }) {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.innerHTML = SPARKLE;
+    Object.assign(s.style, { left: `${x - 40}px`, top: `${y - 40}px` });
+    view.appendChild(s);
     twinkleSound();
+    setTimeout(() => s.remove(), 900);
+  }
+
+  // ---- the games shelf (Slice H2): the toy chest's first step, a cubby per kind of game ----
+  // A cubby glows now and then and wears her stars for that kind; a tap opens its sets.
+  function drawGamesShelf(view) {
+    const stars = readGameStars();
+    drawPicture(view, {
+      backdrop: SHELF_ART.backdrop, size: SHELF_ART.size, back: true,
+      targets: CUBBIES.map((c) => {
+        const n = kindStars(c.kind, stars);
+        return { id: c.kind, kind: 'spot', box: c.box, html: n ? `<span class="gm-stars">${STAR.repeat(n)}</span>` : '' };
+      }),
+      onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }),
+    });
+  }
+
+  // ---- her gallery (Slice H2): the picture frame in the Explore room ----
+  // Seven frames, each showing one find place (drawn by code from the scene's
+  // own backdrop). A frame opens a find scene in that place, for one of her
+  // starred letters whose pictures live there (any letter that fits, before she has one).
+  function drawGallery(view) {
+    const pct = (v, of) => `${(100 * v) / of}%`;
+    drawPicture(view, {
+      backdrop: GALLERY_ART.backdrop, size: GALLERY_ART.size, back: true,
+      targets: FRAMES.map((f, i) => {
+        const [bx, by, bw, bh] = f.box;
+        const [ix, iy, iw, ih] = f.inner;
+        const style = `left:${pct(ix - bx, bw)};top:${pct(iy - by, bh)};width:${pct(iw, bw)};height:${pct(ih, bh)}`;
+        return { id: GALLERY_PLACES[i], kind: 'spot', box: f.box, html: `<div class="thumb" style="${style}">${FIND_PLACES[GALLERY_PLACES[i]].backdrop.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>` };
+      }),
+      onTap: (place) => {
+        const el = view.querySelector(`[data-target="${place}"]`);
+        const char = galleryLetter(place, readStars());
+        if (!char) return wiggle(el, 'wig');
+        pick(el, { type: 'openFrame', place, char });
+      },
+    });
   }
 
   // A locked book or a faint character: a little wiggle, nothing else.
@@ -822,8 +919,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   // ---- the games book (Slices 5D, 5F and 5H; the two-step menu) ----
-  // Step 1: a big picture tile per kind of game (src/games.js GAME_KINDS), with
-  // a tiny gold star for each of its sets she has finished. Step 2: that kind's
+  // Step 1: the games shelf, a cubby per kind of game (drawGamesShelf, Slice H2),
+  // with a tiny gold star for each of its sets she has finished. Step 2: that kind's
   // sets, one tile each, with a gold star on each she has finished. Missing
   // piece has a tile per level: a level opens after 3 finished rounds of the
   // one before; Memory (Slice 5N) too, after 2 finished boards, and Count's
@@ -831,26 +928,17 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   // progress pips (Slice 5R): tapped, its pips hop and the open level before it
   // glows. The parent's "Unlock all levels" switch opens them all. Back goes up one step.
   function drawGames(view, newGameStar) {
+    const { kind } = state;
+    if (!kind) return drawGamesShelf(view);
     view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}<div class="gm-menu"></div>`;
     const menu = view.querySelector('.gm-menu');
     const stars = readGameStars();
-    const { kind } = state;
-    if (kind) {
-      const rounds = readMissingRounds();
-      const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
-      const levelOpts = { counts: readCountPlays(), all: readUnlockAll() }; // Slice 5R
-      // Slice 5N: Match shows two rows (the draw-a-line sets, then Count's two levels).
-      const rows = menuRows(kind);
-      menu.style.setProperty('--n', Math.max(...rows.map((r) => r.length)));
-      menu.classList.toggle('rows-2', rows.length > 1);
-      rows.forEach((ids, i) => {
-        if (i > 0) menu.appendChild(Object.assign(document.createElement('div'), { className: 'gm-break' }));
-        for (const id of ids) addSet(gameTile(id, stars, rounds, boards, levelOpts), () => gameGlow(id, rounds, boards, levelOpts));
-      });
-    } else {
-      menu.style.setProperty('--n', GAME_KINDS.length);
-      for (const k of GAME_KINDS) addKind(k);
-    }
+    const rounds = readMissingRounds();
+    const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
+    const levelOpts = { counts: readCountPlays(), all: readUnlockAll() }; // Slice 5R
+    const ids = gamesOf(kind);
+    menu.style.setProperty('--n', ids.length);
+    for (const id of ids) addSet(gameTile(id, stars, rounds, boards, levelOpts), () => gameGlow(id, rounds, boards, levelOpts));
 
     function tile(color, art, label) {
       const el = document.createElement('div');
@@ -861,29 +949,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       el.innerHTML = art;
       menu.appendChild(el);
       return el;
-    }
-    // A tap pops the tile, then opens what it holds.
-    function pick(el, event) {
-      if (busy) return;
-      busy = true;
-      popSound();
-      el.classList.add('picked');
-      setTimeout(() => {
-        busy = false;
-        go(navigate(state, event));
-      }, TILE_PICK_MS);
-    }
-    function addKind(k) {
-      const el = tile(KIND_COLORS[k], KIND_MENU[k], k);
-      el.dataset.kind = k;
-      const n = kindStars(k, stars);
-      if (n) {
-        const row = document.createElement('span');
-        row.className = 'gm-stars';
-        row.innerHTML = STAR.repeat(n);
-        el.appendChild(row);
-      }
-      el.addEventListener('click', () => pick(el, { type: 'openKind', kind: k }));
     }
     function addSet({ id, locked, star, pips }, glow) {
       const el = tile(GAME_COLORS[id], MENU[id], id);
@@ -1052,6 +1117,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       char: state.char,
       color: tileColorOf(state.char),
       lastKind: lastGroupKind(readFinds()),
+      place: state.place ?? null, // Slice H2: a frame in her gallery shows its own place
       onDone: () => {
         if (state === mine) go(navigate(state, { type: 'letterDone' }), { newStar });
       },

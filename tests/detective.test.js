@@ -252,7 +252,7 @@ test('its lines: "Pick the dots that finish the letter" and, in level 3, "Tap th
   assert.equal(setNote('detective-1', null), 'Pick the dots that finish the letter');
   assert.equal(setNote('detective-2', null), 'Pick the dots that finish the letter');
   assert.equal(setNote('detective-3', null), 'Tap the dots onto the letter');
-  assert.equal(setNote('count-1', 'match'), 'Count them, then tap the number');
+  assert.equal(setNote('count-1', 'count'), 'Count them, then tap the number');
   assert.equal(clipById('game-detective')?.words, 'Pick the dots that finish the letter');
   assert.equal(clipById('game-detective-3')?.words, 'Tap the dots onto the letter');
 });
