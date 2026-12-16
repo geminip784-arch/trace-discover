@@ -5,8 +5,9 @@
 //   node tools/room-checks.cjs           every check, at 1280 x 800, 1280 x 626 and a phone (667 x 375)
 //   node tools/room-checks.cjs --quick   1280 x 800 only
 //
-// On each size: home shows its four places, Jugnu, Today, the logo (not on a
-// phone) and the switch-child button. Each place opens its room. In each room,
+// On each size: home shows its five objects (the four places and the lantern,
+// PR B), Jugnu, the logo where there is room, and the switch-child button; the
+// lantern cheers with nothing due and opens today's letter when one is due. Each place opens its room. In each room,
 // every object is tapped (on its own cut-out shape, src/rooms.js tapPoint) and
 // must open the right screen, or bring Jugnu's "coming soon" and stay; from
 // that screen back returns to the room, and home always returns home. Every
@@ -20,7 +21,7 @@ const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { targetPoint, tapTarget, ZOOM_WAIT, PICK_WAIT } = require('./room-path.cjs');
+const { targetPoint, tapTarget, tapHome, ZOOM_WAIT, PICK_WAIT } = require('./room-path.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs', 'screenshots', 'rooms');
@@ -78,8 +79,7 @@ const click = (page, sel) => page.evaluate((sel) => document.querySelector(sel).
 const imagesLoaded = (page) => page.evaluate(() => [...document.querySelectorAll('#shell img')].filter((i) => !i.closest('[hidden]')).filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute('src')));
 
 async function openRoom(page, room) {
-  await click(page, `.hp[aria-label="${room}"]`);
-  await page.waitForTimeout(ZOOM_WAIT);
+  await tapHome(page, room);
 }
 
 // What each object must open (src/rooms.js ROOMS), and how to know it did.
@@ -112,11 +112,21 @@ async function main() {
     {
       const { page, errors } = await openHome(browser, base, size);
       await page.waitForTimeout(600);
-      const pieces = await page.evaluate(() => [...document.querySelectorAll('.hp')].filter((e) => !e.hidden).map((e) => e.dataset.piece));
+      // PR B: the painting's five objects, Jugnu, and the logo where the layout has room for it.
+      const seen = await page.evaluate(async () => {
+        const H = await import('/src/home-layout.js');
+        const L = H.homeLayout(innerWidth, innerHeight);
+        const objs = [...document.querySelectorAll('.hp-obj')].map((e) => e.dataset.place);
+        const logo = !document.querySelector('.hp-logo').hidden;
+        const jugnu = !!document.querySelector('.hp-jugnu');
+        return { objs, logo, jugnu, wantLogo: !!L.logo, mode: L.mode };
+      });
       const missing = await imagesLoaded(page);
       const sw = await visible(page, 'switch');
-      const want = size[1] <= 520 || size[0] < 940 ? 'learn,play,explore,deen,jugnu,today' : 'logo,learn,play,explore,deen,jugnu,today';
-      check(`${tag} home: ${pieces.join(', ')}; switch child shown; every picture loaded`, (await screenOf(page)) === 'shelf' && pieces.join() === want && sw && !missing.length && !errors.length, `${missing} ${errors}`);
+      check(`${tag} home (${seen.mode}): ${seen.objs.join(', ')}, Jugnu${seen.logo ? ', the logo' : ''}; switch child shown; every picture loaded`, (await screenOf(page)) === 'shelf' && seen.objs.join() === 'learn,play,explore,deen,today' && seen.jugnu && seen.logo === seen.wantLogo && sw && !missing.length && !errors.length, `${missing} ${errors}`);
+      // The lantern with nothing due: Jugnu cheers, home stays.
+      await tapHome(page, 'today', 700);
+      check(`${tag} home: the lantern with nothing due cheers and stays home`, (await screenOf(page)) === 'shelf' && await page.evaluate(() => !document.querySelector('.today-disc')));
       await page.screenshot({ path: shotName('home') });
       // Switch child goes to the door (its gear opens the children page, as before).
       await click(page, '#switch');
@@ -280,15 +290,22 @@ async function main() {
     {
       const due = { 'td.child.c1.stars': JSON.stringify(['ur-be']), 'td.child.c1.reviews': JSON.stringify({ enrolled: true, letters: { 'ur-be': { step: 0, due: '2026-01-01' } }, graduated: [] }) };
       const { page, errors } = await openHome(browser, base, size, due);
-      const home = await page.evaluate(() => [...document.querySelectorAll('.hp.due')].map((e) => e.dataset.piece));
+      const home = await page.evaluate(() => [...document.querySelectorAll('.hp-obj.due')].map((e) => e.dataset.place));
+      const disc = await page.evaluate(() => document.querySelector('.today-disc')?.textContent ?? '');
       if (tag === '1280x800') await page.screenshot({ path: shotName('home-due') });
+      check(`${tag} due: the lantern's disc shows ب (${disc})`, disc === 'ب');
       await openRoom(page, 'learn');
       const room = await page.evaluate(() => [...document.querySelectorAll('.pic .due')].map((e) => e.dataset.target));
       if (tag === '1280x800') await page.screenshot({ path: shotName('room-learn-due') });
       check(`${tag} due: ب due glows on the Learn place and Today (${home}), and on the takhti (${room})`, home.join() === 'learn,today' && room.join() === 'takhti' && !errors.length, errors.join('; '));
       await page.close();
+      // The lantern opens today's letter (as Today did).
+      const lit = await openHome(browser, base, size, due);
+      await tapHome(lit.page, 'today', 1500);
+      check(`${tag} due: the lantern opens ب to write`, (await screenOf(lit.page)) === 'write' && !lit.errors.length, lit.errors.join('; '));
+      await lit.page.close();
       const quiet = await openHome(browser, base, size);
-      const none = await quiet.page.evaluate(() => document.querySelectorAll('.hp.due').length);
+      const none = await quiet.page.evaluate(() => document.querySelectorAll('.hp-obj.due').length);
       await openRoom(quiet.page, 'learn');
       const none2 = await quiet.page.evaluate(() => document.querySelectorAll('.pic .due').length);
       check(`${tag} due: nothing due, nothing glows`, none === 0 && none2 === 0);

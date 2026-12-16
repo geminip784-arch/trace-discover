@@ -7,7 +7,7 @@
 // Where each screen is: the place at home, then the object in its room.
 const WAY = {
   abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'],
-  shapes: ['learn', 'shapes'], name: ['learn', 'parrot'],
+  shapes: ['learn', 'shapes'], name: ['learn', 'desk'],
   games: ['play', 'chest'], drawing: ['play', 'easel'], stories: ['play', 'storybook'],
   gallery: ['explore', 'frame'], world: ['explore', 'globe'], finds: ['explore', 'map'],
 };
@@ -42,14 +42,33 @@ async function tapTarget(page, id, wait = PICK_WAIT) {
   return true;
 }
 
+// PR B: a point on one of home's five objects (learn, play, explore, deen,
+// today), from src/home-layout.js: on its shape in the painting, or the middle
+// of its square in a small phone's row. null when home is not showing.
+function homePoint(page, id) {
+  return page.evaluate(async (id) => {
+    if (!document.querySelector(`.view-shelf .hp-obj[data-place="${id}"]`)) return null;
+    const H = await import('/src/home-layout.js');
+    const R = await import('/src/rooms.js');
+    const L = H.homeLayout(innerWidth, innerHeight);
+    const o = H.SCENE_ART.objects.find((q) => q.id === id);
+    if (L.mode !== 'scene') { const b = L.objects[id]; return { x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
+    return R.tapPoint({ ...o, shape: R.decodeShape(o.shape) }, L.fit, H.SCENE_ART.cell);
+  }, id);
+}
+async function tapHome(page, id, wait = ZOOM_WAIT) {
+  const p = await homePoint(page, id);
+  if (!p) return false;
+  await page.mouse.click(p.x, p.y);
+  await page.waitForTimeout(wait);
+  return true;
+}
+
 // From home: tap the place, then the object. `book` is a WAY key.
 async function openFromHome(page, book) {
   const [place, object] = WAY[book];
-  const el = await page.$(`.hp[aria-label="${place}"]`);
-  if (!el) return false;
-  await page.evaluate((place) => document.querySelector(`.hp[aria-label="${place}"]`).click(), place);
-  await page.waitForTimeout(ZOOM_WAIT);
+  if (!(await tapHome(page, place))) return false;
   return tapTarget(page, object);
 }
 
-module.exports = { WAY, targetPoint, tapTarget, openFromHome, ZOOM_WAIT, PICK_WAIT };
+module.exports = { WAY, targetPoint, tapTarget, homePoint, tapHome, openFromHome, ZOOM_WAIT, PICK_WAIT };
