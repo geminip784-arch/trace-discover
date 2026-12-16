@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { artAssets, appUses, APP_ALIASES, SHEETS, VARIANT_COLORS, VARIANT_TOLERANCE, CATEGORIES } from '../data/art-assets.js';
+import { artAssets, appUses, APP_ALIASES, SHEETS, VARIANT_COLORS, VARIANT_TOLERANCE, CATEGORIES, FULL_SCREEN, NOT_YET, BOARDS, STORY_COLORS, DINO_GREEN } from '../data/art-assets.js';
+import { BOARD_ART, WALL, SWATCHES } from '../data/boards.js';
 import { sniffFormat, webpSize } from '../tools/art/fit.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -48,7 +49,13 @@ test('every listed asset was made, with the size and budget its category gives',
     assert.deepEqual([size.width, size.height], [m.width, m.height], a.name);
     assert.equal(bytes.length, m.bytes, a.name);
     assert.ok(bytes.length <= a.kb * 1024, `${a.name}: ${bytes.length} bytes is over ${a.kb} KB`);
-    if (a.category === 'scene') {
+    if (a.category === 'backdrop' || a.category === 'board') {
+      // Slice A2: whole, never cropped: 1920 wide at the masters' own shape.
+      assert.deepEqual([size.width, size.height], [1920, 1051], a.name);
+      assert.equal(size.alpha, false, a.name);
+    } else if (a.category === 'swatch') {
+      assert.deepEqual([size.width, size.height], [a.px, a.px], a.name);
+    } else if (a.category === 'scene') {
       assert.deepEqual([size.width, size.height], [1920, 1080], a.name);
       assert.ok(a.focal.x >= 0 && a.focal.x <= 1 && a.focal.y >= 0 && a.focal.y <= 1, a.name);
       assert.deepEqual(m.focal, a.focal);
@@ -60,6 +67,8 @@ test('every listed asset was made, with the size and budget its category gives',
   }
   assert.equal(manifest.totalBytes, total);
   assert.ok(total <= 8 * 1024 * 1024, `art is ${total} bytes, over 8 MB`);
+  // Slice A2: nothing shipped is over 200 KB.
+  assert.deepEqual(list.filter((a) => byName.get(a.name).bytes > 200 * 1024).map((a) => a.name), []);
 });
 
 test('nothing else is in assets/art', () => {
@@ -69,7 +78,8 @@ test('nothing else is in assets/art', () => {
   assert.deepEqual(walk('assets/art').filter((f) => !want.has(f)), []);
   for (const [name, c] of Object.entries(CATEGORIES)) {
     assert.ok(c.dir, name);
-    if (name !== 'scene') assert.equal(c.px, c.css * 2, `${name}: art is made at twice its size on screen`);
+    if (FULL_SCREEN.includes(name)) assert.equal(c.px, 1920, `${name}: full-screen art is 1920 px wide (1.5x the tablet's 1280)`);
+    else assert.equal(c.px, c.css * 2, `${name}: art is made at twice its size on screen`);
   }
 });
 
@@ -96,4 +106,62 @@ test('colour variants are within tolerance of the four app colours', () => {
 test('the build record matches the published files (run `npm run art` after changing the list)', () => {
   for (const a of build.assets) assert.equal(a.bytes, byName.get(a.name)?.bytes, a.name);
   assert.equal(build.totals.bytes, manifest.totalBytes);
+});
+
+test('Slice A2: every raw file is either processed or set aside with a reason; inside-explore is the one den', () => {
+  const sources = new Set(list.map((a) => a.source));
+  const raw = fs.readdirSync(path.join(ROOT, 'art/incoming')).filter((f) => f !== 'README.md');
+  assert.deepEqual(raw.filter((f) => !sources.has(f) && !NOT_YET[f]), []);
+  for (const f of Object.keys(NOT_YET)) assert.ok(!sources.has(f), `${f} is both used and set aside`);
+  assert.ok(sources.has('inside-explore.jpg'));
+  assert.deepEqual(raw.filter((f) => f.startsWith('inside-explore') && f !== 'inside-explore.jpg'), []);
+});
+
+test('Slice A2: names drop only the extra ".png"; story scenes keep their full names', () => {
+  const names = new Set(list.map((a) => a.name));
+  for (const n of ['room-learn', 'room-explore', 'room-play', 'room-mydeen', 'inside-explore', 'play-table', 'story-Prophet_Nuh_A.S-flood', 'story-Prophet_Yunus_A.S-fish', 'story-Prophet_Sulayman_A.S-ants']) {
+    assert.ok(names.has(n), n);
+  }
+  assert.ok(![...names].some((n) => n.includes('.png')));
+});
+
+test('Slice A2: the dino green is one named setting, RGB(109, 152, 97), used nowhere else as a literal', () => {
+  assert.equal(DINO_GREEN.toUpperCase(), '#6D9861');
+  for (const f of ['data/art-assets.js', 'tools/art.js', 'tools/art-before-after.js']) {
+    const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    assert.equal((text.match(/#6D9861/gi) ?? []).length, f === 'data/art-assets.js' ? 1 : 0, f);
+  }
+});
+
+test('Slice A2: the dino is recoloured to its green, the lion has its shadow', () => {
+  for (const n of [1, 2, 3, 4, 5]) {
+    const d = build.assets.find((a) => a.name === `story-dino-${n}`);
+    assert.equal(d.color.target, STORY_COLORS[`story-dino-${n}`]);
+    assert.equal(STORY_COLORS[`story-dino-${n}`], DINO_GREEN);
+    assert.ok(d.color.distance <= VARIANT_TOLERANCE, `${d.name}: ${d.color.after}`);
+    assert.equal(list.find((a) => a.name === `story-lion-${n}`).options.contactShadow, true);
+  }
+  const lifted = build.assets.filter((a) => a.lift);
+  assert.deepEqual(lifted.map((a) => a.name).sort(), ['inside-explore', 'room-explore']);
+  assert.equal(lifted[0].lift.lift, lifted[1].lift.lift, 'the same lift on both');
+});
+
+test('Slice A2: data/boards.js matches the build (run `npm run art` after changing a board)', () => {
+  for (const b of BOARDS) {
+    const key = b.name.replace('board-', '');
+    const a = build.assets.find((x) => x.name === b.name);
+    assert.deepEqual(BOARD_ART[key], { file: a.file, width: a.width, height: a.height, surface: a.board.surface, frame: a.board.frame });
+    const [sx, sy, sw, sh] = a.board.surface;
+    const [fx, fy, fw, fh] = a.board.frame;
+    assert.ok(fx < sx && fy < sy && fx + fw > sx + sw && fy + fh >= sy + sh, `${b.name}: the frame is round the surface`);
+  }
+  // The app reads the surface and frame only from this measurement: the same
+  // numbers as the manifest's (a new board picture needs only `npm run art`).
+  for (const [key, art] of Object.entries(BOARD_ART)) {
+    const m = byName.get(`board-${key}`);
+    assert.deepEqual([art.file, art.width, art.height, art.surface, art.frame], [m.file, m.width, m.height, m.surface, m.frame], key);
+  }
+  assert.match(WALL, /^#[0-9a-f]{6}$/);
+  assert.deepEqual(Object.keys(SWATCHES).sort(), ['blue', 'cream', 'green', 'honey', 'red', 'yellow']);
+  for (const f of Object.values(SWATCHES)) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
 });

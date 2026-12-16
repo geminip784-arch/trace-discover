@@ -81,7 +81,7 @@ test('page 1: Jugnu shows the stroke she is on again after 2 misses, and never d
 
 test('the page 2 threshold is one named constant: 70% of the guide, in any order or direction', () => {
   assert.equal(COVERAGE.share, 0.7);
-  assert.ok(COVERAGE.reach > 0 && COVERAGE.minPx === MIN_LEEWAY_PX, 'never stricter than the 45 px floor');
+  assert.ok(COVERAGE.reach > 0 && COVERAGE.minPx > 0 && COVERAGE.minPx < MIN_LEEWAY_PX, 'a share of the letter, with a small px floor');
   // The page module uses the constant, and nothing else decides page 2.
   const page = src('practice-pages.js');
   assert.match(page, />= COVERAGE\.share/);
@@ -127,9 +127,35 @@ test('her name on page 2: most of every letter, in any order', () => {
   assert.equal(guideCovered(firstTwo, guide, COVERAGE.reach), false, 'half her name is not the page');
 });
 
-test('the reach is never narrower than 45 px on screen', () => {
-  for (const unit of [64, 150, 240, 300, 450]) assert.ok(coverageReach(unit) * unit >= MIN_LEEWAY_PX - 1e-9, `${unit}`);
-  assert.equal(coverageReach(1000), COVERAGE.reach);
+test('the reach is a share of the letter height, with a small px floor', () => {
+  for (const unit of [150, 240, 300, 450, 1000]) assert.equal(coverageReach(unit), COVERAGE.reach, `${unit}`);
+  for (const unit of [40, 64, 100]) assert.ok(coverageReach(unit) * unit >= COVERAGE.minPx - 1e-9, `${unit}`);
+  // On the 1280x800 tablet's chalk board (unit about 293 px) it is the 45 px it was before.
+  assert.ok(Math.abs(coverageReach(293.4) * 293.4 - MIN_LEEWAY_PX) < 1.5);
+});
+
+// Slice A2 follow-up: a fixed 45 px reach on a phone's smaller letters let one
+// stroke of A finish page 2. As a share of the letter it is the same on every screen.
+test('page 2 on the chalk board: one stroke of A does not finish it, on the tablet or a phone', async () => {
+  const { pageOnBoard } = await import('../src/board.js');
+  const { BUTTONS_RIGHT } = await import('../src/render.js');
+  const A = load('A');
+  const placed = placeLetters([A]);
+  const pts = placed.flatMap((c) => c.strokes.flatMap((s) => s.points));
+  const letters = [Math.min(0, ...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(A.width, ...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))];
+  const guide = guidePoints(placed);
+  const first = [placed[0].strokes[0].points];
+  const all = placed[0].strokes.filter((s) => s.kind === 'line').map((s) => s.points);
+  const shares = {};
+  for (const [w, h] of [[1280, 800], [667, 375]]) {
+    const { layout } = pageOnBoard('chalk', w, h, (vw, vh) => writingLayout(vw, vh, A, false), { letters, ys: [0, TAIL_LINE], left: BUTTONS_RIGHT });
+    const reach = coverageReach(layout.unit);
+    shares[`${w}x${h}`] = coverage(first, guide, reach);
+    assert.equal(guideCovered(first, guide, reach), false, `${w}x${h}: one stroke covers ${shares[`${w}x${h}`].toFixed(3)}`);
+    assert.equal(guideCovered(all, guide, reach), true, `${w}x${h}: the whole letter`);
+  }
+  // The tablet stays where it was: about 62%.
+  assert.ok(Math.abs(shares['1280x800'] - 0.62) < 0.02, `${shares['1280x800']}`);
 });
 
 // ---------------------------------------------------------------------------

@@ -27,7 +27,9 @@
 import {
   drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
+  setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT,
 } from './render.js';
+import { boardFor, pageOnBoard, virtualScreen, fitBoard, WALL } from './board.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import { variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk, markRings } from './variants.js';
@@ -43,7 +45,7 @@ import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from '.
 import { createJugnu, practiceRest } from './jugnu.js';
 import { createDemoSkip } from './demo-skip.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, spaceLetters, placeLetters, nameLayout, nameCopyLayout, nameRows, wrapName, fitFor, NAME_CARD, NAME_DEMO_MS } from './name.js';
+import { NAME_ID, spaceLetters, placeLetters, nameLayout, nameCopyLayout, nameRows, wrapName, fitFor, NAME_CARD, NAME_DEMO_MS, NAME_ROWS } from './name.js';
 import { DUE_MARK, NEXT_PAGE, STAR } from './art.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
@@ -76,13 +78,39 @@ async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
   if (letters.length === 0 || loaded.some((c) => !c)) return STUB;
   const isName = id === NAME_ID;
   const rtl = !isName && loaded[0].direction === 'rtl'; // an Urdu letter: Jugnu perches to the right of start dots
+  // Slice A2: the clay board this page is written on, and its colours.
+  const urdu = !isName && loaded[0].script === 'urdu';
+  const kind = boardFor(urdu ? 'urdu' : 'latin');
+  setLook(kind);
+  // A page is laid out for a screen of the surface's shape (as tall as the real
+  // one, with the button column's room beside it), then put on the surface.
+  const virtual = (w, h) => virtualScreen(kind, w, h, BUTTONS_RIGHT);
   // The letters in the page's units: her name spaced (no letter crowds the next)
   // and, on a small screen, on two rows (chosen once, for the whole sitting).
   const flat = isName ? spaceLetters(loaded) : placeLetters(loaded);
-  const wrapped = wrapName(flat, isName ? nameRows(window.innerWidth, window.innerHeight, flat) : 1);
+  const v0 = virtual(window.innerWidth, window.innerHeight);
+  const wrapped = wrapName(flat, isName ? nameRows(v0.w, v0.h, flat) : 1);
   const placed = wrapped.letters;
   const width = wrapped.width;
   const model = { id, width, script: loaded[0].script, direction: loaded[0].direction, strokes: placed.flatMap((c) => c.strokes) };
+
+  // The board's picture, under everything on the page; the classroom wall round it.
+  const boardArt = document.createElement('img');
+  boardArt.id = 'board-art';
+  boardArt.alt = '';
+  boardArt.draggable = false;
+  els.area.prepend(boardArt);
+  const wallWas = els.area.style.background;
+  els.area.style.background = WALL;
+  els.area.dataset.board = kind;
+  // The letters' box (letter units) and the lines' heights: what onSurface fits on the board.
+  const allPoints = placed.flatMap((c) => c.strokes.flatMap((st) => st.points));
+  const letterBox = [
+    Math.min(0, ...allPoints.map((q) => q[0])), Math.min(...allPoints.map((q) => q[1])),
+    Math.max(width, ...allPoints.map((q) => q[0])), Math.max(...allPoints.map((q) => q[1])),
+  ];
+  const rowsDown = (wrapped.rows - 1) * NAME_ROWS.step;
+  const lineYs = urdu ? [URDU_EXTENT.top, URDU_EXTENT.bottom] : [0, TAIL_LINE + rowsDown];
 
   const ink = createInk(els.ink);
   const under = createFx(els.demo ?? els.fx); // Jugnu's trails and glows: under her ink
@@ -230,8 +258,12 @@ async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
     });
   }
 
-  // The page's own layout, for a w x h screen.
+  // The page's own layout, for a w x h screen: on the board's writing surface (Slice A2).
   function pageLayout(w, h) {
+    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT });
+  }
+  // The page as laid out before Slice A2, for a w x h screen.
+  function rawLayout(w, h) {
     if (state.page === 3) {
       const L = nameCopyLayout(w, h, width, fitFor(h), NAME_CARD, wrapped.rows);
       return { layout: L, offset: L.offset };
@@ -255,12 +287,21 @@ async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
     if (!base) base = { ...pageLayout(w, h), w, h };
     layout = fitPage(base.layout, base.w, base.h, w, h);
     offset = base.offset;
+    placeBoardArt(fitBoard(base.board, base.w, base.h, w, h));
+    // For the browser checks (tools/practice-checks.cjs): where the page is now. Never read by the app.
+    els.area.practicePage = { layout, offset, letters: placed };
     cfg = withMinLeeway(DEFAULTS, layout.unit);
     redraw();
     ink.resize(layout, offset);
     under.resize(layout, offset);
     jugnu.resize(layout.unit);
     if (star) placeStar();
+  }
+
+  // The board's picture under the page (moved and scaled with it, never stretched).
+  function placeBoardArt(b) {
+    if (boardArt.getAttribute('src') !== b.file) boardArt.src = b.file;
+    Object.assign(boardArt.style, { left: `${b.image.x}px`, top: `${b.image.y}px`, width: `${b.image.w}px`, height: `${b.image.h}px` });
   }
 
   // ---- page 1: traced letter by letter, like round 1 ----
@@ -707,6 +748,11 @@ async function run(els, { id, letters, manifest, review, onDone = () => {} }) {
     if (els.showme) els.showme.hidden = true;
     if (els.done) els.done.hidden = true;
     els.lines.replaceChildren();
+    boardArt.remove();
+    els.area.style.background = wallWas;
+    delete els.area.dataset.board;
+    delete els.area.practicePage;
+    setLook('paper');
     els.jugnu.hidden = true;
     if (els.rounds) {
       els.rounds.replaceChildren();

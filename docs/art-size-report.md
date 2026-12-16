@@ -2,7 +2,9 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 207 files, 3.50 MB** (3587.8 KB).
+**Total: 272 files, 5.83 MB** (5973.9 KB).
+
+Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
@@ -13,10 +15,14 @@ Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
+| story | 35 | 723.6 KB | 220 | 440 | 25 KB |
 | home-art | 2 | 73 KB | 400 | 800 | 80 KB |
 | logo | 1 | 80.4 KB | 640 | 1280 | 100 KB |
 | tile | 9 | 316.6 KB | 300 | 600 | 60 KB |
 | scene | 8 | 507.8 KB | 1280 | 1920 | 250 KB |
+| backdrop | 22 | 1579.4 KB | 1280 | 1920 | 150 KB |
+| board | 2 | 76.3 KB | 1280 | 1920 | 150 KB |
+| swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 
 ## Every asset
 
@@ -209,6 +215,41 @@ Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art
 | jugnu-body | jugnu | 19.5 KB | 290x480 | 86 | jugnu-parts.png.jpg #1 |
 | jugnu-wing-left | jugnu | 13.4 KB | 421x480 | 86 | jugnu-parts.png.jpg #2 |
 | jugnu-wing-right | jugnu | 13.5 KB | 420x480 | 86 | jugnu-parts.png.jpg #3 |
+| story-dino-1 | story | 16.5 KB | 310x440 | 86 | story-dino.jpg #1 |
+| story-dino-2 | story | 18.6 KB | 392x440 | 86 | story-dino.jpg #2 |
+| story-dino-3 | story | 16.7 KB | 288x440 | 86 | story-dino.jpg #3 |
+| story-dino-4 | story | 18.2 KB | 335x440 | 86 | story-dino.jpg #4 |
+| story-dino-5 | story | 17.7 KB | 315x440 | 86 | story-dino.jpg #5 |
+| story-dragon-1 | story | 22.6 KB | 369x440 | 82 | story-dragon.jpg #1 |
+| story-dragon-2 | story | 22.1 KB | 377x440 | 82 | story-dragon.jpg #2 |
+| story-dragon-3 | story | 22.2 KB | 302x440 | 82 | story-dragon.jpg #3 |
+| story-dragon-4 | story | 23.5 KB | 440x438 | 82 | story-dragon.jpg #4 |
+| story-dragon-5 | story | 24.4 KB | 352x440 | 82 | story-dragon.jpg #5 |
+| story-duck-1 | story | 20.2 KB | 294x440 | 86 | story-duck.jpg #1 |
+| story-duck-2 | story | 18.9 KB | 260x440 | 86 | story-duck.jpg #2 |
+| story-duck-3 | story | 17.6 KB | 235x440 | 86 | story-duck.jpg #3 |
+| story-duck-4 | story | 18.2 KB | 294x440 | 86 | story-duck.jpg #4 |
+| story-duck-5 | story | 20.8 KB | 335x440 | 86 | story-duck.jpg #5 |
+| story-elephant-1 | story | 19.7 KB | 440x422 | 86 | story-elephant.jpg #1 |
+| story-elephant-2 | story | 21.7 KB | 426x440 | 86 | story-elephant.jpg #2 |
+| story-elephant-3 | story | 18.9 KB | 380x440 | 86 | story-elephant.jpg #3 |
+| story-elephant-4 | story | 21.2 KB | 440x344 | 86 | story-elephant.jpg #4 |
+| story-elephant-5 | story | 19.2 KB | 440x351 | 86 | story-elephant.jpg #5 |
+| story-lion-1 | story | 23.9 KB | 404x440 | 78 | story-lion.jpg #1 |
+| story-lion-2 | story | 22.5 KB | 440x364 | 82 | story-lion.jpg #2 |
+| story-lion-3 | story | 24.8 KB | 375x440 | 82 | story-lion.jpg #3 |
+| story-lion-4 | story | 24.5 KB | 440x432 | 78 | story-lion.jpg #4 |
+| story-lion-5 | story | 24.6 KB | 390x440 | 82 | story-lion.jpg #5 |
+| story-rabbit-1 | story | 18.6 KB | 250x440 | 86 | story-rabbit.jpg #1 |
+| story-rabbit-2 | story | 20.4 KB | 348x440 | 86 | story-rabbit.jpg #2 |
+| story-rabbit-3 | story | 17.6 KB | 248x440 | 86 | story-rabbit.jpg #3 |
+| story-rabbit-4 | story | 20.9 KB | 440x356 | 86 | story-rabbit.jpg #4 |
+| story-rabbit-5 | story | 19.4 KB | 247x440 | 86 | story-rabbit.jpg #5 |
+| story-tortoise-1 | story | 21.5 KB | 440x427 | 86 | story-tortoise.jpg #1 |
+| story-tortoise-2 | story | 23.2 KB | 440x418 | 86 | story-tortoise.jpg #2 |
+| story-tortoise-3 | story | 21.6 KB | 440x426 | 86 | story-tortoise.jpg #3 |
+| story-tortoise-4 | story | 19.6 KB | 440x302 | 86 | story-tortoise.jpg #4 |
+| story-tortoise-5 | story | 21.8 KB | 440x408 | 86 | story-tortoise.jpg #5 |
 | home-tree | home-art | 31.7 KB | 699x595 | 86 | home-tree.png.jpg #1 |
 | home-sun | home-art | 41.4 KB | 800x646 | 86 | home-sun.png.jpg #1 |
 | logo-little-lanterns | logo | 80.4 KB | 1280x503 | 86 | logo-little-lanterns.png.jpg #1 |
@@ -229,3 +270,45 @@ Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art
 | scene-zoo | scene | 62.3 KB | 1920x1080 | 86 | scene-zoo.png.jpg |
 | scene-sea | scene | 50.2 KB | 1920x1080 | 86 | scene-sea.png.jpg |
 | home-background | scene | 48.5 KB | 1920x1080 | 86 | home-background.png.jpg |
+| room-learn | backdrop | 81 KB | 1920x1051 | 86 | room-learn.png.jpg |
+| room-explore | backdrop | 59.5 KB | 1920x1051 | 86 | room-explore.png.jpg |
+| room-play | backdrop | 92.7 KB | 1920x1051 | 86 | room-play.png.jpg |
+| room-mydeen | backdrop | 61.3 KB | 1920x1051 | 86 | room-mydeen.jpg |
+| inside-learn | backdrop | 56.3 KB | 1920x1051 | 86 | inside-learn.png.jpg |
+| inside-explore | backdrop | 46.4 KB | 1920x1051 | 86 | inside-explore.jpg |
+| inside-play | backdrop | 53.2 KB | 1920x1051 | 86 | inside-play.png.jpg |
+| mydeen-base | backdrop | 41.2 KB | 1920x1051 | 86 | mydeen-base.jpg |
+| games-shelf | backdrop | 77.2 KB | 1920x1051 | 86 | games-shelf.png.jpg |
+| play-table | backdrop | 58.6 KB | 1920x1051 | 86 | play-table.jpg |
+| week-train | backdrop | 69.8 KB | 1920x1051 | 86 | week-train.jpg |
+| number-path | backdrop | 88.3 KB | 1920x1051 | 86 | number-path.jpg |
+| gallery-frames | backdrop | 56 KB | 1920x1051 | 86 | gallery-frames.jpg |
+| story-Prophet_Nuh_A.S-build | backdrop | 88 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-build.jpg |
+| story-Prophet_Nuh_A.S-animals | backdrop | 78.8 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-animals.jpg |
+| story-Prophet_Nuh_A.S-flood | backdrop | 71.9 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-flood.jpg |
+| story-Prophet_Nuh_A.S-calm | backdrop | 69.6 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-calm.jpg |
+| story-Prophet_Nuh_A.S-land | backdrop | 82.1 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-land.jpg |
+| story-Prophet_Sulayman_A.S-ants | backdrop | 127.1 KB | 1920x1051 | 82 | story-Prophet_Sulayman_A.S-ants.jpg |
+| story-Prophet_Yunus_A.S-storm | backdrop | 88.4 KB | 1920x1051 | 86 | story-Prophet_Yunus_A.S-storm.jpg |
+| story-Prophet_Yunus_A.S-fish | backdrop | 49.9 KB | 1920x1051 | 86 | story-Prophet_Yunus_A.S-fish.jpg |
+| story-Prophet_Yunus_A.S-shore | backdrop | 82 KB | 1920x1051 | 86 | story-Prophet_Yunus_A.S-shore.jpg |
+| board-chalk | board | 46.5 KB | 1920x1051 | 86 | board-chalk.png.jpg |
+| board-takhti | board | 29.7 KB | 1920x1051 | 86 | board-takhti.png.jpg |
+| swatch-cream | swatch | 0.7 KB | 256x256 | 86 | clay-swatches.jpg |
+| swatch-honey | swatch | 1.5 KB | 256x256 | 86 | clay-swatches.jpg |
+| swatch-blue | swatch | 1.1 KB | 256x256 | 86 | clay-swatches.jpg |
+| swatch-yellow | swatch | 1.2 KB | 256x256 | 86 | clay-swatches.jpg |
+| swatch-red | swatch | 1.3 KB | 256x256 | 86 | clay-swatches.jpg |
+| swatch-green | swatch | 1.1 KB | 256x256 | 86 | clay-swatches.jpg |
+
+## Raw files not processed yet (`NOT_YET` in `data/art-assets.js`)
+
+- explore-base.png.jpg: a near copy of the empty den: inside-explore.jpg is used instead (the brief)
+- place-explore.png.jpg: a place tile to cut out: the room-objects slice
+- place-learn.png.jpg: a place tile to cut out: the room-objects slice
+- place-play.png.jpg: a place tile to cut out: the room-objects slice
+- place-mydeen.png.jpg: a place tile to cut out: the room-objects slice
+- grid-deen-objects.jpg: an object sheet: the room-objects slice
+- grid-skies-5.jpg: an object sheet: the room-objects slice
+- grid-ui-kit.jpg: an object sheet: the room-objects slice
+- clock-kit.jpg: an object sheet: the room-objects slice

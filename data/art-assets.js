@@ -11,6 +11,7 @@
 import { OBJECTS, URDU_OBJECTS, THINGS, BASKET, TOYBOX } from './finds.js';
 import { COLORS, ODD_THINGS, SORT_SETS, SHAPE_THINGS, MISSING_PICTURES, SHADOW_THINGS, ANIMALS, HOMES, FURNITURE, LETTER_WORDS } from './games.js';
 import { ANIMAL_ART } from '../src/art.js';
+import { outputName } from '../tools/art/adjust.js';
 
 // The cut-out model: downloaded once by `npm run art:setup`, kept outside the repo.
 export const MODEL = {
@@ -43,7 +44,15 @@ export const CATEGORIES = {
   logo:      { css: 640, px: 1280, kb: 100, dir: 'ui',      note: 'home screen and credits' },
   'home-art': { css: 400, px: 800, kb: 80, dir: 'ui',       note: 'home screen tree and sun' },
   scene:     { css: 1280, px: 1920, kb: 250, dir: 'scenes', note: 'find and count scenes; the home background' },
+  // Slice A2. Full-screen pictures are made 1920 px wide: the tablet shows
+  // them at about 1280 CSS px, and its screen has 1.5 device px per CSS px.
+  backdrop:  { css: 1280, px: 1920, kb: 150, dir: 'backdrops', note: 'rooms, bases, story scenes, the play table: whole, never cropped' },
+  board:     { css: 1280, px: 1920, kb: 150, dir: 'boards',   note: 'the practice pages: the clay blackboard and the takhti' },
+  story:     { css: 220, px: 440, kb: 25, dir: 'story',       note: 'story animals, five poses each' },
+  swatch:    { css: 128, px: 256, kb: 14, dir: 'swatches',    note: 'clay textures for buttons' },
 };
+// Categories shown full screen: made at 1.5x (the tablet's device pixel ratio), not 2x.
+export const FULL_SCREEN = ['scene', 'backdrop', 'board'];
 
 // The app's names that use a differently named picture (decided in Slice A1).
 export const APP_ALIASES = { cap: 'cap-blue', 'home-nest': 'nest', 'furniture-sofa': 'sofa' };
@@ -78,6 +87,12 @@ export const SHEETS = [
   { sheet: 'jugnu-master', layout: '3 in a row, no gutters', names: ['jugnu-front', 'jugnu-side', 'jugnu-back'] },
   // Jugnu's layers for flying. The glow is drawn in code (Slice A1 decision), so it is not exported.
   { sheet: 'jugnu-parts', layout: '4 in a row, no gutters', extra: [3], names: ['jugnu-body', 'jugnu-wing-left', 'jugnu-wing-right'] },
+  // Slice A2: the story animals, five poses each in a row (no gutters), named by place: -1 is the far left.
+  ...['dino', 'dragon', 'duck', 'elephant', 'lion', 'rabbit', 'tortoise'].map((animal) => ({
+    // Tails and paws overlap: the row is cut at its emptiest columns (tools/art/adjust.js splitColumns).
+    sheet: `story-${animal}`, source: `story-${animal}.jpg`, layout: '5 in a row, no gutters', split: 'columns',
+    names: [1, 2, 3, 4, 5].map((n) => `story-${animal}-${n}`),
+  })),
 ];
 
 // One object on its own sheet.
@@ -112,6 +127,94 @@ export const SCENES = [
   { name: 'home-background', place: 'home', focal: { x: 0.5, y: 0.75 } },
 ];
 
+// Slice A2: full-screen pictures (rooms, bases, story scenes, the play table),
+// kept whole at their own shape (5376 x 2944, so 1920 x 1051) and never
+// cropped: the swap slices place them on screen. Raw names lose the extra
+// ".png" ("room-learn.png.jpg" -> room-learn); story scenes keep their full
+// names, prophet names with A.S included.
+const STORY_SCENES = [
+  'story-Prophet_Nuh_A.S-build', 'story-Prophet_Nuh_A.S-animals', 'story-Prophet_Nuh_A.S-flood', 'story-Prophet_Nuh_A.S-calm', 'story-Prophet_Nuh_A.S-land',
+  'story-Prophet_Sulayman_A.S-ants',
+  'story-Prophet_Yunus_A.S-storm', 'story-Prophet_Yunus_A.S-fish', 'story-Prophet_Yunus_A.S-shore',
+];
+export const BACKDROPS = [
+  { source: 'room-learn.png.jpg', usedIn: ['Learn room (swap slice); its wall colour fills round the practice boards'] },
+  { source: 'room-explore.png.jpg', usedIn: ['Explore room (swap slice)'] },
+  { source: 'room-play.png.jpg', usedIn: ['Play room (swap slice)'] },
+  { source: 'room-mydeen.jpg', usedIn: ['My Deen room (swap slice)'] },
+  { source: 'inside-learn.png.jpg', usedIn: ['inside Learn (swap slice)'] },
+  // The bright empty den: only this file (the brief). explore-base.png.jpg, a near copy, is not used.
+  { source: 'inside-explore.jpg', usedIn: ['inside Explore (swap slice)'] },
+  { source: 'inside-play.png.jpg', usedIn: ['inside Play (swap slice)'] },
+  { source: 'mydeen-base.jpg', usedIn: ['My Deen base (swap slice)'] },
+  { source: 'games-shelf.png.jpg', usedIn: ['games shelf (swap slice)'] },
+  { source: 'play-table.jpg', usedIn: ['play table (swap slice)'] },
+  { source: 'week-train.jpg', usedIn: ['week train (swap slice)'] },
+  { source: 'number-path.jpg', usedIn: ['number path (swap slice)'] },
+  { source: 'gallery-frames.jpg', usedIn: ['her gallery (swap slice)'] },
+  ...STORY_SCENES.map((n) => ({ source: `${n}.jpg`, usedIn: ['Stories book (Slice 12)'] })),
+];
+
+// Slice A2: the explore rooms are darker than inside-play. Both get the same
+// brightness lift (a gamma curve, tools/art/adjust.js liftTable): the one that
+// brings their average brightness to inside-play's, but at most `most`, so
+// the clay's shading is not washed out (a full match needs about 2.0).
+export const LIFT = { rooms: ['room-explore', 'inside-explore'], matchTo: 'inside-play', most: 1.6 };
+
+// Slice A2: the practice pages' clay boards. `seed` (shares of the picture) is
+// a point on the writing surface; tools/art/adjust.js measureBoard finds the
+// surface round it and the frame round that. Written to data/boards.js for the app.
+export const BOARDS = [
+  {
+    name: 'board-chalk', source: 'board-chalk.png.jpg', usedIn: ['practice pages: English letters, numbers, her name'],
+    seed: [0.5, 0.45],
+    isSurface: (r, g, b) => g > r + 12 && g < 175,   // the dark green slate
+    isFrame: (r, g, b) => r > 110 && r - b > 55,      // the honey clay frame and its chalk ledge
+    frameSides: ['top', 'right', 'bottom', 'left'],
+    span: 0.9, // wide enough to stop above the chalk and the eraser on the ledge
+  },
+  {
+    name: 'board-takhti', source: 'board-takhti.png.jpg', usedIn: ['practice pages: Urdu letters'],
+    seed: [0.495, 0.54],
+    isSurface: (r, g, b) => r > 195 && g > 170 && b > 115 && r - b < 98, // the cream face
+    isFrame: (r, g, b) => r > 100 && r - b > 100,                         // the clay rim and handle
+    // It stands on a bench of the same clay: its bottom rim is as thick as its sides.
+    frameSides: ['top', 'right', 'left'],
+    gap: 0.03, // the hole in the handle
+  },
+];
+// The classroom wall in room-learn (a plain patch right of the takhti, shares
+// of the picture): the colour round a board where the screen is wider or taller than it.
+export const WALL = { source: 'room-learn.png.jpg', box: [0.6, 0.17, 0.25, 0.18] };
+
+// Slice A2: the six clay swatches (two rows of three), as shares of the sheet,
+// measured by eye on the master. Only the middle 80% of each is used: the
+// edges are shaded.
+export const SWATCHES = {
+  source: 'clay-swatches.jpg', share: 0.8,
+  swatches: [
+    { name: 'swatch-cream', box: [0.111, 0.037, 0.242, 0.440] },
+    { name: 'swatch-honey', box: [0.381, 0.037, 0.241, 0.440] },
+    { name: 'swatch-blue', box: [0.653, 0.037, 0.241, 0.440] },
+    { name: 'swatch-yellow', box: [0.111, 0.523, 0.242, 0.435] },
+    { name: 'swatch-red', box: [0.381, 0.523, 0.241, 0.435] },
+    { name: 'swatch-green', box: [0.653, 0.523, 0.241, 0.435] },
+  ],
+};
+
+// Raw files in art/incoming/ that this slice does not process, and why.
+export const NOT_YET = {
+  'explore-base.png.jpg': 'a near copy of the empty den: inside-explore.jpg is used instead (the brief)',
+  'place-explore.png.jpg': 'a place tile to cut out: the room-objects slice',
+  'place-learn.png.jpg': 'a place tile to cut out: the room-objects slice',
+  'place-play.png.jpg': 'a place tile to cut out: the room-objects slice',
+  'place-mydeen.png.jpg': 'a place tile to cut out: the room-objects slice',
+  'grid-deen-objects.jpg': 'an object sheet: the room-objects slice',
+  'grid-skies-5.jpg': 'an object sheet: the room-objects slice',
+  'grid-ui-kit.jpg': 'an object sheet: the room-objects slice',
+  'clock-kit.jpg': 'an object sheet: the room-objects slice',
+};
+
 // Jugnu's flying rig: where each layer turns, as shares of its own trimmed
 // picture, and where the wings sit on the body. Suggested values: the swap
 // slice tunes them on the tablet (art-review.html shows the rig flapping).
@@ -138,7 +241,16 @@ export const OPTIONS = {
   cow: { faint: 0.03 },
   // The takhti's cream writing face: the model reads it as paper.
   'section-takhti': { faint: 0.02 },
+  // Slice A2: the lion is honey on honey floors: a soft contact shadow keeps him standing on them.
+  ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-lion-${n}`, { contactShadow: true }])),
 };
+
+// Slice A2: the dino's body green, RGB(109, 152, 97): the one setting for it.
+// The median of all its green pixels, shading included, moves to this; each
+// pixel keeps its own shading (tools/art/color.js normalizeVariant, as the colour
+// variants). Change it here and run `npm run art`.
+export const DINO_GREEN = '#6D9861';
+export const STORY_COLORS = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-dino-${n}`, DINO_GREEN]));
 
 // The hard cases the review page lists first.
 export const HARD_CASES = [
@@ -155,10 +267,11 @@ export function categoryOf(name) {
   if (name.startsWith('furniture-')) return 'furniture';
   if (name.startsWith('jugnu-')) return 'jugnu';
   if (name === 'basket' || name === 'toybox') return 'prop';
+  if (name.startsWith('story-')) return 'story';
   if (COLOR_NAME.test(name)) return 'variant';
   return 'object';
 }
-export const variantColor = (name) => (COLOR_NAME.test(name) ? VARIANT_COLORS[name.match(COLOR_NAME)[1]] : null);
+export const variantColor = (name) => STORY_COLORS[name] ?? (COLOR_NAME.test(name) ? VARIANT_COLORS[name.match(COLOR_NAME)[1]] : null);
 
 // Every name the app uses for a picture, with where. Keys are app names
 // (before APP_ALIASES). Built from the app's own data, so it never drifts.
@@ -198,11 +311,17 @@ export function artAssets() {
     s.names.forEach((name, i) => {
       const category = categoryOf(name);
       const usedIn = usedBy.has(name) ? [...usedBy.get(name)] : (category === 'jugnu' ? ['Jugnu'] : []);
-      list.push({ name, source: `${s.sheet}.png.jpg`, sheet: s.sheet, index: i, category, usedIn, color: variantColor(name), options: OPTIONS[name] ?? {} });
+      list.push({ name, source: s.source ?? `${s.sheet}.png.jpg`, sheet: s.sheet, index: i, category, usedIn, color: variantColor(name), options: OPTIONS[name] ?? {} });
     });
   }
   for (const s of SINGLES) list.push({ name: s.name, source: `${s.name}.png.jpg`, sheet: null, index: 0, category: s.category, usedIn: s.usedIn, color: null, options: OPTIONS[s.name] ?? {} });
   for (const s of SCENES) list.push({ name: s.name, source: `${s.name}.png.jpg`, sheet: null, index: 0, category: 'scene', usedIn: [s.place === 'home' ? 'home screen background' : `find scene: ${s.place}`], color: null, focal: s.focal, options: {} });
+  for (const b of BACKDROPS) {
+    const name = outputName(b.source);
+    list.push({ name, source: b.source, sheet: null, index: 0, category: 'backdrop', usedIn: b.usedIn, color: null, options: LIFT.rooms.includes(name) ? { lift: true } : {} });
+  }
+  for (const b of BOARDS) list.push({ name: b.name, source: b.source, sheet: null, index: 0, category: 'board', usedIn: b.usedIn, color: null, options: {} });
+  for (const s of SWATCHES.swatches) list.push({ name: s.name, source: SWATCHES.source, sheet: null, index: 0, category: 'swatch', usedIn: ['practice pages: button faces'], color: null, options: { box: s.box, share: SWATCHES.share } });
   return list.map((a) => {
     const c = CATEGORIES[a.category];
     return { ...a, css: c.css, px: c.px, kb: c.kb, file: `assets/art/${c.dir}/${a.name}.webp` };

@@ -11,12 +11,14 @@
 // the sheet fails loudly and nothing of it is written.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { artAssets, SHEETS, MODEL, CATEGORIES, VARIANT_TOLERANCE } from '../data/art-assets.js';
-import { detectObjects, nameObjects } from './art/grid.js';
+import { artAssets, SHEETS, MODEL, CATEGORIES, VARIANT_TOLERANCE, BOARDS, WALL, LIFT, NOT_YET, FULL_SCREEN } from '../data/art-assets.js';
+import { measureBoard, centreBox, liftTable, applyTable, meanLuma, liftFor, addContactShadow, medianColor, splitColumns } from './art/adjust.js';
+import { detectObjects, nameObjects, borderLab, GRID } from './art/grid.js';
+import { labPlanes, deltaE } from './art/color.js';
 import { sniffFormat, baseName, padBox, scaleBox, fitLong, QUALITY_STEPS } from './art/fit.js';
 import { loadModel } from './art/model.js';
 import { cutOut } from './art/cutout.js';
@@ -27,10 +29,12 @@ const INCOMING = path.join(ROOT, 'art/incoming');
 // boxes, clean-up reports, sheet layouts: for the pipeline and art-review.html only).
 const MANIFEST = path.join(ROOT, 'assets/art/manifest.json');
 const BUILD = path.join(ROOT, 'art/art-build.json');
+// Slice A2: what the app needs to know about its clay boards (written, never edited by hand).
+const BOARDS_JS = path.join(ROOT, 'data/boards.js');
 const REPORT = path.join(ROOT, 'docs/art-size-report.md');
 // The pipeline's own code is part of every asset's cache key, so a change to
 // it makes everything again. Bump PIPELINE_VERSION to force that by hand.
-const PIPELINE_VERSION = 1;
+const PIPELINE_VERSION = 2; // 2: Slice A2 (backdrops, boards, swatches, story animals)
 const DETECT_LONG = 1376;      // sheets are searched for objects at this width
 const PAD = 0.06;              // margin around an object before cutting (share of its size)
 const WORK = 1.5;              // cut-outs are matted at up to 1.5x their output size
@@ -42,7 +46,7 @@ const onlyArg = args.find((a) => a.startsWith('--only'));
 const only = onlyArg ? new Set((onlyArg.includes('=') ? onlyArg.split('=')[1] : args[args.indexOf(onlyArg) + 1]).split(',')) : null;
 
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
-const CODE_SHA = sha(['art/grid.js', 'art/matte.js', 'art/color.js', 'art/fit.js', 'art/model.js', 'art/cutout.js']
+const CODE_SHA = sha(['art/grid.js', 'art/matte.js', 'art/color.js', 'art/fit.js', 'art/model.js', 'art/cutout.js', 'art/adjust.js']
   .map((f) => readFileSync(path.join(ROOT, 'tools', f))).join('\n'));
 const kb = (n) => Math.round(n / 102.4) / 10;
 
@@ -66,6 +70,15 @@ async function main() {
   let session = null;
   const model = async () => (session ??= await loadModel());
 
+  // Every raw file is either on the list or set aside on purpose (NOT_YET).
+  const listed = new Set(assets.map((a) => a.source));
+  for (const f of readdirSync(INCOMING)) {
+    if (f === 'README.md' || listed.has(f) || NOT_YET[f]) continue;
+    failures.push(`${f}: in art/incoming but neither listed nor set aside (NOT_YET in data/art-assets.js)`);
+  }
+  const lift = await roomLift();
+  console.log(`Explore rooms: brightness ${lift.before.map(Math.round).join(' and ')} -> ${lift.after.map(Math.round).join(' and ')} (inside-play ${Math.round(lift.target)}); lift ${lift.lift}${lift.capped ? ` (capped; a full match needs ${lift.full})` : ''}`);
+
   // Group the assets by their source file.
   const bySource = new Map();
   for (const a of assets) { if (!bySource.has(a.source)) bySource.set(a.source, []); bySource.get(a.source).push(a); }
@@ -75,11 +88,59 @@ async function main() {
     const bytes = readFileSync(file);
     const format = sniffFormat(bytes);
     if (format === 'unknown') { failures.push(`${source}: not an image`); continue; }
-    if (baseName(source) !== (group[0].sheet ?? group[0].name)) { failures.push(`${source}: name does not match its list entry`); continue; }
     const sourceSha = sha(bytes);
     const meta = await sharp(bytes).metadata();
     const wanted = group.filter((a) => !only || only.has(a.name));
     const keyOf = (a, extra) => sha(JSON.stringify([PIPELINE_VERSION, CODE_SHA, sourceSha, a.name, a.index, a.px, a.kb, a.color, a.options, a.focal, extra]));
+    const fresh = (a, key) => !force && prevBy.get(a.name)?.key === key && existsSync(path.join(ROOT, a.file));
+    const save = (a, buf) => { mkdirSync(path.dirname(path.join(ROOT, a.file)), { recursive: true }); writeFileSync(path.join(ROOT, a.file), buf); };
+
+    // Slice A2: the clay swatches: the middle of each square, no background.
+    if (group[0].category === 'swatch') {
+      for (const a of wanted) {
+        const key = keyOf(a, null);
+        if (fresh(a, key)) { results.set(a.name, prevBy.get(a.name)); continue; }
+        const [x, y, w, h] = centreBox(boxPx(a.options.box, meta), a.options.share);
+        const raw = await sharp(bytes).extract({ left: x, top: y, width: w, height: h }).resize(a.px, a.px, { fit: 'cover', kernel: 'lanczos3' }).removeAlpha().toBuffer();
+        const enc = await encode(raw, null, a.kb, { alpha: false });
+        if (!enc) { failures.push(`${a.name}: over its ${a.kb} KB budget even at the lowest quality`); continue; }
+        save(a, enc.buf);
+        results.set(a.name, entry(a, { key, format, meta, width: a.px, height: a.px, bytes: enc.buf.length, quality: enc.quality, box: [x, y, w, h] }));
+        console.log(`  ${a.name}: ${kb(enc.buf.length)} KB`);
+      }
+      continue;
+    }
+
+    // Slice A2: full-screen pictures and the boards: whole, 1920 px wide, their own shape.
+    if (group[0].category === 'backdrop' || group[0].category === 'board') {
+      if (baseName(source) !== group[0].name) { failures.push(`${source}: name does not match its list entry`); continue; }
+      for (const a of wanted) {
+        const board = BOARDS.find((b) => b.name === a.name);
+        const key = keyOf(a, [a.options.lift ? lift.lift : null, board ? [String(board.isSurface), String(board.isFrame), board.seed, board.frameSides, board.gap ?? 0, board.span ?? null] : null, board ? WALL : null]);
+        if (fresh(a, key)) { results.set(a.name, prevBy.get(a.name)); continue; }
+        const width = a.px, height = Math.round(meta.height * a.px / meta.width);
+        let { data, info } = await sharp(bytes).resize(width, height, { kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        if (a.options.lift) data = Buffer.from(applyTable(data, liftTable(lift.lift)));
+        let measured = null;
+        if (board) {
+          try {
+            const m = measureBoard(data, width, height, {
+              seed: [board.seed[0] * width, board.seed[1] * height], isSurface: board.isSurface, isFrame: board.isFrame,
+              frameSides: board.frameSides, gap: Math.round((board.gap ?? 0) * height), span: board.span,
+            });
+            const share = ([x, y, w, h]) => [x / width, y / height, w / width, h / height].map((v) => Math.round(v * 10000) / 10000);
+            measured = { surface: share(m.surface), frame: share(m.frame), surfacePx: m.surface, framePx: m.frame, wall: await wallColor() };
+          } catch (err) { failures.push(`${a.name}: ${err.message}`); continue; }
+        }
+        const enc = await encode(data, { width, height, channels: 3 }, a.kb, { alpha: false });
+        if (!enc) { failures.push(`${a.name}: over its ${a.kb} KB budget even at the lowest quality`); continue; }
+        save(a, enc.buf);
+        results.set(a.name, entry(a, { key, format, meta, width, height, bytes: enc.buf.length, quality: enc.quality, box: [0, 0, meta.width, meta.height], board: measured, lift: a.options.lift ? lift : null }));
+        console.log(`  ${a.name}: ${width}x${height}, ${kb(enc.buf.length)} KB${measured ? `, surface ${measured.surfacePx.join(',')}, frame ${measured.framePx.join(',')}` : ''}`);
+      }
+      continue;
+    }
+    if (baseName(source) !== (group[0].sheet ?? group[0].name)) { failures.push(`${source}: name does not match its list entry`); continue; }
 
     // Scenes: whole picture, 16:9 at 1920 x 1080 (the swap slice crops on screen).
     if (group[0].category === 'scene') {
@@ -105,7 +166,23 @@ async function main() {
     const sheetDef = SHEETS.find((s) => s.sheet === group[0].sheet);
     let objects;
     try {
-      const found = detectObjects({ data: det.data, width: det.info.width, height: det.info.height, channels: 3 }, { single: !sheetDef });
+      let found = detectObjects({ data: det.data, width: det.info.width, height: det.info.height, channels: 3 }, { single: !sheetDef });
+      // Slice A2: poses in a row whose tails overlap (four story animals) are found as fewer
+      // objects: then the row is cut at its emptiest columns.
+      if (sheetDef?.split === 'columns' && found.objects.length !== sheetDef.names.length) {
+        const { width: dw, height: dh } = det.info;
+        const lab = labPlanes(det.data, dw, dh, 3);
+        const bg = borderLab(lab, dw, dh);
+        const mask = new Uint8Array(dw * dh);
+        for (let i = 0; i < dw * dh; i++) mask[i] = deltaE([lab.L[i], lab.a[i], lab.b[i]], bg) > GRID.strongDelta ? 1 : 0;
+        const boxes = splitColumns(mask, dw, dh, sheetDef.names.length);
+        const cells = boxes.map((b, k) => {
+          const left = k === 0 ? 0 : Math.round((boxes[k - 1][0] + boxes[k - 1][2] + b[0]) / 2);
+          const right = k === boxes.length - 1 ? dw : Math.round((b[0] + b[2] + boxes[k + 1][0]) / 2);
+          return { x: left, y: 0, w: right - left, h: dh };
+        });
+        found = { objects: boxes.map((box, k) => ({ box, cell: cells[k], row: 0 })), cells, gutters: false };
+      }
       objects = sheetDef ? nameObjects(sheetDef.sheet, found.objects, sheetDef) : found.objects.map((o) => ({ ...o, name: group[0].name, index: 0 }));
       if (!sheetDef && objects.length !== 1) throw new Error(`${source}: found no object`);
       console.log(`${source} (${format}, ${meta.width}x${meta.height}): ${found.objects.length} object(s)${found.gutters ? `, ${found.cells.length} cells` : ''}`);
@@ -132,7 +209,13 @@ async function main() {
       if (!force && prev?.key === key && existsSync(path.join(ROOT, a.file))) { results.set(a.name, prev); continue; }
 
       const cut = await cutOut({ bytes, crop, workLong: a.px * WORK, session: await model(), options: a.options, color: a.color });
-      const { rgba, w: ww, h: wh, workScale, report, color: colorCheck } = cut;
+      let { rgba, h: wh } = cut;
+      const { w: ww, workScale, report, color: colorCheck } = cut;
+      // Slice A2: a soft contact shadow under the feet (the lion on honey floors).
+      if (a.options.contactShadow) {
+        const sh = addContactShadow(rgba, ww, wh);
+        rgba = sh.rgba; wh = sh.h; cut.box = boxOfAlpha(rgba, ww, wh);
+      }
       if (colorCheck && (colorCheck.distance === null || colorCheck.distance > VARIANT_TOLERANCE)) {
         failures.push(`${a.name}: body colour ${colorCheck.after} is ${colorCheck.distance} from ${a.color} (limit ${VARIANT_TOLERANCE})`);
       }
@@ -168,14 +251,15 @@ async function main() {
     assets: all,
   };
   const manifest = {
-    note: 'App-ready art (Slice A1). Written by `npm run art` from data/art-assets.js; do not edit by hand.',
+    note: 'App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.',
     totalBytes: totalsAll.bytes,
-    assets: all.map((a) => ({ name: a.name, file: a.file, category: a.category, width: a.width, height: a.height, bytes: a.bytes, ...(a.focal ? { focal: a.focal } : {}) })),
+    assets: all.map((a) => ({ name: a.name, file: a.file, category: a.category, width: a.width, height: a.height, bytes: a.bytes, ...(a.focal ? { focal: a.focal } : {}), ...(a.board ? { surface: a.board.surface, frame: a.board.frame } : {}) })),
   };
   mkdirSync(path.dirname(MANIFEST), { recursive: true });
   writeFileSync(BUILD, `${JSON.stringify(build, null, 1)}\n`);
   writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 1)}\n`);
   writeFileSync(REPORT, report(all, totalsAll));
+  writeFileSync(BOARDS_JS, boardsModule(all));
   console.log(`\n${all.length} assets, ${kb(totalsAll.bytes)} KB in all (${(totalsAll.bytes / 1048576).toFixed(2)} MB).`);
   if (failures.length) {
     console.error(`\n${failures.length} problem(s):\n- ${failures.join('\n- ')}`);
@@ -183,12 +267,74 @@ async function main() {
   }
 }
 
+// A box given as shares of the picture -> px.
+const boxPx = ([x, y, w, h], meta) => [Math.round(x * meta.width), Math.round(y * meta.height), Math.round(w * meta.width), Math.round(h * meta.height)];
+
+// The trimmed box of an RGBA picture's opaque pixels.
+function boxOfAlpha(rgba, w, h) {
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (rgba[(y * w + x) * 4 + 3] > 0) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
+}
+
+// The classroom wall's colour, from room-learn.
+let wallMemo = null;
+async function wallColor() {
+  if (wallMemo) return wallMemo;
+  const { data, info } = await sharp(path.join(INCOMING, WALL.source)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  wallMemo = medianColor(data, info.width, boxPx(WALL.box, info));
+  return wallMemo;
+}
+
+// Slice A2: one brightness lift for both explore rooms (LIFT), worked out on small copies.
+async function roomLift() {
+  const small = async (name) => {
+    const a = artAssets().find((x) => x.name === name);
+    return (await sharp(path.join(INCOMING, a.source)).resize(480).removeAlpha().raw().toBuffer());
+  };
+  const rooms = await Promise.all(LIFT.rooms.map(small));
+  const target = meanLuma(await small(LIFT.matchTo));
+  const avg = (l) => rooms.reduce((s, r) => s + meanLuma(applyTable(r, liftTable(l))), 0) / rooms.length;
+  const full = liftFor(avg, target);
+  const lift = Math.min(full, LIFT.most);
+  return { lift, full, capped: full > LIFT.most, target, before: rooms.map((r) => meanLuma(r)), after: rooms.map((r) => meanLuma(applyTable(r, liftTable(lift)))) };
+}
+
+// data/boards.js: the boards' pictures and their measured writing surfaces, for src/board.js.
+function boardsModule(all) {
+  const boards = {};
+  let wall = null;
+  for (const b of BOARDS) {
+    const a = all.find((x) => x.name === b.name);
+    if (!a?.board) continue;
+    boards[b.name.replace('board-', '')] = { file: a.file, width: a.width, height: a.height, surface: a.board.surface, frame: a.board.frame };
+    wall = a.board.wall;
+  }
+  const swatches = Object.fromEntries(all.filter((a) => a.category === 'swatch').map((a) => [a.name.replace('swatch-', ''), a.file]));
+  return [
+    '// data/boards.js — written by `npm run art` (tools/art.js, Slice A2). Do not edit by hand.',
+    '// The practice pages\' clay boards: each picture, its size, and, as shares of',
+    '// the picture ([x, y, w, h]), the writing surface (measured inside the frame)',
+    '// and the frame round it. WALL: the classroom wall in room-learn, the colour',
+    '// round a board. SWATCHES: the clay swatches (the middle 80% of each).',
+    '',
+    `export const BOARD_ART = ${JSON.stringify(boards, null, 2)};`,
+    '',
+    `export const WALL = ${JSON.stringify(wall)};`,
+    '',
+    `export const SWATCHES = ${JSON.stringify(swatches, null, 2)};`,
+    '',
+  ].join('\n');
+}
+
 function entry(a, r) {
   return {
     name: a.name, file: a.file, category: a.category, source: a.source, sourceFormat: r.format,
     sourceSize: [r.meta.width, r.meta.height], box: r.box, ...(r.cell ? { cell: r.cell } : {}), ...(r.slot !== undefined ? { slot: r.slot } : {}),
     width: r.width, height: r.height, bytes: r.bytes, budgetKB: a.kb, quality: r.quality, css: a.css,
-    usedIn: a.usedIn, ...(a.focal ? { focal: a.focal } : {}), ...(r.color ? { color: r.color } : {}), ...(r.matte ? { matte: r.matte } : {}), key: r.key,
+    usedIn: a.usedIn, ...(a.focal ? { focal: a.focal } : {}), ...(r.board ? { board: r.board } : {}), ...(r.lift ? { lift: { lift: r.lift.lift, full: r.lift.full, target: Math.round(r.lift.target) } } : {}), ...(r.color ? { color: r.color } : {}), ...(r.matte ? { matte: r.matte } : {}), key: r.key,
   };
 }
 
@@ -206,6 +352,8 @@ function report(all, t) {
     '',
     `**Total: ${all.length} files, ${(t.bytes / 1048576).toFixed(2)} MB** (${kb(t.bytes)} KB).`,
     '',
+    `Over 200 KB: ${all.filter((a) => a.bytes > 200 * 1024).map((a) => `${a.name} (${kb(a.bytes)} KB)`).join(', ') || 'none'}.`,
+    '',
     '| Category | Files | Size | Display (CSS px) | File (px) | Budget each |',
     '|---|---:|---:|---:|---:|---:|',
     ...Object.entries(t.byCategory).map(([c, v]) => `| ${c} | ${v.count} | ${kb(v.bytes)} KB | ${CATEGORIES[c].css} | ${CATEGORIES[c].px} | ${CATEGORIES[c].kb} KB |`),
@@ -215,6 +363,10 @@ function report(all, t) {
     '| Asset | Category | Size | Pixels | WebP quality | Source |',
     '|---|---|---:|---:|---:|---|',
     ...all.map((a) => `| ${a.name} | ${a.category} | ${kb(a.bytes)} KB | ${a.width}x${a.height} | ${a.quality} | ${a.source}${a.slot !== undefined ? ` #${a.slot + 1}` : ''} |`),
+    '',
+    '## Raw files not processed yet (`NOT_YET` in `data/art-assets.js`)',
+    '',
+    ...Object.entries(NOT_YET).map(([f, why]) => `- ${f}: ${why}`),
     '',
   ];
   return lines.join('\n');
