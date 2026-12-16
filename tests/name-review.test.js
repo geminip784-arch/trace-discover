@@ -75,7 +75,10 @@ test('a due name opens as a review: free writing alone (the lines, her name abov
   const page = readFileSync(new URL('../src/practice-pages.js', import.meta.url), 'utf8');
   // One page (page 3), and "next" ends the review: no copy is judged, so it never fails.
   assert.match(page, /onDone\(\{ id, star: false, helped: false, failedCopies: 0, wrongStarts: 0, mirrored: 0, review: true \}\)/);
-  assert.doesNotMatch(page, /scoreName|scoreCopy|judge/);
+  assert.doesNotMatch(page, /scoreName|scoreCopy|judgeCopy|judgeName/);
+  // PR A checks practice pages 2 and 3; her name's review is never checked.
+  assert.match(page.slice(page.indexOf('function endStroke')), /if \(review\) return; \/\/ her name's review: free writing, never checked/);
+  assert.match(page.slice(page.indexOf('function checkNow')), /state\.page < 2 \|\| review\) return;/);
   // Her name's rounds keep their saved progress.
   assert.match(readFileSync(new URL('../src/name-game.js', import.meta.url), 'utf8'), /saveRounds\(/);
 });

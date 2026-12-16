@@ -132,8 +132,8 @@ test('the practice pages set the board\'s look and put paper back when they stop
   const clean = src.slice(src.indexOf('function cleanUp()'));
   assert.match(clean.slice(0, 1200), /setLook\('paper'\);/);
   assert.match(clean.slice(0, 1200), /boardArt\.remove\(\);/);
-  // The page rules are untouched: the coverage share, undo, done, next, show me.
-  assert.match(src, /COVERAGE/);
+  // The page rules are untouched by the boards: the check (PR A), undo, done, show me.
+  assert.match(src, /judgePage\(/);
 });
 
 test('a long page stays right of the button column, where the surface reaches under it', () => {

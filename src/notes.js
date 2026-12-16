@@ -22,6 +22,16 @@ export const TRACE_NOTES = {
 
 export const traceNote = (reason) => TRACE_NOTES[reason] ?? null;
 
+// PR A: practice pages 2 and 3, when a page is checked and not there yet
+// (src/practice.js judgePage). The part that is missing glows.
+export const PAGE_NOTES = {
+  missing: 'Almost! Add the glowing part.',
+  'missing-dot': 'Almost! Add the glowing dot.',
+  stray: 'Almost! Write it on the letter.',
+  empty: null,
+};
+export const pageNote = (reason) => PAGE_NOTES[reason] ?? null;
+
 // The copy-it round: one line per judged result (src/copy.js scoreCopy).
 export const COPY_NOTES = {
   'no-letter': "Let's watch Jugnu write it.",

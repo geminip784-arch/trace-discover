@@ -71,8 +71,12 @@ const SCREENS = [
   { file: 'src/game.js', what: 'the copy round (reviews)', judge: 'judgeCopy', shows: ['showOnCard', 'fx.partGlow', 'fx.outline', 'fx.beside'] },
 ];
 
-test('the practice pages never fade or dim her ink', () => {
-  assert.doesNotMatch(src('src/practice-pages.js'), /ink\.fade\(|ink\.dimTo\(|faintFirst|showWhy/);
+test('the practice pages fade her ink only after a page 2 or 3 check that is not there yet (PR A), never dim it', () => {
+  const page = src('src/practice-pages.js');
+  assert.doesNotMatch(page, /ink\.dimTo\(|faintFirst|showWhy/);
+  assert.equal([...page.matchAll(/ink\.fade\(/g)].length, 1);
+  const missed = page.slice(page.indexOf('async function missed('), page.indexOf('async function missed(') + 2000);
+  assert.match(missed, /for \(const s of mine\) ink\.fade\(s\.id, CHECK\.fadeMs\);/);
 });
 
 test("her name's rounds: Jugnu rests at the resting spot", () => {

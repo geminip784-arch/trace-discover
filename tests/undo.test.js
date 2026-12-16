@@ -166,7 +166,7 @@ for (const { file, what, judge, ends } of SCREENS) {
     assert.match(end, /pushUndo\(undoList, \{ kind: 'free', id: inkId \}\)/);
     const push = end.indexOf("pushUndo(undoList, { kind: 'trace'");
     assert.ok(push > 0 && end.indexOf('lift.letterDone) return') < push, 'never the stroke that finished the letter');
-    for (const fn of ['endLetter', 'pageDone', 'freshSheet']) assert.match(body(s, fn), /undoList = EMPTY_UNDO/, fn);
+    for (const fn of ['endLetter', 'pageDone', 'advance', 'missed']) assert.match(body(s, fn), /undoList = EMPTY_UNDO/, fn);
   });
 }
 

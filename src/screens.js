@@ -276,8 +276,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'shelf') drawHome(view);
     else if (screen === 'room') drawRoom(view);
     else if (screen === 'gallery') drawGallery(view);
-    else if (screen === 'board') drawBoard(view, extra.newStar);
-    else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar);
+    else if (screen === 'board') drawBoard(view, extra.newStar, extra.practised);
+    else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar ?? extra.practised);
     else if (screen === 'games') drawGames(view, extra.newGameStar);
     else if (screen === 'detective') drawDetective(view, extra.newGameStar); // Slice 10F
     else if (screen === 'play') drawPlay(view);
@@ -636,7 +636,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   // ---- a letter board ----
-  function drawBoard(view, newStar) {
+  // practised: the letter whose practice pages she has just finished (PR A): its star pops and the tile glows once.
+  function drawBoard(view, newStar, practised = null) {
     const board = BOARDS[state.book];
     view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}
       <div class="board"><div class="tiles" dir="${board.dir}"></div></div>`;
@@ -663,9 +664,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
         mark.innerHTML = DUE_MARK;
         el.appendChild(mark);
       }
+      if (t.id === practised) el.classList.add('practised');
       if (t.star) {
         const star = document.createElement('span');
-        star.className = `star${t.id === newStar ? ' new' : ''}`;
+        star.className = `star${t.id === newStar || t.id === practised ? ' new' : ''}`;
         star.innerHTML = STAR;
         el.appendChild(star);
       }
@@ -1220,13 +1222,18 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   // The practice pages (src/practice-pages.js): extra practice. They never touch
-  // stars, reviews, helper levels or the practice-more list. She leaves with back or home.
+  // stars, reviews, helper levels or the practice-more list. After page 3's star
+  // (PR A) she goes back to the board she came from, the letter marked done; back or home leave any time.
   async function startPracticePage() {
     const mine = state;
+    const onFinish = ({ id }) => {
+      if (state !== mine) return;
+      go(navigate(state, { type: 'back' }), { practised: id });
+    };
     // Her name's practice pages, with the playing child's own name.
     const running = state.char === NAME_ID
-      ? await startPractice(els, { id: NAME_ID, letters: nameOf(readProfile().name).letters, manifest })
-      : await startPractice(els, { id: state.char, manifest });
+      ? await startPractice(els, { id: NAME_ID, letters: nameOf(readProfile().name).letters, manifest, onFinish })
+      : await startPractice(els, { id: state.char, manifest, onFinish });
     if (state !== mine) running.stop();
     else {
       game = running;

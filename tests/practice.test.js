@@ -30,7 +30,7 @@ const lines = (chars) => chars.flatMap((c) => c.strokes.map((s) => s.points));
 // ---------------------------------------------------------------------------
 // The pages
 
-test('three pages: trace, then the faint guide, then free writing; then page 1 again', () => {
+test('three pages: trace, then the faint guide, then page 3; then the board, never page 1 again', () => {
   assert.equal(PAGES, 3);
   let s = startPractice();
   assert.deepEqual(s, { page: 1, done: false });
@@ -43,7 +43,7 @@ test('three pages: trace, then the faint guide, then free writing; then page 1 a
     assert.equal(finishPage(s), s, 'finishing twice changes nothing');
     s = nextPage(s);
   }
-  assert.deepEqual(s, { page: 1, done: false }, 'after page 3, a fresh page 1');
+  assert.deepEqual(s, { page: 3, done: true }, 'page 3 is the last: no loop to page 1');
   assert.deepEqual(fireflies({ page: 2, done: false }), ['done', 'now', 'next']);
   assert.deepEqual(fireflies({ page: 3, done: true }), ['done', 'done', 'done']);
 });
@@ -83,8 +83,9 @@ test('the page 2 threshold is one named constant: 70% of the guide, in any order
   assert.equal(COVERAGE.share, 0.7);
   assert.ok(COVERAGE.reach > 0 && COVERAGE.minPx > 0 && COVERAGE.minPx < MIN_LEEWAY_PX, 'a share of the letter, with a small px floor');
   // The page module uses the constant, and nothing else decides page 2.
+  // PR A: pages 2 and 3 use src/practice.js judgePage (CHECK, each stroke on its own); no number in the page module.
   const page = src('practice-pages.js');
-  assert.match(page, />= COVERAGE\.share/);
+  assert.match(page, /judgePage\(mine\.map\(\(s\) => s\.points\), placed, coverageReach\(layout\.unit\)\)/);
   assert.doesNotMatch(page, /0\.7\b/);
 });
 
@@ -260,12 +261,12 @@ test('the practice pages never touch stars, reviews, helper levels or the practi
   }
 });
 
-test('nothing on a practice page is judged letter by letter, and nothing of hers fades', () => {
+test('nothing on a practice page is judged by the copy round; her ink goes only on a new page, on leaving, or fades after a miss', () => {
   const page = src('practice-pages.js');
-  assert.doesNotMatch(page, /scoreCopy|scoreName|judgeCopy|judgeName|copyNote|ink\.fade\(|ink\.dimTo\(/);
-  // Her ink is cleared only when she taps next (freshSheet) or leaves the screen (cleanUp), never by itself.
+  assert.doesNotMatch(page, /scoreCopy|scoreName|judgeCopy|judgeName|copyNote|ink\.dimTo\(/);
+  // Her ink is cleared only when the next page comes (advance) or she leaves the screen (cleanUp).
   assert.equal([...page.matchAll(/ink\.clear\(\)/g)].length, 2);
   assert.match(page.slice(page.indexOf('function cleanUp')), /ink\.clear\(\)/);
-  const fresh = page.slice(page.indexOf('function freshSheet'), page.indexOf('function begin()'));
-  assert.match(fresh, /ink\.clear\(\)/);
+  const next = page.slice(page.indexOf('function advance'), page.indexOf('function begin()'));
+  assert.match(next, /ink\.clear\(\)/);
 });

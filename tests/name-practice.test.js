@@ -95,7 +95,7 @@ test('each page fits names of 3 to 8 letters on both screen sizes, spaced as her
 });
 
 test('the shell opens her name\'s practice pages with her spaced letters', () => {
-  assert.match(src('screens.js'), /startPractice\(els, \{ id: NAME_ID, letters: nameOf\(readProfile\(\)\.name\)\.letters, manifest \}\)/);
+  assert.match(src('screens.js'), /startPractice\(els, \{ id: NAME_ID, letters: nameOf\(readProfile\(\)\.name\)\.letters, manifest, onFinish \}\)/);
   const page = src('practice-pages.js');
   assert.match(page, /const flat = isName \? spaceLetters\(loaded\) : placeLetters\(loaded\);/);
   // Page 1 traces as her name's round 1 (letter by letter), without Jugnu drawing for her.
