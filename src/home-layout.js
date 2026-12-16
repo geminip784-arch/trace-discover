@@ -85,7 +85,7 @@ const placeBox = (id, x, y, w) => {
 // playground down on the path, the globe up, the mosque down on the right);
 // Jugnu under the school; Today bottom right.
 export const DESIGN_BOXES = {
-  logo: { x: 140, y: 14, w: 380, h: 149 },
+  logo: { x: 140, y: 12, w: 340, h: 162 }, // the plaque logo, 1280 x 610
   learn: placeBox('learn', 150, 290, 250),
   play: placeBox('play', 430, 430, 300),
   explore: placeBox('explore', 750, 270, 250),

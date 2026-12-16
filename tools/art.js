@@ -22,6 +22,7 @@ import { labPlanes, deltaE } from './art/color.js';
 import { sniffFormat, baseName, padBox, scaleBox, fitLong, QUALITY_STEPS } from './art/fit.js';
 import { loadModel } from './art/model.js';
 import { cutOut } from './art/cutout.js';
+import { PLACE_ART } from '../data/room-art.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const INCOMING = path.join(ROOT, 'art/incoming');
@@ -71,7 +72,8 @@ async function main() {
   const model = async () => (session ??= await loadModel());
 
   // Every raw file is either on the list or set aside on purpose (NOT_YET).
-  const listed = new Set(assets.map((a) => a.source));
+  // (the home's place pictures are cut by `npm run art:rooms`, data/room-art.js PLACE_ART)
+  const listed = new Set([...assets.map((a) => a.source), ...Object.values(PLACE_ART)]);
   for (const f of readdirSync(INCOMING)) {
     if (f === 'README.md' || listed.has(f) || NOT_YET[f]) continue;
     failures.push(`${f}: in art/incoming but neither listed nor set aside (NOT_YET in data/art-assets.js)`);
@@ -89,17 +91,18 @@ async function main() {
     const format = sniffFormat(bytes);
     if (format === 'unknown') { failures.push(`${source}: not an image`); continue; }
     const sourceSha = sha(bytes);
+    currentSourceSha = sourceSha;
     const meta = await sharp(bytes).metadata();
     const wanted = group.filter((a) => !only || only.has(a.name));
     const keyOf = (a, extra) => sha(JSON.stringify([PIPELINE_VERSION, CODE_SHA, sourceSha, a.name, a.index, a.px, a.kb, a.color, a.options, a.focal, extra]));
-    const fresh = (a, key) => !force && prevBy.get(a.name)?.key === key && existsSync(path.join(ROOT, a.file));
+    const fresh = (a, key) => !force && prevBy.get(a.name)?.key === key && shippedAsBuilt(prevBy.get(a.name), a.file);
     const save = (a, buf) => { mkdirSync(path.dirname(path.join(ROOT, a.file)), { recursive: true }); writeFileSync(path.join(ROOT, a.file), buf); };
 
     // Slice A2: the clay swatches: the middle of each square, no background.
     if (group[0].category === 'swatch') {
       for (const a of wanted) {
         const key = keyOf(a, null);
-        if (fresh(a, key)) { results.set(a.name, prevBy.get(a.name)); continue; }
+        if (fresh(a, key)) { results.set(a.name, stamped(prevBy.get(a.name))); continue; }
         const [x, y, w, h] = centreBox(boxPx(a.options.box, meta), a.options.share);
         const raw = await sharp(bytes).extract({ left: x, top: y, width: w, height: h }).resize(a.px, a.px, { fit: 'cover', kernel: 'lanczos3' }).removeAlpha().toBuffer();
         const enc = await encode(raw, null, a.kb, { alpha: false });
@@ -117,7 +120,7 @@ async function main() {
       for (const a of wanted) {
         const board = BOARDS.find((b) => b.name === a.name);
         const key = keyOf(a, [a.options.lift ? lift.lift : null, board ? [String(board.isSurface), String(board.isFrame), board.seed, board.frameSides, board.gap ?? 0, board.span ?? null] : null, board ? WALL : null]);
-        if (fresh(a, key)) { results.set(a.name, prevBy.get(a.name)); continue; }
+        if (fresh(a, key)) { results.set(a.name, stamped(prevBy.get(a.name))); continue; }
         const width = a.px, height = Math.round(meta.height * a.px / meta.width);
         let { data, info } = await sharp(bytes).resize(width, height, { kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
         if (a.options.lift) data = Buffer.from(applyTable(data, liftTable(lift.lift)));
@@ -147,7 +150,7 @@ async function main() {
       for (const a of wanted) {
         const key = keyOf(a, null);
         const prev = prevBy.get(a.name);
-        if (!force && prev?.key === key && existsSync(path.join(ROOT, a.file))) { results.set(a.name, prev); continue; }
+        if (!force && prev?.key === key && shippedAsBuilt(prev, a.file)) { results.set(a.name, stamped(prev)); continue; }
         const resized = await sharp(bytes).resize(1920, 1080, { fit: 'cover', position: 'centre', kernel: 'lanczos3' }).removeAlpha().toBuffer();
         const enc = await encode(resized, null, a.kb, { alpha: false });
         if (!enc) { failures.push(`${a.name}: over its ${a.kb} KB budget even at the lowest quality`); continue; }
@@ -206,7 +209,7 @@ async function main() {
       const crop = padBox(srcBox, PAD, limit);
       const key = keyOf(a, crop);
       const prev = prevBy.get(a.name);
-      if (!force && prev?.key === key && existsSync(path.join(ROOT, a.file))) { results.set(a.name, prev); continue; }
+      if (!force && prev?.key === key && shippedAsBuilt(prev, a.file)) { results.set(a.name, stamped(prev)); continue; }
 
       const cut = await cutOut({ bytes, crop, workLong: a.px * WORK, session: await model(), options: a.options, color: a.color });
       let { rgba, h: wh } = cut;
@@ -253,7 +256,7 @@ async function main() {
   const manifest = {
     note: 'App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.',
     totalBytes: totalsAll.bytes,
-    assets: all.map((a) => ({ name: a.name, file: a.file, category: a.category, width: a.width, height: a.height, bytes: a.bytes, ...(a.focal ? { focal: a.focal } : {}), ...(a.board ? { surface: a.board.surface, frame: a.board.frame } : {}) })),
+    assets: all.map((a) => ({ name: a.name, file: a.file, category: a.category, source: a.source, sourceSha: a.sourceSha, fileSha: a.fileSha, width: a.width, height: a.height, bytes: a.bytes, ...(a.focal ? { focal: a.focal } : {}), ...(a.board ? { surface: a.board.surface, frame: a.board.frame } : {}) })),
   };
   mkdirSync(path.dirname(MANIFEST), { recursive: true });
   writeFileSync(BUILD, `${JSON.stringify(build, null, 1)}\n`);
@@ -329,9 +332,22 @@ function boardsModule(all) {
   ].join('\n');
 }
 
+// Each entry records the checksum of its raw file in art/incoming (sourceSha)
+// and of the WebP it wrote (fileSha), and both go in the manifest:
+// tests/art-assets.test.js checks that every shipped picture is the one built
+// from today's master, so an old design cannot silently stay shipped.
+let currentSourceSha = null;
+// A shipped file counts as built only if it is the very file the pipeline wrote.
+function shippedAsBuilt(prev, file) {
+  const full = path.join(ROOT, file);
+  if (!existsSync(full)) return false;
+  return !prev.fileSha || prev.fileSha === sha(readFileSync(full));
+}
+const stamped = (prev) => ({ ...prev, sourceSha: currentSourceSha, fileSha: prev.fileSha ?? sha(readFileSync(path.join(ROOT, prev.file))) });
+
 function entry(a, r) {
   return {
-    name: a.name, file: a.file, category: a.category, source: a.source, sourceFormat: r.format,
+    name: a.name, file: a.file, category: a.category, source: a.source, sourceSha: currentSourceSha, fileSha: sha(readFileSync(path.join(ROOT, a.file))), sourceFormat: r.format,
     sourceSize: [r.meta.width, r.meta.height], box: r.box, ...(r.cell ? { cell: r.cell } : {}), ...(r.slot !== undefined ? { slot: r.slot } : {}),
     width: r.width, height: r.height, bytes: r.bytes, budgetKB: a.kb, quality: r.quality, css: a.css,
     usedIn: a.usedIn, ...(a.focal ? { focal: a.focal } : {}), ...(r.board ? { board: r.board } : {}), ...(r.lift ? { lift: { lift: r.lift.lift, full: r.lift.full, target: Math.round(r.lift.target) } } : {}), ...(r.color ? { color: r.color } : {}), ...(r.matte ? { matte: r.matte } : {}), key: r.key,

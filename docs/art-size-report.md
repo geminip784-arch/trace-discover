@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 272 files, 5.83 MB** (5973.9 KB).
+**Total: 272 files, 5.84 MB** (5976.8 KB).
 
 Over 200 KB: none.
 
@@ -17,7 +17,7 @@ Over 200 KB: none.
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
 | story | 35 | 723.6 KB | 220 | 440 | 25 KB |
 | home-art | 2 | 73 KB | 400 | 800 | 80 KB |
-| logo | 1 | 80.4 KB | 640 | 1280 | 100 KB |
+| logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | tile | 9 | 316.6 KB | 300 | 600 | 60 KB |
 | scene | 8 | 507.8 KB | 1280 | 1920 | 250 KB |
 | backdrop | 22 | 1579.4 KB | 1280 | 1920 | 150 KB |
@@ -252,7 +252,7 @@ Over 200 KB: none.
 | story-tortoise-5 | story | 21.8 KB | 440x408 | 86 | story-tortoise.jpg #5 |
 | home-tree | home-art | 31.7 KB | 699x595 | 86 | home-tree.png.jpg #1 |
 | home-sun | home-art | 41.4 KB | 800x646 | 86 | home-sun.png.jpg #1 |
-| logo-little-lanterns | logo | 80.4 KB | 1280x503 | 86 | logo-little-lanterns.png.jpg #1 |
+| logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | section-slate | tile | 30.5 KB | 600x535 | 86 | section-slate.png.jpg #1 |
 | section-takhti | tile | 31 KB | 554x600 | 86 | section-takhti.png.jpg #1 |
 | section-abacus | tile | 59.6 KB | 600x507 | 86 | section-abacus.png.jpg #1 |
@@ -304,10 +304,6 @@ Over 200 KB: none.
 ## Raw files not processed yet (`NOT_YET` in `data/art-assets.js`)
 
 - explore-base.png.jpg: a near copy of the empty den: inside-explore.jpg is used instead (the brief)
-- place-explore.png.jpg: a place tile to cut out: the room-objects slice
-- place-learn.png.jpg: a place tile to cut out: the room-objects slice
-- place-play.png.jpg: a place tile to cut out: the room-objects slice
-- place-mydeen.png.jpg: a place tile to cut out: the room-objects slice
 - grid-deen-objects.jpg: an object sheet: the room-objects slice
 - grid-skies-5.jpg: an object sheet: the room-objects slice
 - grid-ui-kit.jpg: an object sheet: the room-objects slice
