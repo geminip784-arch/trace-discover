@@ -149,3 +149,24 @@ test('a long page stays right of the button column, where the surface reaches un
     assert.ok(layout.originX <= Math.max(b.surface.x, 0) + 0.06 * layout.unit + 1e-6, `${w}x${h}: the lines still start at the surface's edge`);
   }
 });
+
+// The takhti's surface comes only from its measured picture (data/boards.js,
+// written by `npm run art` from the manifest's measurement): a landscape takhti
+// picture would need no code change. Nothing in the board code names a surface.
+test('the writing surface is read from the measurement, never written in the code', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (const f of ['src/board.js', 'src/practice-pages.js', 'src/render.js', 'index.html']) {
+    const text = readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    for (const art of Object.values(BOARD_ART)) {
+      for (const v of [...art.surface, ...art.frame].map(String).filter((t) => t.length >= 5)) assert.ok(!text.includes(v), `${f} names ${v}`);
+    }
+  }
+  // A made-up landscape takhti: its surface, as measured, is where the page goes.
+  const art = { file: 'x.webp', width: 1920, height: 1080, surface: [0.15, 0.2, 0.7, 0.55], frame: [0.1, 0.12, 0.8, 0.72] };
+  for (const [w, h] of [[1280, 800], [1280, 626], [844, 390]]) {
+    const b = placeBoard('takhti', w, h, { art });
+    assert.ok(near(b.surface.w / b.surface.h, surfaceAspect('takhti', art), 1e-9));
+    assert.ok(near(b.surface.w / b.surface.h, (0.7 * 1920) / (0.55 * 1080), 1e-9), `${w}x${h}: landscape surface`);
+    assert.ok(b.surface.x > b.frame.x && b.surface.x + b.surface.w < b.frame.x + b.frame.w);
+  }
+});

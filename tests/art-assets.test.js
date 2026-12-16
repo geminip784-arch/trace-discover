@@ -155,6 +155,12 @@ test('Slice A2: data/boards.js matches the build (run `npm run art` after changi
     const [fx, fy, fw, fh] = a.board.frame;
     assert.ok(fx < sx && fy < sy && fx + fw > sx + sw && fy + fh >= sy + sh, `${b.name}: the frame is round the surface`);
   }
+  // The app reads the surface and frame only from this measurement: the same
+  // numbers as the manifest's (a new board picture needs only `npm run art`).
+  for (const [key, art] of Object.entries(BOARD_ART)) {
+    const m = byName.get(`board-${key}`);
+    assert.deepEqual([art.file, art.width, art.height, art.surface, art.frame], [m.file, m.width, m.height, m.surface, m.frame], key);
+  }
   assert.match(WALL, /^#[0-9a-f]{6}$/);
   assert.deepEqual(Object.keys(SWATCHES).sort(), ['blue', 'cream', 'green', 'honey', 'red', 'yellow']);
   for (const f of Object.values(SWATCHES)) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
