@@ -306,7 +306,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
 - **[later]** `explore-base.png.jpg` is a near copy of the empty den and is not used (`NOT_YET`); delete it from `art/incoming/` if it is not needed.
 - **[later]** Still to cut out: `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit`, `clock-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
-- **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was).
+- **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was, which left the old design shipped; fixed in PR #77: every manifest entry now records `sourceSha` and `fileSha`, and `tests/art-assets.test.js` fails if a shipped picture is not built from its current master).
 - **[later]** On the blackboard the guide lines are chalk white and soft yellow with only a hint of sky blue and grass green. If she relies on the line colours by name, the hints could be stronger.
 
 ## Slice H2: the clay home and its rooms
@@ -338,3 +338,5 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[soon]** On a phone held sideways (a short screen) the practice pages' "show me" and done buttons sit at the bottom beside undo, where a large letter (some Urdu letters, long names on page 3) can reach under them. The left column has no room for a fourth button there. Her tablet is not affected (`tests/layout.test.js` checks tall screens). A later fix could make the phone layout leave room at the bottom, or move undo, show me and done into one row.
 - **[later]** Page 2's check (`COVERAGE.share`, 0.7) was chosen by reasoning, not with her. If page 2 feels too easy or too hard on the tablet, tune that one number.
 - **[later]** Her name's review is free writing and always counts as clean, so her name moves along the 1, 3, 7, 21-day schedule without a check. If a parent wants it judged again, a gentle page-2 style coverage check could be used, never the old letter boxes.
+
+- **[later]** The Explore globe's cut-out misses the top right of the sphere (the cut-out model lost it). Its tap shape still covers the stand and most of the sphere; a hand box or `cut` fix in `data/room-art.js` and `npm run art:rooms` would restore it.
