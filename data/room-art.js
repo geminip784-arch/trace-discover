@@ -18,13 +18,32 @@
 
 export const ROOM_ART = {
   learn: {
-    full: 'room-learn.png.jpg', empty: 'inside-learn.png.jpg', backdrop: 'assets/art/backdrops/room-learn.webp',
+    // PR B: the new room-learn.jpg (the parrot gone; a child's desk with a blank
+    // name plate and a red pencil, in front of the bench). Boxes measured on it.
+    // The desk comes last, drawn on top: it stands in front (the takhti's cut
+    // leaves the name plate's corner to it). The takhti and the abacus stop at the bench top (the bench is
+    // no object). `poly`: traced by hand (below).
+    full: 'room-learn.jpg', empty: 'inside-learn.png.jpg', backdrop: 'assets/art/backdrops/room-learn.webp',
     objects: [
       { id: 'blackboard', box: [0.13, 0.15, 0.515, 0.67], via: 'both', near: 10 },
-      { id: 'takhti', box: [0.535, 0.38, 0.666, 0.735], via: 'diff' },
-      { id: 'abacus', box: [0.666, 0.49, 0.815, 0.735], via: 'diff', cut: [[0.666, 0.49, 0.6775, 0.703], [0.8015, 0.49, 0.815, 0.703]] },
-      { id: 'shapes', box: [0.24, 0.73, 0.458, 0.985], via: 'model' },
-      { id: 'parrot', box: [0.447, 0.62, 0.53, 0.995], via: 'model' },
+      { id: 'takhti', box: [0.543, 0.385, 0.672, 0.728], via: 'model', cut: [[0.543, 0.634, 0.58, 0.728]] }, // the cut: the name plate's corner, in front
+      { id: 'abacus', box: [0.674, 0.49, 0.827, 0.728], via: 'diff', cut: [[0.674, 0.49, 0.684, 0.7], [0.815, 0.49, 0.827, 0.7]] },
+      { id: 'shapes', box: [0.25, 0.745, 0.41, 0.975], via: 'model', open: 5, cut: [[0.38, 0.745, 0.41, 0.865]] },
+      // The desk is the same honey clay as the bench and the floor behind it:
+      // neither the difference nor the model can tell them apart, so it is
+      // traced (px of the 1920-wide picture): the name plate and its feet, the
+      // pencil, the top, the two front legs and the back legs peeking out. The
+      // bench's leg between the desk's legs (x 1054 to 1105) is left out.
+      { id: 'desk', via: 'poly', parts: [
+        { rect: [867, 672, 1111, 798], r: 20 },                 // the name plate
+        { rect: [893, 786, 923, 816], r: 6 }, { rect: [1053, 786, 1082, 816], r: 6 }, // its feet
+        { poly: [[1104, 818], [1116, 807], [1182, 795], [1192, 801], [1192, 813], [1120, 826]] }, // the pencil
+        { poly: [[770, 797], [1245, 796], [1268, 803], [1281, 818], [1286, 840], [1286, 885], [1278, 898], [1262, 905], [755, 905], [742, 898], [736, 885], [736, 840], [741, 818], [752, 804]] }, // the top
+        { rect: [781, 900, 852, 1046], r: 4 },                  // the front legs (to 5 px above the picture's edge, so the room still fills the screen)
+        { rect: [1171, 900, 1243, 1046], r: 4 },
+        { poly: [[850, 900], [868, 900], [868, 1028], [851, 1031]] },   // the back legs, peeking
+        { poly: [[1156, 900], [1172, 900], [1172, 1030], [1157, 1027]] },
+      ] },
     ],
     decor: [
       { id: 'blocks', box: [0.05, 0.74, 0.235, 0.96] },
@@ -73,14 +92,26 @@ export const ROOM_ART = {
   },
 };
 
-// The four place pictures for the home screen, cut out whole by the model.
-export const PLACE_ART = {
-  learn: 'place-learn.png.jpg',
-  play: 'place-play.png.jpg',
-  explore: 'place-explore.png.jpg',
-  deen: 'place-mydeen.png.jpg',
-};
+// Output: every room picture is 1920 wide (the backdrops' width). Quality: WebP.
+// (PR B: the four place pictures, cut out of their own tiles, are gone: the
+// home's objects are cut out of the home painting, HOME_SCENE below.)
+export const ROOM_OUT = { dir: 'assets/rooms', width: 1920, quality: 80, alphaQuality: 90, cell: 8 };
 
-// Output: every room picture is 1920 wide (the backdrops' width). The places
-// are cut out at most PLACE_PX on their long side. Quality: WebP.
-export const ROOM_OUT = { dir: 'assets/rooms', width: 1920, placePx: 560, quality: 80, alphaQuality: 90, cell: 8 };
+// PR B: the home, one painting (home-scene) with five objects, and the same
+// painting without them (home-empty). Each object is cut out the same way as
+// a room's: `both` keeps the model's object only where the difference also
+// found it, so the path pieces and the sandbox that also changed between the
+// two pictures stay out. `holes`: keep the holes the model would fill (the
+// grass seen through the swing frame); its tap shape is still whole.
+// `npm run art:rooms` writes HOME_ART in data/rooms.js.
+export const HOME_SCENE = {
+  full: 'home-scene.jpg', empty: 'home-empty.jpg', backdrop: 'assets/art/backdrops/home-scene.webp',
+  objects: [
+    { id: 'learn', box: [0.05, 0.15, 0.262, 0.585], via: 'both', near: 10 },
+    { id: 'play', box: [0.275, 0.3, 0.5, 0.6], via: 'both', near: 6, holes: true },
+    { id: 'explore', box: [0.555, 0.33, 0.735, 0.715], via: 'both', near: 10 },
+    { id: 'deen', box: [0.735, 0.19, 0.9, 0.475], via: 'both', near: 10 },
+    { id: 'today', box: [0.805, 0.435, 0.965, 0.925], via: 'both', near: 10, holes: true },
+  ],
+  decor: [],
+};
