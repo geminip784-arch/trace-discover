@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { artAssets, appUses, APP_ALIASES, SHEETS, VARIANT_COLORS, VARIANT_TOLERANCE, CATEGORIES, FULL_SCREEN, NOT_YET, BOARDS, STORY_COLORS, DINO_GREEN } from '../data/art-assets.js';
 import { BOARD_ART, WALL, SWATCHES } from '../data/boards.js';
 import { sniffFormat, webpSize } from '../tools/art/fit.js';
+import { PLACE_ART } from '../data/room-art.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const list = artAssets();
@@ -109,7 +110,8 @@ test('the build record matches the published files (run `npm run art` after chan
 });
 
 test('Slice A2: every raw file is either processed or set aside with a reason; inside-explore is the one den', () => {
-  const sources = new Set(list.map((a) => a.source));
+  // Slice H2: the place tiles are cut out by `npm run art:rooms` (data/room-art.js).
+  const sources = new Set([...list.map((a) => a.source), ...Object.values(PLACE_ART)]);
   const raw = fs.readdirSync(path.join(ROOT, 'art/incoming')).filter((f) => f !== 'README.md');
   assert.deepEqual(raw.filter((f) => !sources.has(f) && !NOT_YET[f]), []);
   for (const f of Object.keys(NOT_YET)) assert.ok(!sources.has(f), `${f} is both used and set aside`);

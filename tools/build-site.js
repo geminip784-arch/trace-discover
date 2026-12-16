@@ -20,7 +20,7 @@ export const SITE = {
   dirs: ['src', 'data', 'assets'],
   // Dev pages (never published) and the modules only they load.
   devPages: ['recorder.html', 'glyphs.html', 'finds.html', 'voice.html', 'viewport.html', 'art-review.html'],
-  devModules: ['src/recorder.js', 'src/glyphs-page.js', 'src/finds-page.js', 'src/voice-page.js', 'src/art-review-page.js', 'data/art-assets.js'],
+  devModules: ['src/recorder.js', 'src/glyphs-page.js', 'src/finds-page.js', 'src/voice-page.js', 'src/art-review-page.js', 'data/art-assets.js', 'data/room-art.js'],
 };
 
 // Every file the app can load, starting from index.html: static and dynamic

@@ -205,10 +205,6 @@ export const SWATCHES = {
 // Raw files in art/incoming/ that this slice does not process, and why.
 export const NOT_YET = {
   'explore-base.png.jpg': 'a near copy of the empty den: inside-explore.jpg is used instead (the brief)',
-  'place-explore.png.jpg': 'a place tile to cut out: the room-objects slice',
-  'place-learn.png.jpg': 'a place tile to cut out: the room-objects slice',
-  'place-play.png.jpg': 'a place tile to cut out: the room-objects slice',
-  'place-mydeen.png.jpg': 'a place tile to cut out: the room-objects slice',
   'grid-deen-objects.jpg': 'an object sheet: the room-objects slice',
   'grid-skies-5.jpg': 'an object sheet: the room-objects slice',
   'grid-ui-kit.jpg': 'an object sheet: the room-objects slice',

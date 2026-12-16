@@ -1,0 +1,329 @@
+{
+ "rooms": {
+  "learn": {
+   "tone": [
+    [
+     1.075,
+     -29.4
+    ],
+    [
+     0.994,
+     -11.4
+    ],
+    [
+     0.993,
+     -10.6
+    ]
+   ],
+   "ms": 9410
+  },
+  "play": {
+   "tone": [
+    [
+     0.975,
+     -1
+    ],
+    [
+     1.001,
+     -7.7
+    ],
+    [
+     1.017,
+     -10.7
+    ]
+   ],
+   "ms": 8924
+  },
+  "explore": {
+   "tone": [
+    [
+     1.064,
+     -12.2
+    ],
+    [
+     1.077,
+     -14.8
+    ],
+    [
+     1.022,
+     -4.8
+    ]
+   ],
+   "ms": 6917
+  },
+  "deen": {
+   "tone": [
+    [
+     0.929,
+     8.9
+    ],
+    [
+     1.041,
+     -12.7
+    ],
+    [
+     1.074,
+     -19.4
+    ]
+   ],
+   "ms": 8247
+  }
+ },
+ "objects": [
+  {
+   "room": "learn",
+   "id": "blackboard",
+   "via": "both",
+   "file": "assets/rooms/learn/blackboard.webp",
+   "box": [
+    279,
+    178,
+    692,
+    516
+   ],
+   "area": 343745,
+   "bytes": 19732
+  },
+  {
+   "room": "learn",
+   "id": "takhti",
+   "via": "diff",
+   "file": "assets/rooms/learn/takhti.webp",
+   "box": [
+    1032,
+    413,
+    247,
+    359
+   ],
+   "area": 71570,
+   "bytes": 3932
+  },
+  {
+   "room": "learn",
+   "id": "abacus",
+   "via": "diff",
+   "file": "assets/rooms/learn/abacus.webp",
+   "box": [
+    1279,
+    532,
+    286,
+    240
+   ],
+   "area": 56264,
+   "bytes": 5490
+  },
+  {
+   "room": "learn",
+   "id": "shapes",
+   "via": "model",
+   "file": "assets/rooms/learn/shapes.webp",
+   "box": [
+    488,
+    790,
+    391,
+    245
+   ],
+   "area": 62965,
+   "bytes": 11066
+  },
+  {
+   "room": "learn",
+   "id": "parrot",
+   "via": "model",
+   "file": "assets/rooms/learn/parrot.webp",
+   "box": [
+    858,
+    707,
+    144,
+    339
+   ],
+   "area": 24564,
+   "bytes": 8104
+  },
+  {
+   "room": "play",
+   "id": "chest",
+   "via": "both",
+   "file": "assets/rooms/play/chest.webp",
+   "box": [
+    379,
+    464,
+    406,
+    442
+   ],
+   "area": 127180,
+   "bytes": 20176
+  },
+  {
+   "room": "play",
+   "id": "easel",
+   "via": "model",
+   "file": "assets/rooms/play/easel.webp",
+   "box": [
+    814,
+    203,
+    295,
+    564
+   ],
+   "area": 109529,
+   "bytes": 16064
+  },
+  {
+   "room": "play",
+   "id": "storybook",
+   "via": "model",
+   "file": "assets/rooms/play/storybook.webp",
+   "box": [
+    1150,
+    589,
+    432,
+    318
+   ],
+   "area": 100028,
+   "bytes": 17410
+  },
+  {
+   "room": "explore",
+   "id": "frame",
+   "via": "diff",
+   "file": "assets/rooms/explore/frame.webp",
+   "box": [
+    564,
+    97,
+    793,
+    534
+   ],
+   "area": 414786,
+   "bytes": 8352
+  },
+  {
+   "room": "explore",
+   "id": "globe",
+   "via": "diff",
+   "file": "assets/rooms/explore/globe.webp",
+   "box": [
+    118,
+    449,
+    306,
+    419
+   ],
+   "area": 63494,
+   "bytes": 9890
+  },
+  {
+   "room": "explore",
+   "id": "map",
+   "via": "model",
+   "file": "assets/rooms/explore/map.webp",
+   "box": [
+    1541,
+    511,
+    156,
+    320
+   ],
+   "area": 27256,
+   "bytes": 6608
+  },
+  {
+   "room": "deen",
+   "id": "arch",
+   "via": "model",
+   "file": "assets/rooms/deen/arch.webp",
+   "box": [
+    55,
+    175,
+    458,
+    652
+   ],
+   "area": 155586,
+   "bytes": 22796
+  },
+  {
+   "room": "deen",
+   "id": "mat",
+   "via": "both",
+   "file": "assets/rooms/deen/mat.webp",
+   "box": [
+    710,
+    755,
+    499,
+    212
+   ],
+   "area": 83918,
+   "bytes": 14080
+  },
+  {
+   "room": "deen",
+   "id": "rehal",
+   "via": "diff",
+   "file": "assets/rooms/deen/rehal.webp",
+   "box": [
+    1223,
+    619,
+    346,
+    247
+   ],
+   "area": 51295,
+   "bytes": 6836
+  },
+  {
+   "room": "deen",
+   "id": "lantern",
+   "via": "diff",
+   "file": "assets/rooms/deen/lantern.webp",
+   "box": [
+    1673,
+    240,
+    161,
+    267
+   ],
+   "area": 31242,
+   "bytes": 4300
+  }
+ ],
+ "places": [
+  {
+   "id": "learn",
+   "source": "place-learn.png.jpg",
+   "file": "assets/rooms/places/learn.webp",
+   "size": [
+    555,
+    560
+   ],
+   "bytes": 28012
+  },
+  {
+   "id": "play",
+   "source": "place-play.png.jpg",
+   "file": "assets/rooms/places/play.webp",
+   "size": [
+    560,
+    387
+   ],
+   "bytes": 33688
+  },
+  {
+   "id": "explore",
+   "source": "place-explore.png.jpg",
+   "file": "assets/rooms/places/explore.webp",
+   "size": [
+    560,
+    524
+   ],
+   "bytes": 29084
+  },
+  {
+   "id": "deen",
+   "source": "place-mydeen.png.jpg",
+   "file": "assets/rooms/places/deen.webp",
+   "size": [
+    499,
+    560
+   ],
+   "bytes": 17012
+  }
+ ],
+ "totals": {
+  "bytes": 282632
+ }
+}
