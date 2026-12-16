@@ -43,3 +43,161 @@ export function maskToCells(mask, picW, [bx, by, bw, bh], cell, share = 0.25) {
   }
   return { cols, rows, bits: encodeBits(bits) };
 }
+
+// ---- what is in each room ----
+// Each object: `go`, what a tap opens (session.js navigate's openObject):
+//   abc, urdu, num   that letter board          shapes   Match's shapes set
+//   name             her name                   games    the games shelf
+//   drawing          the drawing book           gallery  her gallery of places
+//   finds            her collection of finds    soon     not built yet: Jugnu's "coming soon"
+// The order is the order she meets them (and the browser checks tap them).
+export const ROOM_IDS = ['learn', 'play', 'explore', 'deen'];
+export const ROOMS = {
+  learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', parrot: 'name' },
+  play: { chest: 'games', easel: 'drawing', storybook: 'soon' },
+  explore: { frame: 'gallery', globe: 'soon', map: 'finds' },
+  deen: { arch: 'soon', mat: 'soon', rehal: 'soon', lantern: 'soon' },
+};
+// The letter boards behind the Learn room's objects: their due letters make
+// the object (and the Learn place at home) glow.
+export const BOARD_OBJECTS = { abc: 'blackboard', urdu: 'takhti', num: 'abacus' };
+
+// The games shelf (assets/art/backdrops/games-shelf.webp, 1920 x 1051): one
+// cubby per kind of game (src/games.js GAME_KINDS), boxes in picture px.
+export const SHELF_ART = { backdrop: 'assets/art/backdrops/games-shelf.webp', size: [1920, 1051] };
+const px = (x0, y0, x1, y1) => [Math.round(x0 * 1.5), Math.round(y0 * 1.5), Math.round((x1 - x0) * 1.5), Math.round((y1 - y0) * 1.5)];
+export const CUBBIES = [
+  { kind: 'match', box: px(262, 285, 440, 415) },   // the mittens: pairs
+  { kind: 'path', box: px(445, 285, 630, 415) },    // the train on its track
+  { kind: 'sort', box: px(650, 285, 820, 415) },    // the cups
+  { kind: 'odd', box: px(845, 285, 1010, 415) },    // the ducks and the boat
+  { kind: 'missing', box: px(280, 445, 505, 575) }, // the puzzle
+  { kind: 'memory', box: px(515, 445, 745, 575) },  // the cards
+  { kind: 'count', box: px(765, 445, 1010, 575) },  // the bears
+];
+
+// Her gallery (assets/art/backdrops/gallery-frames.webp, 1920 x 1051): seven
+// frames, each showing one find place (src/finds.js GALLERY_PLACES, same
+// order), drawn by code inside the frame's inner box. Boxes in picture px.
+// The places in the frames, in frame order (top row, then bottom): src/finds.js PLACES ids.
+export const GALLERY_PLACES = ['kitchen', 'living', 'bedroom', 'study', 'garden', 'zoo', 'sea'];
+export const GALLERY_ART = { backdrop: 'assets/art/backdrops/gallery-frames.webp', size: [1920, 1051] };
+export const FRAMES = [
+  { box: px(48, 92, 318, 290), inner: px(70, 110, 296, 272) },
+  { box: px(354, 92, 620, 290), inner: px(375, 110, 600, 272) },
+  { box: px(660, 92, 925, 290), inner: px(680, 110, 905, 272) },
+  { box: px(962, 92, 1230, 290), inner: px(985, 110, 1210, 272) },
+  { box: px(200, 336, 470, 532), inner: px(220, 357, 450, 513) },
+  { box: px(507, 336, 773, 532), inner: px(525, 357, 755, 513) },
+  { box: px(810, 336, 1080, 532), inner: px(830, 357, 1060, 513) },
+];
+
+// ---- where the picture sits ----
+// The room fills the screen (scaled to cover it, never stretched: cropped
+// evenly, or slid a little) unless that would cut a tappable object, or put one
+// under a corner button: home at the top left, music at the bottom left (on a
+// short screen, music sits top right, render.js MUSIC_CORNER). Then it is
+// scaled down just enough, and the strips left over show a blurred copy of the
+// room (its own colours). boxes: the targets' boxes [x, y, w, h] in picture px.
+// Returns { s, x, y }: the picture's scale and its top-left on screen.
+export const COLUMN = 124;     // the button column (as home-layout.js): a target beside a corner button starts right of it
+export const CORNER = 120;     // a corner button's height, with room (16 + 96 + 8)
+export const EDGE = 2;         // a target stays whole on screen (this close to the edge at most)
+export function fitPicture(w, h, [W, H], boxes) {
+  const short = isShort(h);
+  const left = short ? [[0, CORNER]] : [[0, CORNER], [h - CORNER, h]];
+  const right = short ? [[0, MUSIC_CORNER.h]] : [];
+  const beside = (y0, y1, zones) => zones.some(([a, b]) => y0 < b && y1 > a);
+  // Within lo..hi; inside the strip-free range when it can; as near the middle as it can.
+  const choose = (lo, hi, len, total, s) => {
+    if (lo > hi) return null;
+    const mid = (total - len * s) / 2;
+    const a = Math.max(lo, Math.min(0, total - len * s)), b = Math.min(hi, Math.max(0, total - len * s));
+    return a <= b ? Math.min(b, Math.max(a, mid)) : Math.min(hi, Math.max(lo, mid));
+  };
+  const cover = Math.max(w / W, h / H);
+  for (let s = cover; ; s *= 0.985) {
+    const y = choose(Math.max(...boxes.map((b) => EDGE - b[1] * s)), Math.min(...boxes.map((b) => h - EDGE - (b[1] + b[3]) * s)), H, h, s);
+    if (y === null) { if (s < 0.01) return { s, x: 0, y: 0 }; continue; }
+    let lo = -Infinity, hi = Infinity;
+    for (const [bx, by, bw, bh] of boxes) {
+      const y0 = y + by * s, y1 = y0 + bh * s;
+      lo = Math.max(lo, (beside(y0, y1, left) ? COLUMN : EDGE) - bx * s);
+      hi = Math.min(hi, w - (beside(y0, y1, right) ? MUSIC_CORNER.w : EDGE) - (bx + bw) * s);
+    }
+    const x = choose(lo, hi, W, w, s);
+    if (x !== null || s < 0.01) return { s, x: x ?? 0, y };
+  }
+}
+
+// A box in picture px to screen px.
+export const toScreen = ({ s, x, y }, [bx, by, bw, bh]) => ({ x: x + bx * s, y: y + by * s, w: bw * s, h: bh * s });
+
+// ---- which object a tap is on ----
+// target: { id, box, shape? }; shape: { cols, rows, bits } with `cell` px cells
+// (decoded once by decodeShape). A tap counts on an object when it is on its
+// shape, or within `reach` screen px of it; when nothing's shape is that near,
+// a target smaller than TARGET on screen still takes a tap inside a TARGET box
+// round its centre; a target with no shape is its box (an ellipse for decor).
+// The nearest wins; ties go to the first. Returns the target's id or null.
+export const REACH = 14;
+export function decodeShape(shape) {
+  return { ...shape, on: decodeBits(shape.bits, shape.cols * shape.rows) };
+}
+function shapeDistance(t, cell, px, py) {
+  // Distance in picture px from (px, py) to the nearest cell of the shape (0 inside).
+  const [bx, by] = t.box;
+  const { cols, rows, on } = t.shape;
+  const c = Math.floor((px - bx) / cell), r = Math.floor((py - by) / cell);
+  if (c >= 0 && r >= 0 && c < cols && r < rows && on[r * cols + c]) return 0;
+  let best = Infinity;
+  const R = 4; // cells searched each way
+  for (let rr = Math.max(0, r - R); rr <= Math.min(rows - 1, r + R); rr++) {
+    for (let cc = Math.max(0, c - R); cc <= Math.min(cols - 1, c + R); cc++) {
+      if (!on[rr * cols + cc]) continue;
+      const dx = Math.max(bx + cc * cell - px, 0, px - (bx + (cc + 1) * cell));
+      const dy = Math.max(by + rr * cell - py, 0, py - (by + (rr + 1) * cell));
+      best = Math.min(best, Math.hypot(dx, dy));
+    }
+  }
+  return best;
+}
+const inEllipse = ([bx, by, bw, bh], px, py) => ((px - bx - bw / 2) / (bw / 2)) ** 2 + ((py - by - bh / 2) / (bh / 2)) ** 2 <= 1;
+export function hitTest(targets, fit, cx, cy, { cell = 8, reach = REACH, ellipse = false } = {}) {
+  const px = (cx - fit.x) / fit.s, py = (cy - fit.y) / fit.s;
+  let best = null, bestD = Infinity;
+  for (const t of targets) {
+    let d;
+    if (t.shape) d = shapeDistance(t, cell, px, py) * fit.s;
+    else d = (ellipse ? inEllipse(t.box, px, py) : inBox(t.box, px, py, 0)) ? 0 : Infinity;
+    if (d <= reach && d < bestD) { best = t.id; bestD = d; }
+  }
+  if (best) return best;
+  // Small on screen: a TARGET-sized box round its centre.
+  for (const t of targets) {
+    const b = toScreen(fit, t.box);
+    if (b.w >= TARGET && b.h >= TARGET) continue;
+    const half = TARGET / 2;
+    if (Math.abs(cx - (b.x + b.w / 2)) <= Math.max(half, b.w / 2) && Math.abs(cy - (b.y + b.h / 2)) <= Math.max(half, b.h / 2)) return t.id;
+  }
+  return null;
+}
+const inBox = ([bx, by, bw, bh], px, py, m) => px >= bx - m && py >= by - m && px < bx + bw + m && py < by + bh + m;
+
+// A point on screen that is surely on the target (for the browser checks and
+// Jugnu's flight): the shape cell nearest the middle of its box.
+export function tapPoint(t, fit, cell = 8) {
+  const [bx, by, bw, bh] = t.box;
+  if (!t.shape) return { x: fit.x + (bx + bw / 2) * fit.s, y: fit.y + (by + bh / 2) * fit.s };
+  const { cols, rows, on } = t.shape;
+  const mc = (bw / cell) / 2, mr = (bh / cell) / 2;
+  let best = null, bestD = Infinity;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    if (!on[r * cols + c]) continue;
+    // a cell with all four neighbours on: well inside, not on an edge
+    const inside = r > 0 && c > 0 && r < rows - 1 && c < cols - 1 && on[r * cols + c - 1] && on[r * cols + c + 1] && on[(r - 1) * cols + c] && on[(r + 1) * cols + c];
+    const d = Math.hypot(c + 0.5 - mc, r + 0.5 - mr) + (inside ? 0 : 1000);
+    if (d < bestD) { bestD = d; best = [c, r]; }
+  }
+  return { x: fit.x + (bx + (best[0] + 0.5) * cell) * fit.s, y: fit.y + (by + (best[1] + 0.5) * cell) * fit.s };
+}

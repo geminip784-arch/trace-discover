@@ -37,8 +37,8 @@ test('the name book: its pencil tile turns practice mode on and off', () => {
   const on = navigate(book, { type: 'togglePractice' });
   assert.deepEqual(on, { screen: NAME_BOOK, practice: true });
   assert.deepEqual(navigate(on, { type: 'togglePractice' }), book);
-  // Leaving the book ends practice mode: back and home go to the shelf.
-  assert.deepEqual(navigate(on, { type: 'back' }), { screen: 'shelf' });
+  // Leaving the book ends practice mode: back goes to the Learn room (Slice H2), home to the shelf.
+  assert.deepEqual(navigate(on, { type: 'back' }), { screen: 'room', room: 'learn' });
   assert.deepEqual(navigate(on, { type: 'home' }), { screen: 'shelf' });
 });
 

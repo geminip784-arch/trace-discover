@@ -1,0 +1,123 @@
+// Slice H2: the clay rooms (src/rooms.js, data/rooms.js): what each object
+// opens, where the picture sits on every screen, and that a tap lands on the
+// object's own cut-out shape.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, statSync } from 'node:fs';
+import {
+  encodeBits, decodeBits, maskToCells, ROOMS, ROOM_IDS, BOARD_OBJECTS, CUBBIES, SHELF_ART, FRAMES, GALLERY_ART, GALLERY_PLACES,
+  fitPicture, toScreen, decodeShape, hitTest, tapPoint, COLUMN, CORNER, EDGE, TARGET,
+} from '../src/rooms.js';
+import { ROOMS_ART, PLACES_ART } from '../data/rooms.js';
+import { PLACES } from '../data/finds.js';
+import { GAME_KINDS } from '../src/games.js';
+import { BOARDS } from '../src/session.js';
+import { isShort, MUSIC_CORNER } from '../src/render.js';
+
+const ROOT = new URL('../', import.meta.url);
+const SIZES = [[1280, 800], [1280, 626], [1180, 820], [1133, 744], [932, 430], [915, 412], [667, 375], [667, 330], [640, 360]];
+const overlaps = (a, b) => a.x + a.w > b.x && b.x + b.w > a.x && a.y + a.h > b.y && b.y + b.h > a.y;
+
+test('the shape bits survive the round trip, and a mask becomes its cells', () => {
+  const bits = Array.from({ length: 50 }, (_, i) => (i * 7) % 3 === 0 ? 1 : 0);
+  assert.deepEqual([...decodeBits(encodeBits(bits), 50)], bits);
+  const mask = new Uint8Array(32 * 16);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) mask[y * 32 + x] = 1; // the left half
+  const cells = maskToCells(mask, 32, [0, 0, 32, 16], 8);
+  assert.deepEqual([cells.cols, cells.rows], [4, 2]);
+  assert.deepEqual([...decodeBits(cells.bits, 8)], [1, 1, 0, 0, 1, 1, 0, 0]);
+});
+
+test('every room\'s objects are cut out, their files are there, and each opens something real', () => {
+  assert.deepEqual(Object.keys(ROOMS_ART), ROOM_IDS);
+  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'gallery', 'finds', 'soon']);
+  for (const room of ROOM_IDS) {
+    const art = ROOMS_ART[room];
+    assert.deepEqual(art.objects.map((o) => o.id), Object.keys(ROOMS[room]), room);
+    assert.ok(existsSync(new URL(art.backdrop, ROOT)), art.backdrop);
+    for (const o of art.objects) {
+      assert.ok(existsSync(new URL(o.file, ROOT)), o.file);
+      const [x, y, w, h] = o.box;
+      assert.ok(x >= 0 && y >= 0 && x + w <= art.size[0] && y + h <= art.size[1], `${room} ${o.id}`);
+      assert.equal(o.shape.cols, Math.ceil(w / art.cell));
+      assert.ok(opens.has(ROOMS[room][o.id]), `${room} ${o.id}`);
+    }
+    for (const d of art.decor) assert.ok(!(d.id in ROOMS[room]), `${room} decor ${d.id} is no button`);
+  }
+  for (const [book, object] of Object.entries(BOARD_OBJECTS)) assert.equal(ROOMS.learn[object], book);
+  for (const id of ROOM_IDS) assert.ok(existsSync(new URL(PLACES_ART[id].file, ROOT)), id);
+  // Shipped small: every cut-out and place picture together well under half a megabyte.
+  const files = [...ROOM_IDS.flatMap((r) => ROOMS_ART[r].objects.map((o) => o.file)), ...ROOM_IDS.map((r) => PLACES_ART[r].file)];
+  const total = files.reduce((a, f) => a + statSync(new URL(f, ROOT)).size, 0);
+  assert.ok(total < 400_000, `${total} bytes`);
+});
+
+test('the games shelf has a cubby per kind; the gallery a frame per find place, inside its picture', () => {
+  assert.deepEqual(CUBBIES.map((c) => c.kind).sort(), [...GAME_KINDS].sort());
+  assert.equal(FRAMES.length, GALLERY_PLACES.length);
+  for (const p of GALLERY_PLACES) assert.ok(PLACES[p]?.backdrop, p);
+  for (const f of FRAMES) {
+    const [x, y, w, h] = f.box, [ix, iy, iw, ih] = f.inner;
+    assert.ok(ix >= x && iy >= y && ix + iw <= x + w && iy + ih <= y + h);
+    assert.ok(x + w <= GALLERY_ART.size[0] && y + h <= GALLERY_ART.size[1]);
+  }
+  for (const c of CUBBIES) assert.ok(c.box[0] + c.box[2] <= SHELF_ART.size[0] && c.box[1] + c.box[3] <= SHELF_ART.size[1]);
+});
+
+test('on every screen the picture keeps its shape, every target is on screen and clear of the corner buttons', () => {
+  const pictures = [
+    ...ROOM_IDS.map((r) => [r, ROOMS_ART[r].size, ROOMS_ART[r].objects.map((o) => o.box)]),
+    ['games shelf', SHELF_ART.size, CUBBIES.map((c) => c.box)],
+    ['gallery', GALLERY_ART.size, FRAMES.map((f) => f.box)],
+  ];
+  for (const [w, h] of SIZES) {
+    const buttons = isShort(h) ? [{ x: 0, y: 0, w: COLUMN, h: CORNER }, { x: w - MUSIC_CORNER.w, y: 0, w: MUSIC_CORNER.w, h: MUSIC_CORNER.h }]
+      : [{ x: 0, y: 0, w: COLUMN, h: CORNER }, { x: 0, y: h - CORNER, w: COLUMN, h: CORNER }];
+    for (const [name, size, boxes] of pictures) {
+      const fit = fitPicture(w, h, size, boxes);
+      for (const b of boxes) {
+        const s = toScreen(fit, b);
+        assert.ok(s.x >= EDGE - 0.01 && s.y >= EDGE - 0.01 && s.x + s.w <= w - EDGE + 0.01 && s.y + s.h <= h - EDGE + 0.01, `${w}x${h} ${name}: ${JSON.stringify(s)}`);
+        for (const btn of buttons) assert.ok(!overlaps(s, btn), `${w}x${h} ${name} under a button`);
+      }
+    }
+  }
+  // The installed tablet: Learn, Play and Explore fill the screen, no strip. My
+  // Deen's arch and lantern stand at the picture's two far edges, wider apart
+  // than the screen: it is a little smaller (at least 93% of covering), with thin strips.
+  for (const r of ROOM_IDS) {
+    const [W, H] = ROOMS_ART[r].size;
+    const fit = fitPicture(1280, 800, [W, H], ROOMS_ART[r].objects.map((o) => o.box));
+    const covers = fit.x <= 0.01 && fit.y <= 0.01 && fit.x + W * fit.s >= 1279.99 && fit.y + H * fit.s >= 799.99;
+    if (r === 'deen') assert.ok(fit.s >= 0.93 * Math.max(1280 / W, 800 / H), JSON.stringify(fit));
+    else assert.ok(covers, `${r}: ${JSON.stringify(fit)}`);
+  }
+});
+
+test('a tap on an object\'s own shape opens it, on every screen; a tap beside its shape (inside its box) does not', () => {
+  for (const [w, h] of SIZES) {
+    for (const r of ROOM_IDS) {
+      const art = ROOMS_ART[r];
+      const targets = art.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
+      const fit = fitPicture(w, h, art.size, art.objects.map((o) => o.box));
+      for (const t of targets) {
+        const p = tapPoint(t, fit, art.cell);
+        assert.equal(hitTest(targets, fit, p.x, p.y, { cell: art.cell }), t.id, `${w}x${h} ${r} ${t.id}`);
+      }
+    }
+  }
+  // The blackboard's box corner at the top left is wall (its shape is rounded there):
+  // far from every shape, a tap there is nothing.
+  const art = ROOMS_ART.explore;
+  const targets = art.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
+  const fit = fitPicture(1280, 800, art.size, art.objects.map((o) => o.box));
+  assert.equal(hitTest(targets, fit, 1240, 40, { cell: art.cell }), null);
+});
+
+test('a target smaller than a child\'s finger on screen still takes a tap 88 px across', () => {
+  const t = { id: 'dot', box: [100, 100, 40, 40], shape: decodeShape({ cols: 5, rows: 5, bits: encodeBits(Array(25).fill(1)) }) };
+  const fit = { s: 1, x: 0, y: 0 };
+  assert.equal(hitTest([t], fit, 120 + 40, 120), 'dot'); // 40 px from its centre: inside the 88 px box
+  assert.equal(hitTest([t], fit, 120 + 50, 120), null);
+  assert.equal(TARGET, 88);
+});

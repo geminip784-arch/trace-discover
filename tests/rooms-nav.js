@@ -1,0 +1,15 @@
+// A helper for the tests (not a test file): open a book the way she does since
+// Slice H2: from home, into the room that holds it, then tap its object.
+import { navigate } from '../src/session.js';
+
+export const OBJECT_OF = {
+  abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'], name: ['learn', 'parrot'],
+  shapes: ['learn', 'shapes'], games: ['play', 'chest'], drawing: ['play', 'easel'],
+  gallery: ['explore', 'frame'], finds: ['explore', 'map'],
+};
+// The room's state, then the book's (extra: e.g. { ready: true } for her name).
+export function openFromHome(book, extra = {}) {
+  const [room, object] = OBJECT_OF[book];
+  const inRoom = navigate({ screen: 'shelf' }, { type: 'openRoom', room });
+  return navigate(inRoom, { type: 'openObject', object, ...extra });
+}

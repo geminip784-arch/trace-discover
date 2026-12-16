@@ -250,7 +250,7 @@ test('the switch opens every level in every game for the chosen child only', () 
     useChild(id);
     const all = readUnlockAll();
     const counts = readCountPlays();
-    const games = ['memory', 'missing', 'match'].flatMap(gamesOf);
+    const games = ['memory', 'missing', 'count'].flatMap(gamesOf);
     return {
       lockedGames: games.filter((g) => gameTile(g, [], {}, {}, { counts, all }).locked),
       pips: games.some((g) => gameTile(g, [], {}, {}, { counts, all }).pips),

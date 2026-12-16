@@ -3,6 +3,7 @@
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
 import { isShort, MUSIC_CORNER } from './render.js';
+import { ROOMS, ROOM_IDS, GALLERY_PLACES } from './rooms.js';
 
 // ---------------------------------------------------------------------------
 // The boards
@@ -209,29 +210,10 @@ export const boardGrid = (book, n, w, h, gap = 12) => (BOARDS[book]?.cols
   ? gridForCols(n, BOARDS[book].cols, w, h, gap) : gridFor(n, w, h, gap));
 
 // ---------------------------------------------------------------------------
-// The books on the home meadow (Slice H1; the screen is still called 'shelf'
-// inside the app: docs/ideas.md)
-
-// Every book, and whether it opens. `open: false` books are faded with a small
-// lock: a tap makes them wiggle and does nothing else. Where each one sits on
-// the meadow (and its picture) is src/home-layout.js. The shapes book is not on
-// the meadow until Slice 11; World and My Deen (Slice H1) are not built yet.
-// Slice 9C: her name's book comes first (her animal badge on the meadow).
+// Her name's book (Slice 9C). Since Slice H2 the books are reached through the
+// rooms' objects (src/rooms.js ROOMS); what is not built yet (stories, World,
+// My Deen) is an object that gives Jugnu's "coming soon".
 export const NAME_BOOK = 'name';
-export const BOOKS = [
-  { id: NAME_BOOK, color: '#F9A825', spine: '#B87A00', open: true },
-  { id: 'abc', color: '#E53935', spine: '#A82420', open: true },
-  { id: 'num', color: '#1E88E5', spine: '#135FA6', open: true },
-  { id: 'urdu', color: '#43A047', spine: '#2C7330', open: true },
-  { id: 'shapes', color: '#8E24AA', spine: '#621878', open: false },
-  { id: 'games', color: '#FB8C00', spine: '#B86400', open: true },
-  { id: 'drawing', color: '#00897B', spine: '#005B52', open: true },
-  { id: 'stories', color: '#EC407A', spine: '#B02A59', open: false },
-  { id: 'world', color: '#29B6F6', spine: '#0277BD', open: false },
-  { id: 'deen', color: '#FFCA28', spine: '#C79100', open: false },
-];
-
-export const isBookOpen = (id) => BOOKS.some((b) => b.id === id && b.open);
 
 // ---------------------------------------------------------------------------
 // The first visit of the day
@@ -255,22 +237,28 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   children the children page for a parent (Slice 8A part 2), from the door's
 //          gear (after its press-and-hold lock). first: true on the first run,
 //          before any child has a name: it can only be left once every child has one
-//   shelf  the home meadow (Slice H1; it was the bookshelf, and keeps its name here)
+//   shelf  the home meadow (Slice H1; it was the bookshelf, and keeps its name here):
+//          the four places (Slice H2), Today and the switch button
+//   room   one of the four clay rooms behind the places (Slice H2): room is
+//          'learn', 'play', 'explore' or 'deen'; its objects open the books
 //   board  a letter board: book is 'abc', 'num' or 'urdu'; page is 'lower' on the
 //          ABC book's lowercase page (Slice 9A), otherwise left out (the first page)
-//   games  the games book. Step 1 (no kind): a tile per kind of game. Step 2
-//          (kind is 'match', 'path', 'sort', 'odd', 'missing' or 'memory'): that kind's sets
-//   play   one game from the games book: game is a tile's id ('numbers', 'path-rooms', ...)
+//   games  the games book. Step 1 (no kind): the games shelf, a cubby per kind of game. Step 2
+//          (kind is 'match', 'path', 'sort', 'odd', 'missing', 'memory' or 'count'): that kind's sets
+//   play   one game from the games book: game is a tile's id ('numbers', 'path-rooms', ...);
+//          from: 'learn' when the Learn room's shape sorter opened it (Slice H2)
 //   drawing the Drawing book: its menu of free drawing and dot-to-dot pictures
 //   dots   one dot-to-dot picture: level 1, 2 or 3 and picture ('house', 'car-building', ...)
 //   paper  the free-drawing page
 //   write  the tracing game for char; book is the board she returns to (or null);
 //          review: true for a review (one copy-it round, src/review.js);
 //          from: 'today' when the Today button opened it (Slice H1): she goes back home after it
-//   find   the find or count scene after the last round of char (same book)
+//   find   the find or count scene after the last round of char (same book);
+//          from her gallery (Slice H2): place is the frame's place, from: 'gallery'
 //   name   her name's book (Slice 9C): one tile with her name. Writing her name
 //          is { screen: 'write', char: 'name', book: 'name' }
-//   toys   her shelf of finds, from the toy box on the meadow
+//   toys   her shelf of finds, from the rolled map in the Explore room (Slice H2)
+//   gallery her gallery (Slice H2): seven frames, one find place each
 //   practice the practice page for char (Slice 5L), from a board in practice
 //          mode (practice: true on the board's state); book is that board
 
@@ -293,6 +281,7 @@ export function startScreen({ lastVisit = null, today, forceDoor = false, char =
 }
 
 const SHELF = { screen: 'shelf' };
+const LEARN = { screen: 'room', room: 'learn' };
 // A board screen: the first page leaves `page` out, so its state stays { screen, book }.
 const boardState = (book, page, practice = false) => {
   const state = page && page !== pagesOf(book)[0] && pagesOf(book).includes(page)
@@ -302,12 +291,13 @@ const boardState = (book, page, practice = false) => {
 // The games menu: each kind of game and its sets (src/games.js GAME_ROWS;
 // tests/games-menu.test.js checks they agree). The ids are her saved stars.
 export const GAME_KINDS = {
-  match: ['numbers', 'colors', 'letters', 'shadows', 'shapes', 'count-1', 'count-2'], // Slice 5N: count, then pick
+  match: ['numbers', 'colors', 'letters', 'shadows', 'shapes'],
   path: ['path', 'path-rooms'],
   sort: ['sort-colors', 'sort-kinds'],
   odd: ['odd-kinds', 'odd-colors'],
   missing: ['missing-1', 'missing-2', 'missing-3', 'missing-4'],
   memory: ['memory-1', 'memory-2', 'memory-3'], // Slice 5N
+  count: ['count-1', 'count-2'], // Slice 5N's count, then pick; its own cubby since Slice H2
 };
 const kindOfGame = (game) => Object.keys(GAME_KINDS).find((k) => GAME_KINDS[k].includes(game));
 const setsOf = (game) => ({ screen: 'games', kind: kindOfGame(game) });
@@ -321,33 +311,40 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //   { type: 'switchChild' }              shelf -> door (Slice 8A: the children's tiles)
 //   { type: 'openParents' }              door  -> children (after the gear's lock)
 //   { type: 'closeParents', ready }      children -> door (ready: false, a child still has no name: no change)
-//   { type: 'openBook', book }           shelf -> board or games (locked books: no change)
+//   { type: 'openRoom', room }           shelf -> that room (Slice H2: 'learn', 'play', 'explore' or 'deen')
+//   { type: 'openObject', object, go, ready, review } room -> what the tapped object opens (src/rooms.js ROOMS):
+//                                        abc/urdu/num -> board; shapes -> play Match's shapes set (from the room);
+//                                        name -> write her name (ready: true; review when due) or the name book;
+//                                        games -> games; drawing -> drawing; gallery -> gallery; finds -> toys;
+//                                        soon -> no change (Jugnu's "coming soon")
+//   { type: 'openFrame', place, char }   gallery -> find: char's scene in that frame's place, from: 'gallery'
 //   { type: 'turnPage' }                 board -> the book's other page (ABC only)
 //   { type: 'openChar', id, manifest, review } board -> write (faint characters: no change);
 //                                        review: true when the tile is due for review
-//   { type: 'openName', ready, review }  name or shelf (her badge, Slice 5U) -> write her name (ready: false, no name to write: no change);
+//   { type: 'openName', ready, review }  the name book -> write her name (ready: false, no name to write: no change);
 //                                        review: true when her name is due for review
 //   { type: 'togglePractice' }           board (ABC or 123) or the name book -> the same, with practice mode on, or off
 //   { type: 'openPractice', id, manifest, stars } board in practice mode -> practice (starred, bright tiles only)
 //   { type: 'openPractice', id: 'name', stars, ready } the name book in practice mode, or its finish screen
-//                                        after her badge (Slice 5U: { screen: 'name', finish: true }) -> her name's practice page
+//                                        after the parrot (Slice 5U, H2: { screen: 'name', finish: true }) -> her name's practice page
 //                                        (only with the name's star, and a name that can be written)
 //   { type: 'openScene' }                write -> find (the same char and book)
 //   { type: 'letterDone' }               write or find -> its board, on the letter's page (or the shelf);
-//                                        her name -> the name book (from her badge: its finish screen); from Today -> the shelf (home)
-//   { type: 'openToys' }                 shelf -> toys
+//                                        her name -> the name book (from the parrot: its finish screen); from Today -> the shelf (home);
+//                                        a gallery scene -> the gallery
 //   { type: 'openToday', due, manifest, nameOk } shelf -> write: the first of today's due
 //                                        letters (her name first) as a review, from: 'today';
 //                                        nothing due (or none that loads): no change
 //   { type: 'openKind', kind }           games step 1 -> step 2 (that kind's sets)
 //   { type: 'openGame', game }           games step 2 -> play (only that kind's sets)
-//   { type: 'gameDone' }                 play -> games step 2 (the game's kind)
+//   { type: 'gameDone' }                 play -> games step 2 (the game's kind); from the Learn room -> that room
 //   { type: 'openPicture', level, picture } drawing -> dots (only the book's pictures)
 //   { type: 'openPaper' }                drawing -> paper
 //   { type: 'pictureDone' }              dots -> drawing
-//   { type: 'back' }                     play -> games step 2; games step 2 -> step 1;
-//                                        dots or paper -> drawing;
-//                                        games step 1, drawing, toys or the name book -> shelf;
+//   { type: 'back' }                     play -> games step 2 (from the Learn room: that room); games step 2 -> step 1;
+//                                        dots or paper -> drawing; a board or the name book -> Learn;
+//                                        games step 1 or drawing -> Play; toys or the gallery -> Explore;
+//                                        a gallery scene -> the gallery; a room -> the shelf;
 //                                        practice -> its board, on the letter's page (practice mode off);
 //                                        her name's practice page -> the name book (practice mode off)
 //   { type: 'home' }                     any screen -> shelf
@@ -364,13 +361,27 @@ export function navigate(state, event) {
       return screen === 'door' ? { screen: 'children' } : state;
     case 'closeParents':
       return screen === 'children' && event.ready === true ? { screen: 'door' } : state;
-    case 'openBook': {
-      if (screen !== 'shelf' || !isBookOpen(event.book)) return state;
-      if (event.book === 'games') return { screen: 'games' };
-      if (event.book === 'drawing') return { screen: 'drawing' };
-      if (event.book === NAME_BOOK) return { screen: NAME_BOOK };
-      return BOARDS[event.book] ? { screen: 'board', book: event.book } : state;
+    case 'openRoom':
+      return screen === 'shelf' && ROOM_IDS.includes(event.room) ? { screen: 'room', room: event.room } : state;
+    case 'openObject': {
+      if (screen !== 'room' || !ROOMS[state.room]?.[event.object]) return state;
+      const go = ROOMS[state.room][event.object];
+      if (BOARDS[go]) return { screen: 'board', book: go };
+      if (go === 'shapes') return { screen: 'play', game: 'shapes', from: 'learn' };
+      if (go === NAME_BOOK) {
+        if (event.ready !== true) return { screen: NAME_BOOK };
+        // Slice 5U: her name to write in one tap; review: true when it is due today.
+        return { screen: 'write', char: NAME_BOOK, book: NAME_BOOK, from: 'room', ...(event.review === true ? { review: true } : {}) };
+      }
+      if (go === 'games') return { screen: 'games' };
+      if (go === 'drawing') return { screen: 'drawing' };
+      if (go === 'gallery') return { screen: 'gallery' };
+      if (go === 'finds') return { screen: 'toys' };
+      return state; // 'soon': Jugnu's "coming soon", no new screen
     }
+    case 'openFrame':
+      return screen === 'gallery' && GALLERY_PLACES.includes(event.place) && bookOf(event.char)
+        ? { screen: 'find', char: event.char, book: bookOf(event.char), place: event.place, from: 'gallery' } : state;
     case 'turnPage': {
       if (screen !== 'board') return state;
       const pages = pagesOf(state.book);
@@ -400,26 +411,21 @@ export function navigate(state, event) {
       const write = { screen: 'write', char: event.id, book: state.book };
       return event.review === true ? { ...write, review: true } : write;
     }
-    case 'openName': {
-      // Slice 5U: her badge on the home meadow opens it in one tap, too.
-      const home = screen === 'shelf';
-      if ((screen !== NAME_BOOK && !home) || state.practice === true || event.ready !== true) return state;
+    case 'openName':
+      if (screen !== NAME_BOOK || state.practice === true || event.ready !== true) return state;
       // review: true when her name is due for review today (Slice 9C part 2): the copy-it round alone.
-      const write = { screen: 'write', char: NAME_BOOK, book: NAME_BOOK, ...(event.review === true ? { review: true } : {}) };
-      return home ? { ...write, from: 'home' } : write;
-    }
+      return { screen: 'write', char: NAME_BOOK, book: NAME_BOOK, ...(event.review === true ? { review: true } : {}) };
     case 'openScene':
       if (screen !== 'write') return state;
       return state.from === 'today' ? { screen: 'find', char: state.char, book: state.book, from: 'today' } : { screen: 'find', char: state.char, book: state.book };
     case 'letterDone':
       if (screen !== 'write' && screen !== 'find') return state;
       if (state.from === 'today') return SHELF; // Slice H1: Today leads back home
-      // Slice 5U: from her badge, her name's finish screen: the name book with
+      if (state.from === 'gallery') return { screen: 'gallery' }; // Slice H2
+      // Slice 5U: from the parrot, her name's finish screen: the name book with
       // its pencil tile opening her name's practice page in one tap (once it has its star).
-      if (state.book === NAME_BOOK) return state.from === 'home' ? { screen: NAME_BOOK, finish: true } : { screen: NAME_BOOK };
+      if (state.book === NAME_BOOK) return state.from === 'room' ? { screen: NAME_BOOK, finish: true } : { screen: NAME_BOOK };
       return state.book ? boardState(state.book, pageOf(state.char)) : SHELF;
-    case 'openToys':
-      return screen === 'shelf' ? { screen: 'toys' } : state;
     case 'openToday': {
       if (screen !== 'shelf') return state;
       const id = todayLetter(event.due ?? [], event.manifest ?? [], event.nameOk === true);
@@ -431,6 +437,7 @@ export function navigate(state, event) {
       return screen === 'games' && (Object.hasOwn(GAME_KINDS, state.kind ?? '') && GAME_KINDS[state.kind].includes(event.game)) ? { screen: 'play', game: event.game } : state;
     case 'gameDone':
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
+      if (screen === 'play' && state.from === 'learn') return LEARN; // Slice H2: the shape sorter
       return screen === 'play' ? setsOf(state.game) : state;
     // Slice 10F: Dot Detective, from the Urdu board's magnifying-glass tile: its
     // three levels, then a level (`open`: the level is open, src/detective.js).
@@ -448,12 +455,18 @@ export function navigate(state, event) {
     case 'back':
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
       if (screen === 'detective') return boardState('urdu');
-      if (screen === 'play') return setsOf(state.game);
+      if (screen === 'play') return state.from === 'learn' ? LEARN : setsOf(state.game);
       if (screen === 'games' && state.kind) return { screen: 'games' };
       if (screen === 'dots' || screen === 'paper') return { screen: 'drawing' };
       if (screen === 'practice' && state.book === NAME_BOOK) return { screen: NAME_BOOK };
       if (screen === 'practice') return state.book ? boardState(state.book, pageOf(state.char)) : SHELF;
-      return ['games', 'drawing', 'toys', NAME_BOOK].includes(screen) ? SHELF : state;
+      // Slice H2: back always leads to the room the screen was opened from.
+      if (screen === 'board' || screen === NAME_BOOK) return LEARN;
+      if (screen === 'games' || screen === 'drawing') return { screen: 'room', room: 'play' };
+      if (screen === 'toys' || screen === 'gallery') return { screen: 'room', room: 'explore' };
+      if (screen === 'find' && state.from === 'gallery') return { screen: 'gallery' };
+      if (screen === 'room') return SHELF;
+      return state;
     default:
       return state;
   }
@@ -473,8 +486,8 @@ export function todayLetter(due, manifest, nameOk) {
 
 // Which background tune plays on a screen: none at the door; a calm, quiet one while she writes.
 export function tuneFor(screen) {
-  if (screen === 'shelf' || screen === 'toys') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective'].includes(screen)) return 'board';
+  if (screen === 'shelf' || screen === 'toys' || screen === 'room') return 'shelf';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', 'gallery'].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }
