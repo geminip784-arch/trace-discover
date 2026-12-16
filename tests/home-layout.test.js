@@ -1,13 +1,14 @@
-// Slice H1: the home meadow's layout (src/home-layout.js) and the Today button's route (src/session.js).
+// Slice H1, H2: the clay home's layout (src/home-layout.js) and the Today button's route (src/session.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
   homeLayout, zoomInto, HOME_PIECES, HOME_ART, HOME_FOCAL, DESIGN_BOXES, avatarArt, isTappable,
-  TARGET, SECTION_MIN, COLUMN, COMPACT_W, ZOOM_MS,
+  TARGET, PLACE_MIN, PLACE_IDS, COLUMN, COMPACT_W, ZOOM_MS,
 } from '../src/home-layout.js';
 import { musicCorner, isShort } from '../src/render.js';
-import { BOOKS, isBookOpen, navigate, todayLetter, NAME_BOOK, tuneFor } from '../src/session.js';
+import { navigate, todayLetter, NAME_BOOK, tuneFor } from '../src/session.js';
+import { ROOM_IDS } from '../src/rooms.js';
 import { ANIMALS } from '../src/children.js';
 import { SCENES } from '../data/art-assets.js';
 
@@ -49,45 +50,43 @@ test('a sweep of landscape sizes from 640 x 300 to 1600 x 1100 has no problem ei
   for (const [w, h] of SWEEP) assert.deepEqual(problems(w, h), [], `${w}x${h}`);
 });
 
-test('the installed Galaxy Tab (1280 x 800) is the mockup design: sections at least 160 px, the tree a hero, Jugnu beside it', () => {
+test('the installed Galaxy Tab (1280 x 800) is the design: places at least 200 px, logo top left, Today bottom right', () => {
   const L = homeLayout(1280, 800);
   assert.equal(L.phone, false);
   assert.equal(L.k, 1);
-  for (const p of HOME_PIECES.filter((q) => q.kind === 'section')) {
-    const b = L.boxes[p.id];
-    assert.ok(b.w >= SECTION_MIN && b.h >= SECTION_MIN, `${p.id}: ${b.w} x ${b.h}`);
+  for (const id of PLACE_IDS) {
+    const b = L.boxes[id];
+    assert.ok(b.w >= PLACE_MIN && b.h >= PLACE_MIN, `${id}: ${b.w} x ${b.h}`);
   }
-  for (const p of HOME_PIECES.filter((q) => q.kind === 'button')) assert.ok(L.boxes[p.id].w >= 120, p.id);
-  // The tree: 30 to 35% of the height, on the left; Jugnu touches its right side.
-  const tree = L.boxes.tree;
-  assert.ok(tree.h / 800 >= 0.3 && tree.h / 800 <= 0.35, `tree is ${tree.h / 8}% of the height`);
-  assert.ok(tree.x + tree.w < 1280 * 0.4);
-  const j = L.boxes.jugnu;
-  assert.ok(j.x < tree.x + tree.w && j.x + j.w > tree.x + tree.w, 'Jugnu stands beside the tree');
-  // Logo top centre, sun top right, Today bottom right.
-  assert.ok(Math.abs(L.boxes.logo.x + L.boxes.logo.w / 2 - 640) < 1);
-  assert.ok(L.boxes.sun.x + L.boxes.sun.w > 1200 && L.boxes.sun.y < 40);
+  // Left to right: Learn, Play, Explore, My Deen.
+  const xs = PLACE_IDS.map((id) => L.boxes[id].x);
+  assert.deepEqual([...xs].sort((a, b) => a - b), xs);
+  // The logo top left, right of the switch button; Today bottom right; Jugnu under the school.
+  assert.ok(L.boxes.logo.x >= COLUMN && L.boxes.logo.y < 40);
   const today = L.boxes.today;
-  assert.ok(today.x + today.w > 1200 && today.y + today.h > 740);
+  assert.ok(today.x + today.w > 1200 && today.y + today.h > 740 && today.w >= 120);
+  assert.ok(L.boxes.jugnu.y > L.boxes.learn.y + L.boxes.learn.h);
   // Exactly the design boxes.
   const round = (o) => JSON.parse(JSON.stringify(o, (k, v) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)));
   assert.deepEqual(round(L.boxes), round(DESIGN_BOXES));
 });
 
-test('the tablet layout scales with the screen; a phone (or a narrow window) gets the three rows, without tree, logo or sun', () => {
+test('the tablet layout scales with the screen; a phone (or a narrow window) gets the places in a row, without the logo', () => {
   const chrome = homeLayout(1280, 626);
   assert.equal(chrome.phone, false);
-  assert.ok(chrome.boxes.abc.w > 140 && chrome.boxes.tree.h > 200);
+  for (const id of PLACE_IDS) assert.ok(chrome.boxes[id].w > 150, id);
   for (const [w, h] of [[932, 430], [667, 330], [900, 700]]) {
     const L = homeLayout(w, h);
     assert.equal(L.phone, true, `${w}x${h}`);
-    for (const id of ['logo', 'tree', 'sun']) assert.equal(L.boxes[id], undefined);
-    for (const p of HOME_PIECES.filter((q) => !['logo', 'tree', 'sun'].includes(q.id))) assert.ok(L.boxes[p.id], `${w}x${h} ${p.id}`);
+    assert.equal(L.boxes.logo, undefined);
+    for (const p of HOME_PIECES.filter((q) => q.id !== 'logo')) assert.ok(L.boxes[p.id], `${w}x${h} ${p.id}`);
+    const ys = PLACE_IDS.map((id) => L.boxes[id].y);
+    assert.ok(ys.every((y) => y === ys[0]), 'one row');
   }
   assert.equal(homeLayout(COMPACT_W, 700).phone, false);
 });
 
-test('the zoom grows the meadow from the tapped piece\'s centre, about as long as the old book opening', () => {
+test('the zoom grows home from the tapped place\'s centre', () => {
   assert.equal(ZOOM_MS, 650);
   const z = zoomInto({ x: 100, y: 200, w: 120, h: 100 }, 1280, 800);
   assert.deepEqual([z.ox, z.oy], [160, 250]);
@@ -96,40 +95,30 @@ test('the zoom grows the meadow from the tapped piece\'s centre, about as long a
   assert.match(read('index.html'), /\.view-shelf \{[^}]*transition: transform 0\.65s/);
 });
 
-test('every piece\'s art is in the A1 manifest, and every child\'s animal has an avatar', () => {
+test('every piece\'s art is shipped: the A1 manifest, or the places cut by npm run art:rooms', () => {
   for (const [id, file] of Object.entries(HOME_ART)) {
-    assert.ok(files.has(file), `${id}: ${file}`);
+    assert.ok(files.has(file) || file.startsWith('assets/rooms/places/'), `${id}: ${file}`);
     assert.ok(existsSync(new URL(file, ROOT)), file);
   }
   for (const a of ANIMALS) assert.ok(files.has(avatarArt(a)), a);
-  for (const p of HOME_PIECES.filter((q) => q.kind !== 'avatar')) assert.ok(HOME_ART[p.id], p.id);
+  for (const p of HOME_PIECES) assert.ok(HOME_ART[p.id], p.id);
   assert.ok(HOME_ART.jugnuCheer.endsWith('jugnu-cheer.webp'));
+  assert.ok(HOME_ART.jugnuThink.endsWith('jugnu-think.webp'));
   // The background's focal point is A1's.
   const bg = SCENES.find((s) => s.name === 'home-background');
   assert.deepEqual(HOME_FOCAL, bg.focal);
 });
 
-test('the meadow holds every book but the shapes book; World, My Deen and Stories are locked, the rest open', () => {
-  const onMeadow = HOME_PIECES.filter((p) => p.book).map((p) => p.book).sort();
-  const books = BOOKS.map((b) => b.id).filter((id) => id !== 'shapes').sort();
-  assert.deepEqual(onMeadow, books);
-  assert.ok(!onMeadow.includes('shapes'));
-  const locked = HOME_PIECES.filter((p) => p.book && !isBookOpen(p.book)).map((p) => p.id);
-  assert.deepEqual(locked, ['stories', 'world', 'deen']);
-  // The five sections and four round buttons, in the asked order.
-  assert.deepEqual(HOME_PIECES.filter((p) => p.kind === 'section').map((p) => p.book), ['abc', 'urdu', 'num', 'games', 'stories']);
-  assert.deepEqual(HOME_PIECES.filter((p) => p.kind === 'button').map((p) => p.id), ['drawing', 'world', 'deen', 'today']);
-  // Every open piece routes from home, and a locked one never does.
+test('home holds the four places, each opening its room; Jugnu and Today; nothing else is tappable', () => {
+  assert.deepEqual(PLACE_IDS, ROOM_IDS);
+  assert.deepEqual(HOME_PIECES.filter(isTappable).map((p) => p.id), ['learn', 'play', 'explore', 'deen', 'jugnu', 'today']);
   const home = { screen: 'shelf' };
-  const expect = { abc: { screen: 'board', book: 'abc' }, urdu: { screen: 'board', book: 'urdu' }, num: { screen: 'board', book: 'num' },
-    games: { screen: 'games' }, drawing: { screen: 'drawing' }, avatar: { screen: 'name' } };
-  for (const p of HOME_PIECES.filter((q) => q.book)) {
-    const next = navigate(home, { type: 'openBook', book: p.book });
-    if (isBookOpen(p.book)) assert.deepEqual(next, expect[p.id], p.id);
-    else assert.equal(next, home, p.id);
-  }
-  assert.deepEqual(navigate(home, { type: 'openToys' }), { screen: 'toys' });
+  for (const room of ROOM_IDS) assert.deepEqual(navigate(home, { type: 'openRoom', room }), { screen: 'room', room });
+  assert.equal(navigate(home, { type: 'openRoom', room: 'attic' }), home);
+  assert.equal(navigate({ screen: 'board', book: 'abc' }, { type: 'openRoom', room: 'learn' }).screen, 'board');
+  for (const room of ROOM_IDS) assert.deepEqual(navigate({ screen: 'room', room }, { type: 'back' }), home);
   assert.equal(tuneFor('shelf'), 'shelf');
+  assert.equal(tuneFor('room'), 'shelf');
 });
 
 test('Today opens the first due letter as a review, her name first when she can write it; nothing due: no change', () => {
@@ -170,27 +159,13 @@ test('after a review from Today she comes back home (through the find scene too)
   assert.deepEqual(navigate(fromToday, { type: 'home' }), home);
 });
 
-test('the old bookshelf is gone: no book covers, no shelf drawing, no toy-box button', () => {
+test('the old homes are gone: no bookshelf, no meadow sections, round buttons, badge, tree or sun', () => {
   const screens = read('src/screens.js');
   const html = read('index.html');
-  assert.doesNotMatch(screens, /drawShelf|bookCover|toybox-btn|BOOK_OPEN_MS/);
-  assert.doesNotMatch(read('src/art.js'), /export function bookCover/);
-  assert.doesNotMatch(html, /\.toybox-btn|\.plank|\.over-shelf|book-open/);
+  assert.doesNotMatch(screens, /drawShelf|bookCover|toybox-btn|BOOK_OPEN_MS|badgeName|openBook|openToys|twinkle\(/);
+  assert.doesNotMatch(read('src/art.js'), /export function bookCover|export function badgeName/);
+  assert.doesNotMatch(html, /\.toybox-btn|\.plank|\.over-shelf|book-open|\.hp-section|\.hp-sun|\.badge-name/);
   assert.match(screens, /function drawHome/);
-});
-
-test('her badge carries her name under it when she can write it, else the four little lines; always escaped', async () => {
-  const { badgeName } = await import('../src/art.js');
-  assert.match(badgeName('Sara'), />Sara<\/text>/);
-  assert.doesNotMatch(badgeName(''), /<text/);
-  assert.match(badgeName(''), /stroke-dasharray/); // the little lines
-  assert.doesNotMatch(badgeName('<b>'), /<b>/);
-  // A long name (8 letters, the longest the setup page takes) gets smaller letters, never wider than the badge.
-  assert.match(badgeName('Rosamund'), /font-size="37\.5"/);
-  // The badge piece is tall enough for the badge and the name, and still on the bottom row.
-  const b = DESIGN_BOXES.avatar;
-  assert.ok(b.h > b.w * 0.9 && b.y + b.h <= 800 - 16);
-  assert.match(read('src/screens.js'), /badgeName\(name\.ok \? name\.word : ''\)/);
 });
 
 test('the switch-child button: the children\'s clay animals ("us") with two or more, at most three; a door with one', async () => {

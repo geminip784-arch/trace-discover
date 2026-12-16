@@ -71,23 +71,17 @@ export const DUE_MARK = `<svg ${NS} viewBox="0 0 40 40" aria-hidden="true">
   <circle cx="17" cy="19" r="3" fill="#FFF8D6"/>
 </svg>`;
 
-// Slice H1: the small padlock on a locked object of the home meadow (as on the
-// old shelf's locked books): a white disc with a grey lock. 40 x 40.
-export const LOCK_BADGE = `<svg ${NS} viewBox="-20 -20 40 40" aria-hidden="true"><circle r="20" fill="#fff" opacity=".95"/><path d="M-8 -2 V-8 a8 8 0 0 1 16 0 V-2" fill="none" stroke="#6B6F7B" stroke-width="4" stroke-linecap="round"/><rect x="-11" y="-3" width="22" height="16" rx="3" fill="#6B6F7B"/><circle cy="4" r="2.6" fill="#fff"/></svg>`;
+// Slice H2: a tap on a room's decor: a little burst of gold sparkles, 80 x 80
+// (index.html .sparkle animates it). Drawn in code, no text.
+export const SPARKLE = `<svg ${NS} viewBox="-40 -40 80 80" aria-hidden="true"><g fill="#FFE066" stroke="#FFF6C8" stroke-width="1.5">
+  <path d="M0 -30 L5 -6 L28 0 L5 6 L0 30 L-5 6 L-28 0 L-5 -6 Z"/>
+  <path transform="translate(-22 -20) scale(0.35)" d="M0 -30 L5 -6 L28 0 L5 6 L0 30 L-5 6 L-28 0 L-5 -6 Z"/>
+  <path transform="translate(24 18) scale(0.3)" d="M0 -30 L5 -6 L28 0 L5 6 L0 30 L-5 6 L-28 0 L-5 -6 Z"/>
+  <path transform="translate(20 -24) scale(0.22)" d="M0 -30 L5 -6 L28 0 L5 6 L0 30 L-5 6 L-28 0 L-5 -6 Z"/></g></svg>`;
 
 // Her name (escaped) and the four little writing lines, for her name card and tile.
 const escapeText = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const LITTLE_LINES = '<g stroke-linecap="round"><line x1="40" y1="74" x2="100" y2="74" stroke="#5bb8ff" stroke-width="3"/><line x1="40" y1="92" x2="100" y2="92" stroke="#9aa0b8" stroke-width="2.5" stroke-dasharray="5 4"/><line x1="40" y1="110" x2="100" y2="110" stroke="#4cc25a" stroke-width="3"/><line x1="40" y1="122" x2="100" y2="122" stroke="#b9834d" stroke-width="3.5"/></g>';
-
-// Slice H1: her name under her clay badge on the home meadow, as the old name
-// book's cover carried it: `word` is her name when she can write it (src/name.js
-// nameOf: a to z only; escaped all the same), otherwise the four little lines.
-// 200 x 48, dark blue letters with a white rim, readable on the grass.
-export function badgeName(word = '') {
-  if (!word) return `<svg ${NS} viewBox="30 60 80 70" aria-hidden="true">${LITTLE_LINES}</svg>`;
-  const size = Math.min(40, 300 / word.length);
-  return `<svg ${NS} viewBox="0 0 200 48" aria-hidden="true"><text x="100" y="${24 + size * 0.36}" text-anchor="middle" font-family="Fredoka, 'Baloo 2', system-ui, sans-serif" font-weight="600" font-size="${size}" fill="#1D2B8F" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${escapeText(word)}</text></svg>`;
-}
 
 // The four little lines on their own: the name tile's picture when there is no name to write.
 export const NAME_LINES = `<svg ${NS} viewBox="30 60 80 70" aria-hidden="true">${LITTLE_LINES}</svg>`;
