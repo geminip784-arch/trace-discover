@@ -4,7 +4,7 @@
 // collection list and the attempt-log entry. scene.js draws and plays them.
 // Every random choice takes `rand` (Math.random by default) so tests can repeat it.
 
-import { OBJECTS, ROOMS, PLACES, THINGS, LOOKALIKES, RENAMED_FINDS, URDU_OBJECTS, URDU_RETIRED, URDU_LOOKALIKES, SAME_SOUND } from '../data/finds.js';
+import { OBJECTS, ROOMS, PLACES, THINGS, LOOKALIKES, RENAMED_FINDS, URDU_OBJECTS, URDU_RETIRED, URDU_LOOKALIKES, SAME_SOUND, URDU_FINDS } from '../data/finds.js';
 import { URDU } from './session.js';
 
 export const FINDS = 3;          // right objects in a letter scene, when the letter has 3 or more
@@ -444,3 +444,14 @@ export function galleryLetter(place, stars = [], rand = Math.random) {
   const any = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(fits);
   return any.length ? pick(any, rand) : null;
 }
+
+// PR C (C6): the takhti page's letter card shows the letter and one picture of
+// a word that starts with it: the Urdu find whose word begins with the letter
+// (`glyph`), as its clay object (assets/art/objects/<id>.webp). null when no
+// find's word starts with it (ڑ, ے...): the card then shows the letter alone.
+export function cardPicture(letterId, glyph, finds = URDU_FINDS) {
+  const f = finds.find((e) => e.letter === letterId);
+  if (!f || !glyph || !f.word.startsWith(glyph)) return null;
+  return f.from ?? f.id;
+}
+export const objectPicture = (id) => `assets/art/objects/${id}.webp`;

@@ -4,6 +4,7 @@
 
 import { isShort, MUSIC_CORNER } from './render.js';
 import { ROOMS, ROOM_IDS, GALLERY_PLACES } from './rooms.js';
+import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
 
 // ---------------------------------------------------------------------------
 // The boards
@@ -171,18 +172,19 @@ export const fileChar = (name) => (/^lower-[a-z]$/.test(name) ? name.slice('lowe
 // The app only ever requests character files listed in the manifest.
 export const canLoad = (id, manifest) => typeof id === 'string' && manifest.includes(id);
 
-// The board on screen, in CSS px: it starts right of the left button column,
-// keeps `margin` from the other edges, and its frame (border plus padding)
-// takes `frame` from each of its width and height. screens.js uses these too.
-export const BOARD_BOX = { left: 136, margin: 24, frame: 60, gap: 12 };
+// The button column (`left`: other screens' writing room starts right of it,
+// src/render.js) and the letter boards' gap between tiles. Since PR C a letter
+// board is the clay blackboard or takhti (src/board.js letterBoard).
+export const BOARD_BOX = { left: 136, gap: LETTER_BOARD.gap };
 
-// The space the tiles have on a w x h screen. Slice 5Q: on a short screen (a
-// phone held sideways) the board ends left of the music corner (top right);
-// index.html moves the board's right edge to match.
-export const boardSpace = (w, h, box = BOARD_BOX) => ({
-  w: w - box.left - (isShort(h) ? MUSIC_CORNER.w : box.margin) - box.frame,
-  h: h - 2 * box.margin - box.frame,
-});
+// The space the tiles have on a w x h screen, inside the board's clay rims
+// (the takhti for the Urdu book, the blackboard for the others). On a short
+// screen (a phone held sideways) the board ends left of the music corner.
+export const boardSpace = (w, h, book = 'abc') => {
+  const script = BOARDS[book]?.script ?? 'latin';
+  const { inner } = letterBoard(boardFor(script), w, h, { right: isShort(h) ? MUSIC_CORNER.w : LETTER_BOARD.margin });
+  return { x: inner.x, y: inner.y, w: Math.floor(inner.w), h: Math.floor(inner.h) };
+};
 
 // Columns and tile size (CSS px) for n square tiles in a w x h box, with `gap`
 // between them: the column count that gives the biggest tiles, capped at `max`.
@@ -205,9 +207,19 @@ export function gridForCols(n, cols, w, h, gap = 12, max = 190) {
   return { cols, rows, size: Math.floor(Math.min((w - gap * (cols - 1)) / cols, (h - gap * (rows - 1)) / rows, max)) };
 }
 
-// A board page's grid: the book's fixed columns, or the best fit (gridFor).
-export const boardGrid = (book, n, w, h, gap = 12) => (BOARDS[book]?.cols
-  ? gridForCols(n, BOARDS[book].cols, w, h, gap) : gridFor(n, w, h, gap));
+// The smallest tile a board may have (a child's tap target, CSS px).
+export const MIN_TILE = 88;
+// A board page's grid: the book's fixed columns (the 123 book's rows of ten),
+// or the best fit (gridFor); fixed columns only while their tiles are at least
+// MIN_TILE (PR C: on an iPad the 123 tiles take the best fit instead).
+export function boardGrid(book, n, w, h, gap = BOARD_BOX.gap) {
+  const cols = BOARDS[book]?.cols;
+  if (cols) {
+    const g = gridForCols(n, cols, w, h, gap);
+    if (g.size >= MIN_TILE) return g;
+  }
+  return gridFor(n, w, h, gap);
+}
 
 // ---------------------------------------------------------------------------
 // Her name's book (Slice 9C). Since Slice H2 the books are reached through the

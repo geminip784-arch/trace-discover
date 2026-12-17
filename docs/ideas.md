@@ -352,7 +352,14 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## PR A: practice page checks
 
-- **[soon]** P6, the eraser on the blackboard pages and the cloth on the takhti pages (clears her ink), was low priority and is not built. Undo (her last stroke) is still there, and a miss now fades her ink by itself.
+- **[done, PR C]** P6, the eraser on the blackboard pages and the cloth on the takhti pages (clears her ink), was low priority and not built in PR A; PR C builds it (C5). Undo (her last stroke) is still there, and a miss now fades her ink by itself.
 - **[later]** The page check (`judgePage`) cannot tell a part that only retraces another one: the stick of a or u runs over its bowl, so a or u without its stick still passes page 2 or 3. The copy-it round (shape recognizer) does catch it in reviews.
 - **[later]** A dense scribble right on the letter is caught by the length cap (`CHECK.maxInk`, 3.5 times the letter's length). A small, tidy scribble on the letter could still pass; watch the tablet logs ('practice' entries with `ok: false`) before tightening it.
 - **[later]** The three art tests fail on main since the new art upload (room-learn was replaced). PR B runs `npm run art` with the new pictures and fixes them.
+
+## From the clay overhaul (PR C)
+- The practice pages could stand in the soft Learn room too (mock-up panels 2 and 3), as the letter boards now do; today they keep the plain classroom wall round the board picture.
+- The letter boards' nine-piece boxes (`BOARD_SLICES` in `src/board.js`) are measured by hand on today's board pictures. If `board-chalk` or `board-takhti` is redrawn, they need measuring again (a small step in `npm run art` could measure the rims the way it measures the writing surface).
+- On an iPad the 123 board leaves its rows of ten for the best fit (the tiles would be under 88 px); a two-page 123 board (0–9, 10–20) would keep the rows of ten everywhere.
+- The takhti page's letter card has no picture for ث ح ذ ڑ ژ ض ظ و ھ ء ی ے (no find word starts with them, or none drawn yet): new clay objects for those letters would fill it.
+- Jugnu on the practice pages is drawn at the letters' scale, so in the bottom-right corner he is small on the takhti pages; a fixed corner size would read better.

@@ -97,9 +97,14 @@ test('the Galaxy Tab is unchanged: every layout exactly as before Slice 5Q, but 
       be: r(writingLayout(w, h, load('ur-be'))),
       name: drop(r(nameLayout(w, h, nameWidth(name8)))),
       nameCopy: drop(r(nameCopyLayout(w, h, nameWidth(spaceLetters([...'Mina'].map(load)))))),
-      board: r(boardFit(w, h)), lights: r(roundLightsBox(w)), tiles: r(boardSpace(w, h)),
+      board: r(boardFit(w, h)), lights: r(roundLightsBox(w)),
     };
-    assert.deepEqual(now, before[k], k);
+    // PR C (C3): the letter boards' tiles sit inside the clay blackboard's rims
+    // now (src/board.js letterBoard), so their space is checked on its own:
+    // tests/board.test.js and the 88 px tests in tests/session.test.js.
+    const { tiles, ...kept } = before[k];
+    assert.ok(tiles);
+    assert.deepEqual(now, kept, k);
   }
 });
 
