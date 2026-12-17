@@ -9,6 +9,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Trace">
   <meta name="format-detection" content="telephone=no">
+  <!-- PR D: the web manifest and the app icon (built in code by tools/build-icons.js: Jugnu and the logo's lantern). -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <title>Trace &amp; Discover</title>
   <style>
     /* Served from assets/fonts/ only (licence: assets/fonts/OFL.txt). */
@@ -622,9 +626,40 @@
     .sc-slot svg { display: block; width: 100%; height: auto; overflow: visible; }
     .sc-shadow { filter: brightness(0); opacity: 0.16; }
     .sc-slot.got .sc-got { animation: lightup 0.5s ease; }
-    .sc-ghost { position: absolute; z-index: 6; pointer-events: none; transition: left 0.7s cubic-bezier(.3,.9,.3,1), top 0.7s cubic-bezier(.3,.9,.3,1), width 0.7s cubic-bezier(.3,.9,.3,1); }
+    .sc-ghost { position: absolute; z-index: 6; pointer-events: none; transition: left 0.7s cubic-bezier(.3,.9,.3,1), top 0.7s cubic-bezier(.3,.9,.3,1), width 0.7s cubic-bezier(.3,.9,.3,1), height 0.7s cubic-bezier(.3,.9,.3,1); }
     .sc-done .sc-card { border-color: #FFD43B; box-shadow: 0 0 24px #FFD43B, 0 6px 0 rgba(0, 0, 0, 0.1); }
     .sc-card.show { right: 50%; top: 50%; transform-origin: 50% 50%; transform: translate(50%, -50%) scale(1.6); }
+    /* PR D (D1): the picture words on six cream clay tiles (src/finds.js
+       wordTileLayout) in the Learn room, soft behind them; Jugnu in the
+       bottom-right corner. Her letter on a green clay tag above the tiles, with
+       the shadows of the pictures to find; a found picture flies into its shadow. */
+    .sc-tiles .wt-room { position: absolute; inset: -24px; background: #E5D7C6 url(assets/art/backdrops/inside-learn.webp) center / cover; filter: blur(7px) saturate(0.9) brightness(1.03); }
+    .sc-tiles .wt-grid { position: absolute; inset: 0; }
+    .wt-jugnu { position: absolute; right: 12px; bottom: 10px; width: 96px; height: 96px; object-fit: contain; pointer-events: none; z-index: 3;
+      filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.8)); animation: bob 2.6s ease-in-out infinite; }
+    .sc-obj.wt-tile { box-sizing: border-box; border-radius: 26px; background: var(--clay-disc);
+      box-shadow: var(--clay-rim), 0 12px 16px -6px rgba(70, 45, 20, 0.42); transform-origin: 50% 50%; }
+    .wt-tile .wt-pic { position: absolute; inset: 9%; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity 0.4s; }
+    .wt-pic img, .sc-slot img, .sc-ghost img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+    .wt-pic img { filter: drop-shadow(0 6px 5px rgba(60, 40, 20, 0.28)); }
+    .wt-pic svg { width: 100%; height: 100%; }
+    .sc-obj.wt-tile.found { filter: none; box-shadow: var(--clay-rim), 0 0 0 6px rgba(255, 212, 59, 0.75), 0 0 30px 10px rgba(255, 212, 59, 0.6); }
+    .sc-obj.wt-tile.found .wt-pic img { animation: rw-hop2 0.7s ease-in-out infinite; }
+    .sc-obj.wt-tile.gone { opacity: 1; }
+    .sc-obj.wt-tile.gone .wt-pic { opacity: 0.22; }
+    .wt-tile .sc-word { top: auto; bottom: 6px; left: 50%; transform: translateX(-50%); margin: 0; font-size: 30px; padding: 0 14px 3px; z-index: 1;
+      background: #FFF8EA; color: #6E4119; box-shadow: 0 4px 6px -2px rgba(92, 60, 28, 0.35); }
+    .sc-tiles .sc-card { right: auto; left: 50%; transform: translateX(-50%); transform-origin: 50% 50%; height: var(--tag, 96px); box-sizing: border-box;
+      padding: 0 calc(var(--tag, 96px) * 0.3); gap: calc(var(--tag, 96px) * 0.14); border: 0; border-radius: calc(var(--tag, 96px) * 0.24);
+      background: #3C9A44 url(assets/art/swatches/swatch-green.webp) center / 220%;
+      box-shadow: inset 0 -7px 10px rgba(20, 70, 25, 0.4), inset 0 5px 8px rgba(255, 255, 255, 0.3), 0 10px 14px -5px rgba(40, 60, 20, 0.5);
+      transition: transform 0.8s cubic-bezier(.3,1.3,.5,1), top 0.8s cubic-bezier(.3,1.3,.5,1); }
+    .sc-tiles .sc-letter { color: #FFFDF2; font-size: calc(var(--tag, 96px) * 0.78); min-width: 0; text-shadow: 0 3px 0 rgba(20, 70, 25, 0.45); }
+    .sc-tiles .sc-card.ur .sc-letter { font-size: calc(var(--tag, 96px) * 0.62); }
+    .sc-tiles .sc-slot { width: calc(var(--tag, 96px) * 0.62); height: calc(var(--tag, 96px) * 0.62); }
+    .sc-tiles .sc-shadow { filter: brightness(0); opacity: 0.22; }
+    .sc-tiles.sc-done .sc-card { box-shadow: inset 0 -7px 10px rgba(20, 70, 25, 0.4), 0 0 0 5px rgba(255, 212, 59, 0.8), 0 0 28px #FFD43B; }
+    .sc-tiles .sc-card.show { top: 50% !important; transform: translate(-50%, -50%) scale(1.6); }
     .sc-done .buddy { animation-name: bob, glow; animation-duration: 2.6s, 1.4s; animation-iteration-count: infinite; }
     .view-find .buddy { z-index: 7; }
     .sc-veil { position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, 0.55); pointer-events: none; animation: view-in 0.6s ease-out both; }
@@ -1066,6 +1101,59 @@
          left empty by the grid itself. */
       .board.phone-board { left: 128px; right: 8px; top: 8px; bottom: 8px; border-width: 4px; padding: 6px; border-radius: 18px; }
     }
+
+    /* ---- PR D: the games in clay. Every game and its menus sit on the clay play
+       table; the boards' flat panels are gone (the table is the board); every card,
+       tile and badge is cream clay (the C1 buttons' disc and rim); Memory's cards
+       are the UI kit's clay card back and front; the stars are the clay reward star.
+       Only looks: no game's rules, layout or tap areas change. ---- */
+    .view-games:not(:has(.pic)), .view-play { background: #E7C48C url(assets/art/backdrops/play-table.webp) center / cover no-repeat; }
+    .view-play .gm-board.gm-board, .view-play .gm-board.gm-phone.gm-phone { background: none; box-shadow: none; }
+    .gm-tile, .gm-card, .od-card, .ct-tile, .dd-tile, .od-rule {
+      border: 0; background: var(--clay-disc);
+      box-shadow: var(--clay-rim), var(--clay-shadow);
+    }
+    .gm-tile { box-shadow: var(--clay-rim), inset 0 0 0 5px color-mix(in srgb, var(--c, #C99A5E) 45%, transparent), var(--clay-shadow); }
+    .gm-menu .gm-tile { border-width: 0; }
+    .gm-tile.locked { background: var(--clay-disc); box-shadow: var(--clay-rim); filter: saturate(0.75); }
+    .reward-star { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none;
+      filter: drop-shadow(0 2px 2px rgba(110, 65, 25, 0.35)); }
+    .star .reward-star { filter: drop-shadow(0 2px 2px rgba(110, 65, 25, 0.35)) drop-shadow(0 0 6px rgba(255, 210, 60, 0.6)); }
+    .gm-stars .reward-star { width: 34px; height: 34px; }
+    .gm-sparkle .reward-star { filter: drop-shadow(0 0 10px rgba(255, 210, 60, 0.95)); }
+    /* A card she lifts, and a pair she finds: a soft ring of light round the clay (never a flat border). */
+    .gm-card.gm-lift { box-shadow: var(--clay-rim), 0 0 0 6px rgba(120, 170, 255, 0.55), var(--clay-shadow); }
+    .gm-card.gm-matched, .od-card.od-right, .ct-tile.ct-right, .dd-tile.dd-right {
+      background: var(--clay-disc); box-shadow: var(--clay-rim), 0 0 0 6px #FFD43B, 0 0 30px rgba(255, 212, 59, 0.85);
+    }
+    .od-card.od-group { background: var(--clay-disc); box-shadow: var(--clay-rim), 0 0 0 5px #FFE58A, var(--clay-shadow); }
+    .od-rule.on { box-shadow: var(--clay-rim), 0 0 0 5px #FFC21A, 0 0 26px rgba(255, 212, 59, 0.9); }
+    .dd-tile.dd-look { box-shadow: var(--clay-rim), 0 0 0 5px #FFE58A, var(--clay-shadow); }
+    .od-card img, .gm-card img { width: 100%; height: 100%; object-fit: contain; }
+    .od-dot { fill: #F6EAD3; stroke: #C99A5E; }
+    .od-dot.on { fill: #FFD43B; stroke: #E0A400; }
+    /* Clay pictures (data/games.js clayArt) rest on the clay with a soft shadow. */
+    .od-card > svg, .gm-card > svg, .st-thing > svg, .mm-face > svg, .gm-animal > svg, .gm-home:not(.gm-room) > svg {
+      filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.25));
+    }
+    /* Memory: the UI kit's clay card back and its blank front, as tall as the slot. */
+    .mm-inner { inset: 0 13%; }
+    .mm-back { border-radius: 0; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3));
+      background: url(assets/art/ui/card-back.webp) center / 100% 100% no-repeat; }
+    .mm-face { border: 0; border-radius: 0; box-shadow: none; padding: 20% 16%;
+      background: url(assets/art/ui/card-front.webp) center / 100% 100% no-repeat;
+      filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3)); }
+    .mm-card.matched .mm-face { background: url(assets/art/ui/card-front.webp) center / 100% 100% no-repeat; box-shadow: none;
+      filter: drop-shadow(0 0 4px #FFD43B) drop-shadow(0 0 16px rgba(255, 212, 59, 0.9)); }
+    /* Missing piece's shelf and the paths' roads: clay colors and a soft shadow, on the table. */
+    .mp-tray { fill: #F3E2C4; stroke: #CFA874; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.22)); }
+    .mp-body, .mp-wig { filter: drop-shadow(0 4px 3px rgba(70, 45, 20, 0.22)); }
+    .gm-road-edge { stroke: #9C6A38; }
+    .gm-road-top { stroke: #F6E7C8; }
+    .gm-road { filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.25)); }
+    .gm-home.gm-room { border: 0; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); padding: 8px; }
+    .gm-home.gm-room > svg { border-radius: 12px; overflow: hidden; }
+    .dd-card { fill: #F6EAD3; stroke: #CFA874; }
 
   </style>
 </head>

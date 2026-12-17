@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 6721520,
+ "totalBytes": 6763758,
  "assets": [
   {
    "name": "avatar-cat",
@@ -1992,6 +1992,39 @@
    "width": 416,
    "height": 480,
    "bytes": 22376
+  },
+  {
+   "name": "reward-star",
+   "file": "assets/art/ui/reward-star.webp",
+   "category": "kit",
+   "source": "grid-ui-kit.jpg",
+   "sourceSha": "10207ca34b0f4dc2e260644a017445d6b471ff04a441641b7325d71dcd92754e",
+   "fileSha": "d406f58fb916b4f6fa295ee653b4b51e73dab067b21060ac0fbff5f2b65d032a",
+   "width": 480,
+   "height": 454,
+   "bytes": 18080
+  },
+  {
+   "name": "card-back",
+   "file": "assets/art/ui/card-back.webp",
+   "category": "kit",
+   "source": "grid-ui-kit.jpg",
+   "sourceSha": "10207ca34b0f4dc2e260644a017445d6b471ff04a441641b7325d71dcd92754e",
+   "fileSha": "6232267a3edce26cb0e713486f907641fcf20a2556514e88dd9a8fe58c8eb067",
+   "width": 352,
+   "height": 480,
+   "bytes": 13014
+  },
+  {
+   "name": "card-front",
+   "file": "assets/art/ui/card-front.webp",
+   "category": "kit",
+   "source": "grid-ui-kit.jpg",
+   "sourceSha": "10207ca34b0f4dc2e260644a017445d6b471ff04a441641b7325d71dcd92754e",
+   "fileSha": "becaeeafb0d4a9139d500c8308a09eec8c6e0b89a354b090b2393dfcf946230e",
+   "width": 351,
+   "height": 480,
+   "bytes": 11144
   },
   {
    "name": "jugnu-front",

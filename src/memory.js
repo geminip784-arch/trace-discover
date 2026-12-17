@@ -21,7 +21,7 @@ import {
   MEMORY, memoryLevel, memoryPlay, memoryKey, memoryCards, hitMemory, startMemory, flipCard, hideMismatch,
   showMeMemory, gameLogEntry, showMeLogEntry,
 } from './games.js';
-import { MEMORY_BACK, memoryFaceArt } from '../data/games.js';
+import { clayObject } from '../data/games.js';
 import { mountBoard, JUGNU_IMG } from './match.js';
 import { memoryLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
@@ -81,8 +81,8 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
       el.className = 'mm-card';
       el.setAttribute('role', 'button');
       Object.assign(el.style, { left: `${box.x0}px`, top: `${box.y0}px`, width: `${box.x1 - box.x0}px`, height: `${box.y1 - box.y0}px` });
-      el.innerHTML = `<div class="mm-inner"><div class="mm-back">${MEMORY_BACK}</div>`
-        + `<div class="mm-face">${memoryFaceArt(deal.cards[box.slot].pic)}</div></div>`;
+      el.innerHTML = `<div class="mm-inner"><div class="mm-back"></div>` // PR D: the clay card back and front (CSS)
+        + `<div class="mm-face">${clayObject(deal.cards[box.slot].pic)}</div></div>`;
       board.el.appendChild(el);
       return el;
     });

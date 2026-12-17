@@ -201,7 +201,30 @@ async function main() {
     const { page, errors } = await open(browser, base, '?scene=H');
     await page.waitForTimeout(1500);
     await shot(page, 'words-H');
-    report('words', true, errors);
+    // PR D (D1): tap every tile in turn: a right one glows and flies into its
+    // shadow on the tag, a wrong one wiggles and shows its word; at the end the
+    // tag comes to the middle with all three pictures.
+    const n = await page.evaluate(() => document.querySelectorAll('.wt-tile').length);
+    // Watch the tag as it happens: the scene may end and go back to the board before the last look.
+    await page.evaluate(() => {
+      window.__words = { got: 0, show: false };
+      const look = () => {
+        window.__words.got = Math.max(window.__words.got, document.querySelectorAll('.sc-card .sc-slot.got').length);
+        if (document.querySelector('.sc-card.show')) window.__words.show = true;
+      };
+      new MutationObserver(look).observe(document.body, { subtree: true, attributes: true, childList: true });
+    });
+    let shown = false;
+    for (let i = 0; i < n && !shown; i++) {
+      await page.evaluate((i) => document.querySelectorAll('.wt-tile')[i]?.click(), i);
+      if (i === 1) { await page.waitForTimeout(500); await shot(page, 'words-H-tapped'); }
+      shown = await page.waitForFunction(() => window.__words.show, null, { timeout: 2400 }).then(() => true, () => false);
+    }
+    if (shown) await page.waitForTimeout(700);
+    const end = await page.evaluate(() => window.__words);
+    await shot(page, 'words-H-done');
+    console.log(`     ${n} tiles, ${end.got} found, tag in the middle: ${end.show}`);
+    report('words', n === 6 && end.got === 3 && end.show, errors);
     await page.close();
   }
   if (want('games')) {
@@ -218,14 +241,26 @@ async function main() {
       await tapTarget(p.page, kind);
       await p.page.waitForTimeout(700);
       await shot(p.page, `games-${kind}`);
-      const sets = await p.page.evaluate(() => [...document.querySelectorAll('.gm-tile[data-game]')].map((e) => e.dataset.game));
-      if (sets[0]) {
-        await p.page.evaluate((g) => document.querySelector(`.gm-tile[data-game="${g}"]`).click(), sets[0]);
-        await p.page.waitForTimeout(2600);
-        await shot(p.page, `game-${kind}-${sets[0]}`);
-      }
+      const sets = await p.page.evaluate(() => [...document.querySelectorAll('.gm-tile[data-game]:not(.locked)')].map((e) => e.dataset.game));
       report(`games ${kind} (${sets.join(' ')})`, true, p.errors);
       await p.page.close();
+      // PR D: every open set of the kind, each from its menu.
+      for (const set of sets) {
+        const q = await open(browser, base, '');
+        await openFromHome(q.page, 'games');
+        await tapTarget(q.page, kind);
+        await q.page.waitForTimeout(600);
+        await q.page.evaluate((g) => document.querySelector(`.gm-tile[data-game="${g}"]`).click(), set);
+        await q.page.waitForTimeout(2600);
+        if (kind === 'memory') { // turn one card over, to show a face
+          const c = await q.page.evaluate(() => { const r = document.querySelector('.mm-card').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+          await q.page.touchscreen.tap(c[0], c[1]);
+          await q.page.waitForTimeout(700);
+        }
+        await shot(q.page, `game-${kind}-${set}`);
+        report(`game ${kind} ${set}`, !q.errors.length, q.errors);
+        await q.page.close();
+      }
     }
   }
   await browser.close();

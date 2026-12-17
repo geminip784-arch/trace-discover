@@ -19,7 +19,7 @@ import {
   SORT, sortPlay, sortKey, isPlainTap, thingHome, hitBasket, hitThing, basketSlot, startSort, dropThing,
   marginUnits, gameLogEntry, showMeSort, showMeLogEntry,
 } from './games.js';
-import { sortThingArt, basketArt } from '../data/games.js';
+import { sortThingArt, clayArt, clayBasketArt } from '../data/games.js';
 import { mountBoard, replay, JUGNU_IMG } from './match.js';
 import { sortLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
@@ -107,7 +107,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
     basketEls = sb.baskets.map((b, i) => {
       const el = document.createElement('div');
       el.className = 'st-basket';
-      el.innerHTML = basketArt(b.sample);
+      el.innerHTML = clayBasketArt(b.sample); // PR D: the clay basket
       const bs = typeof G.basket === 'number' ? { w: G.basket, h: G.basket } : G.basket;
       place(el, [G.baskets[i].x, G.baskets[i].y], bs.w, bs.h);
       board.el.appendChild(el);
@@ -117,7 +117,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
       const el = document.createElement('div');
       el.className = 'st-thing';
       el.setAttribute('role', 'button');
-      el.innerHTML = sortThingArt(t.id);
+      el.innerHTML = clayArt(t.id) ?? sortThingArt(t.id);
       place(el, thingHome(t, G));
       board.el.appendChild(el);
       t.el = el;

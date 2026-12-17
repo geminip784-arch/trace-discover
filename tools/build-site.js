@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 export const SITE = {
-  files: ['index.html', '.nojekyll'],
+  files: ['index.html', '.nojekyll', 'manifest.webmanifest'],
   dirs: ['src', 'data', 'assets'],
   // Dev pages (never published) and the modules only they load.
   devPages: ['recorder.html', 'glyphs.html', 'finds.html', 'voice.html', 'viewport.html', 'art-review.html'],

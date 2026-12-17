@@ -21,14 +21,14 @@ import {
   showMeMatch, showMeLogEntry,
 } from './games.js';
 import {
-  blob, colorThingArt, letterArt, objectPicture, shadowArt, shapeArt, shapeThingArt,
+  blob, colorThingArt, letterArt, objectPicture, shadowArt, shapeArt, shapeThingArt, clayArt, clayObject, clayGroup,
 } from '../data/games.js';
 import { trackSinglePointer } from './input.js';
 import { tileColorOf, charFile } from './session.js';
 import { phoneArea, matchLayout, MATCH_PHONE } from './phone-layout.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
-import { STAR } from './art.js';
+import { REWARD_STAR } from './art.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const FADE_MS = 450;      // a wrong line fades
@@ -169,14 +169,14 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   }
 
   function cardHTML(side, pair) {
-    if (game === 'letters') return side === 'left' ? letterArt(letters[pair.left.letter]) : objectPicture(pair.right.object);
+    if (game === 'letters') return side === 'left' ? letterArt(letters[pair.left.letter]) : clayObject(pair.right.object); // PR D: clay
     if (game === 'shadows') return side === 'left' ? objectPicture(pair.left.object) : shadowArt(pair.right.shadow);
     if (game === 'shapes') return side === 'left' ? shapeArt(pair.left.shape) : shapeThingArt(pair.right.thing);
     if (game === 'numbers') {
       if (side === 'left') return `<span class="gm-digit" style="color:${tileColorOf(String(pair.left.digit))}">${pair.left.digit}</span>`;
       return mats[set.pairs.indexOf(pair)];
     }
-    return side === 'left' ? blob(pair.left.color) : colorThingArt(pair.right.thing);
+    return side === 'left' ? blob(pair.left.color) : clayArt(pair.right.thing, 60, { forColor: true }) ?? colorThingArt(pair.right.thing);
   }
 
   // Numbers: every placemat in rows of five (up to 9: two rows), each in a
@@ -184,7 +184,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   function makeMats() {
     const groups = set.pairs.map((p) => makeGroup(p.right.kind, p.right.count, -1, CARD_GAP));
     const boxes = matViewBoxes(groups);
-    return groups.map((g, i) => g.svg.replace(`viewBox="0 0 ${g.W} ${g.H}"`, `viewBox="${boxes[i]}"`));
+    return groups.map((g, i) => clayGroup(g.svg, set.pairs[i].right.kind, { mat: false }).replace(`viewBox="0 0 ${g.W} ${g.H}"`, `viewBox="${boxes[i]}"`));
   }
 
   function newSet() {
@@ -276,7 +276,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   function sparkle(c) {
     const el = document.createElement('div');
     el.className = 'gm-sparkle';
-    el.innerHTML = STAR;
+    el.innerHTML = REWARD_STAR;
     Object.assign(el.style, { left: `${(c.x0 + c.x1) / 2 - 45}px`, top: `${(c.y0 + c.y1) / 2 - 45}px` });
     layer.appendChild(el);
     later(() => el.remove(), SPARKLE_MS);

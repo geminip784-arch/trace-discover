@@ -33,6 +33,8 @@ export const ICONS = {
 };
 
 // A gold star for a completed character (viewBox 0 0 40 40).
+// PR D: the clay reward star (assets/art/ui, from the UI kit) for the games' stars.
+export const REWARD_STAR = '<img class="reward-star" src="assets/art/ui/reward-star.webp" alt="" draggable="false">';
 export const STAR = `<svg ${NS} viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L25 14 L37 15 L28 23 L31 35 L20 29 L9 35 L12 23 L3 15 L15 14 Z" fill="#FFC21A" stroke="#D99400" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 
 // The ABC book's page switch (Slice 9A): a folded-back page corner, gold, for

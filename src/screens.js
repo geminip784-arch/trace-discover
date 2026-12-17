@@ -38,7 +38,7 @@ import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
 import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
-import { ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
+import { ICONS, ANIMAL_ART, GEAR, STAR, REWARD_STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
 import { startScene } from './scene.js';
@@ -704,7 +704,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       backdrop: SHELF_ART.backdrop, size: SHELF_ART.size, back: true,
       targets: CUBBIES.map((c) => {
         const n = kindStars(c.kind, stars);
-        return { id: c.kind, kind: 'spot', box: c.box, html: n ? `<span class="gm-stars">${STAR.repeat(n)}</span>` : '' };
+        return { id: c.kind, kind: 'spot', box: c.box, html: n ? `<span class="gm-stars">${REWARD_STAR.repeat(n)}</span>` : '' };
       }),
       onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }),
     });
@@ -1100,7 +1100,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       if (star) {
         const s = document.createElement('span');
         s.className = `star${id === newGameStar ? ' new' : ''}`;
-        s.innerHTML = STAR;
+        s.innerHTML = REWARD_STAR;
         el.appendChild(s);
       }
       el.addEventListener('click', () => {
@@ -1135,7 +1135,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       if (stars.includes(id)) {
         const st = document.createElement('span');
         st.className = `star${id === newGameStar ? ' new' : ''}`;
-        st.innerHTML = STAR;
+        st.innerHTML = REWARD_STAR;
         el.appendChild(st);
       }
       el.addEventListener('click', () => {

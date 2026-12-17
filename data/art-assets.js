@@ -49,6 +49,7 @@ export const CATEGORIES = {
   backdrop:  { css: 1280, px: 1920, kb: 150, dir: 'backdrops', note: 'rooms, bases, story scenes, the play table: whole, never cropped' },
   board:     { css: 1280, px: 1920, kb: 150, dir: 'boards',   note: 'the practice pages: the clay blackboard and the takhti' },
   story:     { css: 220, px: 440, kb: 25, dir: 'story',       note: 'story animals, five poses each' },
+  kit:       { css: 240, px: 480, kb: 30, dir: 'ui',          note: 'the games: the reward star, card backs and faces (PR D)' },
   swatch:    { css: 128, px: 256, kb: 14, dir: 'swatches',    note: 'clay textures for buttons' },
 };
 // Categories shown full screen: made at 1.5x (the tablet's device pixel ratio), not 2x.
@@ -83,6 +84,8 @@ export const SHEETS = [
   { sheet: 'grid-b25', layout: '3/2, no gutters', names: ['furniture-bed', 'furniture-stove', 'furniture-bathtub', 'basket', 'toybox'] },
   // Jugnu's poses (Slice A1 decision: poses for reactions).
   { sheet: 'B02', layout: '5 in a row, no gutters', names: ['jugnu-wave', 'jugnu-cheer', 'jugnu-point', 'jugnu-think', 'jugnu-sleep'] },
+  // PR D (D2): the games' clay pieces: the reward star, a card's back (a star on it) and a card's face.
+  { sheet: 'grid-ui-kit', source: 'grid-ui-kit.jpg', layout: '3 in a row, no gutters', split: 'columns', names: ['reward-star', 'card-back', 'card-front'] },
   // Jugnu's turnaround: front, side (for flying sideways) and back.
   { sheet: 'jugnu-master', layout: '3 in a row, no gutters', names: ['jugnu-front', 'jugnu-side', 'jugnu-back'] },
   // Jugnu's layers for flying. The glow is drawn in code (Slice A1 decision), so it is not exported.
@@ -205,7 +208,6 @@ export const NOT_YET = {
   'explore-base.png.jpg': 'a near copy of the empty den: inside-explore.jpg is used instead (the brief)',
   'grid-deen-objects.jpg': 'an object sheet: the room-objects slice',
   'grid-skies-5.jpg': 'an object sheet: the room-objects slice',
-  'grid-ui-kit.jpg': 'an object sheet: the room-objects slice',
   'grid-weather.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
   'grid-seasons.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
   'clock-kit.jpg': 'an object sheet: the room-objects slice',
@@ -276,6 +278,7 @@ export function categoryOf(name) {
   if (name.startsWith('jugnu-')) return 'jugnu';
   if (name === 'basket' || name === 'toybox') return 'prop';
   if (name.startsWith('story-')) return 'story';
+  if (['reward-star', 'card-back', 'card-front'].includes(name)) return 'kit';
   if (COLOR_NAME.test(name)) return 'variant';
   return 'object';
 }
@@ -318,7 +321,7 @@ export function artAssets() {
   for (const s of SHEETS) {
     s.names.forEach((name, i) => {
       const category = categoryOf(name);
-      const usedIn = usedBy.has(name) ? [...usedBy.get(name)] : (category === 'jugnu' ? ['Jugnu'] : []);
+      const usedIn = usedBy.has(name) ? [...usedBy.get(name)] : (category === 'jugnu' ? ['Jugnu'] : category === 'kit' ? ['the games (PR D)'] : []);
       list.push({ name, source: s.source ?? `${s.sheet}.png.jpg`, sheet: s.sheet, index: i, category, usedIn, color: variantColor(name), options: OPTIONS[name] ?? {} });
     });
   }
