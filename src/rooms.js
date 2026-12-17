@@ -53,7 +53,7 @@ export function maskToCells(mask, picW, [bx, by, bw, bh], cell, share = 0.25) {
 // The order is the order she meets them (and the browser checks tap them).
 export const ROOM_IDS = ['learn', 'play', 'explore', 'deen'];
 export const ROOMS = {
-  learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', parrot: 'name' },
+  learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name' },
   play: { chest: 'games', easel: 'drawing', storybook: 'soon' },
   explore: { frame: 'gallery', globe: 'soon', map: 'finds' },
   deen: { arch: 'soon', mat: 'soon', rehal: 'soon', lantern: 'soon' },
@@ -204,4 +204,37 @@ export function tapPoint(t, fit, cell = 8) {
     if (d < bestD) { bestD = d; best = [c, r]; }
   }
   return { x: fit.x + (bx + (best[0] + 0.5) * cell) * fit.s, y: fit.y + (by + (best[1] + 0.5) * cell) * fit.s };
+}
+
+// ---- the Learn room's code-drawn labels (PR B) ----
+// Drawn by code on the room picture (never painted in): a chalk-white A on the
+// blackboard, a dark آ on the takhti, 123 on a small cream tag hung on the
+// abacus frame, and her name on the desk's blank name plate. Picture px of
+// room-learn at 1920 wide, measured; each label is an SVG with that box as its
+// viewBox, so it scales with the picture. screens.js drawRoom draws them.
+export const LEARN_LABELS = {
+  blackboard: { box: [520, 300, 200, 230], text: 'A', size: 190, color: '#F6F4EA', font: 'latin' },
+  takhti: { box: [1088, 530, 160, 190], text: 'آ', size: 150, color: '#3A2A1A', font: 'urdu' },
+  // The tag hangs by a string from the frame's top right corner, beside it on the wall.
+  abacus: { box: [1548, 540, 104, 110], tag: { x: 12, y: 40, w: 88, h: 56 }, hook: { x: 8, y: 4 }, text: '123', size: 34, color: '#5A3A1A', font: 'latin' },
+};
+// The desk's name plate: its cream face.
+export const NAME_PLATE = { x: 880, y: 680, w: 222, h: 95, pad: 10, color: '#7A4A16' };
+// Her name on the plate (picture px): as big as fits on one line (a letter of
+// the app font is about 0.58 of its size wide), her avatar badge at the plate's
+// left end when the name still fits beside it at a good size.
+export function namePlate(word, { plate = NAME_PLATE, avatar = true } = {}) {
+  const n = Math.max(1, [...word].length);
+  const innerW = plate.w - 2 * plate.pad, innerH = plate.h - 2 * plate.pad;
+  const fitSize = (w) => Math.min(innerH * 0.78, w / (0.58 * n));
+  const badge = innerH; // a round badge as tall as the plate's inside
+  const withBadge = fitSize(innerW - badge - plate.pad);
+  const useBadge = avatar && withBadge >= innerH * 0.42;
+  const size = useBadge ? withBadge : fitSize(innerW);
+  const textX = useBadge ? plate.x + plate.pad + badge + plate.pad + (innerW - badge - plate.pad) / 2 : plate.x + plate.w / 2;
+  return {
+    size,
+    text: { x: textX, y: plate.y + plate.h / 2 },
+    badge: useBadge ? { x: plate.x + plate.pad, y: plate.y + plate.pad, w: badge, h: badge } : null,
+  };
 }

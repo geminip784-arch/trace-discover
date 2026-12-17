@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 6120224,
+ "totalBytes": 5941964,
  "assets": [
   {
    "name": "avatar-cat",
@@ -2445,28 +2445,6 @@
    "bytes": 22286
   },
   {
-   "name": "home-tree",
-   "file": "assets/art/ui/home-tree.webp",
-   "category": "home-art",
-   "source": "home-tree.png.jpg",
-   "sourceSha": "487cb0c0410e0f5630ea635b375dad124d577f35f31e752a1d79407dd3253b6a",
-   "fileSha": "7c1ec9622c846e4feacc7b907b43194246d0c689e4b0dd31019e09284e585e0a",
-   "width": 699,
-   "height": 595,
-   "bytes": 32438
-  },
-  {
-   "name": "home-sun",
-   "file": "assets/art/ui/home-sun.webp",
-   "category": "home-art",
-   "source": "home-sun.png.jpg",
-   "sourceSha": "b242bd7734e6e7c9e2deaa794b37ff09fd2bd5d490623278a59b8a98e02be3ad",
-   "fileSha": "9fdbce8ca4b1f105a1920c6df751eae17342aa85ac2eb35c4704ea041081106a",
-   "width": 800,
-   "height": 646,
-   "bytes": 42344
-  },
-  {
    "name": "logo-little-lanterns",
    "file": "assets/art/ui/logo-little-lanterns.webp",
    "category": "logo",
@@ -2476,105 +2454,6 @@
    "width": 1280,
    "height": 610,
    "bytes": 85324
-  },
-  {
-   "name": "section-slate",
-   "file": "assets/art/ui/section-slate.webp",
-   "category": "tile",
-   "source": "section-slate.png.jpg",
-   "sourceSha": "653fb27bc0d34a594effa0a9a6a29857c1b43195d6b1b113508ff0b91271ebc6",
-   "fileSha": "54ff71dce18424d9d1a05a5bedd982aca046d8240a8ecad3e35e0f3454a34e01",
-   "width": 600,
-   "height": 535,
-   "bytes": 31212
-  },
-  {
-   "name": "section-takhti",
-   "file": "assets/art/ui/section-takhti.webp",
-   "category": "tile",
-   "source": "section-takhti.png.jpg",
-   "sourceSha": "33adee3729c32c416fe94e5cf6bd03faa67108d460a21f4f607dfe5d28c15df1",
-   "fileSha": "f5f2597a9ed47afb10f77ea10c2cdb6bb4ac9f73590559c89928dd26d00fd854",
-   "width": 554,
-   "height": 600,
-   "bytes": 31794
-  },
-  {
-   "name": "section-abacus",
-   "file": "assets/art/ui/section-abacus.webp",
-   "category": "tile",
-   "source": "section-abacus.png.jpg",
-   "sourceSha": "263e25ec505f521abcafa9c4d018b2339076c5083433327a910fd984d7d3958a",
-   "fileSha": "66b768687b515ed052803ca760d39aa9da219d1de17f1c12d902d9136f2f2140",
-   "width": 600,
-   "height": 507,
-   "bytes": 60990
-  },
-  {
-   "name": "section-kite-lattu",
-   "file": "assets/art/ui/section-kite-lattu.webp",
-   "category": "tile",
-   "source": "section-kite-lattu.png.jpg",
-   "sourceSha": "0b3af3015c5aee8f9cbd571fc284acd7d6893af4fa3d7df385738cf5a93ec02e",
-   "fileSha": "1954211b8abd7e5ccd77767de92afe325cf97407f05e9fc87ea17da7578f134d",
-   "width": 600,
-   "height": 517,
-   "bytes": 37662
-  },
-  {
-   "name": "section-storybook",
-   "file": "assets/art/ui/section-storybook.webp",
-   "category": "tile",
-   "source": "section-storybook.png.jpg",
-   "sourceSha": "7263b66ff371d7ceb4aea9959cfa24df2bd99644d6219e9605c16964d1a44682",
-   "fileSha": "6a49cf935c4793c4a123a3d08eabb783c8a2a700f409f2e60789fbc196195e72",
-   "width": 600,
-   "height": 314,
-   "bytes": 40226
-  },
-  {
-   "name": "btn-drawing",
-   "file": "assets/art/ui/btn-drawing.webp",
-   "category": "tile",
-   "source": "btn-drawing.png.jpg",
-   "sourceSha": "ed5be040f72ecb30eaf9c3cb41dd670d3193d75f4aa21e3cc125ed29e0e4e605",
-   "fileSha": "edbb3985a4f539da4ca785ed0fd6d879bce7692405abb08bc0f82a6c232e5732",
-   "width": 600,
-   "height": 598,
-   "bytes": 30394
-  },
-  {
-   "name": "btn-world",
-   "file": "assets/art/ui/btn-world.webp",
-   "category": "tile",
-   "source": "btn-world.png.jpg",
-   "sourceSha": "d07f4eff698674a23de9554463864cdbbbf75b36a877e806cea94c669b3ab41b",
-   "fileSha": "7ec6c7043b13d1dd0f0edb6a81dfab1e11d067bf8bb5b044452df0059e26ec79",
-   "width": 600,
-   "height": 600,
-   "bytes": 31740
-  },
-  {
-   "name": "btn-mydeen",
-   "file": "assets/art/ui/btn-mydeen.webp",
-   "category": "tile",
-   "source": "btn-mydeen.png.jpg",
-   "sourceSha": "3d3d1f2ae4b30eba714487eeb13fb79a24b762931db1cfdfa180b3b413315d81",
-   "fileSha": "eb6471cb086cd0dfd9fab2d025b51644176743ccb7dac60749e95c2c58b17554",
-   "width": 600,
-   "height": 599,
-   "bytes": 31282
-  },
-  {
-   "name": "btn-today",
-   "file": "assets/art/ui/btn-today.webp",
-   "category": "tile",
-   "source": "btn-today.png.jpg",
-   "sourceSha": "8d20db8d3546086b5d1272e7a039839b2778c8260668541aaeb3f575a83ca9ff",
-   "fileSha": "ba29a47f323d0f2b6028b79633a09c0dc00a871acdc389191c329bae68ed4e46",
-   "width": 600,
-   "height": 599,
-   "bytes": 28922
   },
   {
    "name": "scene-living",
@@ -2682,30 +2561,15 @@
    }
   },
   {
-   "name": "home-background",
-   "file": "assets/art/scenes/home-background.webp",
-   "category": "scene",
-   "source": "home-background.png.jpg",
-   "sourceSha": "6c92eb6657c454f9e90f6000b0e40ca22509e153dddc32772df19b0524e1ae90",
-   "fileSha": "edbab0612d6a67a1a70f6960d8236f739984da977c9e02a4eed28fa1dec3777a",
-   "width": 1920,
-   "height": 1080,
-   "bytes": 49714,
-   "focal": {
-    "x": 0.5,
-    "y": 0.75
-   }
-  },
-  {
    "name": "room-learn",
    "file": "assets/art/backdrops/room-learn.webp",
    "category": "backdrop",
-   "source": "room-learn.png.jpg",
-   "sourceSha": "530075677391f57d3d5b8e59daeb6348e535b72976be1c4f92ee0ce8b86a7a63",
-   "fileSha": "59d849a856d7df4a1ab30e40d347c42396cba0d5f5e58f55aa3e4b2d813677c5",
+   "source": "room-learn.jpg",
+   "sourceSha": "5807399de6e5be7b79276fa2595c4c557752402b29ea22c16fe72a0caa4b28d5",
+   "fileSha": "35629e4e83faefa768a615952c89ecf0181f9953e9474b431a0408d037f97249",
    "width": 1920,
    "height": 1051,
-   "bytes": 82958
+   "bytes": 80390
   },
   {
    "name": "room-explore",
@@ -2838,6 +2702,39 @@
    "width": 1920,
    "height": 1051,
    "bytes": 57334
+  },
+  {
+   "name": "home-scene",
+   "file": "assets/art/backdrops/home-scene.webp",
+   "category": "backdrop",
+   "source": "home-scene.jpg",
+   "sourceSha": "7e4a38ade29f79595b3e8039cfc97f9a75982275925714a5367f14ab07909d29",
+   "fileSha": "d3c5daf814778dfcc5fba612104ed84088340b7f86af32bab74275103ed550b2",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 92994
+  },
+  {
+   "name": "front-door",
+   "file": "assets/art/backdrops/front-door.webp",
+   "category": "backdrop",
+   "source": "front-door.jpg",
+   "sourceSha": "3a32063d95ecc215657ee1d537a0d3135c88d6e49efa4998b40aad8ee131bd3b",
+   "fileSha": "57fc5ee39cdcf2e5b9f904722b96b21a536bcc9d8e3768617d6378df0f93f6d7",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 92012
+  },
+  {
+   "name": "front-door-open",
+   "file": "assets/art/backdrops/front-door-open.webp",
+   "category": "backdrop",
+   "source": "front-door-open.jpg",
+   "sourceSha": "41a7c8dbc91ba84e1551df5e9acdf44051d0935a3db8ae4cc7d2371ef634a51d",
+   "fileSha": "1767d351cb86bd7d815a0616b492077af7ce0ab0904af21bafcecd00e5970a72",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 88020
   },
   {
    "name": "story-Prophet_Nuh_A.S-build",

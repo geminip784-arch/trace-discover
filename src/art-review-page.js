@@ -38,7 +38,7 @@ async function load() {
   build = await res.json();
   const scenes = build.assets.filter((a) => a.category === 'scene');
   $('scene').innerHTML = scenes.map((s) => `<option value="${s.name}">${s.name.replace('scene-', '')}</option>`).join('');
-  $('scene').value = params.get('scene') ? (params.get('scene').startsWith('scene-') || params.get('scene') === 'home-background' ? params.get('scene') : `scene-${params.get('scene')}`) : 'scene-living';
+  $('scene').value = params.get('scene') ? (params.get('scene').startsWith('scene-') ? params.get('scene') : `scene-${params.get('scene')}`) : 'scene-living';
   const cats = [...new Set(build.assets.map((a) => a.category))];
   $('category').innerHTML += cats.map((c) => `<option value="${c}">${c}</option>`).join('');
   if (params.get('view')) $('view').value = params.get('view');

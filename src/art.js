@@ -1,37 +1,10 @@
 // art.js — the shell's pictures, as inline SVG strings so they work offline.
-// The house front and the door are adapted from docs/mockups/mockup4.html.
+// The front door is a clay painting since PR B (assets/art/backdrops/front-door.webp).
 // Jugnu himself is assets/jugnu.svg. Nothing here loads anything from outside.
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
-// The house front, 1280 x 640. The doorway is at x 580, y 360, 120 x 204:
-// the door (DOOR, below) sits exactly over it and swings open to show a warm light.
 import { pipStates } from './unlocks.js';
-export const HOUSE = `<svg ${NS} viewBox="0 0 1280 640" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-    <radialGradient id="house-lamp"><stop offset="0" stop-color="#FFF3A8" stop-opacity=".95"/><stop offset=".55" stop-color="#FFE066" stop-opacity=".45"/><stop offset="1" stop-color="#FFE066" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="1280" height="640" fill="#BFE6FF"/><rect width="1280" height="200" fill="#A8DCFF"/>
-  <circle cx="1120" cy="100" r="54" fill="#FFD43B"/><circle cx="1120" cy="100" r="38" fill="#FFF3B0"/>
-  <g fill="#fff"><ellipse cx="220" cy="110" rx="70" ry="26"/><ellipse cx="270" cy="96" rx="46" ry="26"/><ellipse cx="900" cy="80" rx="60" ry="22"/><ellipse cx="940" cy="68" rx="40" ry="22"/></g>
-  <rect y="520" width="1280" height="120" fill="#7BC67E"/><rect y="510" width="1280" height="16" fill="#68B56B"/>
-  <path d="M580 640 L600 560 H680 L700 640 Z" fill="#E8C9A0"/>
-  <polygon points="340,210 640,60 940,210" fill="#E84C4C"/><polygon points="370,206 640,80 910,206" fill="#FF6B6B"/>
-  <rect x="380" y="200" width="520" height="364" fill="#FFE8C2"/><rect x="380" y="200" width="520" height="14" fill="#F2CF98"/>
-  <g transform="translate(420,280)"><rect width="120" height="110" rx="10" fill="#fff"/><rect x="10" y="10" width="100" height="90" rx="6" fill="#BDE6FF"/><rect x="56" y="10" width="8" height="90" fill="#fff"/><path d="M10 10 Q40 40 10 70 Z M110 10 Q80 40 110 70 Z" fill="#FF8FB8"/></g>
-  <g transform="translate(740,280)"><rect width="120" height="110" rx="10" fill="#fff"/><rect x="10" y="10" width="100" height="90" rx="6" fill="#BDE6FF"/><rect x="56" y="10" width="8" height="90" fill="#fff"/><path d="M10 10 Q40 40 10 70 Z M110 10 Q80 40 110 70 Z" fill="#FF8FB8"/></g>
-  <rect x="570" y="350" width="140" height="214" rx="12" fill="#8A5A2B"/><rect x="580" y="360" width="120" height="204" rx="8" fill="#FFE9A0"/>
-  <rect x="580" y="360" width="120" height="204" rx="8" fill="url(#house-lamp)" opacity=".9"/>
-  <g fill="#FF8FB8"><circle cx="420" cy="540" r="10"/><circle cx="452" cy="548" r="9"/><circle cx="830" cy="542" r="10"/><circle cx="862" cy="548" r="9"/></g>
-  <g fill="#FFD43B"><circle cx="420" cy="540" r="4"/><circle cx="452" cy="548" r="4"/><circle cx="830" cy="542" r="4"/><circle cx="862" cy="548" r="4"/></g>
-</svg>`;
-
-export const DOOR = `<svg ${NS} viewBox="0 0 120 204" preserveAspectRatio="none" aria-hidden="true">
-  <rect width="120" height="204" rx="8" fill="#C0392B"/>
-  <rect x="14" y="16" width="92" height="76" rx="8" fill="#D9534F"/><rect x="14" y="108" width="92" height="80" rx="8" fill="#D9534F"/>
-  <circle cx="98" cy="110" r="8" fill="#FFD43B"/><circle cx="60" cy="54" r="16" fill="#FFD43B" opacity=".9"/>
-  <path d="M60 44 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z" fill="#FF8FB8"/>
-</svg>`;
 
 // Button icons (from mockup 4), 64 x 64.
 const icon = (inner) => `<svg ${NS} viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;

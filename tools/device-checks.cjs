@@ -25,10 +25,11 @@
 //   - no tappable thing is cut off by the screen's edge;
 //   - no button sits on the letter (its strokes' box), Jugnu, the round lights
 //     or the picture word;
-//   - the letter itself is not cut off and not smaller than MIN_UNIT.
+//   - the letter itself is not cut off and not smaller than MIN_UNIT;
+//   - (PR B) each of home's five objects shows at least 88 px each way.
 // It plays a made-up child ("Mina").
 
-const { openFromHome, tapTarget } = require('./room-path.cjs');
+const { openFromHome, tapTarget, tapHome } = require('./room-path.cjs');
 const { chromium, webkit } = require('playwright');
 const http = require('http');
 const fs = require('fs');
@@ -62,6 +63,7 @@ const DEVICES = [
 ];
 
 const SCREENS = [
+  { id: '0-door', url: '?door=1' }, // PR B: the clay front door, its tiles on the path
   { id: '1-home', url: '' },
   // Slice H2: the four rooms, the games shelf and her gallery.
   { id: '1-room-learn', room: 'learn' },
@@ -218,7 +220,9 @@ function measure(page) {
       if (urdu) unit = 2 * (ys[1] - ys[0]);
       else if (ys.length >= 3) unit = ys[2] - ys[0];
     }
-    return { upright, taps, keep, letter, unit, vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight };
+    // PR B: home's five objects (cut-outs of the painting; a tap is judged by their shape, not a box).
+    const homeObjs = upright ? [] : [...document.querySelectorAll('.view-shelf .hp-obj')].filter(vis).map((el) => ({ label: `home ${el.dataset.place}`, ...box(el) }));
+    return { upright, taps, keep, letter, unit, homeObjs, vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight };
   });
 }
 
@@ -236,6 +240,11 @@ function judge(tag, m) {
     for (let j = i + 1; j < m.taps.length; j++) {
       if (overlap(m.taps[i], m.taps[j])) fails.push(`${m.taps[i].label} overlaps ${m.taps[j].label}`);
     }
+  }
+  // Home's objects: the part on screen at least TARGET each way (the painting may cut a sliver of one).
+  for (const o of m.homeObjs ?? []) {
+    const w = Math.min(o.x + o.w, m.vw) - Math.max(o.x, 0), h = Math.min(o.y + o.h, m.vh) - Math.max(o.y, 0);
+    if (w < TARGET - 0.5 || h < TARGET - 0.5) fails.push(`${o.label} is ${Math.round(w)}x${Math.round(h)} on screen (under ${TARGET})`);
   }
   const btns = m.taps.filter((t) => t.fixed);
   const keep = [...m.keep, ...(m.letter ? [m.letter] : [])];
@@ -277,7 +286,7 @@ async function main() {
       const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
       if (s.game && !upright) ok = await openGame(page, s.game);
       if (s.book && !upright) ok = await openFromHome(page, s.book);
-      if (s.room && !upright) ok = await tap(page, `.hp[aria-label="${s.room}"]`);
+      if (s.room && !upright) ok = await tapHome(page, s.room, 1200);
       // ?debug=1's own panels (grown-up tools) are not part of the layout.
       if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
       await page.waitForTimeout(s.wait ?? 600);

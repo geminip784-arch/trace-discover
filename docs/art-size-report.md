@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 272 files, 5.84 MB** (5976.8 KB).
+**Total: 263 files, 5.67 MB** (5802.7 KB).
 
 Over 200 KB: none.
 
@@ -16,11 +16,9 @@ Over 200 KB: none.
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
 | story | 35 | 723.6 KB | 220 | 440 | 25 KB |
-| home-art | 2 | 73 KB | 400 | 800 | 80 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
-| tile | 9 | 316.6 KB | 300 | 600 | 60 KB |
-| scene | 8 | 507.8 KB | 1280 | 1920 | 250 KB |
-| backdrop | 22 | 1579.4 KB | 1280 | 1920 | 150 KB |
+| scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
+| backdrop | 25 | 1843.6 KB | 1280 | 1920 | 150 KB |
 | board | 2 | 76.3 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 
@@ -250,18 +248,7 @@ Over 200 KB: none.
 | story-tortoise-3 | story | 21.6 KB | 440x426 | 86 | story-tortoise.jpg #3 |
 | story-tortoise-4 | story | 19.6 KB | 440x302 | 86 | story-tortoise.jpg #4 |
 | story-tortoise-5 | story | 21.8 KB | 440x408 | 86 | story-tortoise.jpg #5 |
-| home-tree | home-art | 31.7 KB | 699x595 | 86 | home-tree.png.jpg #1 |
-| home-sun | home-art | 41.4 KB | 800x646 | 86 | home-sun.png.jpg #1 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
-| section-slate | tile | 30.5 KB | 600x535 | 86 | section-slate.png.jpg #1 |
-| section-takhti | tile | 31 KB | 554x600 | 86 | section-takhti.png.jpg #1 |
-| section-abacus | tile | 59.6 KB | 600x507 | 86 | section-abacus.png.jpg #1 |
-| section-kite-lattu | tile | 36.8 KB | 600x517 | 86 | section-kite-lattu.png.jpg #1 |
-| section-storybook | tile | 39.3 KB | 600x314 | 86 | section-storybook.png.jpg #1 |
-| btn-drawing | tile | 29.7 KB | 600x598 | 86 | btn-drawing.png.jpg #1 |
-| btn-world | tile | 31 KB | 600x600 | 86 | btn-world.png.jpg #1 |
-| btn-mydeen | tile | 30.5 KB | 600x599 | 86 | btn-mydeen.png.jpg #1 |
-| btn-today | tile | 28.2 KB | 600x599 | 86 | btn-today.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
 | scene-study | scene | 75.3 KB | 1920x1080 | 86 | scene-study.png.jpg |
@@ -269,8 +256,7 @@ Over 200 KB: none.
 | scene-garden | scene | 53.4 KB | 1920x1080 | 86 | scene-garden.png.jpg |
 | scene-zoo | scene | 62.3 KB | 1920x1080 | 86 | scene-zoo.png.jpg |
 | scene-sea | scene | 50.2 KB | 1920x1080 | 86 | scene-sea.png.jpg |
-| home-background | scene | 48.5 KB | 1920x1080 | 86 | home-background.png.jpg |
-| room-learn | backdrop | 81 KB | 1920x1051 | 86 | room-learn.png.jpg |
+| room-learn | backdrop | 78.5 KB | 1920x1051 | 86 | room-learn.jpg |
 | room-explore | backdrop | 59.5 KB | 1920x1051 | 86 | room-explore.png.jpg |
 | room-play | backdrop | 92.7 KB | 1920x1051 | 86 | room-play.png.jpg |
 | room-mydeen | backdrop | 61.3 KB | 1920x1051 | 86 | room-mydeen.jpg |
@@ -283,6 +269,9 @@ Over 200 KB: none.
 | week-train | backdrop | 69.8 KB | 1920x1051 | 86 | week-train.jpg |
 | number-path | backdrop | 88.3 KB | 1920x1051 | 86 | number-path.jpg |
 | gallery-frames | backdrop | 56 KB | 1920x1051 | 86 | gallery-frames.jpg |
+| home-scene | backdrop | 90.8 KB | 1920x1051 | 86 | home-scene.jpg |
+| front-door | backdrop | 89.9 KB | 1920x1051 | 86 | front-door.jpg |
+| front-door-open | backdrop | 86 KB | 1920x1051 | 86 | front-door-open.jpg |
 | story-Prophet_Nuh_A.S-build | backdrop | 88 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-build.jpg |
 | story-Prophet_Nuh_A.S-animals | backdrop | 78.8 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-animals.jpg |
 | story-Prophet_Nuh_A.S-flood | backdrop | 71.9 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-flood.jpg |
@@ -308,3 +297,20 @@ Over 200 KB: none.
 - grid-skies-5.jpg: an object sheet: the room-objects slice
 - grid-ui-kit.jpg: an object sheet: the room-objects slice
 - clock-kit.jpg: an object sheet: the room-objects slice
+- home-background.png.jpg: the old meadow home: replaced by home-scene (PR B)
+- home-sun.png.jpg: the old meadow home: replaced by home-scene (PR B)
+- home-tree.png.jpg: the old meadow home: replaced by home-scene (PR B)
+- btn-today.png.jpg: the old Today button: the lantern in home-scene is Today now (PR B)
+- place-learn.png.jpg: an old home place: the schoolhouse is cut out of home-scene now (PR B)
+- place-play.png.jpg: an old home place: the playground is cut out of home-scene now (PR B)
+- place-explore.png.jpg: an old home place: the globe table is cut out of home-scene now (PR B)
+- place-mydeen.png.jpg: an old home place: the mosque is cut out of home-scene now (PR B)
+- section-slate.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- section-takhti.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- section-abacus.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- section-kite-lattu.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- section-storybook.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- btn-drawing.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- btn-world.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- btn-mydeen.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped

@@ -1,9 +1,9 @@
 // tools/art-rooms.js — `npm run art:rooms` (Slice H2, dev only).
-// Cuts the tappable objects out of the four clay rooms and the four places out
-// of their tiles, from the list in data/room-art.js. Writes:
+// Cuts the tappable objects out of the four clay rooms and the home's five
+// objects out of the home painting (PR B), from the list in data/room-art.js. Writes:
 //   assets/rooms/<room>/<object>.webp  each object, cut out of the room picture
 //                                      the app shows (so its light is the room's)
-//   assets/rooms/places/<place>.webp   the home's four places
+//   assets/rooms/home/<object>.webp    the home's five objects (PR B)
 //   data/rooms.js                      where each object sits, its tap shape, the decor
 //   art/rooms-build.json               the full record (method, sizes, areas)
 //   docs/screenshots/rooms/<room>-outlines.jpg and <room>-cutouts.jpg (the check images)
@@ -15,10 +15,9 @@ import sharp from 'sharp';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOM_ART, PLACE_ART, ROOM_OUT } from '../data/room-art.js';
+import { ROOM_ART, ROOM_OUT, HOME_SCENE } from '../data/room-art.js';
 import { DIFF, toneFit, applyTone, boxBlur, shiftedDiff, softAlpha, objectMask, dilate, erode, boxPx, bounds, isGreen, closeShape } from './art/diffmask.js';
 import { loadModel, predictAlpha } from './art/model.js';
-import { cutOut } from './art/cutout.js';
 import { maskToCells, decodeBits, encodeBits } from '../src/rooms.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -111,6 +110,24 @@ async function modelAlpha(shown, w, x0, y0, bw, bh, session) {
   return predictAlpha(session, rgb, bw, bh, bg);
 }
 
+// PR B: an object traced by hand (`via: 'poly'`, for one the same colour as
+// what stands behind it: the Learn desk on the bench and floor). `parts`, in px
+// of the 1920-wide picture: { rect: [x0, y0, x1, y1], r } (rounded) or
+// { poly: [[x, y], ...] }. Drawn anti-aliased; returns alpha 0..1 over the picture.
+async function polyAlpha(parts, w, h) {
+  const shapes = parts.map((p) => (p.rect
+    ? `<rect x="${p.rect[0]}" y="${p.rect[1]}" width="${p.rect[2] - p.rect[0]}" height="${p.rect[3] - p.rect[1]}" rx="${p.r ?? 0}"/>`
+    : `<polygon points="${p.poly.map((q) => q.join(',')).join(' ')}"/>`)).join('');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><g fill="#fff">${shapes}</g></svg>`;
+  const { data } = await sharp(Buffer.from(svg)).greyscale().raw().toBuffer({ resolveWithObject: true });
+  return Float32Array.from(data, (v) => v / 255);
+}
+const partsBox = (parts, w, h) => {
+  const xs = parts.flatMap((p) => (p.rect ? [p.rect[0], p.rect[2]] : p.poly.map((q) => q[0])));
+  const ys = parts.flatMap((p) => (p.rect ? [p.rect[1], p.rect[3]] : p.poly.map((q) => q[1])));
+  return [Math.max(0, Math.min(...xs) - 4) / w, Math.max(0, Math.min(...ys) - 4) / h, Math.min(w, Math.max(...xs) + 4) / w, Math.min(h, Math.max(...ys) + 4) / h];
+};
+
 async function doRoom(id, spec, session, record, rooms) {
   const t0 = Date.now();
   const full = await rgbOf(path.join(IN, spec.full));
@@ -120,6 +137,8 @@ async function doRoom(id, spec, session, record, rooms) {
   const { w, h } = shown;
   if (full.w !== w || full.h !== h || empty.w !== w || empty.h !== h) throw new Error(`${id}: the pictures are not the same size`);
   const { alpha, tone } = differenceAlpha(full, empty);
+  // A traced object's box is its parts' box (needed before any object is cut: owner() reads every box).
+  for (const o of spec.objects) if (o.via === 'poly') o.box = partsBox(o.parts, w, h);
   const inBox = (box, x, y) => { const [x0, y0, x1, y1] = boxPx(box, w, h); return x >= x0 && x < x1 && y >= y0 && y < y1; };
   const owner = (x, y) => spec.objects.findIndex((o) => inBox(o.box, x, y) && !(o.cut ?? []).some((c) => inBox(c, x, y)));
   const dir = path.join(ROOT, ROOM_OUT.dir, id);
@@ -131,6 +150,10 @@ async function doRoom(id, spec, session, record, rooms) {
     const bw = x1 - x0, bh = y1 - y0;
     // Alpha inside the box, in box pixels.
     let a = new Float32Array(bw * bh);
+    if (o.via === 'poly') {
+      const all = await polyAlpha(o.parts, w, h);
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) a[y * bw + x] = all[(y + y0) * w + x + x0];
+    }
     // `both`: the model's object, kept only where the difference also found it
     // (within `near` px): the model drops the soft wall shadows, the difference
     // drops anything the model wrongly takes from the room around.
@@ -167,7 +190,7 @@ async function doRoom(id, spec, session, record, rooms) {
       // Only the big parts, and nothing faint.
       const hard = new Uint8Array(bw * bh);
       for (let i = 0; i < bw * bh; i++) hard[i] = a[i] >= 0.5 ? 1 : 0;
-      const clean = objectMask(Float32Array.from(hard), bw, bh, { open: o.via === 'model' ? (o.open ?? 2) : 2, minShare: 0.006 });
+      const clean = objectMask(Float32Array.from(hard), bw, bh, { open: o.via === 'model' ? (o.open ?? 2) : 2, minShare: 0.006, fill: !o.holes });
       const edge = dilate(clean, bw, bh, 2);
       for (let i = 0; i < bw * bh; i++) a[i] = clean[i] ? Math.max(a[i], 0.98) : edge[i] ? a[i] : 0;
     }
@@ -219,59 +242,42 @@ async function doRoom(id, spec, session, record, rooms) {
   console.log(`${id}: ${objects.map((o) => o.id).join(', ')} (${Date.now() - t0} ms)`);
 }
 
-async function doPlaces(session, record) {
-  const places = {};
-  mkdirSync(path.join(ROOT, ROOM_OUT.dir, 'places'), { recursive: true });
-  for (const [id, source] of Object.entries(PLACE_ART)) {
-    const bytes = (await import('node:fs')).readFileSync(path.join(IN, source));
-    const meta = await sharp(bytes).metadata();
-    const cut = await cutOut({ bytes, crop: [0, 0, meta.width, meta.height], workLong: 1400, session });
-    const [bx, by, bw, bh] = cut.box;
-    const file = `${ROOM_OUT.dir}/places/${id}.webp`;
-    const img = sharp(cut.rgba, { raw: { width: cut.w, height: cut.h, channels: 4 } }).extract({ left: bx, top: by, width: bw, height: bh })
-      .resize({ width: bw >= bh ? ROOM_OUT.placePx : null, height: bh > bw ? ROOM_OUT.placePx : null });
-    const { data, info } = await img.webp({ quality: ROOM_OUT.quality, alphaQuality: ROOM_OUT.alphaQuality, effort: 6 }).toBuffer({ resolveWithObject: true });
-    writeFileSync(path.join(ROOT, file), data);
-    places[id] = { file, size: [info.width, info.height] };
-    record.places.push({ id, source, file, size: [info.width, info.height], bytes: data.length });
-    console.log(`place ${id}: ${info.width} x ${info.height}, ${data.length} bytes`);
-  }
-  return places;
-}
-
 if (process.argv.includes('--shapes')) {
-  const { ROOMS_ART, PLACES_ART } = await import('../data/rooms.js');
-  for (const [id, room] of Object.entries(ROOMS_ART)) {
+  const { ROOMS_ART, HOME_ART } = await import('../data/rooms.js');
+  for (const [id, room] of [...Object.entries(ROOMS_ART), ['home', HOME_ART]]) {
     const [w, h] = room.size;
     for (const o of room.objects) o.shape = tapShape(await shippedMask(o, w, h), w, o.box);
     await drawOutlines(id, room.backdrop, room.objects);
     console.log(`${id}: tap shapes and ${id}-outlines.jpg: ${room.objects.map((o) => o.id).join(', ')}`);
   }
-  writeRoomsData(ROOMS_ART, PLACES_ART);
+  writeRoomsData(ROOMS_ART, HOME_ART);
   process.exit(0);
 }
 
-function writeRoomsData(rooms, places) {
-  const text = `// data/rooms.js — written by \`npm run art:rooms\` (tools/art-rooms.js, Slice H2). Do not edit by hand.
+function writeRoomsData(rooms, home) {
+  const text = `// data/rooms.js — written by \`npm run art:rooms\` (tools/art-rooms.js, Slices H2 and PR B). Do not edit by hand.
 // Each room: its picture (backdrop, size in px), the tappable objects cut out of
 // it (file, box [x, y, w, h] in picture px, shape: a grid of cell px cells,
-// src/rooms.js decodeBits), and the decor's tap boxes. PLACES: the home's places.
+// src/rooms.js decodeBits), and the decor's tap boxes. HOME_ART: the home, one
+// painting (home-scene) and its five objects (learn, play, explore, deen, today), the same way.
 export const ROOMS_ART = ${JSON.stringify(rooms, null, 1)};
-export const PLACES_ART = ${JSON.stringify(places, null, 1)};
+export const HOME_ART = ${JSON.stringify(home.home, null, 1)};
 `;
   writeFileSync(path.join(ROOT, 'data/rooms.js'), text);
 }
 
 const session = await loadModel();
-const record = { rooms: {}, objects: [], places: [] };
+const record = { rooms: {}, objects: [] };
 const rooms = {};
+const home = {};
 for (const [id, spec] of Object.entries(ROOM_ART)) if (!only || only.includes(id)) await doRoom(id, spec, session, record, rooms);
-if (only && !only.includes('places')) {
+// PR B: the home's five objects, cut out of home-scene the same way.
+if (!only || only.includes('home')) await doRoom('home', HOME_SCENE, session, record, home);
+if (only) {
   console.log('(--only: data/rooms.js not written)');
 } else {
-  const places = await doPlaces(session, record);
-  record.totals = { bytes: [...record.objects, ...record.places].reduce((t, o) => t + o.bytes, 0) };
+  record.totals = { bytes: record.objects.reduce((t, o) => t + o.bytes, 0) };
   writeFileSync(path.join(ROOT, 'art/rooms-build.json'), `${JSON.stringify(record, null, 1)}\n`);
-  writeRoomsData(rooms, places);
-  console.log(`Wrote data/rooms.js; cut-outs and places: ${record.totals.bytes} bytes`);
+  writeRoomsData(rooms, home);
+  console.log(`Wrote data/rooms.js; cut-outs: ${record.totals.bytes} bytes`);
 }

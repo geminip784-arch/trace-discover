@@ -184,10 +184,12 @@ export function fillHoles(mask, w, h) {
 export const isGreen = (r, g, b) => g > r + 18 && g > b + 8;
 
 // The hard mask of the objects: full alpha, cleaned. Returns a 0/1 Uint8Array.
-export function objectMask(alpha, w, h, { open: r = DIFF.open, minShare = DIFF.minShare } = {}) {
+// fill: false keeps its holes (PR B: the grass seen through the swing frame).
+export function objectMask(alpha, w, h, { open: r = DIFF.open, minShare = DIFF.minShare, fill = true } = {}) {
   const core = new Uint8Array(w * h);
   for (let i = 0; i < w * h; i++) core[i] = alpha[i] >= 0.5 ? 1 : 0;
-  return fillHoles(keepLarge(open(core, w, h, r), w, h, Math.round(minShare * w * h)), w, h);
+  const kept = keepLarge(open(core, w, h, r), w, h, Math.round(minShare * w * h));
+  return fill ? fillHoles(kept, w, h) : kept;
 }
 
 // The box [x0, y0, x1, y1] (shares of the picture) in pixels, end exclusive.

@@ -8,7 +8,7 @@ import {
   encodeBits, decodeBits, maskToCells, ROOMS, ROOM_IDS, BOARD_OBJECTS, CUBBIES, SHELF_ART, FRAMES, GALLERY_ART, GALLERY_PLACES,
   fitPicture, toScreen, decodeShape, hitTest, tapPoint, COLUMN, CORNER, EDGE, TARGET,
 } from '../src/rooms.js';
-import { ROOMS_ART, PLACES_ART } from '../data/rooms.js';
+import { ROOMS_ART, HOME_ART } from '../data/rooms.js';
 import { PLACES } from '../data/finds.js';
 import { GAME_KINDS } from '../src/games.js';
 import { BOARDS } from '../src/session.js';
@@ -45,9 +45,9 @@ test('every room\'s objects are cut out, their files are there, and each opens s
     for (const d of art.decor) assert.ok(!(d.id in ROOMS[room]), `${room} decor ${d.id} is no button`);
   }
   for (const [book, object] of Object.entries(BOARD_OBJECTS)) assert.equal(ROOMS.learn[object], book);
-  for (const id of ROOM_IDS) assert.ok(existsSync(new URL(PLACES_ART[id].file, ROOT)), id);
-  // Shipped small: every cut-out and place picture together well under half a megabyte.
-  const files = [...ROOM_IDS.flatMap((r) => ROOMS_ART[r].objects.map((o) => o.file)), ...ROOM_IDS.map((r) => PLACES_ART[r].file)];
+  for (const o of HOME_ART.objects) assert.ok(existsSync(new URL(o.file, ROOT)), o.file);
+  // Shipped small: every cut-out, the rooms' and home's, together well under half a megabyte.
+  const files = [...ROOM_IDS.flatMap((r) => ROOMS_ART[r].objects.map((o) => o.file)), ...HOME_ART.objects.map((o) => o.file)];
   const total = files.reduce((a, f) => a + statSync(new URL(f, ROOT)).size, 0);
   assert.ok(total < 400_000, `${total} bytes`);
 });

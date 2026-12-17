@@ -311,13 +311,22 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## Slice H2: the clay home and its rooms
 
-- **[later]** Some H1 art is no longer shown anywhere: `home-sun`, `home-tree`, the five `section-*` objects and the round `btn-drawing`, `btn-world`, `btn-mydeen` buttons (about 0.4 MB in `assets/art/ui/`). They stay in the A1 list for now; dropping them from `data/art-assets.js` and running `npm run art` would make the site smaller.
+- ✅ (PR B) Some H1 art is no longer shown anywhere: `home-sun`, `home-tree`, the five `section-*` objects and the round `btn-drawing`, `btn-world`, `btn-mydeen` buttons. PR B moved them to `NOT_YET` and they are no longer shipped.
 - **[later]** The home button keeps its small red house icon on the cream clay button. A clay house icon (from `grid-ui-kit`, not cut yet) would match the rooms better.
 - **[later]** In the rooms there is no Jugnu until she taps something that is not built yet. A resting Jugnu in a corner of each room (like the boards' Jugnu) could come later if she misses him.
 - **[later]** A few cut-outs carry a sliver of floor at their foot (the prayer mat's sides, the shape sorter's base, the globe's stand). It does not show, because each cut-out lies on the same pixels of the room; it only shows on the checkerboard sheets.
 - **[later]** My Deen's arch and lantern stand at the picture's far edges, so on the tablet that room is about 6% smaller than the screen, with thin blurred strips at the top and bottom. A wider-cropped picture of the room would let it fill the screen.
 - **[later]** The storybook (stories), the globe (World) and the four My Deen objects bring "coming soon". When stories, World or My Deen are built, each needs only its line in `src/rooms.js` `ROOMS` and a route in `src/session.js` `openObject`.
 - **[later]** The gallery picks one of her starred letters whose pictures live in that place; before she has any, any letter that fits. A frame could show which letter it holds (a small clay tag) once she has many.
+
+## PR B: the clay home painting, the front door, the Learn room
+
+- **[later]** The home painting is wider than a 16:10 screen: at full cover the school and the lantern are 53 picture px too far apart to both fit whole on the Galaxy Tab, so the edge cuts a sliver of the school's roof and the lantern post (at most 5% of either's shape, `KEEP`). A slightly narrower painting (the five objects nearer the middle) would show them all whole.
+- **[later]** On iPads (4:3) and the large phones, the five objects cannot all fit at full cover, so the painting is a little smaller than the screen (about 91% on an iPad, 97% on a large phone) with a thin blurred strip on one side, as in the My Deen room. A taller crop of the painting would fill those screens.
+- **[later]** Small phones held sideways (667 x 375, 667 x 330, 640 x 360) cannot show the painting with every object at least 88 px and clear of the corner buttons, so there the five cut-outs stand in a row over the painting, blurred (the old phone row, kept as the brief allowed). They are small and plain; a phone-only crop of the painting could replace it.
+- **[later]** The animal homes (`home-hive`, `home-pond`, ... in `assets/art/homes/`, about 95 KB) are shipped but not drawn by any screen yet. They are not the old meadow, so PR B left them; drop them from the A1 list if no game will use them.
+- **[later]** Today's disc shows the first letter of her name when her name is due; a tiny name card could fit better.
+- **[later]** `childTileGrid` in `src/children.js` is no longer used by the door (its tiles now follow `doorLayout` in `src/home-layout.js`, under the step); only its tests use it. Remove it with its tests when convenient.
 
 ## Slice H1: the home meadow
 

@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 272,
-  "bytes": 6120224,
+  "count": 263,
+  "bytes": 5941964,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -43,25 +43,17 @@
     "count": 35,
     "bytes": 740926
    },
-   "home-art": {
-    "count": 2,
-    "bytes": 74782
-   },
    "logo": {
     "count": 1,
     "bytes": 85324
    },
-   "tile": {
-    "count": 9,
-    "bytes": 324222
-   },
    "scene": {
-    "count": 8,
-    "bytes": 519996
+    "count": 7,
+    "bytes": 470282
    },
    "backdrop": {
-    "count": 22,
-    "bytes": 1617354
+    "count": 25,
+    "bytes": 1887812
    },
    "board": {
     "count": 2,
@@ -14361,96 +14353,6 @@
    "fileSha": "3dd197d44233c01dc374b28e045f829f37e790e85e086f2563e4839ba85b0e06"
   },
   {
-   "name": "home-tree",
-   "file": "assets/art/ui/home-tree.webp",
-   "category": "home-art",
-   "source": "home-tree.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    2752,
-    1536
-   ],
-   "box": [
-    573,
-    69,
-    1603,
-    1365
-   ],
-   "cell": [
-    0,
-    0,
-    2752,
-    1536
-   ],
-   "slot": 0,
-   "width": 699,
-   "height": 595,
-   "bytes": 32438,
-   "budgetKB": 80,
-   "quality": 86,
-   "css": 400,
-   "usedIn": [
-    "home screen"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 2,
-    "shadowCleared": 545,
-    "gapsCleared": 777,
-    "gapsFilled": 6,
-    "trappedCleared": 0,
-    "softEdge": 2261
-   },
-   "key": "28f62280b51514781a7114fbba400a29ba78261b16047bb6fab4bee4f133c8a4",
-   "sourceSha": "487cb0c0410e0f5630ea635b375dad124d577f35f31e752a1d79407dd3253b6a",
-   "fileSha": "7c1ec9622c846e4feacc7b907b43194246d0c689e4b0dd31019e09284e585e0a"
-  },
-  {
-   "name": "home-sun",
-   "file": "assets/art/ui/home-sun.webp",
-   "category": "home-art",
-   "source": "home-sun.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    5504,
-    3072
-   ],
-   "box": [
-    1684,
-    495,
-    2578,
-    2081
-   ],
-   "cell": [
-    0,
-    0,
-    5504,
-    3072
-   ],
-   "slot": 0,
-   "width": 800,
-   "height": 646,
-   "bytes": 42344,
-   "budgetKB": 80,
-   "quality": 86,
-   "css": 400,
-   "usedIn": [
-    "home screen"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 9,
-    "shadowCleared": 723,
-    "gapsCleared": 0,
-    "gapsFilled": 9,
-    "trappedCleared": 0,
-    "softEdge": 4313
-   },
-   "key": "746ba95a9d1e36ed89cd5636da5a87f87b092d14e3bbf435d89352ab78050711",
-   "sourceSha": "b242bd7734e6e7c9e2deaa794b37ff09fd2bd5d490623278a59b8a98e02be3ad",
-   "fileSha": "9fdbce8ca4b1f105a1920c6df751eae17342aa85ac2eb35c4704ea041081106a"
-  },
-  {
    "name": "logo-little-lanterns",
    "file": "assets/art/ui/logo-little-lanterns.webp",
    "category": "logo",
@@ -14495,411 +14397,6 @@
     "softEdge": 6508
    },
    "key": "c47155a7dede75ad147bf8d7b83c45172c3d98a3090fe01e148d4a173a3e6f50"
-  },
-  {
-   "name": "section-slate",
-   "file": "assets/art/ui/section-slate.webp",
-   "category": "tile",
-   "source": "section-slate.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    5504,
-    3072
-   ],
-   "box": [
-    1446,
-    411,
-    2616,
-    2333
-   ],
-   "cell": [
-    0,
-    0,
-    5504,
-    3072
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 535,
-   "bytes": 31212,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: section tile"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 420,
-    "shadowCleared": 1769,
-    "gapsCleared": 0,
-    "gapsFilled": 241218,
-    "trappedCleared": 0,
-    "softEdge": 2565
-   },
-   "key": "a3fa29735603364bb231c6bf4a9373eb1868163c328430d7272f63e388cd45ec",
-   "sourceSha": "653fb27bc0d34a594effa0a9a6a29857c1b43195d6b1b113508ff0b91271ebc6",
-   "fileSha": "54ff71dce18424d9d1a05a5bedd982aca046d8240a8ecad3e35e0f3454a34e01"
-  },
-  {
-   "name": "section-takhti",
-   "file": "assets/art/ui/section-takhti.webp",
-   "category": "tile",
-   "source": "section-takhti.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    2752,
-    1536
-   ],
-   "box": [
-    898,
-    119,
-    1227,
-    1328
-   ],
-   "cell": [
-    0,
-    0,
-    2752,
-    1536
-   ],
-   "slot": 0,
-   "width": 554,
-   "height": 600,
-   "bytes": 31794,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: section tile"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 46,
-    "shadowCleared": 1387,
-    "gapsCleared": 158,
-    "gapsFilled": 1,
-    "trappedCleared": 0,
-    "softEdge": 3980
-   },
-   "key": "2ce2a404240e1f356cbfac531b4c6bb351ddb9af74ebf74fca26b2db9643ab54",
-   "sourceSha": "33adee3729c32c416fe94e5cf6bd03faa67108d460a21f4f607dfe5d28c15df1",
-   "fileSha": "f5f2597a9ed47afb10f77ea10c2cdb6bb4ac9f73590559c89928dd26d00fd854"
-  },
-  {
-   "name": "section-abacus",
-   "file": "assets/art/ui/section-abacus.webp",
-   "category": "tile",
-   "source": "section-abacus.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    5504,
-    3072
-   ],
-   "box": [
-    1186,
-    206,
-    3168,
-    2677
-   ],
-   "cell": [
-    0,
-    0,
-    5504,
-    3072
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 507,
-   "bytes": 60990,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: section tile"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 0,
-    "shadowCleared": 696,
-    "gapsCleared": 70360,
-    "gapsFilled": 0,
-    "trappedCleared": 0,
-    "softEdge": 5009
-   },
-   "key": "443ebbfe6af792cd029e8ce1a284c3f5955cb64ccc394c534683198797853cce",
-   "sourceSha": "263e25ec505f521abcafa9c4d018b2339076c5083433327a910fd984d7d3958a",
-   "fileSha": "66b768687b515ed052803ca760d39aa9da219d1de17f1c12d902d9136f2f2140"
-  },
-  {
-   "name": "section-kite-lattu",
-   "file": "assets/art/ui/section-kite-lattu.webp",
-   "category": "tile",
-   "source": "section-kite-lattu.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    2752,
-    1536
-   ],
-   "box": [
-    675,
-    195,
-    1367,
-    1177
-   ],
-   "cell": [
-    0,
-    0,
-    2752,
-    1536
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 517,
-   "bytes": 37662,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: section tile"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 0,
-    "shadowCleared": 1079,
-    "gapsCleared": 73,
-    "gapsFilled": 1,
-    "trappedCleared": 0,
-    "softEdge": 1854
-   },
-   "key": "ab9b8d53c0c36f1a0e4cb9a0a70d1d8f9d8c494a7656a606cf0bb25458b45cfe",
-   "sourceSha": "0b3af3015c5aee8f9cbd571fc284acd7d6893af4fa3d7df385738cf5a93ec02e",
-   "fileSha": "1954211b8abd7e5ccd77767de92afe325cf97407f05e9fc87ea17da7578f134d"
-  },
-  {
-   "name": "section-storybook",
-   "file": "assets/art/ui/section-storybook.webp",
-   "category": "tile",
-   "source": "section-storybook.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    5504,
-    3072
-   ],
-   "box": [
-    1123,
-    818,
-    3271,
-    1713
-   ],
-   "cell": [
-    0,
-    0,
-    5504,
-    3072
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 314,
-   "bytes": 40226,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: section tile"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 182,
-    "shadowCleared": 273,
-    "gapsCleared": 0,
-    "gapsFilled": 12,
-    "trappedCleared": 0,
-    "softEdge": 1843
-   },
-   "key": "4d1b921b603b01dbec51466bc6ede78f30f77c70c8100da5df96e3d5abbc4109",
-   "sourceSha": "7263b66ff371d7ceb4aea9959cfa24df2bd99644d6219e9605c16964d1a44682",
-   "fileSha": "6a49cf935c4793c4a123a3d08eabb783c8a2a700f409f2e60789fbc196195e72"
-  },
-  {
-   "name": "btn-drawing",
-   "file": "assets/art/ui/btn-drawing.webp",
-   "category": "tile",
-   "source": "btn-drawing.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    2752,
-    1536
-   ],
-   "box": [
-    760,
-    153,
-    1235,
-    1232
-   ],
-   "cell": [
-    0,
-    0,
-    2752,
-    1536
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 598,
-   "bytes": 30394,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: Drawing book button"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 1,
-    "shadowCleared": 1292,
-    "gapsCleared": 0,
-    "gapsFilled": 2,
-    "trappedCleared": 0,
-    "softEdge": 1036
-   },
-   "key": "76bec2c067021c51e9a9f25065c85b35c467e507b59e0ea3d88bf52cf3dd3eb6",
-   "sourceSha": "ed5be040f72ecb30eaf9c3cb41dd670d3193d75f4aa21e3cc125ed29e0e4e605",
-   "fileSha": "edbb3985a4f539da4ca785ed0fd6d879bce7692405abb08bc0f82a6c232e5732"
-  },
-  {
-   "name": "btn-world",
-   "file": "assets/art/ui/btn-world.webp",
-   "category": "tile",
-   "source": "btn-world.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    2752,
-    1536
-   ],
-   "box": [
-    782,
-    178,
-    1197,
-    1197
-   ],
-   "cell": [
-    0,
-    0,
-    2752,
-    1536
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 600,
-   "bytes": 31740,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: World book button"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 0,
-    "shadowCleared": 1415,
-    "gapsCleared": 0,
-    "gapsFilled": 0,
-    "trappedCleared": 0,
-    "softEdge": 833
-   },
-   "key": "3050b816eba968c70d172208b222574b0dd0b9ad5df4f351bf7703a643a81b44",
-   "sourceSha": "d07f4eff698674a23de9554463864cdbbbf75b36a877e806cea94c669b3ab41b",
-   "fileSha": "7ec6c7043b13d1dd0f0edb6a81dfab1e11d067bf8bb5b044452df0059e26ec79"
-  },
-  {
-   "name": "btn-mydeen",
-   "file": "assets/art/ui/btn-mydeen.webp",
-   "category": "tile",
-   "source": "btn-mydeen.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    2752,
-    1536
-   ],
-   "box": [
-    782,
-    178,
-    1200,
-    1198
-   ],
-   "cell": [
-    0,
-    0,
-    2752,
-    1536
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 599,
-   "bytes": 31282,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: My Deen book button"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 4,
-    "shadowCleared": 1399,
-    "gapsCleared": 0,
-    "gapsFilled": 4,
-    "trappedCleared": 0,
-    "softEdge": 1142
-   },
-   "key": "c7f63a8499b680762ee8300faf83ddb06e82f4c94c007dd6de1ee3c4112bedcb",
-   "sourceSha": "3d3d1f2ae4b30eba714487eeb13fb79a24b762931db1cfdfa180b3b413315d81",
-   "fileSha": "eb6471cb086cd0dfd9fab2d025b51644176743ccb7dac60749e95c2c58b17554"
-  },
-  {
-   "name": "btn-today",
-   "file": "assets/art/ui/btn-today.webp",
-   "category": "tile",
-   "source": "btn-today.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    2752,
-    1536
-   ],
-   "box": [
-    782,
-    178,
-    1197,
-    1196
-   ],
-   "cell": [
-    0,
-    0,
-    2752,
-    1536
-   ],
-   "slot": 0,
-   "width": 600,
-   "height": 599,
-   "bytes": 28922,
-   "budgetKB": 60,
-   "quality": 86,
-   "css": 300,
-   "usedIn": [
-    "home screen: Today button (today's review letters)"
-   ],
-   "matte": {
-    "neighbourParts": 0,
-    "specks": 0,
-    "shadowCleared": 1588,
-    "gapsCleared": 0,
-    "gapsFilled": 0,
-    "trappedCleared": 0,
-    "softEdge": 857
-   },
-   "key": "f6c317a5e15ec06b3de61885acb92ddd722d96a373f5ebc019dc885042955040",
-   "sourceSha": "8d20db8d3546086b5d1272e7a039839b2778c8260668541aaeb3f575a83ca9ff",
-   "fileSha": "ba29a47f323d0f2b6028b79633a09c0dc00a871acdc389191c329bae68ed4e46"
   },
   {
    "name": "scene-living",
@@ -15133,43 +14630,12 @@
    "fileSha": "5f67146761ec903a26947af3b202cd67c61ca3083940759f03c7cdcf1242b980"
   },
   {
-   "name": "home-background",
-   "file": "assets/art/scenes/home-background.webp",
-   "category": "scene",
-   "source": "home-background.png.jpg",
-   "sourceFormat": "jpeg",
-   "sourceSize": [
-    5504,
-    3072
-   ],
-   "box": [
-    0,
-    0,
-    5504,
-    3072
-   ],
-   "width": 1920,
-   "height": 1080,
-   "bytes": 49714,
-   "budgetKB": 250,
-   "quality": 86,
-   "css": 1280,
-   "usedIn": [
-    "home screen background"
-   ],
-   "focal": {
-    "x": 0.5,
-    "y": 0.75
-   },
-   "key": "e8e139767770f982c4a07c8b71817954c5fae79222d1f2e484ce5f3b63e185bd",
-   "sourceSha": "6c92eb6657c454f9e90f6000b0e40ca22509e153dddc32772df19b0524e1ae90",
-   "fileSha": "edbab0612d6a67a1a70f6960d8236f739984da977c9e02a4eed28fa1dec3777a"
-  },
-  {
    "name": "room-learn",
    "file": "assets/art/backdrops/room-learn.webp",
    "category": "backdrop",
-   "source": "room-learn.png.jpg",
+   "source": "room-learn.jpg",
+   "sourceSha": "5807399de6e5be7b79276fa2595c4c557752402b29ea22c16fe72a0caa4b28d5",
+   "fileSha": "35629e4e83faefa768a615952c89ecf0181f9953e9474b431a0408d037f97249",
    "sourceFormat": "jpeg",
    "sourceSize": [
     5376,
@@ -15183,16 +14649,14 @@
    ],
    "width": 1920,
    "height": 1051,
-   "bytes": 82958,
+   "bytes": 80390,
    "budgetKB": 150,
    "quality": 86,
    "css": 1280,
    "usedIn": [
-    "Learn room (swap slice); its wall colour fills round the practice boards"
+    "Learn room; its wall colour fills round the practice boards"
    ],
-   "key": "00ee6ff7c465988fcb52de2c3834333889256a0c6fd3ddff5f5851ac50aa3d9f",
-   "sourceSha": "530075677391f57d3d5b8e59daeb6348e535b72976be1c4f92ee0ce8b86a7a63",
-   "fileSha": "59d849a856d7df4a1ab30e40d347c42396cba0d5f5e58f55aa3e4b2d813677c5"
+   "key": "fd0b4fb1e641d30188cf190c983587ae961342bfbcb6223cc83a0a653fc7ebab"
   },
   {
    "name": "room-explore",
@@ -15553,6 +15017,93 @@
    "fileSha": "5c844e8ada478136b47a4a8ab77790bf5697dfcbede1a7ae88f23ffbab27aa24"
   },
   {
+   "name": "home-scene",
+   "file": "assets/art/backdrops/home-scene.webp",
+   "category": "backdrop",
+   "source": "home-scene.jpg",
+   "sourceSha": "7e4a38ade29f79595b3e8039cfc97f9a75982275925714a5367f14ab07909d29",
+   "fileSha": "d3c5daf814778dfcc5fba612104ed84088340b7f86af32bab74275103ed550b2",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 92994,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "home screen (the five objects are cut out of it)"
+   ],
+   "key": "f6db54ef6581b140a019eefb027963dbe78b07b13537d1e113cebec08f4dde0f"
+  },
+  {
+   "name": "front-door",
+   "file": "assets/art/backdrops/front-door.webp",
+   "category": "backdrop",
+   "source": "front-door.jpg",
+   "sourceSha": "3a32063d95ecc215657ee1d537a0d3135c88d6e49efa4998b40aad8ee131bd3b",
+   "fileSha": "57fc5ee39cdcf2e5b9f904722b96b21a536bcc9d8e3768617d6378df0f93f6d7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 92012,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "front door: the children's tiles on its path"
+   ],
+   "key": "26a4ae54394b2706eae6f50e8ec4273a87d38ceff5296ae82b9b4661d8164b74"
+  },
+  {
+   "name": "front-door-open",
+   "file": "assets/art/backdrops/front-door-open.webp",
+   "category": "backdrop",
+   "source": "front-door-open.jpg",
+   "sourceSha": "41a7c8dbc91ba84e1551df5e9acdf44051d0935a3db8ae4cc7d2371ef634a51d",
+   "fileSha": "1767d351cb86bd7d815a0616b492077af7ce0ab0904af21bafcecd00e5970a72",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 88020,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "front door: open, as a child goes in"
+   ],
+   "key": "e726993c1f9d4f7ad1dd1f620338f64d4b292d3488b342030c9a9970fa64c3b8"
+  },
+  {
    "name": "story-Prophet_Nuh_A.S-build",
    "file": "assets/art/backdrops/story-Prophet_Nuh_A.S-build.webp",
    "category": "backdrop",
@@ -15818,6 +15369,8 @@
    "file": "assets/art/boards/board-chalk.webp",
    "category": "board",
    "source": "board-chalk.png.jpg",
+   "sourceSha": "eb1127fd1bced32c8e388b9995a127767cbb7a7ddad03d284b4bac64978b77d3",
+   "fileSha": "40f58bb837a23fa528445fadc0ead2c780464792b7821a5dad1d419a5c8e4f4e",
    "sourceFormat": "jpeg",
    "sourceSize": [
     5376,
@@ -15863,17 +15416,17 @@
      1741,
      1019
     ],
-    "wall": "#e6d8c8"
+    "wall": "#e5d7c6"
    },
-   "key": "060261118d76df19fa0702a7766ba3047d963ef495f1138603d8a2e07100a9d3",
-   "sourceSha": "eb1127fd1bced32c8e388b9995a127767cbb7a7ddad03d284b4bac64978b77d3",
-   "fileSha": "40f58bb837a23fa528445fadc0ead2c780464792b7821a5dad1d419a5c8e4f4e"
+   "key": "dadaa1a00ad5052335ecdcca3c2b96974505950cd9024c64b870c696f550d8a4"
   },
   {
    "name": "board-takhti",
    "file": "assets/art/boards/board-takhti.webp",
    "category": "board",
    "source": "board-takhti.png.jpg",
+   "sourceSha": "3ed11cebeed2dd1c511d65b3860e3ba289116286a61ebab3724ffdf6e56817ff",
+   "fileSha": "0e7d1b2e9f52ddb2e0ad72f9a8e501b7d6fa8d9be6211ab1cd6f8ad2abcb177a",
    "sourceFormat": "jpeg",
    "sourceSize": [
     5376,
@@ -15919,11 +15472,9 @@
      650,
      891
     ],
-    "wall": "#e6d8c8"
+    "wall": "#e5d7c6"
    },
-   "key": "fcb8d4fea6f7714b7258174063aaf68ab78b88d32b878f56d6ab65924b5e792d",
-   "sourceSha": "3ed11cebeed2dd1c511d65b3860e3ba289116286a61ebab3724ffdf6e56817ff",
-   "fileSha": "0e7d1b2e9f52ddb2e0ad72f9a8e501b7d6fa8d9be6211ab1cd6f8ad2abcb177a"
+   "key": "7f434f467404aa7c695e73f19e5fb44cdcb7814130747eef17fb40d1880620b9"
   },
   {
    "name": "swatch-cream",

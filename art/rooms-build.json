@@ -3,19 +3,19 @@
   "learn": {
    "tone": [
     [
-     1.075,
-     -29.4
+     1.092,
+     -37.9
     ],
     [
-     0.994,
-     -11.4
+     0.932,
+     -7.9
     ],
     [
-     0.993,
-     -10.6
+     0.97,
+     -12.2
     ]
    ],
-   "ms": 9410
+   "ms": 8201
   },
   "play": {
    "tone": [
@@ -32,7 +32,7 @@
      -10.7
     ]
    ],
-   "ms": 8924
+   "ms": 7516
   },
   "explore": {
    "tone": [
@@ -49,7 +49,7 @@
      -4.8
     ]
    ],
-   "ms": 6917
+   "ms": 6004
   },
   "deen": {
    "tone": [
@@ -66,7 +66,24 @@
      -19.4
     ]
    ],
-   "ms": 8247
+   "ms": 6775
+  },
+  "home": {
+   "tone": [
+    [
+     0.993,
+     2.6
+    ],
+    [
+     0.985,
+     4.3
+    ],
+    [
+     1.007,
+     -0.9
+    ]
+   ],
+   "ms": 9951
   }
  },
  "objects": [
@@ -76,27 +93,27 @@
    "via": "both",
    "file": "assets/rooms/learn/blackboard.webp",
    "box": [
-    279,
-    178,
-    692,
-    516
+    274,
+    179,
+    689,
+    525
    ],
-   "area": 343745,
-   "bytes": 19732
+   "area": 337920,
+   "bytes": 20608
   },
   {
    "room": "learn",
    "id": "takhti",
-   "via": "diff",
+   "via": "model",
    "file": "assets/rooms/learn/takhti.webp",
    "box": [
-    1032,
-    413,
-    247,
-    359
+    1049,
+    412,
+    241,
+    353
    ],
-   "area": 71570,
-   "bytes": 3932
+   "area": 59857,
+   "bytes": 6076
   },
   {
    "room": "learn",
@@ -104,13 +121,13 @@
    "via": "diff",
    "file": "assets/rooms/learn/abacus.webp",
    "box": [
-    1279,
-    532,
-    286,
-    240
+    1294,
+    534,
+    294,
+    231
    ],
-   "area": 56264,
-   "bytes": 5490
+   "area": 56037,
+   "bytes": 5418
   },
   {
    "room": "learn",
@@ -118,27 +135,27 @@
    "via": "model",
    "file": "assets/rooms/learn/shapes.webp",
    "box": [
-    488,
-    790,
-    391,
-    245
+    491,
+    788,
+    291,
+    237
    ],
-   "area": 62965,
-   "bytes": 11066
+   "area": 56498,
+   "bytes": 8602
   },
   {
    "room": "learn",
-   "id": "parrot",
-   "via": "model",
-   "file": "assets/rooms/learn/parrot.webp",
+   "id": "desk",
+   "via": "poly",
+   "file": "assets/rooms/learn/desk.webp",
    "box": [
-    858,
-    707,
-    144,
-    339
+    736,
+    672,
+    550,
+    374
    ],
-   "area": 24564,
-   "bytes": 8104
+   "area": 112952,
+   "bytes": 6902
   },
   {
    "room": "play",
@@ -279,51 +296,79 @@
    ],
    "area": 31242,
    "bytes": 4300
-  }
- ],
- "places": [
+  },
   {
+   "room": "home",
    "id": "learn",
-   "source": "place-learn.png.jpg",
-   "file": "assets/rooms/places/learn.webp",
-   "size": [
-    555,
-    560
+   "via": "both",
+   "file": "assets/rooms/home/learn.webp",
+   "box": [
+    111,
+    167,
+    380,
+    435
    ],
-   "bytes": 28012
+   "area": 97182,
+   "bytes": 17140
   },
   {
+   "room": "home",
    "id": "play",
-   "source": "place-play.png.jpg",
-   "file": "assets/rooms/places/play.webp",
-   "size": [
-    560,
-    387
+   "via": "both",
+   "file": "assets/rooms/home/play.webp",
+   "box": [
+    540,
+    325,
+    411,
+    288
    ],
-   "bytes": 33688
+   "area": 48919,
+   "bytes": 19164
   },
   {
+   "room": "home",
    "id": "explore",
-   "source": "place-explore.png.jpg",
-   "file": "assets/rooms/places/explore.webp",
-   "size": [
-    560,
-    524
+   "via": "both",
+   "file": "assets/rooms/home/explore.webp",
+   "box": [
+    1083,
+    360,
+    313,
+    381
    ],
-   "bytes": 29084
+   "area": 60324,
+   "bytes": 16856
   },
   {
+   "room": "home",
    "id": "deen",
-   "source": "place-mydeen.png.jpg",
-   "file": "assets/rooms/places/deen.webp",
-   "size": [
-    499,
-    560
+   "via": "both",
+   "file": "assets/rooms/home/deen.webp",
+   "box": [
+    1412,
+    214,
+    316,
+    285
    ],
-   "bytes": 17012
+   "area": 66077,
+   "bytes": 13190
+  },
+  {
+   "room": "home",
+   "id": "today",
+   "via": "both",
+   "file": "assets/rooms/home/today.webp",
+   "box": [
+    1568,
+    460,
+    278,
+    505
+   ],
+   "area": 80000,
+   "bytes": 16496
   }
  ],
  "totals": {
-  "bytes": 282632
+  "bytes": 256964
  }
 }
