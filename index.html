@@ -150,7 +150,18 @@
     #rounds .rl.done { background: #FFD43B; border-color: #fff; box-shadow: 0 0 18px #FFD43B, 0 4px 0 rgba(0, 0, 0, 0.12); }
     #rounds .rl.lit { animation: lightup 0.5s ease; }
     @keyframes lightup { 50% { transform: scale(1.3); } }
-    /* ---- buttons: float on the left, 96 px ---- */
+    /* ---- buttons: float on the left, 96 px ----
+       PR C (C1): one clay button for the whole app. Every round button is a
+       warm-cream clay disc (the flat centre of the cream clay swatch, zoomed in),
+       lit from above and pressed in at the rim, with a soft contact shadow under
+       it, and a honey-brown icon (src/art.js ICONS). Done keeps its green clay. */
+    :root {
+      --clay-disc: #F3E7D0 url(assets/art/swatches/swatch-cream.webp) center / 260%;
+      --clay-rim: inset 0 -7px 10px rgba(166, 112, 52, 0.30), inset 0 5px 8px rgba(255, 255, 255, 0.65), inset 0 0 0 2px rgba(199, 154, 94, 0.35);
+      --clay-shadow: 0 9px 12px -3px rgba(92, 60, 28, 0.38), 0 3px 3px rgba(92, 60, 28, 0.18);
+      --clay-shadow-down: 0 4px 6px -2px rgba(92, 60, 28, 0.38), 0 1px 2px rgba(92, 60, 28, 0.18);
+      --honey-ink: #8A5524;
+    }
     .btn {
       position: fixed;
       left: 16px;
@@ -160,12 +171,12 @@
       padding: 0;
       border: 0;
       border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.18);
+      background: var(--clay-disc);
+      box-shadow: var(--clay-rim), var(--clay-shadow);
       touch-action: none;
       cursor: pointer;
     }
-    .btn:active { transform: translateY(4px); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18); }
+    .btn:active { transform: translateY(4px); box-shadow: var(--clay-rim), var(--clay-shadow-down); }
     .btn svg { width: 60px; height: 60px; display: block; margin: auto; pointer-events: none; }
     #home { top: 16px; }
     #back { top: 128px; }
@@ -184,19 +195,46 @@
        undo stays under back; "show me" (pages 1 and 2) or the big green done
        button (page 3) sits under undo (jugnu.js PRACTICE_REST). */
     body[data-sheet] #showme { top: 352px; }
-    #done { top: 352px; left: 8px; width: 112px; height: 112px; background: #35D07F; box-shadow: 0 7px 0 #1E9E5A, 0 0 24px 4px rgba(53, 208, 127, 0.45); }
+    #done { top: 352px; left: 8px; width: 112px; height: 112px;
+      background: #3C9A44 url(assets/art/swatches/swatch-green.webp) center / 260%;
+      box-shadow: inset 0 -8px 12px rgba(20, 70, 25, 0.35), inset 0 6px 9px rgba(255, 255, 255, 0.35), var(--clay-shadow), 0 0 24px 4px rgba(53, 208, 127, 0.45); }
+    #done:active { box-shadow: inset 0 -8px 12px rgba(20, 70, 25, 0.35), inset 0 6px 9px rgba(255, 255, 255, 0.35), var(--clay-shadow-down); }
     #done svg { width: 72px; height: 72px; }
-    /* Slice A2: on the practice pages (the clay boards) the buttons are clay, in
-       the same places and sizes: cream clay with a honey-clay edge, done in green
-       clay, the next tile cream with its green frame. The icons stay as they are. */
-    body[data-sheet] .btn {
-      background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover;
-      box-shadow: 0 7px 0 #C79A5E, inset 0 0 0 3px rgba(199, 154, 94, 0.55);
+    /* PR C (C5): the eraser (blackboard) or the cloth (takhti), on the practice
+       pages only, under show me or done; faint when there is nothing to wipe. */
+    #erase { top: 480px; transition: opacity 0.2s; }
+    #erase svg { width: 72px; height: 72px; }
+    #erase:disabled { opacity: 0.35; cursor: default; }
+    /* PR C (C6): the takhti page's letter card (src/board.js letterCardBox): a
+       small cream clay card with the letter in dark ink and one clay picture. */
+    #letter-card { position: absolute; box-sizing: border-box; border-radius: 22px; padding: 8px 8px 10px; pointer-events: none;
+      background: var(--clay-disc); box-shadow: var(--clay-rim), 0 10px 14px -4px rgba(92, 60, 28, 0.4);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-around; }
+    #letter-card .lc-letter { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; color: #22306A; line-height: 1.2;
+      font-size: calc(var(--card, 160px) * 0.42); }
+    #letter-card .lc-pic { width: 82%; height: 46%; object-fit: contain; display: block; filter: drop-shadow(0 4px 4px rgba(60, 40, 20, 0.3)); }
+    #letter-card.alone .lc-letter { font-size: calc(var(--card, 160px) * 0.6); }
+    /* A wipe: the eraser or the cloth sweeps to and fro across her ink as it fades (ERASE in src/practice-pages.js). */
+    .wipe { position: fixed; z-index: 16; width: 110px; height: 110px; pointer-events: none; animation: wipe 0.52s ease-in-out both;
+      filter: drop-shadow(0 6px 6px rgba(40, 30, 15, 0.35)); }
+    .wipe svg { width: 100%; height: 100%; display: block; }
+    @keyframes wipe {
+      0% { opacity: 0; transform: translate(0, 0) rotate(-8deg); }
+      15% { opacity: 1; }
+      35% { transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * -0.6)) rotate(6deg); }
+      60% { transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 0.6)) rotate(-6deg); }
+      85% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx), 0) rotate(8deg); }
     }
-    body[data-sheet] .btn:active { box-shadow: 0 3px 0 #C79A5E, inset 0 0 0 3px rgba(199, 154, 94, 0.55); }
-    body[data-sheet] #done {
-      background: #3C9A44 url(assets/art/swatches/swatch-green.webp) center / cover;
-      box-shadow: 0 7px 0 #2A6E30, 0 0 24px 4px rgba(53, 208, 127, 0.45);
+    /* A screen 700 px tall or less (the tablet in Chrome, 626): the practice
+       pages' column is tighter so the wipe button fits above music. */
+    @media (max-height: 700px) and (min-height: 521px) {
+      body[data-sheet] #home { top: 8px; }
+      body[data-sheet] #back { top: 108px; }
+      body[data-sheet] #undo { top: 208px; }
+      body[data-sheet] #showme, body[data-sheet] #done { top: 308px; }
+      body[data-sheet] #done { width: 104px; height: 104px; left: 12px; }
+      body[data-sheet] #erase { top: 418px; }
     }
     body[data-sheet] .next-tile { background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover; }
     .page-star { position: fixed; right: 28px; width: 96px; height: 96px; z-index: 15; pointer-events: none; animation: star-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
@@ -240,30 +278,38 @@
       display: grid; justify-content: center; align-content: center; gap: var(--gap, 24px);
       transition: opacity 0.4s ease; z-index: 2;
     }
+    /* PR C (C2): a clay tile: a chunky honey-wood rim (the honey clay swatch) round
+       a warm-cream clay face, a soft shadow on the path, her clay animal badge on top
+       and her name in honey-brown, in the app font. */
     .kid-tile {
-      width: var(--size); height: var(--size); box-sizing: border-box; padding: calc(var(--size) * 0.07);
-      border-radius: 28px; border: 6px solid #fff; display: flex; flex-direction: column; align-items: center;
-      box-shadow: 0 9px 0 rgba(0, 0, 0, 0.18), 0 0 0 0 #FFE066; touch-action: none;
+      width: var(--size); height: var(--size); box-sizing: border-box; padding: calc(var(--size) * 0.075);
+      border-radius: 30px; background: #C98A45 url(assets/art/swatches/swatch-honey.webp) center / 200%;
+      box-shadow: inset 0 -6px 9px rgba(110, 65, 25, 0.45), inset 0 5px 7px rgba(255, 230, 180, 0.6),
+        0 14px 16px -6px rgba(70, 45, 20, 0.45), 0 0 0 0 #FFE066; touch-action: none;
       transition: transform 0.35s ease, opacity 0.35s ease, box-shadow 0.35s ease;
     }
+    .kid-face { width: 100%; height: 100%; box-sizing: border-box; padding: calc(var(--size) * 0.05) calc(var(--size) * 0.04) calc(var(--size) * 0.03);
+      border-radius: 20px; background: var(--clay-disc); box-shadow: inset 0 4px 7px rgba(110, 65, 25, 0.35), inset 0 -3px 5px rgba(255, 255, 255, 0.5);
+      display: flex; flex-direction: column; align-items: center; pointer-events: none; }
     .kid-tile:active { transform: translateY(4px); }
-    .kid-pic { flex: 1; min-height: 0; aspect-ratio: 1; pointer-events: none; }
-    .kid-pic svg { width: 100%; height: 100%; display: block; }
-    .kid-name { color: #fff; line-height: 1.15; white-space: nowrap; pointer-events: none; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25); }
+    .kid-pic { flex: 1; min-height: 0; aspect-ratio: 1; pointer-events: none; border-radius: 50%; box-sizing: border-box;
+      background: #FFF8EA; border: 4px solid #D9A866; box-shadow: 0 4px 6px -2px rgba(92, 60, 28, 0.35); overflow: hidden; }
+    .kid-pic img { width: 100%; height: 100%; display: block; object-fit: contain; transform: scale(1.08) translateY(4%); }
+    .kid-name { color: #8A5524; font-weight: 700; line-height: 1.15; white-space: nowrap; pointer-events: none; margin-top: 2px; }
     .kid-tiles.going .kid-tile:not(.chosen) { opacity: 0; transform: scale(0.8); }
     .kid-tiles.going .kid-tile.chosen { transform: scale(1.08); box-shadow: 0 0 40px 10px #FFE066; opacity: 0; transition-delay: 0s, 0.25s, 0s; }
     .kid-tiles.wiggle .kid-tile { animation: wiggle 0.6s ease; }
-    .gear { position: absolute; left: 24px; bottom: 24px; width: 88px; height: 88px; border-radius: 50%; background: rgba(255, 255, 255, 0.85);
-      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15); touch-action: none; z-index: 3; }
-    .gear > svg:first-child { width: 56px; height: 56px; margin: 16px; display: block; pointer-events: none; }
+    .gear { position: absolute; left: 24px; bottom: 24px; width: 96px; height: 96px; border-radius: 50%; background: var(--clay-disc);
+      box-shadow: var(--clay-rim), var(--clay-shadow); touch-action: none; z-index: 3; } /* PR C: the C1 clay button */
+    .gear:active { transform: translateY(4px); box-shadow: var(--clay-rim), var(--clay-shadow-down); }
+    .gear > svg:first-child { width: 60px; height: 60px; margin: 18px; display: block; pointer-events: none; }
     .gear .ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
     .gear .ring circle { fill: none; stroke: #FFD43B; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
     .gear.wiggle { animation: wiggle 0.6s ease; }
     /* Home's switch-child button (Slice H1), top left: with two or more children,
        their clay animals, small and overlapping ("us"), on cream; with one child,
        a small front door (the way to the door and its gear). */
-    #switch { top: 16px; background: #FFF6E0; overflow: hidden; }
-    #switch.one { background: #fff; }
+    #switch { top: 16px; overflow: hidden; }
     #switch.one svg { width: 72px; height: 72px; }
     #switch .us { position: absolute; inset: 0; pointer-events: none; }
     #switch .us img { position: absolute; width: 50px; height: 50px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(60, 40, 20, 0.3)); }
@@ -359,11 +405,6 @@
     .sparkle { position: absolute; width: 80px; height: 80px; pointer-events: none; animation: sparkle 0.9s ease-out both; }
     .sparkle svg { width: 100%; height: 100%; display: block; }
     @keyframes sparkle { from { opacity: 0; transform: scale(0.3) rotate(-30deg); } 30% { opacity: 1; } to { opacity: 0; transform: scale(1.1) rotate(20deg); } }
-    /* In the rooms, the games shelf and the gallery the buttons are clay, like the practice pages'. */
-    body[data-screen="room"] .btn, body[data-screen="gallery"] .btn, body[data-screen="games"] .btn, body[data-screen="toys"] .btn {
-      background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover;
-      box-shadow: 0 7px 0 #C79A5E, inset 0 0 0 3px rgba(199, 154, 94, 0.55);
-    }
 
     /* A letter board: a cream board in a peach frame on a soft sky blue. */
     .view-board { background: #CFE9FB; }
@@ -384,6 +425,51 @@
       align-items: center;
       justify-content: center;
     }
+    /* PR C (C3): a letter board is the clay blackboard (ABC, 123) or the takhti
+       (Urdu), in nine pieces of the board picture (src/board.js letterBoard,
+       set in src/screens.js sizeBoard), in the Learn room, soft behind it. The
+       tiles sit on the board: letters in chalk white on the blackboard, in dark
+       ink on the takhti, a small yellow star beside each finished letter and a
+       soft glow behind a letter due today. The grid's box is the board's inner part. */
+    .view-board { background: #E5D7C6; }
+    .lb-room { position: absolute; inset: -24px; background: #E5D7C6 url(assets/art/backdrops/inside-learn.webp) center / cover; filter: blur(7px) saturate(0.9) brightness(1.03); }
+    .lb { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 10px 10px rgba(70, 45, 20, 0.32)); }
+    .lb-piece { position: absolute; display: block; background-repeat: no-repeat; }
+    .lb-jugnu { position: absolute; right: 4px; bottom: 4px; width: 88px; height: 88px; object-fit: contain; pointer-events: none; z-index: 3;
+      filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.8)); animation: bob 2.6s ease-in-out infinite; }
+    .lb-takhti .lb-jugnu { top: 6px; bottom: auto; right: 20px; }
+    .view-board .board:not(.phone-board) { right: auto; bottom: auto; border: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+    .view-board .tile, .view-board .tile.bright { background: transparent; border: 0; box-shadow: none; color: #F7F4EC; isolation: isolate;
+      text-shadow: 0 0 3px rgba(255, 255, 255, 0.35), 0 2px 1px rgba(0, 0, 0, 0.22); }
+    .view-board.lb-takhti .tile { color: #22306A; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+    .view-board .script-latin .tile { font-size: calc(var(--size, 100px) * 0.52); font-weight: 700; }
+    .view-board .script-urdu .tile { font-size: calc(var(--size, 100px) * 0.5); }
+    .view-board .tile.faint { opacity: 0.32; }
+    .view-board .star { top: auto; bottom: 6%; right: 2%; width: 30%; height: 30%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+    .view-board [dir=rtl] .star { right: auto; left: 2%; }
+    /* Due today: a soft gold glow behind the letter, slow (never a flash). */
+    .view-board .tile.due, .view-board .tile.due.picked { animation: none; }
+    .view-board .tile.due::before { content: ''; position: absolute; inset: 2%; border-radius: 50%; z-index: -1; pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 232, 130, 0.75) 0%, rgba(255, 220, 100, 0.35) 45%, rgba(255, 220, 100, 0) 70%);
+      animation: lb-due 3s ease-in-out infinite; }
+    @keyframes lb-due { 0%, 100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.05); } }
+    .view-board .tile.practised { animation: lb-practised 2.2s ease-in-out 0.3s both; }
+    @keyframes lb-practised { 0%, 100% { background: rgba(255, 232, 130, 0); } 40% { background: rgba(255, 232, 130, 0.45); } }
+    /* The board's own tiles (the page switch, the pencil, the magnifying glass,
+       a phone's next page): small cream clay tiles stuck on the board. */
+    .view-board .tile.page-switch, .view-board .tile.pencil-tile, .view-board .tile.detective-tile, .view-board .tile.next-page {
+      background: var(--clay-disc); border: 0; box-shadow: var(--clay-rim), 0 6px 8px -3px rgba(40, 30, 15, 0.45); text-shadow: none; }
+    .view-board .tile.page-switch { color: #8A5524; }
+    .view-board .page-switch.to-lower .sw-low, .view-board .page-switch.to-upper .sw-cap { color: #8A5524; }
+    .view-board .page-switch .sw-cap, .view-board .page-switch .sw-low { color: #C9AE8C; }
+    .view-board .tile.pencil-tile.on { box-shadow: var(--clay-rim), 0 0 0 5px rgba(255, 212, 59, 0.7), 0 0 26px 8px rgba(255, 212, 59, 0.6); }
+    /* A phone's board (Slice 5S): a thin honey clay rim round the chalk (or the takhti's cream). */
+    .view-board .board.phone-board { border: 8px solid transparent; padding: 2px; border-radius: 18px;
+      background: url(assets/art/boards/board-chalk.webp) 50% 45% / 260% padding-box, #C98A45 url(assets/art/swatches/swatch-honey.webp) center / 200% border-box;
+      box-shadow: 0 8px 10px -4px rgba(70, 45, 20, 0.4); }
+    .view-board.lb-takhti .board.phone-board { background: url(assets/art/swatches/swatch-cream.webp) center / 260% padding-box, #C98A45 url(assets/art/swatches/swatch-honey.webp) center / 200% border-box; }
+    /* On a phone the board fills the screen: Jugnu waits off it. */
+    .view-board .board.phone-board ~ .lb-jugnu, .view-board:has(.phone-board) .lb-jugnu { display: none; }
     .tiles { display: grid; grid-template-columns: repeat(var(--cols, 7), var(--size, 100px)); grid-auto-rows: var(--size, 100px); gap: var(--gap, 12px); }
     .tile {
       position: relative;
@@ -426,6 +512,14 @@
     /* Slice 9C: her name's book. One big tile with her name, as wide as it needs
        (the letters keep a readable size for names up to 8 letters and more). */
     .view-name { background: #FFF1C9; }
+    /* PR C: her name's book in clay too: the Learn room soft behind, a cream clay
+       board in a honey-wood rim, her name and the pencil on cream clay tiles. */
+    .view-name::before { content: ''; position: absolute; inset: -24px; background: #E5D7C6 url(assets/art/backdrops/inside-learn.webp) center / cover;
+      filter: blur(7px) saturate(0.9) brightness(1.03); }
+    .view-name .board { border-color: transparent; background: url(assets/art/swatches/swatch-cream.webp) center / 260% padding-box, #C98A45 url(assets/art/swatches/swatch-honey.webp) center / 200% border-box;
+      box-shadow: inset 0 4px 8px rgba(110, 65, 25, 0.3), 0 12px 16px -6px rgba(70, 45, 20, 0.45); }
+    .view-name .tile.bright, .view-name .tile.faint, .view-name .tile.pencil-tile { background: var(--clay-disc); border: 0; box-shadow: var(--clay-rim), 0 8px 10px -4px rgba(70, 45, 20, 0.4); }
+    .view-name .tile.pencil-tile.on { box-shadow: var(--clay-rim), 0 0 0 5px rgba(255, 212, 59, 0.7), 0 0 26px 8px rgba(255, 212, 59, 0.6); }
     .name-tile { min-width: 280px; height: 200px; padding: 0 40px; border-width: 8px; border-radius: 48px;
       font-family: Fredoka, system-ui, sans-serif; font-weight: 600;
       font-size: clamp(56px, calc(720px / var(--len, 4)), 130px); }
@@ -452,11 +546,17 @@
     .tile.pencil-tile.beckon { animation: glow 1.6s ease-in-out infinite; border-color: #F2A900; }
     .pencil-badge { position: absolute; bottom: -10px; right: -10px; width: 42%; height: 42%; pointer-events: none; animation: due-bob 2.4s ease-in-out infinite; }
     .pencil-badge svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2)); }
-    /* The practice page: three fireflies in place of the round lights. */
-    #rounds .rl.ff { display: flex; align-items: center; justify-content: center; background: #EEF4FB; }
-    #rounds .rl.ff svg { width: 34px; height: 34px; display: block; opacity: 0.35; filter: grayscale(0.7); transition: opacity 0.3s, filter 0.3s; }
-    #rounds .rl.ff.now svg { opacity: 0.6; filter: none; }
-    #rounds .rl.ff.done svg { opacity: 1; filter: drop-shadow(0 0 6px #FFD43B); }
+    /* The practice pages (PR C, C4): three stars in a column at the top right,
+       each on a small cream clay disc: an empty outline, the page she is on
+       outlined in gold, a passed page filled gold. */
+    body[data-sheet] #rounds { top: 8px; right: 10px; flex-direction: column; gap: 8px; }
+    #rounds .rl.st { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 0;
+      background: var(--clay-disc); box-shadow: var(--clay-rim), 0 5px 7px -2px rgba(92, 60, 28, 0.35); }
+    #rounds .rl.st svg { width: 38px; height: 38px; display: block; overflow: visible; }
+    #rounds .rl.st path { fill: none; stroke: #C9A77E; stroke-width: 2.5; transition: fill 0.3s, stroke 0.3s; }
+    #rounds .rl.st.now path { stroke: #E8A400; stroke-width: 3; }
+    #rounds .rl.st.done path { fill: #FFC21A; stroke: #D99400; }
+    #rounds .rl.st.done svg { filter: drop-shadow(0 0 5px rgba(255, 212, 59, 0.9)); }
     /* The next-page tile: big (120 px), in the left button column between back
        and music, so it never covers her letters. Jugnu perches on top of it. */
     .next-tile {
@@ -938,10 +1038,11 @@
       #undo, #showme { top: auto; bottom: 8px; }
       /* The practice pages: undo bottom left, "show me" or done beside it. */
       body[data-sheet] #showme, #done { top: auto; bottom: 8px; left: 120px; width: 96px; height: 96px; }
+      #erase { top: auto; bottom: 8px; left: 224px; }
       .page-star { right: 92px; width: 72px; height: 72px; }
       body[data-game="detective-3"] #undo { top: 112px; bottom: auto; left: auto; right: 16px; }
       #music { top: 8px; bottom: auto; left: auto; right: 16px; }
-      #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
+      #rounds, body[data-sheet] #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
       .view-play .buddy.at-left { top: auto; bottom: 8px; left: 120px; width: 64px; }
       /* Slice 5S: a game's board fills the phone's play area (src/phone-layout.js):
          the resting Jugnu would sit on it, so he waits off screen (show me still
@@ -984,6 +1085,7 @@
   <button id="back" class="btn" type="button" aria-label="Back" hidden></button>
   <button id="showme" class="btn" type="button" aria-label="Show me" hidden></button>
   <button id="undo" class="btn" type="button" aria-label="Undo" hidden disabled></button>
+  <button id="erase" class="btn" type="button" aria-label="Wipe" hidden disabled></button>
   <!-- The practice pages' page 3 (free writing): she taps it when she has finished, and gets a star. -->
   <button id="done" class="btn" type="button" aria-label="Done" hidden></button>
   <button id="music" class="btn" type="button" aria-label="Music" hidden></button>
@@ -1024,7 +1126,7 @@
       const { startShell } = await import('./src/screens.js');
       startShell({
         shell: $('shell'), area: $('area'), lines: $('lines'), demo: $('demo'), ink: $('ink'), fx: $('fx'), jugnu: $('jugnu'), rounds: $('rounds'), note: $('note'),
-        home: $('home'), back: $('back'), showme: $('showme'), undo: $('undo'), done: $('done'), music: $('music'), turn: $('turn'), next: $('nextpage'), switch: $('switch'),
+        home: $('home'), back: $('back'), showme: $('showme'), undo: $('undo'), erase: $('erase'), done: $('done'), music: $('music'), turn: $('turn'), next: $('nextpage'), switch: $('switch'),
         homeNote: $('homenote'),
       }, { manifest, params });
     }

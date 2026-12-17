@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 263 files, 5.67 MB** (5802.7 KB).
+**Total: 271 files, 6.41 MB** (6564 KB).
 
 Over 200 KB: none.
 
@@ -18,7 +18,7 @@ Over 200 KB: none.
 | story | 35 | 723.6 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
-| backdrop | 25 | 1843.6 KB | 1280 | 1920 | 150 KB |
+| backdrop | 33 | 2604.9 KB | 1280 | 1920 | 150 KB |
 | board | 2 | 76.3 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 
@@ -266,6 +266,7 @@ Over 200 KB: none.
 | mydeen-base | backdrop | 41.2 KB | 1920x1051 | 86 | mydeen-base.jpg |
 | games-shelf | backdrop | 77.2 KB | 1920x1051 | 86 | games-shelf.png.jpg |
 | play-table | backdrop | 58.6 KB | 1920x1051 | 86 | play-table.jpg |
+| world-table | backdrop | 88 KB | 1920x1051 | 86 | world-table.jpg |
 | week-train | backdrop | 69.8 KB | 1920x1051 | 86 | week-train.jpg |
 | number-path | backdrop | 88.3 KB | 1920x1051 | 86 | number-path.jpg |
 | gallery-frames | backdrop | 56 KB | 1920x1051 | 86 | gallery-frames.jpg |
@@ -278,9 +279,16 @@ Over 200 KB: none.
 | story-Prophet_Nuh_A.S-calm | backdrop | 69.6 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-calm.jpg |
 | story-Prophet_Nuh_A.S-land | backdrop | 82.1 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-land.jpg |
 | story-Prophet_Sulayman_A.S-ants | backdrop | 127.1 KB | 1920x1051 | 82 | story-Prophet_Sulayman_A.S-ants.jpg |
+| story-Prophet_Sulayman_A.S-ants-safe | backdrop | 89.2 KB | 1920x1051 | 86 | story-Prophet_Sulayman_A.S-ants-safe.jpg |
+| story-Prophet_Yunus_A.S-town | backdrop | 125.1 KB | 1920x1051 | 82 | story-Prophet_Yunus_A.S-town.jpg |
 | story-Prophet_Yunus_A.S-storm | backdrop | 88.4 KB | 1920x1051 | 86 | story-Prophet_Yunus_A.S-storm.jpg |
 | story-Prophet_Yunus_A.S-fish | backdrop | 49.9 KB | 1920x1051 | 86 | story-Prophet_Yunus_A.S-fish.jpg |
+| story-Prophet_Yunus_A.S-dark | backdrop | 57.1 KB | 1920x1051 | 86 | story-Prophet_Yunus_A.S-dark.jpg |
 | story-Prophet_Yunus_A.S-shore | backdrop | 82 KB | 1920x1051 | 86 | story-Prophet_Yunus_A.S-shore.jpg |
+| story-Prophet_Muhammad_SAW-hijrah-desert | backdrop | 55.6 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-desert.jpg |
+| story-Prophet_Muhammad_SAW-hijrah-cave | backdrop | 96.3 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-cave.jpg |
+| story-Prophet_Muhammad_SAW-hijrah-cave-web | backdrop | 100.3 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-cave-web.jpg |
+| story-Prophet_Muhammad_SAW-hijrah-madinah | backdrop | 149.7 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-madinah.jpg |
 | board-chalk | board | 46.5 KB | 1920x1051 | 86 | board-chalk.png.jpg |
 | board-takhti | board | 29.7 KB | 1920x1051 | 86 | board-takhti.png.jpg |
 | swatch-cream | swatch | 0.7 KB | 256x256 | 86 | clay-swatches.jpg |
@@ -296,6 +304,8 @@ Over 200 KB: none.
 - grid-deen-objects.jpg: an object sheet: the room-objects slice
 - grid-skies-5.jpg: an object sheet: the room-objects slice
 - grid-ui-kit.jpg: an object sheet: the room-objects slice
+- grid-weather.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
+- grid-seasons.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - clock-kit.jpg: an object sheet: the room-objects slice
 - home-background.png.jpg: the old meadow home: replaced by home-scene (PR B)
 - home-sun.png.jpg: the old meadow home: replaced by home-scene (PR B)

@@ -29,6 +29,8 @@ import { unlock, doorSound, popSound, chime, twinkleSound } from './audio.js';
 import { homeLayout, zoomInto as homeZoom, HOME_ART, SCENE_ART, OBJECT_IDS, avatarArt, usAvatars, ZOOM_MS, doorLayout, DOOR_ART } from './home-layout.js';
 import { hitTest, decodeShape, LEARN_LABELS, NAME_PLATE, namePlate, ROOMS, BOARD_OBJECTS, SHELF_ART, CUBBIES, GALLERY_ART, FRAMES, GALLERY_PLACES } from './rooms.js';
 import { ROOMS_ART } from '../data/rooms.js';
+import { BOARD_ART } from '../data/boards.js';
+import { letterBoard, pieceStyle, boardFor } from './board.js';
 import { PLACES as FIND_PLACES } from '../data/finds.js';
 import { drawPicture } from './room-view.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
@@ -154,6 +156,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   els.back.innerHTML = ICONS.back;
   if (els.showme) els.showme.innerHTML = ICONS.showMe;
   if (els.undo) els.undo.innerHTML = ICONS.undo;
+  if (els.erase) els.erase.innerHTML = ICONS.eraser;
   const showMusicIcon = () => {
     els.music.innerHTML = musicOn ? ICONS.musicOn : ICONS.musicOff;
     els.music.classList.toggle('off', !musicOn);
@@ -178,6 +181,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   // Slice 5O: undo one stroke on the writing screens; the game decides whether it may.
   els.undo?.addEventListener('click', () => {
     if (isWriting() && game?.undo?.()) popSound();
+  });
+  // PR C (C5): the eraser or the cloth wipes her ink for this attempt (practice pages).
+  els.erase?.addEventListener('click', () => {
+    if (state.screen === 'practice' && game?.erase?.()) popSound();
   });
   els.music.addEventListener('click', () => {
     musicOn = !musicOn;
@@ -215,6 +222,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (!els.undo) return;
     cancelAnimationFrame(undoFrame);
     const tick = () => {
+      if (els.erase && (state.screen !== 'practice' || !game?.canErase)) {
+        els.erase.hidden = true;
+        els.erase.disabled = true;
+      }
       if (!isWriting()) {
         els.undo.hidden = true;
         els.undo.disabled = true;
@@ -224,6 +235,18 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       if (els.undo.hidden !== hide) els.undo.hidden = hide;
       const off = !(game?.canUndo?.() ?? false);
       if (els.undo.disabled !== off) els.undo.disabled = off;
+      // PR C (C5): the wipe button: the eraser on the blackboard, the cloth on the takhti.
+      if (els.erase && state.screen === 'practice' && game?.canErase) {
+        if (els.erase.hidden !== hide) els.erase.hidden = hide;
+        const wipeOff = !game.canErase();
+        if (els.erase.disabled !== wipeOff) els.erase.disabled = wipeOff;
+        const kind = game.wipeKind ?? 'eraser';
+        if (els.erase.dataset.kind !== kind) {
+          els.erase.dataset.kind = kind;
+          els.erase.innerHTML = ICONS[kind];
+          els.erase.setAttribute('aria-label', kind === 'cloth' ? 'Cloth' : 'Eraser');
+        }
+      }
       undoFrame = requestAnimationFrame(tick);
     };
     tick();
@@ -307,8 +330,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       el.className = 'kid-tile';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', kid.name);
-      el.style.background = kid.color;
-      el.innerHTML = `<div class="kid-pic">${ANIMAL_ART[kid.animal]}</div><div class="kid-name"></div>`;
+      // PR C (C2): a clay tile: honey-wood rim, cream clay face, her clay animal
+      // badge on top and her name in honey-brown (the colour stays a thin ring on the badge).
+      el.style.setProperty('--kid', kid.color);
+      el.innerHTML = `<div class="kid-face"><div class="kid-pic"><img src="${avatarArt(kid.animal)}" alt="" draggable="false"></div><div class="kid-name"></div></div>`;
       el.querySelector('.kid-name').textContent = kid.name;
       el.addEventListener('click', (e) => { e.stopPropagation(); enter(kid, el); });
       tiles.appendChild(el);
@@ -729,7 +754,13 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   // practised: the letter whose practice pages she has just finished (PR A): its star pops and the tile glows once.
   function drawBoard(view, newStar, practised = null) {
     const board = BOARDS[state.book];
-    view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}
+    // PR C (C3): the board is the clay blackboard (ABC, 123) or the takhti (Urdu),
+    // in nine pieces (src/board.js letterBoard), in the Learn room (soft behind
+    // it); Jugnu waits at the bottom right. The tiles sit on the board.
+    const kind = boardFor(board.script);
+    view.classList.add(`lb-${kind}`);
+    view.innerHTML = `<div class="lb-room" aria-hidden="true"></div><div class="lb" aria-hidden="true"></div>
+      <img class="lb-jugnu" src="${HOME_ART.jugnu}" alt="" draggable="false">
       <div class="board"><div class="tiles" dir="${board.dir}"></div></div>`;
     const grid = view.querySelector('.tiles');
     grid.classList.add(`script-${board.script}`);
@@ -919,11 +950,28 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       return;
     }
     const n = grid.children.length;
-    const space = boardSpace(window.innerWidth, window.innerHeight);
-    const { cols, size } = boardGrid(state.book, n, space.w, space.h, BOARD_BOX.gap); // 123: rows of ten (Slice 9B)
+    const w = window.innerWidth, h = window.innerHeight;
+    const lb = letterBoard(boardFor(BOARDS[state.book].script), w, h);
+    placeLetterBoard(lb);
+    const box = grid.closest('.board');
+    Object.assign(box.style, { left: `${lb.inner.x}px`, top: `${lb.inner.y}px`, width: `${lb.inner.w}px`, height: `${lb.inner.h}px` });
+    const space = boardSpace(w, h, state.book);
+    const { cols, size } = boardGrid(state.book, n, space.w, space.h, BOARD_BOX.gap); // 123: rows of ten where they fit (Slice 9B, PR C)
     grid.style.setProperty('--cols', cols);
     grid.style.setProperty('--size', `${size}px`);
     grid.style.setProperty('--gap', `${BOARD_BOX.gap}px`);
+  }
+  // PR C (C3): the board's nine pieces and its props, each a part of the board picture.
+  function placeLetterBoard(lb) {
+    const holder = els.shell.querySelector('.lb');
+    if (!holder) return;
+    const art = BOARD_ART[lb.kind];
+    holder.innerHTML = lb.pieces.map((p) => `<i class="lb-piece lb-${p.id}"></i>`).join('');
+    lb.pieces.forEach((p, i) => {
+      const el = holder.children[i];
+      el.style.backgroundImage = `url(${art.file})`;
+      Object.assign(el.style, pieceStyle(p, art));
+    });
   }
   window.addEventListener('resize', sizeBoard);
 

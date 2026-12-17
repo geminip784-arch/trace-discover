@@ -130,9 +130,10 @@ test('tiles are at least 88 px on every board page at 1280 x 626 and in the full
       }
     }
   }
-  // Slice 9A: each ABC page, 26 letters and the switch, is 7 columns of 120 px tiles at 1280 x 626.
+  // Slice 9A: each ABC page, 26 letters and the switch, is 7 columns of tiles at 1280 x 626
+  // (PR C: 123 px, on the clay blackboard).
   const s = boardSpace(1280, 626);
-  assert.deepEqual(gridFor(27, s.w, s.h, BOARD_BOX.gap), { cols: 7, rows: 4, size: 120 });
+  assert.deepEqual(gridFor(27, s.w, s.h, BOARD_BOX.gap), { cols: 7, rows: 4, size: 123 });
 });
 
 test('gridFor picks the column count with the biggest tiles', () => {

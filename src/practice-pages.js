@@ -36,7 +36,9 @@ import {
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
   setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT,
 } from './render.js';
-import { boardFor, pageOnBoard, virtualScreen, fitBoard, WALL } from './board.js';
+import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, WALL } from './board.js';
+import { cardPicture, objectPicture } from './finds.js';
+import { glyphOf } from './session.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import { variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk, markRings } from './variants.js';
@@ -54,8 +56,8 @@ import { createJugnu, practiceRest } from './jugnu.js';
 import { createDemoSkip } from './demo-skip.js';
 import { loadChar, pauseAnimations } from './game.js';
 import { NAME_ID, spaceLetters, placeLetters, nameLayout, nameCopyLayout, nameRows, wrapName, fitFor, NAME_CARD, NAME_DEMO_MS, NAME_ROWS } from './name.js';
-import { DUE_MARK, NEXT_PAGE, STAR } from './art.js';
-import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
+import { NEXT_PAGE, STAR, ICONS } from './art.js';
+import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry, eraseUndo, eraseLogEntry } from './undo.js';
 
 const TRAIL_WIDTH = 0.16;          // Jugnu's glowing trail when he shows the letter, line units
 const LETTER_GLOW_WIDTH = 0.12;    // a letter's glow when page 1 has it traced, line units
@@ -63,6 +65,8 @@ const LETTER_GLOW_MS = 900;
 const PLAIN_INK = { dim: false, glow: true }; // pages 2 and 3: her ink always full and glowing
 const TRACE_STAGE = 1;             // page 1 is traced like round 1
 // The done button (index.html #done, page 3) and the tick on it.
+// PR C (C5): the wipe: how long her ink takes to fade and the sweep to cross it, and the sweeping picture's size (px).
+export const ERASE = { fadeMs: 450, sweepMs: 520, size: 110 };
 export const DONE_TICK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34 L27 47 L51 19" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 // The practice pages for one character (`id`) or her name (`id` NAME_ID, `letters` its character ids).
@@ -80,7 +84,7 @@ export function startFreeWriting(els, { id = NAME_ID, letters, manifest = [], on
   return run(els, { id, letters, manifest, review: true, onDone });
 }
 
-const STUB = { stop() {}, pause() {}, resume() {}, undo: () => false, canUndo: () => false, showMe: () => false };
+const STUB = { stop() {}, pause() {}, resume() {}, undo: () => false, canUndo: () => false, showMe: () => false, erase: () => false, canErase: () => false };
 
 async function run(els, { id, letters, manifest, review, onDone = () => {}, onFinish = () => {} }) {
   const loaded = await Promise.all(letters.map((c) => loadChar(c, manifest)));
@@ -112,6 +116,22 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   const wallWas = els.area.style.background;
   els.area.style.background = WALL;
   els.area.dataset.board = kind;
+  // PR C (C6): on the takhti, a small cream clay card on the left with the letter
+  // and one picture of a word that starts with it (the letter alone if none fits).
+  // Under her ink, like the board: it never takes a touch.
+  let card = null;
+  if (urdu) {
+    card = document.createElement('div');
+    card.id = 'letter-card';
+    card.setAttribute('aria-hidden', 'true');
+    const glyph = glyphOf(loaded[0].id);
+    const pic = cardPicture(loaded[0].id, glyph);
+    card.innerHTML = `<span class="lc-letter"></span>${pic ? `<img class="lc-pic" src="${objectPicture(pic)}" alt="" draggable="false">` : ''}`;
+    card.querySelector('.lc-letter').textContent = glyph;
+    card.classList.toggle('alone', !pic);
+    card.querySelector('.lc-pic')?.addEventListener('error', (e) => { e.target.remove(); card.classList.add('alone'); });
+    boardArt.after(card);
+  }
   // The letters' box (letter units) and the lines' heights: what onSurface fits on the board.
   const allPoints = placed.flatMap((c) => c.strokes.flatMap((st) => st.points));
   const letterBox = [
@@ -211,14 +231,15 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     });
   }
 
-  // ---- the fireflies (top right): one per page ----
+  // ---- the stars (top right, PR C: C4): one per page, empty, then filled gold
+  // as each page passes; a column on the right, each on a small cream clay disc ----
   function drawLights(lit = -1) {
     if (!els.rounds) return;
     const kinds = review ? [state.done ? 'done' : 'now'] : fireflies(state);
     els.rounds.replaceChildren(...kinds.map((kind, i) => {
       const el = document.createElement('i');
-      el.className = `rl ff ${kind}${i === lit ? ' lit' : ''}`;
-      el.innerHTML = DUE_MARK;
+      el.className = `rl st ${kind}${i === lit ? ' lit' : ''}`;
+      el.innerHTML = STAR;
       return el;
     }));
     els.rounds.hidden = false;
@@ -304,7 +325,9 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     if (!base) base = { ...pageLayout(w, h), w, h };
     layout = fitPage(base.layout, base.w, base.h, w, h);
     offset = base.offset;
-    placeBoardArt(fitBoard(base.board, base.w, base.h, w, h));
+    const b = fitBoard(base.board, base.w, base.h, w, h);
+    placeBoardArt(b);
+    placeCard(b, w);
     // For the browser checks (tools/practice-checks.cjs): where the page is now. Never read by the app.
     els.area.practicePage = { layout, offset, letters: placed };
     cfg = withMinLeeway(DEFAULTS, layout.unit);
@@ -319,6 +342,16 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   function placeBoardArt(b) {
     if (boardArt.getAttribute('src') !== b.file) boardArt.src = b.file;
     Object.assign(boardArt.style, { left: `${b.image.x}px`, top: `${b.image.y}px`, width: `${b.image.w}px`, height: `${b.image.h}px` });
+  }
+
+  // The takhti page's letter card, left of the takhti (src/board.js letterCardBox).
+  function placeCard(b, w) {
+    if (!card) return;
+    const box = letterCardBox(b, BUTTONS_RIGHT * Math.min(1, w / base.w));
+    card.hidden = !box;
+    if (!box) return;
+    Object.assign(card.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+    card.style.setProperty('--card', `${box.w}px`);
   }
 
   // ---- page 1: traced letter by letter, like round 1 ----
@@ -732,6 +765,52 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     return true;
   }
 
+  // ---- the eraser (blackboard) and the cloth (takhti), PR C (C5) ----
+  // A tap wipes her ink for this attempt (every stroke still on the undo list)
+  // with a short wipe: the eraser or the cloth sweeps across it and it fades.
+  // Never a miss: page 1 goes back to how the letter was before those strokes
+  // (as that many undos would), pages 2 and 3 cancel a waiting check.
+  function erase() {
+    if (!undoAllowed()) return false;
+    const { ids, snap } = eraseUndo(undoList);
+    undoList = EMPTY_UNDO;
+    hush();
+    const wiped = mine.filter((s) => ids.includes(s.id));
+    sweep(wiped.flatMap((s) => s.points).map(toPx));
+    for (const i of ids) ink.fade(i, ERASE.fadeMs);
+    mine = mine.filter((s) => !ids.includes(s.id));
+    const extra = { in: 'practice', of: id, page: setNo, sheet: state.page, wipe: kind === 'takhti' ? 'cloth' : 'eraser' };
+    logAttempt(eraseLogEntry({ char: state.page === 1 ? cur().id : id, strokes: ids.length, extra }));
+    if (state.page > 1 || review) {
+      checkToken += 1; // nothing is checked again until her next stroke
+      return true;
+    }
+    cancelLater();
+    showNote(null);
+    if (snap) {
+      ({ progress, following, goodStrokes, trace } = snap);
+      reversedStrokes = snap.reversedStrokes;
+    }
+    beginStroke();
+    return true;
+  }
+  // The wipe: the eraser (or cloth) picture sweeps to and fro across her ink.
+  function sweep(pts) {
+    if (!pts.length) return;
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const box = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    const el = document.createElement('div');
+    el.className = `wipe wipe-${kind}`;
+    el.innerHTML = kind === 'takhti' ? ICONS.cloth : ICONS.eraser;
+    const size = ERASE.size;
+    el.style.left = `${box.x0 - size / 2}px`;
+    el.style.top = `${(box.y0 + box.y1) / 2 - size / 2}px`;
+    el.style.setProperty('--dx', `${Math.max(0, box.x1 - box.x0)}px`);
+    el.style.setProperty('--dy', `${Math.max(0, box.y1 - box.y0) / 2}px`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), ERASE.sweepMs + 50);
+  }
+
   // ---- the done button: her name's review is done; pages 2 and 3 are checked ----
   function finishFree() {
     if (!alive || phase !== 'trace' || attempt || turned) return;
@@ -850,6 +929,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     if (els.done) els.done.hidden = true;
     els.lines.replaceChildren();
     boardArt.remove();
+    card?.remove();
     els.area.style.background = wallWas;
     delete els.area.dataset.board;
     delete els.area.practicePage;
@@ -866,6 +946,9 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     resume,
     undo,
     canUndo: undoAllowed,
+    erase,
+    canErase: undoAllowed,
+    wipeKind: kind === 'takhti' ? 'cloth' : 'eraser',
     showMe: () => { showMe(); return true; },
     stop() {
       if (!alive) return;

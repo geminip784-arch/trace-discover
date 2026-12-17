@@ -52,3 +52,18 @@ export function canUndo({ list, phase, drawing = false, demoing = false, paused 
 export function undoLogEntry({ char, mode, stroke, extra = {}, now = new Date() }) {
   return { type: 'undo', time: now.toISOString(), char, mode, stroke, ...extra };
 }
+
+// PR C (C5): the eraser (the blackboard's pages) and the cloth (the takhti's)
+// take back every stroke still on the list at once: her ink for this attempt,
+// with a short wipe. It is never a miss. Returns the ink ids to wipe, the
+// oldest `snap` on the list (what the screen looked like before the first of
+// those strokes: page 1 goes back to it), and the empty list.
+export function eraseUndo(list) {
+  return { ids: list.map((e) => e.id), snap: list.find((e) => e.snap)?.snap ?? null, list: EMPTY_UNDO };
+}
+// May she wipe now? The same as undo (something on the list, nothing else happening).
+export const canErase = canUndo;
+// One attempt-log entry for a wipe: `strokes`, how many strokes it took away.
+export function eraseLogEntry({ char, strokes, extra = {}, now = new Date() }) {
+  return { type: 'erase', time: now.toISOString(), char, strokes, ...extra };
+}

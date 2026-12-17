@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
 // Slice A2: raw art may be named "x.png.jpg" or "x.jpg".
-const ALLOWED = [/^art\/incoming\/[^/]+\.jpg$/, /^assets\//, /^docs\/screenshots\//];
+// The mock-ups the overhaul is built to (docs/mockups/, a JPEG the parent uploads) are allowed too.
+const ALLOWED = [/^art\/incoming\/[^/]+\.jpg$/, /^assets\//, /^docs\/screenshots\//, /^docs\/mockups\/[^/]+\.jpg$/];
 
 test('images are committed only as raw art, app assets or screenshots', () => {
   let files;

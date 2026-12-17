@@ -6,23 +6,30 @@ const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
 import { pipStates } from './unlocks.js';
 
-// Button icons (from mockup 4), 64 x 64.
+// Button icons, 64 x 64. PR C (C1): every round button is a cream clay disc
+// (index.html .btn) and its icon is honey-brown clay (HONEY, its shade HONEY_DARK).
+export const HONEY = '#9A5F28';
+export const HONEY_DARK = '#6E4119';
 const icon = (inner) => `<svg ${NS} viewBox="0 0 64 64" aria-hidden="true">${inner}</svg>`;
 export const ICONS = {
-  home: icon('<polygon points="32,10 8,32 16,32 16,52 48,52 48,32 56,32" fill="#FF6B6B" stroke="#C93A3A" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="36" width="12" height="16" rx="3" fill="#FFE3A3"/>'),
+  home: icon(`<path d="M32 9 L7 31 H15 V52 a3 3 0 0 0 3 3 H46 a3 3 0 0 0 3 -3 V31 H57 Z" fill="${HONEY}" stroke="${HONEY_DARK}" stroke-width="3" stroke-linejoin="round"/><rect x="26" y="37" width="12" height="18" rx="4" fill="#F6E7C8"/>`),
   // Slice H1: the front door, for the switch-child button when there is one child
-  // (it leads a grown-up to the door and its gear): an arched wooden door, two
-  // panels and a gold knob, on a stone step.
-  door: icon('<rect x="12" y="52" width="40" height="6" rx="2" fill="#B0A69A"/><path d="M16 52 V24 a16 16 0 0 1 32 0 V52 Z" fill="#B8733A" stroke="#7A4A20" stroke-width="3" stroke-linejoin="round"/><path d="M21 30 a11 11 0 0 1 22 0 V34 H21 Z" fill="#9A5C2A"/><rect x="21" y="38" width="22" height="10" rx="2" fill="#9A5C2A"/><circle cx="41" cy="44" r="2.8" fill="#FFD43B" stroke="#C99A00" stroke-width="1.2"/>'),
-  back: icon('<path d="M40 14 L20 32 L40 50" fill="none" stroke="#2A2370" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>'),
-  musicOn: icon('<path d="M14 24 H24 L36 14 V50 L24 40 H14 Z" fill="#2A2370"/><path d="M44 22 q8 10 0 20 M50 16 q14 16 0 32" stroke="#2A2370" stroke-width="5" fill="none" stroke-linecap="round"/>'),
-  // Slice 5J part 2: "show me" in the games: Jugnu with a play mark.
+  // (it leads a grown-up to the door and its gear): an arched door, two panels and
+  // a gold knob, on a step; in honey clay since PR C.
+  door: icon(`<rect x="12" y="52" width="40" height="6" rx="2" fill="#C9A77E"/><path d="M16 52 V24 a16 16 0 0 1 32 0 V52 Z" fill="${HONEY}" stroke="${HONEY_DARK}" stroke-width="3" stroke-linejoin="round"/><path d="M21 30 a11 11 0 0 1 22 0 V34 H21 Z" fill="${HONEY_DARK}" opacity=".45"/><rect x="21" y="38" width="22" height="10" rx="2" fill="${HONEY_DARK}" opacity=".45"/><circle cx="41" cy="44" r="2.8" fill="#FFD43B" stroke="#C99A00" stroke-width="1.2"/>`),
+  back: icon(`<path d="M40 14 L20 32 L40 50" fill="none" stroke="${HONEY}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`),
+  musicOn: icon(`<path d="M14 24 H24 L36 14 V50 L24 40 H14 Z" fill="${HONEY}" stroke="${HONEY}" stroke-width="2" stroke-linejoin="round"/><path d="M44 22 q8 10 0 20 M50 16 q14 16 0 32" stroke="${HONEY}" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+  // Slice 5J part 2: "show me" in the games: Jugnu with a play mark (honey clay since PR C).
   showMe: icon('<image href="assets/jugnu.svg" x="2" y="0" width="50" height="50"/>'
-    + '<circle cx="47" cy="47" r="14" fill="#35D07F" stroke="#fff" stroke-width="3"/><path d="M42.5 39.5 L55 47 L42.5 54.5 Z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'),
+    + `<circle cx="47" cy="47" r="14" fill="${HONEY}" stroke="#F6E7C8" stroke-width="3"/><path d="M42.5 39.5 L55 47 L42.5 54.5 Z" fill="#F6E7C8" stroke="#F6E7C8" stroke-width="2" stroke-linejoin="round"/>`),
   // Slice 5O: undo one stroke: a curved arrow turning back (not the back button's chevron).
-  undo: icon('<path d="M22 24 H38 a13 13 0 0 1 0 26 H28" fill="none" stroke="#4D6BFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<path d="M26 12 L12 24 L26 36 Z" fill="#4D6BFF" stroke="#4D6BFF" stroke-width="4" stroke-linejoin="round"/>'),
-  musicOff: icon('<path d="M14 24 H24 L36 14 V50 L24 40 H14 Z" fill="#2A2370"/><path d="M44 24 L56 40 M56 24 L44 40" stroke="#2A2370" stroke-width="6" stroke-linecap="round"/>'),
+  undo: icon(`<path d="M22 24 H38 a13 13 0 0 1 0 26 H28" fill="none" stroke="${HONEY}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<path d="M26 12 L12 24 L26 36 Z" fill="${HONEY}" stroke="${HONEY}" stroke-width="4" stroke-linejoin="round"/>`),
+  musicOff: icon(`<path d="M14 24 H24 L36 14 V50 L24 40 H14 Z" fill="${HONEY}" stroke="${HONEY}" stroke-width="2" stroke-linejoin="round"/><path d="M44 24 L56 40 M56 24 L44 40" stroke="${HONEY}" stroke-width="6" stroke-linecap="round"/>`),
+  // PR C (C5): the blackboard's eraser: a chalkboard eraser, felt underneath.
+  eraser: icon(`<g transform="rotate(-18 32 34)"><rect x="10" y="22" width="44" height="18" rx="5" fill="${HONEY}" stroke="${HONEY_DARK}" stroke-width="3"/><rect x="10" y="38" width="44" height="9" rx="3" fill="#7A7F8C" stroke="#555A66" stroke-width="2.5"/></g><path d="M12 56 q6 -3 12 0 t12 0" fill="none" stroke="#C9A77E" stroke-width="3" stroke-linecap="round"/>`),
+  // PR C (C5): the takhti's cloth: a soft folded cloth with a ripple.
+  cloth: icon(`<path d="M12 22 q10 -8 20 0 t20 0 V46 q-10 8 -20 0 t-20 0 Z" fill="#F6E7C8" stroke="${HONEY}" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 30 q7 -5 14 0 t14 0 M18 38 q7 -5 14 0 t14 0" fill="none" stroke="${HONEY}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>`),
 };
 
 // A gold star for a completed character (viewBox 0 0 40 40).
@@ -248,7 +255,7 @@ export const ANIMAL_ART = {
 
 // The gear on the front door (Slice 8A part 2), for a grown-up, 64 x 64.
 const TEETH = Array.from({ length: 8 }, (_, i) => `<rect x="27" y="4" width="10" height="14" rx="2" transform="rotate(${i * 45} 32 32)"/>`).join('');
-export const GEAR = icon(`<g fill="#5C6384">${TEETH}<circle cx="32" cy="32" r="19"/></g><circle cx="32" cy="32" r="8" fill="#fff"/>`);
+export const GEAR = icon(`<g fill="${HONEY}">${TEETH}<circle cx="32" cy="32" r="19"/></g><circle cx="32" cy="32" r="8" fill="#F3E7D0"/>`);
 
 // Slice 5R: the progress pips on a locked level tile (src/unlocks.js): one per
 // finished board the level needs, gold once she has finished it. No text.

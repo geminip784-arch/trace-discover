@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 263,
-  "bytes": 5941964,
+  "count": 271,
+  "bytes": 6721520,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -52,8 +52,8 @@
     "bytes": 470282
    },
    "backdrop": {
-    "count": 25,
-    "bytes": 1887812
+    "count": 33,
+    "bytes": 2667368
    },
    "board": {
     "count": 2,
@@ -14930,6 +14930,35 @@
    "fileSha": "c92ee272c469a9f885bfc710ffa619c065b1abaf58fec376c6516a192745a958"
   },
   {
+   "name": "world-table",
+   "file": "assets/art/backdrops/world-table.webp",
+   "category": "backdrop",
+   "source": "world-table.jpg",
+   "sourceSha": "1229c2b952a7402a50694d7c04b88953badb908238cc255de2be2908860adc3e",
+   "fileSha": "4dc1d87ebe0b5063a2702d28880cfafdbe2779bea4fd6824f913af1225120c62",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 90092,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Explore: the World topic's table (later)"
+   ],
+   "key": "c48eff882b80b424c4e3e4e2f0f823cbe009ebaf96e0f7f82cf4eb66c98a9c1b"
+  },
+  {
    "name": "week-train",
    "file": "assets/art/backdrops/week-train.webp",
    "category": "backdrop",
@@ -15278,6 +15307,64 @@
    "fileSha": "91782f390ef922c6e9956bf0807ea7a58a45d2a3c0815f9ff2bd848aa1bdd396"
   },
   {
+   "name": "story-Prophet_Sulayman_A.S-ants-safe",
+   "file": "assets/art/backdrops/story-Prophet_Sulayman_A.S-ants-safe.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Sulayman_A.S-ants-safe.jpg",
+   "sourceSha": "43fec6bd3dd2d630bdd441cc6be4c9250673bd90ed7078e6886317af10f2f38e",
+   "fileSha": "a0177a8d2c267e27a1ba20804e6d0a56c8cbdd474f30cc67bc5f3c3acd266e48",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 91312,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "e245ae3ffec79d67016e45001fc04a25a9181f8709405fefeb7278f3f94b0876"
+  },
+  {
+   "name": "story-Prophet_Yunus_A.S-town",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-town.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Yunus_A.S-town.jpg",
+   "sourceSha": "aac52d14888fdafa84c6c6afc85f30e1c4f42fa08801f9900d790e04ee02903b",
+   "fileSha": "73c249d185c4cb056d1728dc6f33cd80218d6acb3b6ead64e99438312671d2c8",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 128052,
+   "budgetKB": 150,
+   "quality": 82,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "27a81269f0c4a6a6cf9cfeb921d193766dfb4a81d43789cd646eb1eef8583c55"
+  },
+  {
    "name": "story-Prophet_Yunus_A.S-storm",
    "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-storm.webp",
    "category": "backdrop",
@@ -15336,6 +15423,35 @@
    "fileSha": "c4fad32f70b1e0b1f37207e09572776f23115304fd99ecea785b92eb65210e0e"
   },
   {
+   "name": "story-Prophet_Yunus_A.S-dark",
+   "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-dark.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Yunus_A.S-dark.jpg",
+   "sourceSha": "4e8660a6fce8af99d004fd8368b27aa09c032ac006dee2466a6424052021d535",
+   "fileSha": "000f73011513acb89bd6366d0d1e04868c79331429c00ad87a592422cd2861e0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 58470,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "871d92ee37c0020c3bfd6d81c25039191ed73ab506fd852ce448cf6c382d5f5f"
+  },
+  {
    "name": "story-Prophet_Yunus_A.S-shore",
    "file": "assets/art/backdrops/story-Prophet_Yunus_A.S-shore.webp",
    "category": "backdrop",
@@ -15363,6 +15479,122 @@
    "key": "441415224988cd62ee979073c7231947ded39463cc5e39a335a780678f6f0966",
    "sourceSha": "a7b1fbcd2a032c4cd5c08a85aaa0c854b86014a00e30947d7912d5c9df2c2f42",
    "fileSha": "7051c403fc055e8f2e601b0a90a0f2902387047e2bdb6f3fb0b6cb5c085a8a6c"
+  },
+  {
+   "name": "story-Prophet_Muhammad_SAW-hijrah-desert",
+   "file": "assets/art/backdrops/story-Prophet_Muhammad_SAW-hijrah-desert.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Muhammad_SAW-hijrah-desert.jpg",
+   "sourceSha": "08ae03ec04d16e75457f68f45d2a6d2e258c01b210802b03ef5743cb974f09a9",
+   "fileSha": "9ed3a312bae28dabee8331e5732993cfbb1507f010a29f7c02e6801310a2613a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 56930,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "3609aceef9c520dc558881961a2f7b417fe9915d4c0cc280a6ff4e1f2ecca22b"
+  },
+  {
+   "name": "story-Prophet_Muhammad_SAW-hijrah-cave",
+   "file": "assets/art/backdrops/story-Prophet_Muhammad_SAW-hijrah-cave.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Muhammad_SAW-hijrah-cave.jpg",
+   "sourceSha": "44d8c33f21f5252f823fe68f8a2feff573d4d34958113e55ee631e95b2e5e595",
+   "fileSha": "388e33695ef125c30c1d089b45620f48749195d1ec5595eec8642bcc0957730c",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 98662,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "94497fc6a6eb989846fc9c4d2cd0a4e4d5237f0622376e24317a5d7a1596e6eb"
+  },
+  {
+   "name": "story-Prophet_Muhammad_SAW-hijrah-cave-web",
+   "file": "assets/art/backdrops/story-Prophet_Muhammad_SAW-hijrah-cave-web.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Muhammad_SAW-hijrah-cave-web.jpg",
+   "sourceSha": "356db85b7b94049e3f42450e2b9f91bd4d03b76abaa242681be0b3276e7b2060",
+   "fileSha": "0975c65be94ceae1bb7573a0caf2a7f2ea2fb533d312d53f5dbed61e25e2bd0f",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 102728,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "699b83e8f62a64a06a9ecfd4d05a07a7615b82aa0a04045d7ea1bfcf9b284e79"
+  },
+  {
+   "name": "story-Prophet_Muhammad_SAW-hijrah-madinah",
+   "file": "assets/art/backdrops/story-Prophet_Muhammad_SAW-hijrah-madinah.webp",
+   "category": "backdrop",
+   "source": "story-Prophet_Muhammad_SAW-hijrah-madinah.jpg",
+   "sourceSha": "24985fa4c8f52145ffa5bf736150cdf779cc63214ba35e74bce1ae19d43211ac",
+   "fileSha": "dfc2c97ab0de9cca38c10a88952ff9de13456df2e6df1794a741c691dedb88b3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 153310,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "Stories book (Slice 12)"
+   ],
+   "key": "8e0749062d11b78d234cc14c54ffa0ceafe863b51477ed149b74ff3fddb05bbe"
   },
   {
    "name": "board-chalk",

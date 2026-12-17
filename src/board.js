@@ -118,3 +118,151 @@ export function fitRect(r, w0, h0, w, h) {
 export function fitBoard(place, w0, h0, w, h) {
   return { ...place, image: fitRect(place.image, w0, h0, w, h), frame: fitRect(place.frame, w0, h0, w, h), surface: fitRect(place.surface, w0, h0, w, h) };
 }
+
+// ---------------------------------------------------------------------------
+// PR C (C3): the letter boards. The ABC and 123 boards are the clay blackboard,
+// the Urdu board the takhti: the same pictures as the practice pages, cut into
+// nine pieces so a board can fill any screen. The four corners keep their
+// shape (scaled as one), the four rims are stretched only along their length,
+// and the middle (the chalk, or the takhti's cream clay) is the middle of the
+// picture, scaled as one and cropped, never stretched. The small things on
+// the picture (the chalk and the duster on the blackboard's ledge, the
+// takhti's handle) are drawn whole, on top. The boxes are measured by hand on
+// the pictures (assets/art/boards/, 1920 x 1051), in picture px:
+//   box: the board's outer edge [x0, y0, x1, y1] (the ledge's shadow included);
+//   rim: how far each rim reaches in from that edge;
+//   edges: for a rim, the stretch of it that is copied (clear of the props);
+//   props: [x, y, w, h] and where each sits: 'bl' / 'br' (from a bottom corner)
+//   or 'top' (centred above the top rim).
+export const BOARD_SLICES = {
+  chalk: {
+    box: [118, 36, 1882, 1000],
+    rim: { left: 100, top: 96, right: 166, bottom: 86 },
+    radius: 40,
+    edges: { bottom: [520, 1420] },
+    props: [
+      { id: 'chalk', src: [280, 884, 210, 60], at: 'bl' },
+      { id: 'duster', src: [1455, 866, 205, 76], at: 'br' },
+    ],
+  },
+  takhti: {
+    box: [664, 226, 1236, 910],
+    rim: { left: 60, top: 40, right: 40, bottom: 60 },
+    radius: 44,
+    edges: { top: [700, 820] },
+    // The handle: a knob with a hole and a neck flaring into the top rim
+    // (`mask`: its outline in the prop's own px; the hole and the wall round it are left out).
+    props: [{ id: 'handle', src: [845, 34, 210, 206], at: 'top',
+      mask: 'M0 206 V196 C42 194 62 176 62 146 C34 128 28 104 28 76 C28 34 64 9 106 9 C148 9 184 34 184 76 C184 104 178 128 150 146 C150 176 170 194 210 196 V206 Z M76 76 a30 23 0 1 0 60 0 a30 23 0 1 0 -60 0 Z' }],
+  },
+};
+
+// The letter boards on screen: right of the button column (`left`), `margin`
+// from the other edges (on a short screen, left of the music corner), `pad`
+// between the rim and the tiles, `gap` between tiles. The pictures' px are
+// drawn at `scale` (at most `cap`, less on a screen under `refH` tall), so
+// the rims look the same on every board and leave the tiles room.
+export const LETTER_BOARD = { left: 124, margin: 8, pad: 8, gap: 10, cap: 0.5, refH: 800 };
+
+// How far the props stick out above the board's box, in picture px (the takhti's handle).
+const above = (sl) => Math.max(0, ...sl.props.filter((p) => p.at === 'top').map((p) => sl.box[1] - p.src[1]));
+
+// The letter board for `kind` ('chalk' or 'takhti') on a w x h screen whose
+// right edge keeps `right` px clear. Returns { kind, scale, rect (the board's
+// box), inner (where the tiles go: inside the rims, less the pad), pieces }.
+export function letterBoard(kind, w, h, { right = LETTER_BOARD.margin, b = LETTER_BOARD, sl = BOARD_SLICES[kind] } = {}) {
+  const area = { x: b.left, y: b.margin, w: w - b.left - right, h: h - 2 * b.margin };
+  const [x0, y0, x1, y1] = sl.box;
+  const up = above(sl);
+  const scale = Math.min(area.w / (x1 - x0), area.h / (y1 - y0 + up), b.cap * Math.min(1, h / b.refH));
+  const rect = { x: area.x, y: area.y + up * scale, w: area.w, h: area.h - up * scale };
+  const r = sl.rim;
+  const inner = {
+    x: rect.x + r.left * scale + b.pad, y: rect.y + r.top * scale + b.pad,
+    w: rect.w - (r.left + r.right) * scale - 2 * b.pad, h: rect.h - (r.top + r.bottom) * scale - 2 * b.pad,
+  };
+  return { kind, scale, rect, inner, pieces: boardPieces(sl, rect, scale) };
+}
+
+// The pieces of a board in `rect` at `scale`: each { id, x, y, w, h, src: [x, y, w, h] }
+// (screen px, then picture px). The rims' pieces meet on whole px.
+export function boardPieces(sl, rect, scale) {
+  const [X0, Y0, X1, Y1] = sl.box;
+  const r = sl.rim;
+  const R = Math.round;
+  const xs = [R(rect.x), R(rect.x + r.left * scale), R(rect.x + rect.w - r.right * scale), R(rect.x + rect.w)];
+  const ys = [R(rect.y), R(rect.y + r.top * scale), R(rect.y + rect.h - r.bottom * scale), R(rect.y + rect.h)];
+  const sx = [X0, X0 + r.left, X1 - r.right, X1];
+  const sy = [Y0, Y0 + r.top, Y1 - r.bottom, Y1];
+  const names = [['tl', 'top', 'tr'], ['left', 'middle', 'right'], ['bl', 'bottom', 'br']];
+  const out = [];
+  for (let j = 0; j < 3; j++) {
+    for (let i = 0; i < 3; i++) {
+      const id = names[j][i];
+      const x = xs[i], y = ys[j], w = xs[i + 1] - xs[i], h = ys[j + 1] - ys[j];
+      let src = [sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]];
+      const run = sl.edges?.[id];
+      if (run && (id === 'top' || id === 'bottom')) src = [run[0], src[1], run[1] - run[0], src[3]];
+      if (run && (id === 'left' || id === 'right')) src = [src[0], run[0], src[2], run[1] - run[0]];
+      // The middle: the picture's middle, scaled as one (cover) and centred: never stretched.
+      if (id === 'middle') src = coverCrop(src, w, h);
+      const piece = { id, x, y, w, h, src };
+      // The four corners are rounded as the board's own corners are.
+      if (i !== 1 && j !== 1) piece.round = sl.radius * scale;
+      out.push(piece);
+    }
+  }
+  for (const p of sl.props) {
+    const [px, py, pw, ph] = p.src;
+    const w = pw * scale, h = ph * scale;
+    let x, y;
+    if (p.at === 'bl') { x = rect.x + (px - X0) * scale; y = rect.y + rect.h - (Y1 - py) * scale; }
+    else if (p.at === 'br') { x = rect.x + rect.w - (X1 - px) * scale; y = rect.y + rect.h - (Y1 - py) * scale; }
+    else { x = rect.x + rect.w / 2 - w / 2; y = rect.y - (Y0 - py) * scale; }
+    out.push({ id: p.id, x, y, w, h, src: p.src, prop: true, ...(p.mask ? { mask: p.mask } : {}) });
+  }
+  return out;
+}
+
+// The biggest part of the picture box [x, y, w, h] with the shape of a w x h
+// target, centred in it: scaled as one onto the target, it is never stretched.
+export function coverCrop([x, y, sw, sh], w, h) {
+  if (w <= 0 || h <= 0) return [x, y, sw, sh];
+  const k = Math.min(sw / w, sh / h);
+  const cw = w * k, ch = h * k;
+  return [x + (sw - cw) / 2, y + (sh - ch) / 2, cw, ch];
+}
+
+// A piece's CSS: its box, and the picture (`art`: { width, height }) sized and
+// moved so that the piece's src fills it.
+export function pieceStyle(p, art) {
+  const kx = p.w / p.src[2], ky = p.h / p.src[3];
+  const f = (v) => `${Math.round(v * 100) / 100}px`;
+  const style = {
+    left: f(p.x), top: f(p.y), width: f(p.w), height: f(p.h),
+    backgroundSize: `${f(art.width * kx)} ${f(art.height * ky)}`,
+    backgroundPosition: `${f(-p.src[0] * kx)} ${f(-p.src[1] * ky)}`,
+  };
+  const CORNER = { tl: 'borderTopLeftRadius', tr: 'borderTopRightRadius', bl: 'borderBottomLeftRadius', br: 'borderBottomRightRadius' };
+  if (p.round) style[CORNER[p.id]] = f(p.round);
+  if (p.mask) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${p.src[2]} ${p.src[3]}" preserveAspectRatio="none"><path fill="#000" fill-rule="evenodd" d="${p.mask}"/></svg>`;
+    style.maskImage = style.webkitMaskImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    style.maskSize = style.webkitMaskSize = '100% 100%';
+  }
+  return style;
+}
+
+// PR C (C6): the takhti page's letter card, a small cream clay card left of the
+// takhti (between the button column, `left`, and the takhti's frame): the
+// letter and one picture. `max`/`min`: its width (px); `ratio`: height / width;
+// `at`: its top, as a share of the frame's height. null where it has no room.
+export const LETTER_CARD = { max: 190, min: 96, gap: 14, ratio: 1.3, at: 0.18 };
+export function letterCardBox(board, left, c = LETTER_CARD) {
+  const f = board.frame;
+  const room = f.x - c.gap - (left + c.gap);
+  const w = Math.min(c.max, room);
+  if (w < c.min) return null;
+  const h = Math.min(w * c.ratio, f.h * 0.5);
+  return { x: left + c.gap + (room - w) / 2, y: f.y + f.h * c.at, w, h };
+}

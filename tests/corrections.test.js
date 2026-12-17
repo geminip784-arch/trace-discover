@@ -74,7 +74,11 @@ const SCREENS = [
 test('the practice pages fade her ink only after a page 2 or 3 check that is not there yet (PR A), never dim it', () => {
   const page = src('src/practice-pages.js');
   assert.doesNotMatch(page, /ink\.dimTo\(|faintFirst|showWhy/);
-  assert.equal([...page.matchAll(/ink\.fade\(/g)].length, 1);
+  // Two fades: after a check that is not there yet, and the eraser or cloth (PR C, C5), which she taps herself.
+  assert.equal([...page.matchAll(/ink\.fade\(/g)].length, 2);
+  const erase = page.slice(page.indexOf('function erase('), page.indexOf('function erase(') + 1500);
+  assert.match(erase, /for \(const i of ids\) ink\.fade\(i, ERASE\.fadeMs\);/);
+  assert.doesNotMatch(erase, /misses \+= 1/); // a wipe is never a miss
   const missed = page.slice(page.indexOf('async function missed('), page.indexOf('async function missed(') + 2000);
   assert.match(missed, /for \(const s of mine\) ink\.fade\(s\.id, CHECK\.fadeMs\);/);
 });

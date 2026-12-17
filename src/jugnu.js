@@ -75,18 +75,16 @@ export function restingSpot(layout, offset, rest = REST, rtl = false) {
   // That tail is the perch of this point (it lies below PERCH_TOP's band); mirrored for an Urdu letter.
   return [tail[0] - (rtl ? -PERCH[0] : PERCH[0]), tail[1] - PERCH[1]];
 }
-// The practice pages have a fourth button in the column ("show me" or done, at
-// PRACTICE_REST.button px): Jugnu rests under it when there is room above
-// music, else just right of the column, level with undo. A short screen keeps
-// restingSpot's place (its buttons sit at the bottom there).
-export const PRACTICE_REST = { button: 352, size: 112 };
+// The practice pages (PR C, C4): Jugnu rests in the bottom-right corner of
+// the screen, `edge` px from both edges, away from the button column and the
+// stars (top right). `button`, `size`: the column's fourth button ("show me"
+// or done, index.html), which he stays clear of.
+export const PRACTICE_REST = { button: 352, size: 112, edge: 10 };
 export function practiceRest(layout, offset, rtl = false) {
-  if (layout.areaHeight <= REST_SHORT.shortScreen) return restingSpot(layout, offset, REST, rtl);
   const h = SIZE * layout.unit;
-  const below = PRACTICE_REST.button + PRACTICE_REST.size + 7 + 8;
-  if (below + h <= layout.areaHeight - REST.above) return restingSpot(layout, offset, { ...REST, below }, rtl);
-  const xs = REST_SHORT.columnRight + ANCHOR[0] * h;
-  const tail = [(xs - layout.originX) / layout.unit - offset, (REST.below + ANCHOR[1] * h - layout.top) / layout.unit];
+  const xs = layout.areaWidth - PRACTICE_REST.edge - (1 - ANCHOR[0]) * h;
+  const ys = layout.areaHeight - PRACTICE_REST.edge - (1 - ANCHOR[1]) * h;
+  const tail = [(xs - layout.originX) / layout.unit - offset, (ys - layout.top) / layout.unit];
   return [tail[0] - (rtl ? -PERCH[0] : PERCH[0]), tail[1] - PERCH[1]];
 }
 // His picture's box in px when his tail is at [x, y] (for checks).
