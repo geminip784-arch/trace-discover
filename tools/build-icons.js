@@ -45,7 +45,7 @@ async function icon(size, { maskable = false } = {}, parts) {
     { input: await sharp(parts.lantern).resize(Math.round(L.lantern.w), Math.round(L.lantern.h)).png().toBuffer(), left: Math.round(L.lantern.x), top: Math.round(L.lantern.y) },
     { input: await sharp(parts.jugnu).resize(Math.round(L.jugnu.w), Math.round(L.jugnu.h)).png().toBuffer(), left: Math.round(L.jugnu.x), top: Math.round(L.jugnu.y) },
   ];
-  return sharp(sky(size)).composite(layers).png({ compressionLevel: 9 }).toBuffer();
+  return sharp(sky(size)).composite(layers).png({ compressionLevel: 9, palette: true, quality: 95, dither: 1 }).toBuffer();
 }
 
 async function main() {
@@ -58,7 +58,7 @@ async function main() {
   const out = {};
   for (const { file, size, maskable } of ICON.files) {
     out[file] = await icon(size, { maskable }, parts);
-    await sharp(out[file]).toFile(at(`assets/icons/${file}`));
+    await sharp(out[file]).png({ compressionLevel: 9, palette: true, quality: 95, dither: 1 }).toFile(at(`assets/icons/${file}`));
     console.log(`assets/icons/${file} ${size} x ${size}${maskable ? ' (maskable)' : ''}`);
   }
   // The preview: every size at its own size, the maskable one in the circle a
