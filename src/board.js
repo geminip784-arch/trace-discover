@@ -107,9 +107,11 @@ export function pageBox(layout, offset, { letters, ys }) {
 // letters stay right of it (the button column, BUTTONS_RIGHT in src/render.js),
 // where the surface reaches under the buttons; the lines still run under them.
 // Returns { layout, offset }.
-export function onSurface(layout, offset, box, surface, w, h, { left = 0 } = {}) {
+// `right` (PR E): the letters also stay this many px clear of the screen's right
+// edge (a short screen's music corner, for the rounds).
+export function onSurface(layout, offset, box, surface, w, h, { left = 0, right = 0 } = {}) {
   const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
-  const rx = Math.max(surface.x, left), rw = surface.x + surface.w - rx;
+  const rx = Math.max(surface.x, left), rw = Math.min(surface.x + surface.w, w - right) - rx;
   const s = Math.min(rw / bw, surface.h / bh);
   const tx = rx + (rw - bw * s) / 2 - box.x0 * s;
   const ty = surface.y + (surface.h - bh * s) / 2 - box.y0 * s;
@@ -127,12 +129,12 @@ export function onSurface(layout, offset, box, surface, w, h, { left = 0 } = {})
 // surface's shape, as tall as the real one with `left` px of button column
 // beside it, then put on the surface (pageBox, onSurface).
 // Returns { layout, offset, board }.
-export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0, room = null }) {
+export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0, right = 0, room = null }) {
   const board = placeBoard(kind, w, h, { room });
   const v = virtualScreen(kind, w, h, left);
   const r = raw(v.w, v.h);
   const box = pageBox(r.layout, r.offset, { letters, ys });
-  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left }), board };
+  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left, right }), board };
 }
 // The screen a page is first laid out for: the surface's shape, as tall as the real one.
 export const virtualScreen = (kind, w, h, left = 0) => ({ w: Math.round(h * surfaceAspect(kind)) + left, h });

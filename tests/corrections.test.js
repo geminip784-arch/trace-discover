@@ -88,7 +88,7 @@ test("her name's rounds: Jugnu rests at the resting spot", () => {
 });
 
 test('the practice pages: Jugnu rests at the practice resting spot, clear of show me and done', () => {
-  assert.match(src('src/practice-pages.js'), /const home = \(\) => practiceRest\(layout, offset, rtl, PRACTICE_JUGNU\.px\);/); // PR E (E4): his fixed size
+  assert.match(src('src/practice-pages.js'), /const home = \(\) => practiceRest\(layout, offset, rtl, jugnuPx\(\)\);/); // PR E (E4): his fixed size
 });
 
 for (const { file, what, judge, shows } of SCREENS) {

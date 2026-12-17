@@ -94,7 +94,7 @@ test('E3: the tracing rounds and her name\'s rounds are written on the clay boar
     const s = read(f);
     assert.match(s, /setLook\(kind\);/, f);
     assert.match(s, /mountBoard\(els\.area, kind\)/, f);
-    assert.match(s, /pageOnBoard\(kind, w, h, raw, \{[^}]*room \}\)/, f);
+    assert.match(s, /pageOnBoard\(kind, w, h, raw, \{[^}]*right: isShort\(h\) \? MUSIC_CORNER\.w : 0, room \}\)/, `${f}: clear of a short screen's music corner`);
     assert.match(s, /boardView\.remove\(\);/, f);
     assert.match(s, /setLook\('paper'\);/, f);
     assert.match(s, /`rl st \$\{/, `${f}: the clay stars`);
@@ -171,7 +171,8 @@ test('E4: Jugnu is one size on every practice page, his whole picture in the bot
     assert.ok(Math.abs(box.x1 - box.x0 - PRACTICE_JUGNU.px) < 1e-6);
   }
   const s = read('src/practice-pages.js');
-  assert.match(s, /jugnu\.resize\(jugnuUnit\(\)\);/);
+  assert.match(s, /jugnu\.resize\(jugnuUnit\(jugnuPx\(\)\)\);/);
+  assert.match(s, /boardRoom\(base\.w, base\.h\) \? PRACTICE_JUGNU\.px : SIZE \* layout\.unit/, 'a phone keeps the letters\' scale');
 });
 
 test('E2/E5: a clay picture stays a picture of the same thing (clayArt still reads the objects)', () => {

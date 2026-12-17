@@ -38,7 +38,7 @@
 
 import {
   drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, START_DOT_RADIUS, trackLook, markPath,
-  setLook, BUTTONS_RIGHT, TAIL_LINE,
+  setLook, BUTTONS_RIGHT, TAIL_LINE, isShort, MUSIC_CORNER,
 } from './render.js';
 import { boardFor, pageOnBoard, boardRoom, virtualScreen } from './board.js';
 import { mountBoard } from './board-view.js';
@@ -247,7 +247,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     const h = els.area.clientHeight || window.innerHeight;
     const room = boardRoom(w, h);
     const raw = (vw, vh) => { const L = nameLayout(vw, vh, width, undefined, wrapped.rows); return { layout: L, offset: L.offset }; };
-    const on = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, room });
+    const on = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, right: isShort(h) ? MUSIC_CORNER.w : 0, room });
     layout = { ...on.layout, offset: on.offset };
     boardView.place(on.board, !!room);
     cfg = withMinLeeway(DEFAULTS, layout.unit);

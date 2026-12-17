@@ -215,7 +215,8 @@ function measure(page) {
       // One unit (sky line to grass line) from the guide lines: the four lines
       // (sky, fence, grass, tail) or Urdu's band (half a unit); her name on two
       // rows has two sets of lines, the first set is measured.
-      const ys = [...lines.querySelectorAll('line')].map((l) => Number(l.getAttribute('y1'))).sort((a, b) => a - b);
+      // PR E: the copy round's model card has its own small lines (inside .model-card): not her lines.
+      const ys = [...lines.querySelectorAll('line')].filter((l) => !l.closest('.model-card')).map((l) => Number(l.getAttribute('y1'))).sort((a, b) => a - b);
       const urdu = ys.length === 2;
       if (urdu) unit = 2 * (ys[1] - ys[0]);
       else if (ys.length >= 3) unit = ys[2] - ys[0];

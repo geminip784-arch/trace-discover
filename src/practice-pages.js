@@ -53,7 +53,7 @@ import {
 } from './practice.js';
 import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
-import { createJugnu, practiceRest, PRACTICE_JUGNU, jugnuUnit } from './jugnu.js';
+import { createJugnu, practiceRest, PRACTICE_JUGNU, jugnuUnit, SIZE } from './jugnu.js';
 import { createDemoSkip } from './demo-skip.js';
 import { loadChar, pauseAnimations } from './game.js';
 import { NAME_ID, spaceLetters, placeLetters, nameLayout, nameCopyLayout, nameRows, wrapName, fitFor, NAME_CARD, NAME_DEMO_MS, NAME_ROWS } from './name.js';
@@ -183,7 +183,10 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   const score = (child, ref, st) => scoreMark(child, ref, st, cfg);
   const ref = () => planNow()[progress.current].points;
   const startDot = () => ref()[0];
-  const home = () => practiceRest(layout, offset, rtl, PRACTICE_JUGNU.px); // PR E (E4): his fixed size
+  // PR E (E4): one fixed size where the board stands in the room (the tablet); a
+  // phone keeps him at the letters' scale, so he never covers its buttons.
+  const jugnuPx = () => (base && boardRoom(base.w, base.h) ? PRACTICE_JUGNU.px : SIZE * layout.unit);
+  const home = () => practiceRest(layout, offset, rtl, jugnuPx());
   const bandWidth = () => trackLook(TRACE_STAGE).band * layout.unit;
   const allDone = (c) => c.strokes.map(() => true);
 
@@ -330,7 +333,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     redraw();
     ink.resize(layout, offset);
     under.resize(layout, offset);
-    jugnu.resize(jugnuUnit()); // PR E (E4): one fixed size on every board
+    jugnu.resize(jugnuUnit(jugnuPx())); // PR E (E4): one fixed size on every board (the tablet)
     if (star) placeStar();
   }
 
