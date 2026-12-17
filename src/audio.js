@@ -17,6 +17,7 @@ export const LINES = {
   wrongDirection: 'This way, {name}!',
   good: ['Nice!', "That's it!", 'Good job, {name}!'],
   letterDone: 'Well done, {name}!',
+  tryAgain: ["Let's try again, {name}!", 'Almost! Try once more!'],
   assist: "Let's do it together!",
   copy: 'Watch Jugnu, then you write it, {name}!',
   copyAgain: 'Watch again, then try once more!',

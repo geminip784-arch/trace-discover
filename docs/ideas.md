@@ -340,3 +340,10 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Her name's review is free writing and always counts as clean, so her name moves along the 1, 3, 7, 21-day schedule without a check. If a parent wants it judged again, a gentle page-2 style coverage check could be used, never the old letter boxes.
 
 - **[later]** The Explore globe's cut-out misses the top right of the sphere (the cut-out model lost it). Its tap shape still covers the stand and most of the sphere; a hand box or `cut` fix in `data/room-art.js` and `npm run art:rooms` would restore it.
+
+## PR A: practice page checks
+
+- **[soon]** P6, the eraser on the blackboard pages and the cloth on the takhti pages (clears her ink), was low priority and is not built. Undo (her last stroke) is still there, and a miss now fades her ink by itself.
+- **[later]** The page check (`judgePage`) cannot tell a part that only retraces another one: the stick of a or u runs over its bowl, so a or u without its stick still passes page 2 or 3. The copy-it round (shape recognizer) does catch it in reviews.
+- **[later]** A dense scribble right on the letter is caught by the length cap (`CHECK.maxInk`, 3.5 times the letter's length). A small, tidy scribble on the letter could still pass; watch the tablet logs ('practice' entries with `ok: false`) before tightening it.
+- **[later]** The three art tests fail on main since the new art upload (room-learn was replaced). PR B runs `npm run art` with the new pictures and fixes them.

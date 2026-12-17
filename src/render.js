@@ -1136,7 +1136,11 @@ export function copyHelperMarks(char, level, done = null) {
 
 // Draw the helper on the guide layer (after drawLines and the model card).
 // `marks` ({ ghost, dots }, as copyHelperMarks gives) draws those instead (the practice pages' page 2).
-export function drawCopyHelper(svg, layout, char, offset, { level, done = null, marks = null }) {
+// PR A: `faint` multiplies the ghost's opacity (practice page 3's very faint
+// ghost); `dot` replaces the start dots' colours ({ color, ring }: page 3's green start dot).
+export const START_GREEN = { color: '#3FB56B', ring: '#FFFFFF' };
+export const PAGE3_FAINT = 0.4;
+export function drawCopyHelper(svg, layout, char, offset, { level, done = null, marks = null, faint = 1, dot = null }) {
   const { unit } = layout;
   const px = letterToPx(layout, offset);
   const make = (tag, attrs) => {
@@ -1152,7 +1156,7 @@ export function drawCopyHelper(svg, layout, char, offset, { level, done = null, 
     make('polyline', {
       class: 'copy-ghost',
       points: points.map(px).map((p) => p.join(',')).join(' '),
-      fill: 'none', stroke: g.color, 'stroke-opacity': g.opacity, 'stroke-width': g.width * unit,
+      fill: 'none', stroke: g.color, 'stroke-opacity': g.opacity * faint, 'stroke-width': g.width * unit,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'stroke-dasharray': `0.1 ${g.gap * unit}`,
     });
   }
@@ -1161,7 +1165,7 @@ export function drawCopyHelper(svg, layout, char, offset, { level, done = null, 
     const [cx, cy] = px(d.at);
     make('circle', {
       class: 'copy-dot', cx, cy, r: HELPER_LOOK.dot * unit,
-      fill: GAME_TRACK.dot.color, stroke: GAME_TRACK.dot.ring, 'stroke-width': MARKERS.ring * unit,
+      fill: (dot ?? GAME_TRACK.dot).color, stroke: (dot ?? GAME_TRACK.dot).ring, 'stroke-width': MARKERS.ring * unit,
     });
     if (d.label) {
       const t = make('text', {
