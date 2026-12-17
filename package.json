@@ -11,7 +11,8 @@
     "art": "node tools/art.js",
     "art:setup": "node tools/art-setup.js",
     "build-site": "node tools/build-site.js",
-    "art:rooms": "node tools/art-rooms.js"
+    "art:rooms": "node tools/art-rooms.js",
+    "icons": "node tools/build-icons.js"
   },
   "devDependencies": {
     "onnxruntime-node": "^1.31.1",

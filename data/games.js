@@ -744,10 +744,13 @@ const memoryTile = (level, rows, cols, up) => {
   for (let slot = 0; slot < rows * cols; slot++) {
     const x = x0 + (slot % cols) * (c + gap);
     const y = y0 + Math.floor(slot / cols) * (c + gap);
+    // PR D: the UI kit's clay cards, as on the board (src/memory.js), narrower than their slot.
+    const cw = c * 0.74;
+    const card = (name) => `<image href="assets/art/ui/${name}.webp" x="${x + (c - cw) / 2}" y="${y}" width="${cw}" height="${c}" preserveAspectRatio="none"/>`;
     if (up.includes(slot)) {
-      body += `<rect x="${x}" y="${y}" width="${c}" height="${c}" rx="${c * 0.16}" fill="#fff" stroke="#FFC21A" stroke-width="3"/>`
-        + `<svg x="${x + c * 0.1}" y="${y + c * 0.1}" width="${c * 0.8}" height="${c * 0.8}" viewBox="0 0 36 36">${TWEMOJI['1f34e']}</svg>`;
-    } else body += backBody(x, y, c);
+      body += card('card-front')
+        + `<image href="assets/art/objects/apple.webp" x="${x + c * 0.22}" y="${y + c * 0.22}" width="${c * 0.56}" height="${c * 0.56}"/>`;
+    } else body += card('card-back');
   }
   return svg('0 0 200 160', body);
 };
@@ -756,3 +759,64 @@ Object.assign(MENU, {
   'memory-2': memoryTile(2, 3, 4, [1, 10]),
   'memory-3': memoryTile(3, 4, 4, [5, 14]),
 });
+
+// ---------------------------------------------------------------------------
+// PR D: the clay pictures (assets/art, made by `npm run art`). On screen a game
+// thing shows its clay picture where one is made, in the same box as its
+// Twemoji or drawing (an SVG with an <image>, so it also fits inside the
+// menu tiles and the baskets' badges). The pictures above stay as they were:
+// the games' rules and their tests read them. Each swap below is the clay
+// picture in the color the games give that thing (the clay T-shirt is yellow,
+// so the blue one; the cap and the socks: the blue ones).
+const CLAY_SWAP = {
+  tshirt: 'variants/tshirt-blue', cap: 'variants/cap-blue', socks: 'variants/sock-blue', 'car-blue': 'variants/car-blue',
+  hive: 'homes/home-hive', pond: 'homes/home-pond', kennel: 'homes/home-kennel', bowl: 'homes/home-bowl',
+  hutch: 'homes/home-hutch', barn: 'homes/home-barn', web: 'homes/home-web',
+  bed: 'furniture/furniture-bed', stove: 'furniture/furniture-stove', bathtub: 'furniture/furniture-bathtub',
+};
+// Things whose clay picture is not their color in the colors game (the clay sock is striped, not pink).
+export const CLAY_NOT_FOR_COLOR = ['sock'];
+// The game things that have a clay picture in assets/art/objects (tests/clay-games.test.js checks each file).
+export const CLAY_OBJECTS = [
+  'apple', 'tomato', 'car', 'crayon', 'moon', 'banana', 'star', 'chick', 'book', 'whale', 'frog', 'alligator', 'pear', 'tree',
+  'orange', 'carrot', 'tiger', 'grapes', 'plum', 'aubergine', 'pink-heart', 'sock', 'pig', 'balloon', 'strawberry', 'lemon',
+  'teddy', 'ball', 'kite', 'yoyo', 'bee', 'duck', 'dog', 'elephant', 'hat', 'scarf', 'jeans', 'bird', 'fish', 'rabbit',
+  'cow', 'spider', 'sofa', 'nest',
+];
+// Where a thing's clay picture is (assets/art/<path>.webp), or null.
+export function clayPath(id, { forColor = false } = {}) {
+  if (forColor && CLAY_NOT_FOR_COLOR.includes(id)) return null;
+  if (CLAY_SWAP[id]) return CLAY_SWAP[id];
+  if (ODD_THINGS[id]?.painted) return `variants/${id}`; // Odd one out's color rows: ball-red, cup-green...
+  if (CLAY_OBJECTS.includes(id)) return `objects/${id}`;
+  return null;
+}
+// The clay picture in a box of `box` units (the same box as the thing's
+// Twemoji), with a ground shadow for the path's travellers and homes. null when none.
+export function clayArt(id, box = 60, { shadow = false, forColor = false, pad = 0.04 } = {}) {
+  const path = clayPath(id, { forColor });
+  if (!path) return null;
+  const p = box * pad;
+  const size = box - 2 * p - (shadow ? box * 0.04 : 0);
+  return svg(`0 0 ${box} ${box}`, (shadow ? `<ellipse cx="${box / 2}" cy="${box * 0.93}" rx="${box * 0.32}" ry="${box * 0.05}" fill="#5A3A1A" opacity=".16"/>` : '')
+    + `<image href="assets/art/${path}.webp" x="${(box - size) / 2}" y="${p}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/>`);
+}
+// A find-library object's clay picture (Memory's faces, the letters game): every one is made.
+export const clayObject = (id, box = 100) => svg(`0 0 ${box} ${box}`,
+  `<image href="assets/art/objects/${id}.webp" x="0" y="0" width="${box}" height="${box}" preserveAspectRatio="xMidYMid meet"/>`);
+// Sort it's basket in clay: the clay basket with a cream clay badge on its front showing the sample.
+export const clayBasketArt = (sample) => svg('0 0 150 150',
+  '<image href="assets/art/props/basket.webp" x="3" y="6" width="144" height="144" preserveAspectRatio="xMidYMid meet"/>'
+  + '<circle cx="75" cy="106" r="31" fill="#F6EAD3" stroke="#C99A5E" stroke-width="4"/>'
+  + '<circle cx="75" cy="106" r="26" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/>'
+  + (clayArt(sample, 48) ?? sortThingArt(sample)).replace('<svg ', '<svg x="51" y="82" width="48" height="48" '));
+// Count's group and the numbers game's placemats in clay: each thing's clay
+// picture in place of its Twemoji (same box, so counting and taps are the
+// same), and the mat a cream clay card with a honey edge.
+// mat: false drops the mat (the numbers game's card is already clay).
+export const clayGroup = (art, kind, { mat = true } = {}) => {
+  const thing = THINGS[kind];
+  const pic = `<image href="assets/art/objects/${kind}.webp" x="2" y="2" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>`;
+  return (thing ? art.replaceAll(thing.art, pic) : art)
+    .replaceAll('fill="#FFFFFF" opacity=".92" stroke="#F2C6D8"', mat ? 'fill="#F6EAD3" opacity="1" stroke="#D2AE7C"' : 'fill="none" opacity="0" stroke="none"');
+};

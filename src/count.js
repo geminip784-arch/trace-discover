@@ -26,6 +26,7 @@ import {
 } from './games.js';
 import { startCount, tapCount, startCountOn, tapTens, nextFrame, countStep } from './finds.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
+import { clayGroup } from '../data/games.js';
 import { trackSinglePointer } from './input.js';
 import { tileColorOf } from './session.js';
 import { logAttempt, readLastPlay, saveLastPlay, addCountPlay } from './storage.js';
@@ -83,7 +84,7 @@ export function playCount(view, { game, onDone = () => {}, rand = Math.random })
     groupEl = document.createElement('div');
     groupEl.className = `ct-group sc-counting ready${level === 2 ? ' counting-on' : ''}`;
     Object.assign(groupEl.style, { left: `${fit.x}px`, top: `${fit.y}px`, width: `${art.W * fit.scale}px`, height: `${art.H * fit.scale}px` });
-    groupEl.innerHTML = art.svg;
+    groupEl.innerHTML = clayGroup(art.svg, round.kind); // PR D: clay things on a clay mat
     board.el.appendChild(groupEl);
     if (level === 2) for (let f = 0; f < Math.floor(round.n / 10); f++) frameEl(f).classList.add('full');
     counting = level === 1 ? startCount(round.n) : startCountOn(round.n);

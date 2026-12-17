@@ -118,7 +118,7 @@ export function preferPlace(list, place, count, rand = Math.random) {
 // letter and others up to 7 that do not, each on its own spot of the place, in
 // random order. item: { ...object, right, spot }. null when the letter has no scene.
 // place (Slice H2, a frame of her gallery): the scene's place, in place of roomFor's.
-export function letterScene(letter, rand = Math.random, objects = libraryFor(letter), place = null) {
+export function letterScene(letter, rand = Math.random, objects = libraryFor(letter), place = null, size = SPOTS) {
   if (!hasLetterScene(letter, objects)) return null;
   const room = place && PLACES[place] ? place : roomFor(letter, rand, objects);
   const targets = targetsFor(letter, objects);
@@ -129,7 +129,7 @@ export function letterScene(letter, rand = Math.random, objects = libraryFor(let
   const sounds = soundsLike(sceneLetter(letter));
   // Slice 10E part 2: nor one whose word also holds her letter (alsoAnswers).
   const candidates = preferPlace(objects.filter((o) => inScenes(o) && o.letter !== sceneLetter(letter) && !sounds.includes(o.letter) && !alsoAnswers(letter, o)), room, Infinity, rand);
-  const others = withoutLookalikes(candidates, right.map((o) => o.id), (o) => o.id, groups).slice(0, SPOTS - targets);
+  const others = withoutLookalikes(candidates, right.map((o) => o.id), (o) => o.id, groups).slice(0, size - targets);
   const spots = shuffle(PLACES[room].spots, rand);
   const items = [...right.map((o) => ({ ...o, right: true })), ...others.map((o) => ({ ...o, right: false }))]
     .map((o, i) => ({ ...o, spot: spots[i] }));
@@ -455,3 +455,31 @@ export function cardPicture(letterId, glyph, finds = URDU_FINDS) {
   return f.from ?? f.id;
 }
 export const objectPicture = (id) => `assets/art/objects/${id}.webp`;
+
+// ---------------------------------------------------------------------------
+// PR D (D1): the picture words on six cream clay tiles (mock-up panel 5A): two
+// rows of three, one picture per tile, each its clay object scaled to fill the
+// tile the same way; her letter above them on a green clay tag (with the
+// shadows of the pictures to find, as on the card before). Same finds, same
+// taps, same sounds: only fewer pictures (TILE_FINDS) and where they stand.
+export const TILE_FINDS = 6;
+// The pictures with no clay object yet: their drawing is used.
+export const CLAY_MISSING = ['pomegranate', 'cap', 'soap'];
+export const hasClay = (id) => !CLAY_MISSING.includes(id);
+// The tiles' layout (CSS px): `left`/`right` keep the button column and Jugnu's
+// corner (on a phone, the music corner) clear; the tag's height is `tag` of the
+// screen's (between tagMin and tagMax); `gap` between tiles (a share of the
+// shorter side, at least gapMin); tiles at most `max`, never under `min`.
+export const WORD_TILES = { cols: 3, rows: 2, left: 136, right: 136, top: 8, bottom: 16, tag: 0.13, tagMin: 64, tagMax: 104, gap: 0.03, gapMin: 10, max: 250, min: 88 };
+export function wordTileLayout(w, h, t = WORD_TILES) {
+  const tagH = Math.round(Math.min(t.tagMax, Math.max(t.tagMin, h * t.tag)));
+  const gap = Math.max(t.gapMin, Math.round(Math.min(w, h) * t.gap));
+  const x0 = t.left, x1 = w - t.right;
+  const y0 = t.top + tagH + gap, y1 = h - t.bottom;
+  const size = Math.floor(Math.min(t.max, (x1 - x0 - (t.cols - 1) * gap) / t.cols, (y1 - y0 - (t.rows - 1) * gap) / t.rows));
+  const gw = t.cols * size + (t.cols - 1) * gap, gh = t.rows * size + (t.rows - 1) * gap;
+  const gx = x0 + (x1 - x0 - gw) / 2, gy = y0 + (y1 - y0 - gh) / 2;
+  const tiles = [];
+  for (let r = 0; r < t.rows; r++) for (let c = 0; c < t.cols; c++) tiles.push({ x: gx + c * (size + gap), y: gy + r * (size + gap), w: size, h: size });
+  return { tag: { x: w / 2, y: t.top, h: tagH }, size, gap, tiles };
+}

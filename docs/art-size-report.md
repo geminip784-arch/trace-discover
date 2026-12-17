@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 271 files, 6.41 MB** (6564 KB).
+**Total: 274 files, 6.45 MB** (6605.2 KB).
 
 Over 200 KB: none.
 
@@ -15,6 +15,7 @@ Over 200 KB: none.
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
+| kit | 3 | 41.2 KB | 240 | 480 | 30 KB |
 | story | 35 | 723.6 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
@@ -207,6 +208,9 @@ Over 200 KB: none.
 | jugnu-point | jugnu | 21.5 KB | 370x480 | 86 | B02.png.jpg #3 |
 | jugnu-think | jugnu | 19.9 KB | 344x480 | 86 | B02.png.jpg #4 |
 | jugnu-sleep | jugnu | 21.9 KB | 416x480 | 86 | B02.png.jpg #5 |
+| reward-star | kit | 17.7 KB | 480x454 | 86 | grid-ui-kit.jpg #1 |
+| card-back | kit | 12.7 KB | 352x480 | 86 | grid-ui-kit.jpg #2 |
+| card-front | kit | 10.9 KB | 351x480 | 86 | grid-ui-kit.jpg #3 |
 | jugnu-front | jugnu | 21.6 KB | 349x480 | 86 | jugnu-master.png.jpg #1 |
 | jugnu-side | jugnu | 20.5 KB | 318x480 | 86 | jugnu-master.png.jpg #2 |
 | jugnu-back | jugnu | 19.2 KB | 350x480 | 86 | jugnu-master.png.jpg #3 |
@@ -303,7 +307,6 @@ Over 200 KB: none.
 - explore-base.png.jpg: a near copy of the empty den: inside-explore.jpg is used instead (the brief)
 - grid-deen-objects.jpg: an object sheet: the room-objects slice
 - grid-skies-5.jpg: an object sheet: the room-objects slice
-- grid-ui-kit.jpg: an object sheet: the room-objects slice
 - grid-weather.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - grid-seasons.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - clock-kit.jpg: an object sheet: the room-objects slice

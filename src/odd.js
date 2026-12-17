@@ -26,7 +26,7 @@ import {
   ODD, oddPlay, oddKey, oddCards, hitOdd, startOdd, tapOdd, marginUnits, gameLogEntry,
   ODD_DEMO, oddDemoSteps, showMeOdd, showMeLogEntry, oddRule, oddRuleColor, oddRuleBox, oddBand,
 } from './games.js';
-import { oddThingArt, oddRuleArt } from '../data/games.js';
+import { oddThingArt, oddRuleArt, clayArt } from '../data/games.js';
 import { oddNote } from './notes.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { oddLayout } from './phone-layout.js';
@@ -107,7 +107,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
       el.className = 'od-card';
       el.setAttribute('role', 'button');
       Object.assign(el.style, { left: `${c.x0}px`, top: `${c.y0}px`, width: `${c.x1 - c.x0}px`, height: `${c.y1 - c.y0}px` });
-      el.innerHTML = oddThingArt(row.items[i].id);
+      el.innerHTML = clayArt(row.items[i].id) ?? oddThingArt(row.items[i].id); // PR D: its clay picture
       board.el.appendChild(el);
       return el;
     });

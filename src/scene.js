@@ -10,7 +10,9 @@ import { glyphOf } from './session.js';
 import {
   HINT_MS, WORD_MS, letterScene, numberScene, groupArt, groupWord, startCount, tapCount,
   startCountOn, tapTens, nextFrame, countStep, sceneFit, groupScale, countScale, COUNT_BOX, findLogEntry,
+  TILE_FINDS, wordTileLayout, hasClay, objectPicture,
 } from './finds.js';
+import { HOME_ART } from './home-layout.js';
 import { logAttempt, saveFind } from './storage.js';
 import { chime, letterChime, popSound, countTone, goldTone } from './audio.js';
 
@@ -36,6 +38,10 @@ function wordHTML(word, color) {
   return el;
 }
 
+// PR D (D1): a picture word's picture: its clay object (assets/art/objects/),
+// or its drawing where there is no clay one yet (src/finds.js CLAY_MISSING).
+const picture = (o) => (hasClay(o.id) ? `<img class="clay" src="${objectPicture(o.id)}" alt="" draggable="false">` : o.art);
+
 // Restart a one-shot CSS animation class.
 function replay(el, cls) {
   el.classList.remove(cls);
@@ -48,7 +54,8 @@ function replay(el, cls) {
 // Returns { stop, pause, resume }, or null when the character has no scene.
 export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null }) {
   const isNumber = /^\d+$/.test(char); // 1 to 9, and 10 to 20 (Slice 9B part 3)
-  const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand, undefined, place); // place: from her gallery (Slice H2)
+  // PR D (D1): a letter's picture words are six clay tiles (TILE_FINDS); place: from her gallery (Slice H2).
+  const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand, undefined, place, TILE_FINDS);
   if (!scene) return null;
 
   const opened = performance.now();
@@ -62,11 +69,20 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
   const cancel = (t) => { clearTimeout(t); timers.delete(t); };
   const log = (fields) => logAttempt(findLogEntry({ char, scene: isNumber ? 'number' : 'letter', ...fields, ms: performance.now() - opened }));
 
-  view.innerHTML = `<div class="sc-stage">${PLACES[scene.room].backdrop}</div>${JUGNU_IMG}`;
+  // PR D (D1): a letter's picture words stand on six cream clay tiles in the
+  // Learn room (soft behind them), Jugnu in the bottom-right corner; a number's
+  // groups still stand in their room.
+  if (isNumber) view.innerHTML = `<div class="sc-stage">${PLACES[scene.room].backdrop}</div>${JUGNU_IMG}`;
+  else {
+    view.classList.add('sc-tiles');
+    view.innerHTML = `<div class="wt-room" aria-hidden="true"></div><div class="sc-stage wt-grid"></div><img class="wt-jugnu" src="${HOME_ART.jugnu}" alt="" draggable="false">`;
+  }
   const stage = view.querySelector('.sc-stage');
-  stage.firstElementChild.classList.add('sc-backdrop');
+  if (isNumber) stage.firstElementChild.classList.add('sc-backdrop');
+  let placeTiles = null; // set by playLetter
 
   function fit() {
+    if (!isNumber) return placeTiles?.();
     const { s, left, top } = sceneFit(view.clientWidth || innerWidth, view.clientHeight || innerHeight);
     stage.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
   }
@@ -94,19 +110,18 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
     const goal = scene.targets; // 3, or 2 for a letter with only 2 pictures
     const urdu = String(char).startsWith('ur-');
     const card = document.createElement('div');
-    card.className = `sc-card${urdu ? ' ur' : ''}`;
+    card.className = `sc-card${urdu ? ' ur' : ''}`; // PR D: a green clay tag above the tiles (index.html)
     if (urdu) card.dir = 'rtl'; // her letter first on the right, the pictures to its left
     const big = document.createElement('div');
     big.className = 'sc-letter';
-    big.textContent = glyphOf(char);
-    if (color) big.style.color = color;
+    big.textContent = glyphOf(char); // PR D: cream-white on the green clay tag (index.html), not her letter's colour
     const slots = document.createElement('div');
     slots.className = 'sc-slots';
     const targets = scene.items.filter((o) => o.right).slice(0, goal);
     const slotOf = new Map(targets.map((o) => {
       const slot = document.createElement('div');
       slot.className = 'sc-slot';
-      slot.innerHTML = `<div class="sc-shadow">${o.art}</div>`;
+      slot.innerHTML = `<div class="sc-shadow">${picture(o)}</div>`;
       slots.appendChild(slot);
       return [o.id, slot];
     }));
@@ -122,17 +137,16 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       }, HINT_MS);
     };
 
+    // One picture per tile: its clay object, scaled to fill the tile the same way.
     const items = scene.items.map((o) => {
       const el = document.createElement('div');
-      const { x, bottom, w } = o.spot;
-      el.className = 'sc-obj';
+      el.className = 'sc-obj wt-tile';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', o.word);
-      Object.assign(el.style, { left: `${x - w / 2}px`, top: `${bottom - 1.2 * w}px`, width: `${w}px` });
-      el.innerHTML = o.art;
+      el.innerHTML = `<div class="wt-pic">${picture(o)}</div>`;
       const label = document.createElement('div');
       // Slice 10E: an Urdu picture's word is right to left, in the Naskh font.
-      label.className = `sc-word${bottom > 560 ? ' above' : ''}${o.letter?.startsWith('ur-') ? ' ur' : ''}`;
+      label.className = `sc-word${o.letter?.startsWith('ur-') ? ' ur' : ''}`;
       if (o.letter?.startsWith('ur-')) label.dir = 'rtl';
       el.appendChild(label);
       stage.appendChild(el);
@@ -140,6 +154,13 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       onTap(el, () => tapObject(it));
       return it;
     });
+    placeTiles = () => {
+      const L = wordTileLayout(view.clientWidth || innerWidth, view.clientHeight || innerHeight);
+      items.forEach((it, i) => Object.assign(it.el.style, { left: `${L.tiles[i].x}px`, top: `${L.tiles[i].y}px`, width: `${L.size}px`, height: `${L.size}px` }));
+      card.style.setProperty('--tag', `${L.tag.h}px`);
+      card.style.top = `${L.tag.y}px`;
+    };
+    placeTiles();
 
     function tapObject(it) {
       if (it.found || found >= goal) return;
@@ -170,20 +191,20 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
     // The found picture flies into its own shadow on the card.
     function flyToCard(it, k) {
       const slot = slotOf.get(it.id);
-      const from = it.el.getBoundingClientRect();
+      const from = it.el.querySelector('.wt-pic').getBoundingClientRect();
       const to = slot.getBoundingClientRect();
       const ghost = document.createElement('div');
       ghost.className = 'sc-ghost';
-      ghost.innerHTML = it.art;
-      Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px` });
+      ghost.innerHTML = picture(it);
+      Object.assign(ghost.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
       view.appendChild(ghost);
       it.el.classList.add('gone');
       void ghost.offsetWidth;
-      Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px` });
+      Object.assign(ghost.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` });
       popSound();
       later(() => {
         ghost.remove();
-        slot.innerHTML = `<div class="sc-got">${it.art}</div>`;
+        slot.innerHTML = `<div class="sc-got">${picture(it)}</div>`;
         slot.classList.add('got');
         if (k === goal) finish();
         else replay(card, 'wig'); // the last one: the card comes to the middle instead

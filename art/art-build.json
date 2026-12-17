@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 271,
-  "bytes": 6721520,
+  "count": 274,
+  "bytes": 6763758,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -38,6 +38,10 @@
    "jugnu": {
     "count": 11,
     "bytes": 215680
+   },
+   "kit": {
+    "count": 3,
+    "bytes": 42238
    },
    "story": {
     "count": 35,
@@ -3243,6 +3247,69 @@
       920,
       1048,
       1208
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-ui-kit",
+   "source": "grid-ui-kit.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "3 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     2267,
+     2946
+    ],
+    [
+     2266,
+     0,
+     1481,
+     2946
+    ],
+    [
+     3746,
+     0,
+     1630,
+     2946
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "reward-star",
+     "box": [
+      511,
+      828,
+      1677,
+      1282
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "card-back",
+     "box": [
+      2340,
+      867,
+      1329,
+      1259
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "card-front",
+     "box": [
+      3821,
+      863,
+      1274,
+      1262
      ]
     }
    ]
@@ -12541,6 +12608,141 @@
    "key": "8dd51d5644b26f06350b1016ba342793dff25992abc59aeed894b86438fd6ad3",
    "sourceSha": "669c7a565babf427e02126a95fe0deae079b586138425d28c205897693076151",
    "fileSha": "2e62203e3d72e171df1ef3b0326ce8785f841ddf64158f1e58a742adbd33d3d8"
+  },
+  {
+   "name": "reward-star",
+   "file": "assets/art/ui/reward-star.webp",
+   "category": "kit",
+   "source": "grid-ui-kit.jpg",
+   "sourceSha": "10207ca34b0f4dc2e260644a017445d6b471ff04a441641b7325d71dcd92754e",
+   "fileSha": "d406f58fb916b4f6fa295ee653b4b51e73dab067b21060ac0fbff5f2b65d032a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    511,
+    822,
+    1357,
+    1282
+   ],
+   "cell": [
+    0,
+    0,
+    2267,
+    2946
+   ],
+   "slot": 0,
+   "width": 480,
+   "height": 454,
+   "bytes": 18080,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "the games (PR D)"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 50,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3041
+   },
+   "key": "2d74c7929aa62a4d2cbf84552c23e19c7472534dcd3411dbbb699c29dc5c3038"
+  },
+  {
+   "name": "card-back",
+   "file": "assets/art/ui/card-back.webp",
+   "category": "kit",
+   "source": "grid-ui-kit.jpg",
+   "sourceSha": "10207ca34b0f4dc2e260644a017445d6b471ff04a441641b7325d71dcd92754e",
+   "fileSha": "6232267a3edce26cb0e713486f907641fcf20a2556514e88dd9a8fe58c8eb067",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2295,
+    824,
+    954,
+    1300
+   ],
+   "cell": [
+    2266,
+    0,
+    1481,
+    2946
+   ],
+   "slot": 1,
+   "width": 352,
+   "height": 480,
+   "bytes": 13014,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "the games (PR D)"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 36,
+    "shadowCleared": 9399,
+    "gapsCleared": 735,
+    "gapsFilled": 2987,
+    "trappedCleared": 0,
+    "softEdge": 2634
+   },
+   "key": "c6c287bbd3260ded206e8aac924650c6e4eae5054d48082934060b521fab0e62"
+  },
+  {
+   "name": "card-front",
+   "file": "assets/art/ui/card-front.webp",
+   "category": "kit",
+   "source": "grid-ui-kit.jpg",
+   "sourceSha": "10207ca34b0f4dc2e260644a017445d6b471ff04a441641b7325d71dcd92754e",
+   "fileSha": "becaeeafb0d4a9139d500c8308a09eec8c6e0b89a354b090b2393dfcf946230e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3772,
+    823,
+    952,
+    1300
+   ],
+   "cell": [
+    3746,
+    0,
+    1630,
+    2946
+   ],
+   "slot": 2,
+   "width": 351,
+   "height": 480,
+   "bytes": 11144,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "the games (PR D)"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 75,
+    "shadowCleared": 10245,
+    "gapsCleared": 0,
+    "gapsFilled": 54488,
+    "trappedCleared": 0,
+    "softEdge": 2510
+   },
+   "key": "e73bc4762e49abbcc4f695964bbd4f8a85cda331b0938bc6a700e7facb471976"
   },
   {
    "name": "jugnu-front",
