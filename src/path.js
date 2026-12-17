@@ -16,7 +16,7 @@ import {
   PATH, pathBoard, pathPlay, pathKey, isPlainTap, startsAtAnimal, startTrace, stepTrace, startMisses, missRoad, boardDone,
   gameLogEntry, showMePath, showMeLogEntry,
 } from './games.js';
-import { ANIMALS, HOMES, FURNITURE, ROOM_HOME, roomArt, clayArt } from '../data/games.js';
+import { ANIMALS, HOMES, FURNITURE, ROOM_HOME, clayRoomArt, clayArt } from '../data/games.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { pathLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
@@ -53,7 +53,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
   const { roads } = pathBoard(rand, undefined, things, P);
   const rooms = game === 'path-rooms';
   const artOf = (t) => clayArt(t, 120, { shadow: true }) ?? (rooms ? FURNITURE[t].art : ANIMALS[t].art); // PR D: clay
-  const homeOf = (t) => (rooms ? roomArt(FURNITURE[t].home) : clayArt(ANIMALS[t].home, 140, { shadow: true }) ?? HOMES[ANIMALS[t].home]);
+  const homeOf = (t) => (rooms ? clayRoomArt(FURNITURE[t].home) /* PR E (E2): a crop of the room painting */ : clayArt(ANIMALS[t].home, 140, { shadow: true }) ?? HOMES[ANIMALS[t].home]);
 
   const opened = performance.now();
   let alive = true;

@@ -71,7 +71,10 @@
 import {
   drawLines, linesFor, penOf, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
+  setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT,
 } from './render.js';
+import { boardFor, pageOnBoard, boardRoom, cardOnBoard } from './board.js';
+import { mountBoard } from './board-view.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withPen } from './geometry.js';
 import {
@@ -90,6 +93,7 @@ import {
 } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
+import { STAR } from './art.js';
 import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { createDebugPanel, createCopyAttemptsButton } from './debug.js';
 import { canLoad, charFile } from './session.js';
@@ -147,6 +151,17 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   }
 
   const strokes = char.strokes; // the default plan: the model card and Jugnu's first demonstrations
+  // PR E (E3): the rounds are written on the clay blackboard (chalk) or the takhti
+  // (ink), standing in the soft Learn room, as the practice pages are (src/board-view.js).
+  const kind = boardFor(char.script === 'urdu' ? 'urdu' : 'latin');
+  setLook(kind);
+  const boardView = mountBoard(els.area, kind);
+  const allPts = (char.plans ?? [strokes]).flat().flatMap((st) => st.points ?? []).concat(strokes.flatMap((st) => st.points));
+  const letterBox = [
+    Math.min(0, ...allPts.map((q) => q[0])), Math.min(...allPts.map((q) => q[1])),
+    Math.max(char.width, ...allPts.map((q) => q[0])), Math.max(...allPts.map((q) => q[1])),
+  ];
+  const lineYs = char.script === 'urdu' ? [URDU_EXTENT.top, URDU_EXTENT.bottom] : [0, TAIL_LINE];
   // The copy round compares her letter with the board's other characters (and look-alikes).
   const others = (await Promise.all(compareIds(char.id).filter((id) => id !== char.id).map((id) => loadChar(id, manifest)))).filter(Boolean);
   const ink = createInk(els.ink);
@@ -277,9 +292,12 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   function drawLights(lit = -1) {
     if (!els.rounds) return;
     // A review shows its one round's light.
-    els.rounds.replaceChildren(...roundLights(rp, rounds).map((kind, i) => {
+    // PR E (E3): the practice pages' clay stars, one per round, in a column at the top right.
+    els.rounds.classList.add('stars');
+    els.rounds.replaceChildren(...roundLights(rp, rounds).map((k, i) => {
       const el = document.createElement('i');
-      el.className = `rl ${kind}${i === lit ? ' lit' : ''}`;
+      el.className = `rl st ${k}${i === lit ? ' lit' : ''}`;
+      el.innerHTML = STAR;
       return el;
     }));
     els.rounds.hidden = false;
@@ -327,7 +345,17 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // The lines (a wide character gets smaller ones), the letter's place and, in
     // the copy round, the model card, with the writing lines stopping short of it
     // (src/render.js writingLayout; tests/lights.test.js uses the same).
-    ({ layout, offset, card } = writingLayout(w, h, char, isCopy()));
+    // PR E (E3): laid out as before for a screen of the board's surface shape,
+    // then put on the surface as one (src/board.js pageOnBoard); the copy round's
+    // model card moves with it (cardOnBoard). The rules read the same line units.
+    const room = boardRoom(w, h);
+    const raw = (vw, vh) => {
+      const r = writingLayout(vw, vh, char, isCopy());
+      return { layout: r.card ? { ...r.layout, card: r.card } : r.layout, offset: r.offset };
+    };
+    const placed = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, room });
+    ({ layout, offset, card } = cardOnBoard(placed.layout, placed.offset));
+    boardView.place(placed.board, !!room);
     cfg = withPen(DEFAULTS, layout.unit, penOf(layout));
     redraw();
     ink.resize(layout, offset);
@@ -987,7 +1015,10 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       if (els.rounds) {
         els.rounds.replaceChildren();
         els.rounds.hidden = true;
+        els.rounds.classList.remove('stars');
       }
+      boardView.remove(); // PR E (E3)
+      setLook('paper');
       debug?.remove();
       removeCopyButton?.();
     },

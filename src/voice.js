@@ -284,7 +284,7 @@ export function unpackBackup(bytes) {
 // clip, grouped by category. Private lines (her name) are left out.
 export function exportScript(script, categories) {
   const lines = [
-    '# Trace & Discover voice script. One clip per line: id | words.',
+    '# Little Lanterns voice script. One clip per line: id | words.',
     '# Save each clip as a sound file named by its id, for example name-b.mp3, then import it on voice.html.',
   ];
   for (const cat of categories) {

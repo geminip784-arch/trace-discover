@@ -67,8 +67,8 @@ test('every counting word (plural) has a clip', () => {
   }
 });
 
-test('the seven game instructions each have a clip', () => {
-  assert.equal(Object.keys(GAME_NOTES).length, 7); // Slice 5N: memory; Slice H2: count
+test('the eight game instructions each have a clip', () => {
+  assert.equal(Object.keys(GAME_NOTES).length, 8); // Slice 5N: memory; Slice H2: count; PR E: I spy
   for (const [kind, words] of Object.entries(GAME_NOTES)) assert.equal(clipById(`game-${kind}`)?.words, words);
 });
 

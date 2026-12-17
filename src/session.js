@@ -310,6 +310,7 @@ export const GAME_KINDS = {
   missing: ['missing-1', 'missing-2', 'missing-3', 'missing-4'],
   memory: ['memory-1', 'memory-2', 'memory-3'], // Slice 5N
   count: ['count-1', 'count-2'], // Slice 5N's count, then pick; its own cubby since Slice H2
+  ispy: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'], // PR E (E5)
 };
 const kindOfGame = (game) => Object.keys(GAME_KINDS).find((k) => GAME_KINDS[k].includes(game));
 const setsOf = (game) => ({ screen: 'games', kind: kindOfGame(game) });

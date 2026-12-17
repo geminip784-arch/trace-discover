@@ -7,13 +7,13 @@
   <!-- Slice 5Q: added to the Home Screen on an iPad or iPhone, it opens full screen, like the tablet's installed app. -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Trace">
+  <meta name="apple-mobile-web-app-title" content="Little Lanterns">
   <meta name="format-detection" content="telephone=no">
   <!-- PR D: the web manifest and the app icon (built in code by tools/build-icons.js: Jugnu and the logo's lantern). -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
-  <title>Trace &amp; Discover</title>
+  <title>Little Lanterns</title>
   <style>
     /* Served from assets/fonts/ only (licence: assets/fonts/OFL.txt). */
     @font-face {
@@ -84,6 +84,11 @@
        under the page, scaled as one, never stretched; the classroom wall colour
        (set on #area) fills round it, and the picture's edges fade into that colour. */
     #area[data-board] { overflow: hidden; }
+    /* PR E (E3, E4): in the soft Learn room (src/board-view.js), as the letter boards
+       are: the room blurred behind, the board cut to its own outline, a soft shadow. */
+    .board-room { position: absolute; inset: -24px; background: #E5D7C6 url(assets/art/backdrops/inside-learn.webp) center / cover; filter: blur(7px) saturate(0.9) brightness(1.03); pointer-events: none; }
+    .board-hold { position: absolute; inset: 0; pointer-events: none; }
+    #area.in-room .board-hold { filter: drop-shadow(0 10px 10px rgba(70, 45, 20, 0.32)); }
     #board-art {
       position: absolute;
       max-width: none;
@@ -140,6 +145,8 @@
     #note.on { opacity: 1; }
     /* In the games (Slice 5J part 2) the line is the game's instruction: grey, and it stays. */
     #note.game { color: #7A8396; font-weight: 500; background: rgba(255, 255, 255, 0.75); }
+    /* PR E (E5): in I spy the letter's green tag is at the top: the line sits at the bottom. */
+    #note.low { top: auto; bottom: 14px; }
     #rounds .rl {
       box-sizing: border-box;
       width: 44px;
@@ -395,6 +402,7 @@
     .pic .spot.picked { animation: pick 0.22s ease-out; }
     .pic .spot.wig { animation: wiggle 0.6s ease; }
     .pic .spot .gm-stars { bottom: 2%; }
+    .pic .spot-ispy > svg.art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } /* PR E (E5) */
     .pic .thumb { position: absolute; overflow: hidden; border-radius: 4px; }
     .pic .thumb svg { width: 100%; height: 100%; display: block; }
     /* Coming soon: Jugnu thinking, in his glow, beside the object; then he flies off. */
@@ -553,7 +561,7 @@
     /* The practice pages (PR C, C4): three stars in a column at the top right,
        each on a small cream clay disc: an empty outline, the page she is on
        outlined in gold, a passed page filled gold. */
-    body[data-sheet] #rounds { top: 8px; right: 10px; flex-direction: column; gap: 8px; }
+    body[data-sheet] #rounds, #rounds.stars { top: 8px; right: 10px; flex-direction: column; gap: 8px; } /* PR E (E3): the rounds too */
     #rounds .rl.st { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 0;
       background: var(--clay-disc); box-shadow: var(--clay-rim), 0 5px 7px -2px rgba(92, 60, 28, 0.35); }
     #rounds .rl.st svg { width: 38px; height: 38px; display: block; overflow: visible; }
@@ -599,6 +607,7 @@
     .view-find { background: #FFF7E8; touch-action: none; }
     .sc-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; transform-origin: 0 0; }
     .sc-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .sc-painting { object-fit: cover; object-position: 50% 72%; } /* PR E (E3): the number path's clay meadow */
     .sc-obj, .sc-group { position: absolute; transform-origin: 50% 100%; touch-action: none; cursor: pointer; }
     .sc-obj svg, .sc-group svg, .sc-ghost svg { display: block; width: 100%; height: auto; overflow: visible; }
     .sc-obj svg, .sc-group svg { pointer-events: none; }
@@ -743,7 +752,9 @@
       --n: 5;
       position: absolute; left: 136px; right: 24px; top: 0; bottom: 0;
       display: flex; align-items: center; justify-content: center; gap: 28px;
+      flex-wrap: wrap; align-content: center; /* PR E (E5): two rows when a kind has more than five sets */
     }
+    .gm-break { flex-basis: 100%; height: 0; }
     /* Slice 5R: a locked tile's picture and border are faint, but its progress
        pips stay bright (so the faint look is on the parts, not the whole tile). */
     .gm-tile.locked { box-shadow: none; background: rgba(255, 255, 255, 0.55); border-color: color-mix(in srgb, var(--c) 35%, #fff); }
@@ -764,7 +775,7 @@
        draw-a-line sets, then Count's two levels; the tiles stay as big as with five. */
     .gm-tile {
       /* src/games.js menuTileSize: min(200, (width - 160 - (n - 1) x 28) / n, height - 120) */
-      --t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc(100vh - 120px));
+      --t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100vh - 120px - (var(--rows, 1) - 1) * 28px) / var(--rows, 1)));
       position: relative; flex: none; box-sizing: border-box; width: var(--t); height: var(--t); padding: 16px;
       display: flex; align-items: center; justify-content: center;
       background: #fff; border: 8px solid var(--c); border-radius: 32px;
@@ -1077,7 +1088,7 @@
       .page-star { right: 92px; width: 72px; height: 72px; }
       body[data-game="detective-3"] #undo { top: 112px; bottom: auto; left: auto; right: 16px; }
       #music { top: 8px; bottom: auto; left: auto; right: 16px; }
-      #rounds, body[data-sheet] #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
+      #rounds.stars, #rounds, body[data-sheet] #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
       .view-play .buddy.at-left { top: auto; bottom: 8px; left: 120px; width: 64px; }
       /* Slice 5S: a game's board fills the phone's play area (src/phone-layout.js):
          the resting Jugnu would sit on it, so he waits off screen (show me still
@@ -1094,6 +1105,7 @@
       /* Slice 5S: a game menu (the kinds, or one kind's sets) wraps onto up to 3
          rows of tiles at least 88 px, between the buttons and the music corner. */
       .gm-menu { left: 128px; right: 124px; gap: 10px; row-gap: 10px; flex-wrap: wrap; align-content: center; }
+      .gm-menu .gm-break { display: none; }
       .gm-menu .gm-tile { --t: clamp(88px, min(calc((100vh - 36px) / 3), calc((100vw - 272px) / 3)), 140px); padding: 10px; border-width: 6px; border-radius: 24px; }
       .board { right: 124px; } /* MUSIC_CORNER.w: a letter board ends left of music (src/session.js boardSpace) */
       /* Slice 5S: a letter board on a phone (src/phone-layout.js BOARD_PHONE): pages of
@@ -1154,6 +1166,11 @@
     .gm-home.gm-room { border: 0; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); padding: 8px; }
     .gm-home.gm-room > svg { border-radius: 12px; overflow: hidden; }
     .dd-card { fill: #F6EAD3; stroke: #CFA874; }
+
+    /* PR E (E1): clay made in code (src/clay.js) carries its own contact shadow,
+       rim and light, so the flat drop shadow above is not added again. */
+    .od-card > svg.clay-made, .gm-card > svg.clay-made, .od-rule > svg.clay-made { filter: none; }
+    .mp-body, .mp-wig { filter: none; }
 
   </style>
 </head>

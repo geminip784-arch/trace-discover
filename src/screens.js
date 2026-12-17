@@ -43,9 +43,9 @@ import { isUpright } from './render.js';
 import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
 import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, galleryLetter, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
-import { kindStars, gameTile, gameGlow, kindOf, gamesOf, COUNT_GAMES } from './games.js';
+import { kindStars, gameTile, gameGlow, kindOf, gamesOf, COUNT_GAMES, ispyPlace, menuRows } from './games.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
-import { MENU } from '../data/games.js';
+import { MENU, CLAY_MENU, ISPY_SHELF_ART } from '../data/games.js';
 import { playMatch } from './match.js';
 import { playPath } from './path.js';
 import { playSort } from './sort.js';
@@ -68,6 +68,9 @@ const GAME_COLORS = {
   'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1',
   'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
   'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
+  // PR E (E5): I spy's places.
+  'ispy-kitchen': '#E8590C', 'ispy-living': '#6D4C41', 'ispy-bedroom': '#7B1FA2', 'ispy-study': '#3949AB',
+  'ispy-garden': '#43A047', 'ispy-zoo': '#F9A825', 'ispy-sea': '#1E88E5',
 };
 
 const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
@@ -704,7 +707,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       backdrop: SHELF_ART.backdrop, size: SHELF_ART.size, back: true,
       targets: CUBBIES.map((c) => {
         const n = kindStars(c.kind, stars);
-        return { id: c.kind, kind: 'spot', box: c.box, html: n ? `<span class="gm-stars">${REWARD_STAR.repeat(n)}</span>` : '' };
+        const art = c.art ? ISPY_SHELF_ART : ''; // PR E (E5): I spy's spot on top of the shelf
+        return { id: c.kind, kind: 'spot', box: c.box, html: art + (n ? `<span class="gm-stars">${REWARD_STAR.repeat(n)}</span>` : '') };
       }),
       onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }),
     });
@@ -1077,8 +1081,14 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
     const levelOpts = { counts: readCountPlays(), all: readUnlockAll() }; // Slice 5R
     const ids = gamesOf(kind);
-    menu.style.setProperty('--n', ids.length);
-    for (const id of ids) addSet(gameTile(id, stars, rounds, boards, levelOpts), () => gameGlow(id, rounds, boards, levelOpts));
+    // PR E (E5): more than five sets take two rows (src/games.js menuRows): a break after the first row.
+    const { rows, perRow } = menuRows(innerWidth, innerHeight, ids.length);
+    menu.style.setProperty('--n', perRow);
+    menu.style.setProperty('--rows', rows);
+    ids.forEach((id, i) => {
+      if (rows > 1 && i === perRow) menu.insertAdjacentHTML('beforeend', '<div class="gm-break"></div>');
+      addSet(gameTile(id, stars, rounds, boards, levelOpts), () => gameGlow(id, rounds, boards, levelOpts));
+    });
 
     function tile(color, art, label) {
       const el = document.createElement('div');
@@ -1091,7 +1101,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       return el;
     }
     function addSet({ id, locked, star, pips }, glow) {
-      const el = tile(GAME_COLORS[id], MENU[id], id);
+      const el = tile(GAME_COLORS[id], CLAY_MENU[id] ?? MENU[id], id); // PR E (E2): the tile's clay picture
       el.dataset.game = id;
       if (locked) {
         el.classList.add('locked');
@@ -1243,10 +1253,29 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     };
     const play = COUNT_GAMES.includes(id) ? playCount // Slice 5N: in Match, but its own screen
       : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
-        : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory }[kindOf(id)];
+        : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy }[kindOf(id)];
     // onNote: Odd one out's line per row (Slice 5M); Dot Detective's reason, then its own line again (noteLine).
     game = play(view, { game: id, onDone, onNote: showGameNote, noteLine: setNote(id, kindOf(id)) });
     if (upright) game.pause();
+  }
+
+  // ---- I spy (PR E, E5): the find-the-things scene of one place, as a game ----
+  // The same play as the find scene (a letter's things among six, her finds
+  // kept), for one of her starred letters whose things live in that place (any
+  // letter that fits, before she has one: src/finds.js galleryLetter), with the
+  // place's own painting soft behind the tiles. Done: the set's star, back to its menu.
+  function playIspy(view, { game: id, onDone }) {
+    const place = ispyPlace(id);
+    const char = galleryLetter(place, readStars());
+    const scene = char && startScene(view, {
+      char, place, onDone,
+      color: tileColorOf(char),
+      lastKind: lastGroupKind(readFinds()),
+      backdrop: `assets/art/scenes/scene-${place}.webp`,
+    });
+    if (!scene) { setTimeout(onDone, 0); return { stop() {}, pause() {}, resume() {} }; }
+    els.note?.classList.add('low');
+    return { ...scene, stop() { els.note?.classList.remove('low'); scene.stop(); } };
   }
 
   // ---- the find or count scene, after the last round ----

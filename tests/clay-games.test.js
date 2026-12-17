@@ -82,9 +82,12 @@ test('a clay picture keeps the color the game gives its thing', () => {
   assert.equal(clayPath('car-blue'), 'variants/car-blue');
   // Odd one out's color rows: each painted thing is its own clay variant.
   for (const t of Object.values(ODD_THINGS).filter((x) => x.painted)) assert.equal(clayPath(t.id), `variants/${t.object}-${t.color}`, t.id);
-  // The colors game: the striped clay sock is never the pink thing.
+  // The colors game: the striped clay sock is never the pink thing; PR E tints the plain
+  // red clay sock pink in code instead (CLAY_TINTED), so the pink thing is clay too.
   for (const id of CLAY_NOT_FOR_COLOR) assert.equal(clayPath(id, { forColor: true }), null, id);
-  assert.equal(clayArt('sock', 60, { forColor: true }), null);
+  const pink = clayArt('sock', 60, { forColor: true });
+  assert.match(pink, /assets\/art\/variants\/sock-red\.webp/);
+  assert.match(pink, /<feColorMatrix type="matrix"/, 'tinted in code');
   assert.equal(clayPath('no-such-thing'), null);
 });
 

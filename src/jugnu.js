@@ -80,8 +80,14 @@ export function restingSpot(layout, offset, rest = REST, rtl = false) {
 // stars (top right). `button`, `size`: the column's fourth button ("show me"
 // or done, index.html), which he stays clear of.
 export const PRACTICE_REST = { button: 352, size: 112, edge: 10 };
-export function practiceRest(layout, offset, rtl = false) {
-  const h = SIZE * layout.unit;
+// PR E (E4): on the practice pages Jugnu is one fixed size, the same on the
+// blackboard and the takhti (as on the letter boards), not the letters' scale.
+// `px`: his picture's side; jugnuUnit gives createJugnu's resize() for it.
+export const PRACTICE_JUGNU = { px: 88 };
+export const jugnuUnit = (px = PRACTICE_JUGNU.px) => px / SIZE;
+// `size`: his picture's side in px (PR E: PRACTICE_JUGNU.px); by default the letters' scale.
+export function practiceRest(layout, offset, rtl = false, size = SIZE * layout.unit) {
+  const h = size;
   const xs = layout.areaWidth - PRACTICE_REST.edge - (1 - ANCHOR[0]) * h;
   const ys = layout.areaHeight - PRACTICE_REST.edge - (1 - ANCHOR[1]) * h;
   const tail = [(xs - layout.originX) / layout.unit - offset, (ys - layout.top) / layout.unit];

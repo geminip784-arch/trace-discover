@@ -32,6 +32,9 @@ export const GAME_ROWS = [
   // Slice 5N's count, then pick the number (played on its own screen, count.js):
   // in Match until Slice H2, now its own cubby on the games shelf (the bears).
   { kind: 'count', games: ['count-1', 'count-2'] },
+  // PR E (E5): I spy, the find-the-things scenes as a game: one tile per place
+  // (src/rooms.js GALLERY_PLACES order), the clay glasses on top of the shelf.
+  { kind: 'ispy', games: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'] },
 ];
 // The menu has two steps: the games shelf, a cubby per kind of game (GAME_KINDS,
 // src/rooms.js CUBBIES; Slice H2), then that kind's sets in one row of tiles.
@@ -40,6 +43,9 @@ export const gamesOf = (kind) => GAME_ROWS.find((r) => r.kind === kind)?.games ?
 export const GAMES = GAME_ROWS.flatMap((r) => r.games);
 export const COUNT_GAMES = gamesOf('count');
 export const MATCH_GAMES = gamesOf('match'); // the draw-a-line sets
+export const ISPY_GAMES = gamesOf('ispy'); // PR E (E5)
+// An I spy set's place (src/finds.js PLACES id): 'ispy-zoo' -> 'zoo'.
+export const ispyPlace = (game) => (ISPY_GAMES.includes(game) ? game.slice(5) : null);
 export const kindOf = (game) => GAME_ROWS.find((r) => r.games.includes(game))?.kind ?? null;
 
 // Step 1: how many of a kind's sets she has finished (stars: her saved game ids).
@@ -96,6 +102,14 @@ export function gameGlow(id, rounds = {}, boards = {}, { counts = {}, all = fals
 export const MENU_TILE = { max: 200, min: 140, gap: 28, left: 136, right: 24, spare: 120 };
 export const menuTileSize = (w, h, n, m = MENU_TILE) =>
   Math.min(m.max, (w - m.left - m.right - (n - 1) * m.gap) / n, h - m.spare);
+// PR E (E5): more than five sets (I spy's seven places) take two rows, the
+// first one the longer (4 + 3); the tiles are as big as both rows allow.
+export const menuRows = (w, h, n, m = MENU_TILE) => {
+  const rows = n > 5 ? 2 : 1;
+  const perRow = Math.ceil(n / rows);
+  const size = Math.min(menuTileSize(w, h, perRow, m), (h - m.spare - (rows - 1) * m.gap) / rows);
+  return { rows, perRow, size };
+};
 
 
 // Slice 5M: Jugnu never makes a move for her. Every set of every game is hers

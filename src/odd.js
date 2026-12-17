@@ -26,7 +26,7 @@ import {
   ODD, oddPlay, oddKey, oddCards, hitOdd, startOdd, tapOdd, marginUnits, gameLogEntry,
   ODD_DEMO, oddDemoSteps, showMeOdd, showMeLogEntry, oddRule, oddRuleColor, oddRuleBox, oddBand,
 } from './games.js';
-import { oddThingArt, oddRuleArt, clayArt } from '../data/games.js';
+import { oddThingArt, clayRuleArt, clayArt } from '../data/games.js';
 import { oddNote } from './notes.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { oddLayout } from './phone-layout.js';
@@ -112,7 +112,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
       return el;
     });
     const rule = oddRule(row);
-    ruleEl.innerHTML = oddRuleArt(rule, oddRuleColor(row));
+    ruleEl.innerHTML = clayRuleArt(rule, oddRuleColor(row)); // PR E (E1): the rule badge in clay
     ruleEl.dataset.rule = rule;
     ruleEl.classList.remove('on');
     bandEl.setAttribute('d', oddBand(row, O).d);
