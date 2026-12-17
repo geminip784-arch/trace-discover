@@ -122,8 +122,10 @@ export const SCENES = [
 // names, prophet names with A.S included.
 const STORY_SCENES = [
   'story-Prophet_Nuh_A.S-build', 'story-Prophet_Nuh_A.S-animals', 'story-Prophet_Nuh_A.S-flood', 'story-Prophet_Nuh_A.S-calm', 'story-Prophet_Nuh_A.S-land',
-  'story-Prophet_Sulayman_A.S-ants',
-  'story-Prophet_Yunus_A.S-storm', 'story-Prophet_Yunus_A.S-fish', 'story-Prophet_Yunus_A.S-shore',
+  'story-Prophet_Sulayman_A.S-ants', 'story-Prophet_Sulayman_A.S-ants-safe',
+  'story-Prophet_Yunus_A.S-town', 'story-Prophet_Yunus_A.S-storm', 'story-Prophet_Yunus_A.S-fish', 'story-Prophet_Yunus_A.S-dark', 'story-Prophet_Yunus_A.S-shore',
+  // Dec 17 upload: the Hijrah (not drawn by any screen yet: the Stories book comes later).
+  'story-Prophet_Muhammad_SAW-hijrah-desert', 'story-Prophet_Muhammad_SAW-hijrah-cave', 'story-Prophet_Muhammad_SAW-hijrah-cave-web', 'story-Prophet_Muhammad_SAW-hijrah-madinah',
 ];
 export const BACKDROPS = [
   // PR B: the new Learn room (the parrot gone, a child's desk with a name plate).
@@ -138,6 +140,8 @@ export const BACKDROPS = [
   { source: 'mydeen-base.jpg', usedIn: ['My Deen base (swap slice)'] },
   { source: 'games-shelf.png.jpg', usedIn: ['games shelf (swap slice)'] },
   { source: 'play-table.jpg', usedIn: ['play table (swap slice)'] },
+  // Dec 17 upload: the Explore room's World topic (not drawn yet: Explore topics come later).
+  { source: 'world-table.jpg', usedIn: ['Explore: the World topic\'s table (later)'] },
   { source: 'week-train.jpg', usedIn: ['week train (swap slice)'] },
   { source: 'number-path.jpg', usedIn: ['number path (swap slice)'] },
   { source: 'gallery-frames.jpg', usedIn: ['her gallery (swap slice)'] },
@@ -202,6 +206,8 @@ export const NOT_YET = {
   'grid-deen-objects.jpg': 'an object sheet: the room-objects slice',
   'grid-skies-5.jpg': 'an object sheet: the room-objects slice',
   'grid-ui-kit.jpg': 'an object sheet: the room-objects slice',
+  'grid-weather.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
+  'grid-seasons.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
   'clock-kit.jpg': 'an object sheet: the room-objects slice',
   // PR B: the old meadow home and its pieces, the old Today button and the four
   // place tiles: the home is one painting now (home-scene), so they are no longer shipped.
