@@ -3,11 +3,12 @@
 // canvas crayon ink with its eraser (src/strokes.js) and the crayon row.
 // Everything she draws is kept in board units (the 1280 x 640 board of
 // src/games.js), so a resize or a rotation only rescales the board. No scoring
-// and no logging here. Child-screen rules: no text, every crayon at least 88 px,
+// and no logging here. Child-screen rules: no text; PR F (F3): the box of 12
+// crayons, each a tap box of at least 44 px on any screen (src/drawing.js crayonLayout);
 // Jugnu the only character.
 
-import { CRAYONS, crayonSVG, CLEAR, ERASER } from '../data/drawings.js';
-import { rainbowColor } from './drawing.js';
+import { CRAYONS, clayCrayonSVG, CLEAR, ERASER } from '../data/drawings.js';
+import { rainbowColor, crayonLayout } from './drawing.js';
 import { mountBoard, svgEl, replay as replayAnim, JUGNU_IMG } from './match.js';
 import { inkStroke, eraseStroke, canvasSize, drawStroke, setUnits, replay, RAINBOW_CHUNK } from './strokes.js';
 import { createHold } from './hold.js';
@@ -15,7 +16,6 @@ import { trackSinglePointer } from './input.js';
 import { popSound } from './audio.js';
 
 const FADE_MS = 450;
-export const CRAYON_ROW = { x: 110, y: 514, w: 104, h: 116, gap: 4 }; // units; 8 crayons, the eraser, then one button
 
 // An ink layer in an SVG group (her lines between dots in dots.js). A stroke is { color, width, pts } (pts in
 // units; color null for the rainbow). Drawing happens in requestAnimationFrame.
@@ -200,24 +200,25 @@ export function createCanvasInk(board, { clip = null } = {}) {
   };
 }
 
-// The crayon row along the bottom of the board: 8 crayons, the pink eraser,
-// then one more button (clear, or the tick). A crayon or the eraser acts on
+// The crayon row along the bottom of the board: the box of 12 clay crayons
+// (PR F, F3), the pink eraser, then one more button (clear, or the tick); on a
+// narrow phone, two rows of 6 (src/drawing.js crayonLayout). A crayon or the eraser acts on
 // finger-down and keeps the touch to itself, so the board never starts a line
 // under it. With hold: true the button acts only after a press-and-hold
 // (src/hold.js): a ring fills round it; a short tap only wiggles it.
-// Returns { el, color(), eraser(), cancelHold(), remove() }.
-export function createCrayonRow(board, { button, onButton, hold = false }) {
+// Returns { el, layout, covers(u), color(), eraser(), cancelHold(), remove() }.
+export function createCrayonRow(board, { button, onButton, hold = false, layout = crayonLayout(board.s) }) {
   const row = document.createElement('div');
-  row.className = 'dw-crayons';
-  let picked = CRAYONS[4]; // blue to start; or 'eraser'
+  row.className = `dw-crayons rows-${layout.rows}`;
+  let picked = CRAYONS.find((c) => c.id === 'dark-blue'); // blue to start; or 'eraser'
   const all = [];
-  const { x, y, w, h, gap } = CRAYON_ROW;
   const slot = (i, label, art, value, extra = '') => {
+    const { x, y, w, h } = layout.slots[i];
     const el = document.createElement('div');
     el.className = `dw-crayon${extra}${value === picked ? ' on' : ''}`;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', label);
-    Object.assign(el.style, { left: `${x + i * (w + gap)}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+    Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
     el.innerHTML = art;
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
@@ -229,13 +230,14 @@ export function createCrayonRow(board, { button, onButton, hold = false }) {
     all.push(el);
     row.appendChild(el);
   };
-  CRAYONS.forEach((c, i) => slot(i, c.id, crayonSVG(c), c));
+  CRAYONS.forEach((c, i) => slot(i, c.id, clayCrayonSVG(c), c));
   slot(CRAYONS.length, 'eraser', ERASER, 'eraser', ' dw-eraser');
 
   const btn = document.createElement('div');
   btn.className = 'dw-button';
   btn.setAttribute('role', 'button');
-  Object.assign(btn.style, { left: `${x + (CRAYONS.length + 1) * (w + gap) + 10}px`, top: `${y + 2}px`, width: `${h - 4}px`, height: `${h - 4}px` });
+  const B = layout.button;
+  Object.assign(btn.style, { left: `${B.x}px`, top: `${B.y}px`, width: `${B.size}px`, height: `${B.size}px` });
   btn.innerHTML = button;
   row.appendChild(btn);
 
@@ -289,6 +291,8 @@ export function createCrayonRow(board, { button, onButton, hold = false }) {
   board.el.appendChild(row);
   return {
     el: row,
+    layout,
+    covers: ([, py]) => py >= layout.top, // a board point on the crayons: no line starts there
     color: () => (picked === 'eraser' ? null : picked.color),
     eraser: () => picked === 'eraser',
     cancelHold: () => holder?.cancel(),
@@ -296,8 +300,6 @@ export function createCrayonRow(board, { button, onButton, hold = false }) {
   };
 }
 
-// A board point is on the crayon row (no drawing starts there).
-export const onCrayonRow = ([, py]) => py >= CRAYON_ROW.y - 6;
 
 // The free-drawing page: a big white paper, the crayon row with the eraser,
 // and the clear button (press and hold). Returns { stop, pause, resume }.
@@ -305,11 +307,14 @@ export function playPaper(view) {
   view.innerHTML = JUGNU_IMG;
   const board = mountBoard(view);
   board.el.classList.add('dw-board');
-  const PAPER = { x: 24, y: 18, w: 1232, h: 484 };
+  // PR F (F3): on a narrow phone the two rows of crayons take more of the board: the paper stops above them.
+  const fit = crayonLayout(board.s);
+  const PAPER = { x: 24, y: 18, w: 1232, h: Math.min(484, fit.top - 18 - 6) };
   svgEl('rect', { class: 'dw-paper', x: PAPER.x, y: PAPER.y, width: PAPER.w, height: PAPER.h, rx: 26 }, board.svg);
   const ink = createCanvasInk(board, { clip: { ...PAPER, r: 26 } });
   let paused = false;
   const crayons = createCrayonRow(board, {
+    layout: fit,
     button: CLEAR,
     hold: true,
     onButton: () => { if (!paused) { popSound(); ink.clearFade(); } },
@@ -319,7 +324,7 @@ export function playPaper(view) {
     onStart: (p) => {
       if (paused) return;
       const u = board.toUnits(p);
-      if (onCrayonRow(u)) return;
+      if (crayons.covers(u)) return;
       if (crayons.eraser()) ink.erase(u);
       else ink.begin(u, crayons.color(), 22);
     },

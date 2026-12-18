@@ -14,6 +14,7 @@ import {
 } from './finds.js';
 import { HOME_ART } from './home-layout.js';
 import { logAttempt, saveFind } from './storage.js';
+import { pointAt } from './howto-view.js';
 import { chime, letterChime, popSound, countTone, goldTone } from './audio.js';
 
 const FOUND_MS = 1500;   // a found object glows and plays before it flies
@@ -56,7 +57,8 @@ function replay(el, cls) {
 // the Learn room (I spy: that place's own scene painting, soft behind the tiles).
 const NUMBER_PAINTING = 'assets/art/backdrops/number-path.webp';
 
-export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null }) {
+// words (PR F, F2: I spy): every picture's word shows under it from the start.
+export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null, words = false }) {
   const isNumber = /^\d+$/.test(char); // 1 to 9, and 10 to 20 (Slice 9B part 3)
   // PR D (D1): a letter's picture words are six clay tiles (TILE_FINDS); place: from her gallery (Slice H2).
   const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand, undefined, place, TILE_FINDS);
@@ -104,7 +106,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
   // slide never counts. Every target ignores the other fingers.
   const onTap = (el, fn) => el.addEventListener('click', (e) => { e.stopPropagation(); if (alive) fn(e); }, { signal: listening.signal });
 
-  const hooks = { pause: () => {}, resume: () => {} };
+  const hooks = { pause: () => {}, resume: () => {}, showMe: () => false };
   if (isNumber) playNumber();
   else playLetter();
 
@@ -157,6 +159,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       // Slice 10E: an Urdu picture's word is right to left, in the Naskh font.
       label.className = `sc-word${o.letter?.startsWith('ur-') ? ' ur' : ''}`;
       if (o.letter?.startsWith('ur-')) label.dir = 'rtl';
+      if (words) { label.replaceChildren(wordHTML(o.word, null)); label.classList.add('show', 'stay'); }
       el.appendChild(label);
       stage.appendChild(el);
       const it = { ...o, el, label, found: false, wordTimer: null };
@@ -180,7 +183,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
         it.label.replaceChildren(wordHTML(it.word, null));
         it.label.classList.add('show');
         if (it.wordTimer) cancel(it.wordTimer);
-        it.wordTimer = later(() => it.label.classList.remove('show'), WORD_MS);
+        if (!words) it.wordTimer = later(() => it.label.classList.remove('show'), WORD_MS);
         return;
       }
       it.found = true;
@@ -227,6 +230,26 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       later(() => card.classList.add('show'), 300);
       later(onDone, SHOW_MS);
     }
+
+    // PR F (F2): the demo (I spy's "?"): Jugnu flies onto one picture that starts
+    // with her letter; it wiggles and its first letter lights in her colour, then
+    // it goes back as it was. Never a find of hers: nothing is counted or saved.
+    let showing = false;
+    hooks.showMe = () => {
+      const it = items.find((o) => o.right && !o.found);
+      if (!it || showing || found >= goal) return false;
+      showing = true;
+      replay(it.el, 'wig');
+      it.label.replaceChildren(wordHTML(it.word, color));
+      it.label.classList.add('show');
+      pointAt(view, it.el, { ms: 1500, size: 130, over: true }).then(() => {
+        showing = false;
+        if (it.found) return;
+        it.label.replaceChildren(wordHTML(it.word, null));
+        if (!words) it.label.classList.remove('show');
+      });
+      return true;
+    };
 
     armHint();
     hooks.pause = () => { if (hint) cancel(hint); hint = null; };
@@ -386,6 +409,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
     // The tablet is upright: no hint while the picture covers the scene.
     pause: () => hooks.pause(),
     resume: () => hooks.resume(),
+    showMe: () => hooks.showMe(),
     stop() {
       if (!alive) return;
       alive = false;

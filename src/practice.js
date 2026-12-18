@@ -298,3 +298,19 @@ export function practiceLogEntry({ char, page, sheet, strokes = 0, covered = nul
     ...(review ? { review: true } : {}),
   };
 }
+
+// ---------------------------------------------------------------------------
+// PR F (F1): the same real check on every traced stroke. A stroke she traces
+// (the tracing rounds, her name's rounds, page 1) counts only when the shape
+// score passes it (src/geometry.js: direction, shape, start) AND the pages'
+// check would pass it as a one-stroke letter: at least CHECK.share of it
+// covered by her ink, at least CHECK.near of her ink near it, and no more than
+// CHECK.maxInk times its length. The 45 px leeway of her name's small letters
+// (withMinLeeway) let a scribble along a stroke pass the shape score alone;
+// this never does. Dots and small marks are judged by their place, as before.
+// `reach`: coverageReach(unit), the pages' finger reach.
+export function strokeChecked(result, child, ref, reach, cfg = CHECK) {
+  if (!result.ok || ref?.mark === true || !Array.isArray(ref) || ref.length < 2) return result;
+  const r = judgePage([child], [{ strokes: [{ kind: 'line', points: ref }] }], reach, cfg);
+  return r.ok ? result : { ...result, ok: false, reason: 'off-path', shapeOk: false, check: r.reason };
+}

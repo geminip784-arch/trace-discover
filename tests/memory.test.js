@@ -54,14 +54,17 @@ test('Memory is the sixth kind, with one tile per level', () => {
   }
 });
 
-test('the instruction line, and no other text on the cards', () => {
+test('the instruction line; on a card only its word (PR F, F2), never a counter', () => {
   assert.equal(gameNote('memory'), 'Find two cards that are the same');
   for (const art of [MEMORY_BACK, memoryFaceArt('egg'), memoryFaceArt('alligator'), ...MEMORY_GAMES.map((id) => MENU[id])]) {
     assert.doesNotMatch(art, /<text/, 'no text in a card or a tile');
   }
   // The code only, without its comments.
   const code = readFileSync(new URL('../src/memory.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
-  assert.doesNotMatch(code, /textContent|innerText|<text/, 'memory.js writes no text');
+  // PR F (F2): the only text is each card's own word, under its picture, when it is face up.
+  assert.deepEqual(code.match(/textContent/g), ['textContent']);
+  assert.match(code, /querySelector\('\.mm-word'\)\.textContent = itemWord\(deal\.cards\[box\.slot\]\.pic\)/);
+  assert.doesNotMatch(code, /innerText|<text/, 'memory.js writes no other text');
   assert.doesNotMatch(code, /moves|tries|turns\s*\+=|counter/i, 'no move counter');
 });
 

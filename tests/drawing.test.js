@@ -86,7 +86,8 @@ test('every picture has its colored version, a preview and nothing from the netw
       assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(s));
     }
   }
-  assert.deepEqual(CRAYONS.map((c) => c.id), ['red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink', 'rainbow']);
+  // PR F (F3): the box of 12 (tests/pr-f-crayons.test.js checks the colors and their order).
+  assert.equal(CRAYONS.length, 12);
   assert.ok(CRAYONS.every((c) => crayonSVG(c).startsWith('<svg')));
 });
 

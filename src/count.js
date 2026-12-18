@@ -28,6 +28,7 @@ import { startCount, tapCount, startCountOn, tapTens, nextFrame, countStep } fro
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { clayGroup } from '../data/games.js';
 import { trackSinglePointer } from './input.js';
+import { pointAt } from './howto-view.js';
 import { tileColorOf } from './session.js';
 import { logAttempt, readLastPlay, saveLastPlay, addCountPlay } from './storage.js';
 import { chime, letterChime, countTone, goldTone } from './audio.js';
@@ -191,6 +192,8 @@ export function playCount(view, { game, onDone = () => {}, rand = Math.random })
       else {
         const left = [...groupEl.querySelectorAll('.cnt:not(.counted)')];
         left.forEach((el) => el.classList.add('ct-nudge'));
+        // PR F (F2): Jugnu points at the next thing to count.
+        if (left[0]) pointAt(board.el, left[0], { ms: NUDGE_MS - 400 });
         later(() => left.forEach((el) => el.classList.remove('ct-nudge')), NUDGE_MS);
       }
       later(() => { busy = false; }, NUDGE_MS);

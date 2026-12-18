@@ -129,6 +129,8 @@ export function playDetective(view, { game, onDone = () => {}, onNote = () => {}
     pic.className = 'dd-picture';
     Object.assign(pic.style, { left: `${x + 25}px`, top: `${y + 20}px`, width: `${w - 50}px`, height: `${h - 40}px` });
     pic.innerHTML = pictureOf(id).art;
+    pic.dataset.word = pictureOf(id).word; // PR F (F2): its word under it (Urdu)
+    pic.classList.add('has-word', 'ur');
     layer.appendChild(pic);
   }
 

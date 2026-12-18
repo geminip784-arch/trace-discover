@@ -863,3 +863,26 @@ export function saveUnlockAll(on, store = activeStore()) {
 // The children page sets the switch for one child, whoever is playing.
 export const readChildUnlockAll = (id, store = baseStore()) => readUnlockAll(childStore(store, id));
 export const saveChildUnlockAll = (id, on, store = baseStore()) => saveUnlockAll(on, childStore(store, id));
+
+// ---------------------------------------------------------------------------
+// PR F (F2): the kinds of game whose how-to-play demo she has seen (src/howto.js),
+// per child: ['sort', 'match', ...]. The demo plays by itself only the first time.
+export const HOWTO_KEY = 'td.howto';
+
+export function readHowto(store = activeStore()) {
+  try {
+    const v = JSON.parse(store.getItem(HOWTO_KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter((k) => typeof k === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveHowto(kinds, store = activeStore()) {
+  try {
+    store.setItem(HOWTO_KEY, JSON.stringify(kinds.filter((k) => typeof k === 'string')));
+    return true;
+  } catch {
+    return false;
+  }
+}
