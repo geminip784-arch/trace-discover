@@ -23,6 +23,7 @@ import { sortThingArt, clayArt, clayBasketArt } from '../data/games.js';
 import { mountBoard, replay, JUGNU_IMG } from './match.js';
 import { sortLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
+import { labelItem } from './howto-view.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
@@ -108,6 +109,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
       const el = document.createElement('div');
       el.className = 'st-basket';
       el.innerHTML = clayBasketArt(b.sample); // PR D: the clay basket
+      labelItem(el, b.id); // PR F (F2): what it takes: red, blue, fruit, toys
       const bs = typeof G.basket === 'number' ? { w: G.basket, h: G.basket } : G.basket;
       place(el, [G.baskets[i].x, G.baskets[i].y], bs.w, bs.h);
       board.el.appendChild(el);
@@ -118,6 +120,7 @@ export function playSort(view, { game, onDone = () => {}, rand = Math.random }) 
       el.className = 'st-thing';
       el.setAttribute('role', 'button');
       el.innerHTML = clayArt(t.id) ?? sortThingArt(t.id);
+      labelItem(el, t.id); // PR F (F2)
       place(el, thingHome(t, G));
       board.el.appendChild(el);
       t.el = el;

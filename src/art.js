@@ -22,6 +22,8 @@ export const ICONS = {
   // Slice 5J part 2: "show me" in the games: Jugnu with a play mark (honey clay since PR C).
   showMe: icon('<image href="assets/jugnu.svg" x="2" y="0" width="50" height="50"/>'
     + `<circle cx="47" cy="47" r="14" fill="${HONEY}" stroke="#F6E7C8" stroke-width="3"/><path d="M42.5 39.5 L55 47 L42.5 54.5 Z" fill="#F6E7C8" stroke="#F6E7C8" stroke-width="2" stroke-linejoin="round"/>`),
+  // PR F (F2): how to play, on every game screen: a round "?" in honey clay.
+  help: icon(`<path d="M21 23 a11 11 0 1 1 16 10 c-3.5 1.8 -5 3.6 -5 7.5 v2.5" fill="none" stroke="${HONEY}" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="53" r="5.2" fill="${HONEY}"/>`),
   // Slice 5O: undo one stroke: a curved arrow turning back (not the back button's chevron).
   undo: icon(`<path d="M22 24 H38 a13 13 0 0 1 0 26 H28" fill="none" stroke="${HONEY}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`
     + `<path d="M26 12 L12 24 L26 36 Z" fill="${HONEY}" stroke="${HONEY}" stroke-width="4" stroke-linejoin="round"/>`),

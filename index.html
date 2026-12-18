@@ -147,6 +147,25 @@
     #note.game { color: #7A8396; font-weight: 500; background: rgba(255, 255, 255, 0.75); }
     /* PR E (E5): in I spy the letter's green tag is at the top: the line sits at the bottom. */
     #note.low { top: auto; bottom: 14px; }
+    /* PR F (F2): on the game screens the line is the game's instruction for a grown-up
+       to read aloud: at least 22 px, dark on a cream clay strip. */
+    #note.game { font-size: 22px; font-weight: 600; color: #4A3726; background: rgba(250, 242, 226, 0.95);
+      border: 2px solid #D9C2A0; padding: 4px 18px; max-width: min(72vw, 760px); }
+    /* PR F (F2): a thing's word under its picture: a cream clay label, 22 px or more
+       on screen (--bs: the board's scale, so the label never shrinks with it). */
+    .has-word::after, .mm-word {
+      content: attr(data-word); position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+      margin-top: calc(2px / var(--bs, 1)); z-index: 6; pointer-events: none; white-space: nowrap;
+      font: 600 calc(24px / var(--bs, 1))/1.25 Fredoka, system-ui, sans-serif; color: #4A3726;
+      background: #F6EAD3; border: calc(2px / var(--bs, 1)) solid #D9C2A0; border-radius: 999px;
+      padding: 0 calc(12px / var(--bs, 1)); box-shadow: 0 2px 0 rgba(90, 58, 26, 0.18);
+    }
+    .has-word.ur::after { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; direction: rtl; line-height: 1.5; }
+    .gm-card.has-word::after, .od-card.has-word::after { top: auto; bottom: calc(6px / var(--bs, 1)); margin-top: 0; }
+    .gm-card.has-word, .od-card.has-word { padding-bottom: calc(44px / var(--bs, 1)); }
+    .mm-word { top: auto; bottom: 5%; margin-top: 0; font-size: calc(22px / var(--bs, 1)); }
+    .svg-word { font: 600 calc(24px / var(--bs, 1)) Fredoka, system-ui, sans-serif; fill: #4A3726; paint-order: stroke;
+      stroke: #F6EAD3; stroke-width: calc(8px / var(--bs, 1)); stroke-linejoin: round; pointer-events: none; }
     #rounds .rl {
       box-sizing: border-box;
       width: 44px;
@@ -1165,6 +1184,11 @@
     .gm-road { filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.25)); }
     .gm-home.gm-room { border: 0; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); padding: 8px; }
     .gm-home.gm-room > svg { border-radius: 12px; overflow: hidden; }
+    .gm-home.gm-room.has-word { overflow: visible; } /* PR F (F2): its word under it */
+    /* PR F (F2): on a phone's tight board the word sits inside the thing's own box,
+       at its foot, so it never runs into the next row or off the screen. */
+    .gm-board.gm-phone .has-word::after { top: auto; bottom: 0; margin-top: 0; }
+    .gm-board.gm-phone .st-thing.has-word > svg, .gm-board.gm-phone .st-thing.has-word > img { height: 78%; }
     .dd-card { fill: #F6EAD3; stroke: #CFA874; }
 
     /* PR E (E1): clay made in code (src/clay.js) carries its own contact shadow,

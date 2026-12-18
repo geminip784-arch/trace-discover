@@ -1,0 +1,85 @@
+// howto.js — pure functions only. No DOM, no storage, no audio.
+// PR F (F2): every game shows how to play.
+//   - The first time she opens a kind of game, Jugnu shows the action once
+//     (the game's own showMe(), which never makes her move for her), while the
+//     game's line (src/notes.js setNote) stays at the top for a grown-up to
+//     read aloud. What each demo shows is HOWTO below.
+//   - Every game screen has the round "?" button in the same place (index.html
+//     #showme, its "?" picture on game screens): a tap shows the demo again.
+//   - Every thing she has to recognize has its picture and a short word under
+//     it (itemWord; the word shows on a cream clay label, at least 22 px).
+// Which kinds she has seen is saved per child (td.howto, src/storage.js).
+
+import { OBJECTS } from '../data/finds.js';
+import { kindOf, COUNT_GAMES } from './games.js';
+
+// The kinds of game that show how to play, and what Jugnu's demo shows in each.
+export const HOWTO = {
+  match: 'Jugnu draws a line from one card to its partner',
+  path: 'Jugnu flies one animal along its road to its home',
+  sort: 'Jugnu picks up one thing and carries it into its basket',
+  odd: 'Jugnu hops onto the three that belong together; the one left is the odd one',
+  missing: 'Jugnu carries the right piece into its gap',
+  memory: 'Jugnu turns two cards that are the same, then turns them back',
+  count: 'Jugnu points at each thing as it is counted, then at the number',
+  ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
+  detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
+};
+export const HOWTO_KINDS = Object.keys(HOWTO);
+
+// The kind whose demo a game shows: 'count-1' -> 'count', 'detective-2' -> 'detective'.
+export function howtoKind(game) {
+  if (COUNT_GAMES.includes(game)) return 'count';
+  if (String(game).startsWith('detective')) return 'detective';
+  return kindOf(game);
+}
+
+// The demo plays by itself the first time she opens a kind: seen is the list of kinds she has seen.
+export const firstTime = (seen, kind) => HOWTO_KINDS.includes(kind) && !seen.includes(kind);
+export const markSeen = (seen, kind) => (seen.includes(kind) ? seen : [...seen, kind]);
+// After the board has settled, the demo starts (ms).
+export const HOWTO_DELAY_MS = 900;
+
+// ---- the words under the pictures ----
+const OBJECT_WORDS = new Map(OBJECTS.map((o) => [o.id, o.word]));
+// Game things that are not find objects, and words that read better than their id.
+export const GAME_WORDS = {
+  tshirt: 'T-shirt', 'car-blue': 'blue car', 'party-hat': 'party hat', 'pink-heart': 'heart', living: 'living room',
+  socks: 'socks', jeans: 'jeans', scarf: 'scarf', cap: 'cap', book: 'book', crayon: 'crayon', balloon: 'balloon',
+  strawberry: 'strawberry', car: 'car', bee: 'bee', chick: 'chick', frog: 'frog', bird: 'bird', cow: 'cow',
+  spider: 'spider', hive: 'hive', pond: 'pond', kennel: 'kennel', bowl: 'bowl', hutch: 'hutch', barn: 'barn',
+  web: 'web', bed: 'bed', stove: 'stove', bathtub: 'bathtub', sofa: 'sofa', bedroom: 'bedroom', kitchen: 'kitchen',
+  bathroom: 'bathroom', tree: 'tree', carrot: 'carrot', plum: 'plum', aubergine: 'aubergine', pig: 'pig',
+  clock: 'clock', cookie: 'cookie', button: 'button', block: 'block', window: 'window', dice: 'dice', roof: 'roof',
+  slice: 'slice', tent: 'tent', door: 'door', phone: 'phone', fridge: 'fridge',
+  // The baskets of Sort it, by what they take.
+  fruit: 'fruit', toys: 'toys',
+  // Colors and shapes.
+  red: 'red', blue: 'blue', yellow: 'yellow', green: 'green', purple: 'purple', pink: 'pink', orange: 'orange',
+  circle: 'circle', square: 'square', triangle: 'triangle', rectangle: 'rectangle',
+};
+const COLOR_WORDS = ['red', 'blue', 'yellow', 'green', 'purple', 'pink', 'orange'];
+
+// A thing's short word: 'apple', 'red ball' (Odd one out's painted things), 'T-shirt'.
+export function itemWord(id) {
+  const key = String(id);
+  if (GAME_WORDS[key]) return GAME_WORDS[key];
+  if (OBJECT_WORDS.has(key)) return OBJECT_WORDS.get(key);
+  const cut = key.lastIndexOf('-');
+  if (cut > 0 && COLOR_WORDS.includes(key.slice(cut + 1))) return `${key.slice(cut + 1)} ${itemWord(key.slice(0, cut))}`;
+  return key.replaceAll('-', ' ');
+}
+
+// The labels' type size (px): never smaller than this on any screen.
+export const LABEL_MIN_PX = 22;
+
+// Memory's demo: two cards still face down that are the same (slots), or null.
+export function memoryDemoPair(deal, state) {
+  if (state.up.length >= 2) return null;
+  const down = deal.cards.filter((c) => !state.up.includes(c.slot) && !state.matched.includes(c.slot));
+  for (const a of down) {
+    const b = down.find((c) => c !== a && c.pic === a.pic);
+    if (b) return [a.slot, b.slot];
+  }
+  return null;
+}
