@@ -2,7 +2,7 @@
 // review schedule, a review as free writing, and her name card. Her name's
 // copy was judged letter by letter (src/name-copy.js, with the boxes) until the
 // practice pages replaced it: a review of her name is now free writing
-// (src/practice-pages.js startFreeWriting), never judged. Every name here is made up.
+// (src/practice-pages.js startFreeWriting), checked as page 3 since PR F. Every name here is made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -66,7 +66,7 @@ test('her name comes back for review on the usual schedule, first in the order',
   assert.deepEqual(cleanPracticeMore(bad.list).map((e) => e.id), [NAME_ID]);
 });
 
-test('a due name opens as a review: free writing alone (the lines, her name above, done), never judged', () => {
+test('a due name opens as a review: page 3 alone (the lines, her name above, done), checked as page 3 (PR F)', () => {
   const book = { screen: 'name' };
   assert.deepEqual(navigate(book, { type: 'openName', ready: true, review: true }), { screen: 'write', char: 'name', book: 'name', review: true });
   assert.deepEqual(navigate(book, { type: 'openName', ready: true }), { screen: 'write', char: 'name', book: 'name' });
@@ -76,9 +76,9 @@ test('a due name opens as a review: free writing alone (the lines, her name abov
   // One page (page 3), and "next" ends the review: no copy is judged, so it never fails.
   assert.match(page, /onDone\(\{ id, star: false, helped: false, failedCopies: 0, wrongStarts: 0, mirrored: 0, review: true \}\)/);
   assert.doesNotMatch(page, /scoreName|scoreCopy|judgeCopy|judgeName/);
-  // PR A checks practice pages 2 and 3; her name's review is never checked.
-  assert.match(page.slice(page.indexOf('function endStroke')), /if \(review\) return; \/\/ her name's review: free writing, never checked/);
-  assert.match(page.slice(page.indexOf('function checkNow')), /state\.page < 2 \|\| review\) return;/);
+  // PR F (F1): her name's review is checked like page 3 (a scribble never passes).
+  assert.doesNotMatch(page, /never checked/);
+  assert.match(page.slice(page.indexOf('function checkNow')), /state\.page < 2\) return;/);
   // Her name's rounds keep their saved progress.
   assert.match(readFileSync(new URL('../src/name-game.js', import.meta.url), 'utf8'), /saveRounds\(/);
 });

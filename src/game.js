@@ -86,6 +86,7 @@ import {
   startHelper, applyHelperCopy, strokeLogEntry, copyWaitFor, traceLift, ladderLevel,
 } from './progress.js';
 import { createRescue } from './rescue.js';
+import { strokeChecked, coverageReach } from './practice.js';
 import { scoreCopy, copyStatus, copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines, modelOverHers } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
@@ -839,7 +840,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // A dot (i, j) is scored as a tap at its place (scoreMark, Slice 9A).
     // Slice 5P: the same step as every tracing screen (progress.js traceLift).
     const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
-    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: (c, r, st) => scoreMark(c, r, st, cfg), cfg });
+    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: (c, r, st) => strokeChecked(scoreMark(c, r, st, cfg), c, r, coverageReach(layout.unit)), cfg }); // PR F (F1)
     const { pick, result, counted, lift } = t;
     following = t.trace.following;
     if (counted && result.reason === 'wrong-start') sitting.wrongStarts += 1;

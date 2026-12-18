@@ -13,7 +13,8 @@
 // Rounds 1 and 2 (PR 1 of Slice 9C) go letter by letter, in order:
 //   round 1  the full track of the whole name; the letter she traces now has its
 //            numbered start dot and arrow, and Jugnu flies each of its strokes first
-//   round 2  the thinner track; only the next start dot of the letter she traces now
+//   round 2  the thinner track; the next start dot of the letter she traces now
+//   (PR F: every letter still to come shows its own start dot, round 1 its arrows, softer)
 // Each letter's strokes are scored exactly as a single letter's (any allowed plan,
 // a stroke traced the other way counts and is coached), and each letter lights
 // up gold when it is done. Never stuck: Jugnu demonstrates after 2 misses on a
@@ -38,7 +39,7 @@
 
 import {
   drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, START_DOT_RADIUS, trackLook, markPath,
-  setLook, BUTTONS_RIGHT, TAIL_LINE, isShort, MUSIC_CORNER,
+  setLook, BUTTONS_RIGHT, TAIL_LINE, isShort, MUSIC_CORNER, AHEAD_FADE,
 } from './render.js';
 import { boardFor, pageOnBoard, boardRoom, virtualScreen } from './board.js';
 import { mountBoard } from './board-view.js';
@@ -64,6 +65,7 @@ import { createDemoSkip } from './demo-skip.js';
 import { createDebugPanel } from './debug.js';
 import { loadChar, pauseAnimations } from './game.js';
 import { NAME_ID, nameLayout, spaceLetters, nameLogEntry, nameRows, wrapName, NAME_ROWS } from './name.js';
+import { strokeChecked, coverageReach } from './practice.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
 const TRAIL_WIDTH = 0.16;            // Jugnu's trail when he draws a stroke himself, line units
@@ -150,7 +152,8 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     if (alive) rescue.fail(step, e, recover);
   });
 
-  const score = (child, ref, st) => scoreMark(child, ref, st, cfg);
+  // PR F (F1): the shape score, then the pages' real check (src/practice.js strokeChecked).
+  const score = (child, ref, st) => strokeChecked(scoreMark(child, ref, st, cfg), child, ref, coverageReach(layout.unit));
   const stageCfg = () => cfg.stages[progress.stage];
   const ref = () => planNow()[progress.current].points;
   const startDot = () => ref()[0];
@@ -227,7 +230,9 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
       if (np.done[i]) drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => true), markers: false });
       // Slice 5P: the plan shown is this letter's own (shownTraceChar never uses another letter's plan).
       else if (i === np.letter) drawStageTrack(els.lines, layout, shownTraceChar(traceNow(), c), layout.offset, { ...opts, done: progress.done });
-      else drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => false), markers: false });
+      // PR F (F1): every letter still to come shows its own guides (round 1: start
+      // dots and arrows; round 2: its start dot), softer than the letter she traces now.
+      else drawStageTrack(els.lines, layout, c, layout.offset, { ...opts, done: c.strokes.map(() => false), markerFade: AHEAD_FADE });
     });
   }
 
