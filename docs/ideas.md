@@ -358,15 +358,24 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** The three art tests fail on main since the new art upload (room-learn was replaced). PR B runs `npm run art` with the new pictures and fixes them.
 
 ## From the clay overhaul (PR C)
-- The practice pages could stand in the soft Learn room too (mock-up panels 2 and 3), as the letter boards now do; today they keep the plain classroom wall round the board picture.
+- ✅ The practice pages could stand in the soft Learn room too (mock-up panels 2 and 3), as the letter boards now do. Done in PR E (E4).
 - The letter boards' nine-piece boxes (`BOARD_SLICES` in `src/board.js`) are measured by hand on today's board pictures. If `board-chalk` or `board-takhti` is redrawn, they need measuring again (a small step in `npm run art` could measure the rims the way it measures the writing surface).
 - On an iPad the 123 board leaves its rows of ten for the best fit (the tiles would be under 88 px); a two-page 123 board (0–9, 10–20) would keep the rows of ten everywhere.
 - The takhti page's letter card has no picture for ث ح ذ ڑ ژ ض ظ و ھ ء ی ے (no find word starts with them, or none drawn yet): new clay objects for those letters would fill it.
-- Jugnu on the practice pages is drawn at the letters' scale, so in the bottom-right corner he is small on the takhti pages; a fixed corner size would read better.
+- ✅ Jugnu on the practice pages is drawn at the letters' scale; a fixed corner size would read better. Done in PR E (E4): `PRACTICE_JUGNU` in `src/jugnu.js`.
 
 ## From the clay overhaul (PR D)
-- Still drawn flat in the games (left as they are because a rule or its test reads the drawing, or no clay picture exists): the shadows game (each shadow is made from its own picture, so both stay drawn), the shapes game (its tests measure each shape's proportions), Missing piece's shapes (the puzzle itself), the colors game's paint blobs and its pink sock (the clay sock is striped), Odd one out's rule badges, the room pictures at the end of the rooms path, and the small pictures on the games' menu tiles (Memory's tiles are clay). Clay versions would need new art: clay shapes and shape things, clay silhouettes, a pink clay sock, clay rule badges.
+- ✅ (PR E: clay made in code, `src/clay.js`, for all of these) Still drawn flat in the games (left as they are because a rule or its test reads the drawing, or no clay picture exists): the shadows game (each shadow is made from its own picture, so both stay drawn), the shapes game (its tests measure each shape's proportions), Missing piece's shapes (the puzzle itself), the colors game's paint blobs and its pink sock (the clay sock is striped), Odd one out's rule badges, the room pictures at the end of the rooms path, and the small pictures on the games' menu tiles (Memory's tiles are clay). Clay versions would need new art: clay shapes and shape things, clay silhouettes, a pink clay sock, clay rule badges.
 - The Drawing book (dot to dot, free drawing) keeps its own look; it is not in the games shelf and was not part of PR D.
 - Memory's clay cards are the UI kit's tall cards inside the game's square slots (a tap anywhere in the slot still counts). Taller slots would show them bigger; that is a layout change in `src/games.js` (`memoryCardSize`), so it was left.
-- The app's name on the home screen comes from `manifest.webmanifest` ("Little Lanterns", as on the logo); the page title and the iPad's home-screen title still say "Trace". Pick one name.
+- ✅ The app's name: "Little Lanterns" everywhere since PR E (E0); the repository keeps its name.
 - `src/finds.js` `CLAY_MISSING` lists pictures with no clay object; every find object has one today, so it only guards future finds.
+
+## From the clay overhaul (PR E)
+- The week-train and clock-kit paintings are not used yet: no number scene is about the days of the week or the time, and `clock-kit` is still raw art (`NOT_YET` in `data/art-assets.js`, not run through `npm run art`). They fit later number games (the days of the week; what time is it), not today's counting scenes.
+- The number scenes now stand in the number path's meadow for every room the scene picks (the kitchen's cups, the bedroom's teddies...). The rules still pick a room for the things; a meadow per room, or room paintings for the number scenes, would tie the things to their place again.
+- I spy's shelf spot is a small framed painting and the clay glasses drawn in code on top of the games shelf, because the shelf painting has seven cubbies and all are taken. A repainted shelf with eight cubbies would make I spy a cubby like the others.
+- I spy plays a find scene for one of her starred letters whose things live in that place (any letter that fits, before she has one), as the gallery's frames do. Explore's frames still open the same scenes; a later PR (the Explore topics) decides what the frames do.
+- The shadows are now made from the clay pictures (plum-grey clay). Their outlines are the clay things' outlines, not the drawn shadows'; the drawn `shadowArt` stays for the rules and their tests. Two more look-alike groups were added by eye (lion with cat and dog; the cup with the jug and kettle).
+- The tracing rounds' Jugnu still flies at the letters' scale (only the practice pages' Jugnu has the fixed size asked for).
+

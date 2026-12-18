@@ -97,6 +97,7 @@ export const GAME_NOTES = {
   missing: 'Drag each piece into its gap',
   memory: 'Find two cards that are the same', // Slice 5N
   count: 'Count them, then tap the number', // Slice 5N; its own kind since Slice H2
+  ispy: 'Find what starts with the letter', // PR E (E5)
 };
 
 export const gameNote = (kind) => GAME_NOTES[kind] ?? null;

@@ -36,7 +36,8 @@ import {
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
   setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT,
 } from './render.js';
-import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, WALL } from './board.js';
+import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, boardRoom } from './board.js';
+import { mountBoard } from './board-view.js';
 import { cardPicture, objectPicture } from './finds.js';
 import { glyphOf } from './session.js';
 import { trackSinglePointer } from './input.js';
@@ -52,7 +53,7 @@ import {
 } from './practice.js';
 import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
-import { createJugnu, practiceRest } from './jugnu.js';
+import { createJugnu, practiceRest, PRACTICE_JUGNU, jugnuUnit, SIZE } from './jugnu.js';
 import { createDemoSkip } from './demo-skip.js';
 import { loadChar, pauseAnimations } from './game.js';
 import { NAME_ID, spaceLetters, placeLetters, nameLayout, nameCopyLayout, nameRows, wrapName, fitFor, NAME_CARD, NAME_DEMO_MS, NAME_ROWS } from './name.js';
@@ -107,15 +108,10 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   const width = wrapped.width;
   const model = { id, width, script: loaded[0].script, direction: loaded[0].direction, strokes: placed.flatMap((c) => c.strokes) };
 
-  // The board's picture, under everything on the page; the classroom wall round it.
-  const boardArt = document.createElement('img');
-  boardArt.id = 'board-art';
-  boardArt.alt = '';
-  boardArt.draggable = false;
-  els.area.prepend(boardArt);
-  const wallWas = els.area.style.background;
-  els.area.style.background = WALL;
-  els.area.dataset.board = kind;
+  // The board's picture, under everything on the page; PR E (E4): standing in
+  // the soft Learn room (src/board-view.js), or full screen on a small one.
+  const boardView = mountBoard(els.area, kind);
+  const boardArt = boardView.img;
   // PR C (C6): on the takhti, a small cream clay card on the left with the letter
   // and one picture of a word that starts with it (the letter alone if none fits).
   // Under her ink, like the board: it never takes a touch.
@@ -130,7 +126,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     card.querySelector('.lc-letter').textContent = glyph;
     card.classList.toggle('alone', !pic);
     card.querySelector('.lc-pic')?.addEventListener('error', (e) => { e.target.remove(); card.classList.add('alone'); });
-    boardArt.after(card);
+    boardView.hold.after(card);
   }
   // The letters' box (letter units) and the lines' heights: what onSurface fits on the board.
   const allPoints = placed.flatMap((c) => c.strokes.flatMap((st) => st.points));
@@ -187,7 +183,10 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   const score = (child, ref, st) => scoreMark(child, ref, st, cfg);
   const ref = () => planNow()[progress.current].points;
   const startDot = () => ref()[0];
-  const home = () => practiceRest(layout, offset, rtl);
+  // PR E (E4): one fixed size where the board stands in the room (the tablet); a
+  // phone keeps him at the letters' scale, so he never covers its buttons.
+  const jugnuPx = () => (base && boardRoom(base.w, base.h) ? PRACTICE_JUGNU.px : SIZE * layout.unit);
+  const home = () => practiceRest(layout, offset, rtl, jugnuPx());
   const bandWidth = () => trackLook(TRACE_STAGE).band * layout.unit;
   const allDone = (c) => c.strokes.map(() => true);
 
@@ -298,7 +297,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
 
   // The page's own layout, for a w x h screen: on the board's writing surface (Slice A2).
   function pageLayout(w, h) {
-    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT });
+    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, room: boardRoom(w, h) });
   }
   // The page as laid out before Slice A2, for a w x h screen.
   function rawLayout(w, h) {
@@ -334,14 +333,13 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     redraw();
     ink.resize(layout, offset);
     under.resize(layout, offset);
-    jugnu.resize(layout.unit);
+    jugnu.resize(jugnuUnit(jugnuPx())); // PR E (E4): one fixed size on every board (the tablet)
     if (star) placeStar();
   }
 
   // The board's picture under the page (moved and scaled with it, never stretched).
   function placeBoardArt(b) {
-    if (boardArt.getAttribute('src') !== b.file) boardArt.src = b.file;
-    Object.assign(boardArt.style, { left: `${b.image.x}px`, top: `${b.image.y}px`, width: `${b.image.w}px`, height: `${b.image.h}px` });
+    boardView.place(b, !!boardRoom(base.w, base.h));
   }
 
   // The takhti page's letter card, left of the takhti (src/board.js letterCardBox).
@@ -929,9 +927,8 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     if (els.done) els.done.hidden = true;
     els.lines.replaceChildren();
     boardArt.remove();
+    boardView.remove();
     card?.remove();
-    els.area.style.background = wallWas;
-    delete els.area.dataset.board;
     delete els.area.practicePage;
     setLook('paper');
     els.jugnu.hidden = true;

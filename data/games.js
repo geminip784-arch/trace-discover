@@ -8,6 +8,7 @@
 import { THINGS, OBJECTS, ROOMS, BASKET, TOYBOX } from './finds.js';
 import { PICTURES } from './drawings.js';
 import { TWEMOJI } from './twemoji.js';
+import { clayWrap, clayLayers, clayPictureTinted, tintedImage, tintMatrix, flatMatrix, SILHOUETTE } from '../src/clay.js';
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 const svg = (vb, body) => `<svg ${NS} viewBox="${vb}" class="art" style="overflow:visible">${body}</svg>`;
@@ -309,11 +310,11 @@ export const SHADOW_LOOKALIKES = [
   ['jellyfish', 'octopus'],              // a dome with legs
   ['fish', 'whale'],                     // a body and a tail
   ['frock', 'queen', 'umpire'],          // a long dress or coat (the queen and the umpire are dolls drawn alike)
-  ['kettle', 'jug'],                     // a spout and a handle
+  ['kettle', 'jug', 'cup'],              // a spout and a handle (PR E: the clay cup's shadow is close to the jug's)
   ['grapes', 'olive'],                   // a bunch of small rounds
   ['insect', 'ant'],                     // a bug with legs
-  ['cake', 'cup', 'drum'],               // Slice 5M: a round heap (Twemoji)
-  ['cat', 'dog'],                        // Slice 5M: four legs and a tail, side on (Twemoji)
+  ['cake', 'drum'],                      // Slice 5M: a round heap (Twemoji; PR E: the cup moved to the jugs)
+  ['cat', 'dog', 'lion'],                // Slice 5M: four legs and a tail, side on (Twemoji); PR E: the clay lion's shadow too
 ];
 export const SHADOW_GREY = '#4A4F5C';
 const SHADOW_FILTER = '<filter id="td-shadow" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" '
@@ -774,8 +775,19 @@ const CLAY_SWAP = {
   hutch: 'homes/home-hutch', barn: 'homes/home-barn', web: 'homes/home-web',
   bed: 'furniture/furniture-bed', stove: 'furniture/furniture-stove', bathtub: 'furniture/furniture-bathtub',
 };
-// Things whose clay picture is not their color in the colors game (the clay sock is striped, not pink).
-export const CLAY_NOT_FOR_COLOR = ['sock'];
+// Things whose clay picture is not their color in the colors game. PR E: none
+// any more (the striped clay sock is swapped for a plain one tinted pink, below).
+export const CLAY_NOT_FOR_COLOR = [];
+// PR E (E1): the colors game's pink sock. The clay sock is striped, so the plain
+// red clay sock (a variant) is turned pink in code: its shading kept, its color
+// the pink paint (COLORS.pink). `mean` is the source's mean lightness (sRGB).
+export const CLAY_TINTED = {
+  sock: { from: 'variants/sock-red', to: '#FF8FD6', mean: 0.376 },
+};
+function clayTinted(id, box) {
+  const t = CLAY_TINTED[id];
+  return clayPictureTinted(`assets/art/${t.from}.webp`, box, tintMatrix(t.to, t.mean), { swatch: 'red', shadow: false });
+}
 // The game things that have a clay picture in assets/art/objects (tests/clay-games.test.js checks each file).
 export const CLAY_OBJECTS = [
   'apple', 'tomato', 'car', 'crayon', 'moon', 'banana', 'star', 'chick', 'book', 'whale', 'frog', 'alligator', 'pear', 'tree',
@@ -786,6 +798,7 @@ export const CLAY_OBJECTS = [
 // Where a thing's clay picture is (assets/art/<path>.webp), or null.
 export function clayPath(id, { forColor = false } = {}) {
   if (forColor && CLAY_NOT_FOR_COLOR.includes(id)) return null;
+  if (forColor && CLAY_TINTED[id]) return CLAY_TINTED[id].from;
   if (CLAY_SWAP[id]) return CLAY_SWAP[id];
   if (ODD_THINGS[id]?.painted) return `variants/${id}`; // Odd one out's color rows: ball-red, cup-green...
   if (CLAY_OBJECTS.includes(id)) return `objects/${id}`;
@@ -796,6 +809,7 @@ export function clayPath(id, { forColor = false } = {}) {
 export function clayArt(id, box = 60, { shadow = false, forColor = false, pad = 0.04 } = {}) {
   const path = clayPath(id, { forColor });
   if (!path) return null;
+  if (forColor && CLAY_TINTED[id]) return clayTinted(id, box);
   const p = box * pad;
   const size = box - 2 * p - (shadow ? box * 0.04 : 0);
   return svg(`0 0 ${box} ${box}`, (shadow ? `<ellipse cx="${box / 2}" cy="${box * 0.93}" rx="${box * 0.32}" ry="${box * 0.05}" fill="#5A3A1A" opacity=".16"/>` : '')
@@ -818,5 +832,191 @@ export const clayGroup = (art, kind, { mat = true } = {}) => {
   const thing = THINGS[kind];
   const pic = `<image href="assets/art/objects/${kind}.webp" x="2" y="2" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>`;
   return (thing ? art.replaceAll(thing.art, pic) : art)
-    .replaceAll('fill="#FFFFFF" opacity=".92" stroke="#F2C6D8"', mat ? 'fill="#F6EAD3" opacity="1" stroke="#D2AE7C"' : 'fill="none" opacity="0" stroke="none"');
+    .replaceAll('fill="#FFFFFF" opacity=".92" stroke="#F2C6D8"', mat ? 'fill="#F6EAD3" opacity="1" stroke="#D2AE7C"' : 'fill="none" opacity="0" stroke="none"')
+    // PR E (E3): the ten-frames (10 to 20) on the same cream clay mats, their empty slots in clay brown.
+    .replaceAll('fill="#FFFFFF" stroke="#F2C6D8"', mat ? 'fill="#F6EAD3" stroke="#D2AE7C"' : 'fill="none" stroke="none"')
+    .replaceAll('stroke="#E8D9E2"', 'stroke="#D9C2A0"');
 };
+
+// ---------------------------------------------------------------------------
+// PR E (E1): clay made in code for the pictures whose geometry must stay
+// exact. Each drawing above is kept as it is (the rules and their tests read
+// it) and src/clay.js lays clay over it on screen: the matching swatch's grain,
+// a soft highlight toward the top left, a slightly darker rim and a soft
+// contact shadow. Nothing here changes an outline.
+const outlineFill = (art) => (art.match(/<[^>]*class="outline"[^>]*>/)?.[0].match(/fill="(#[0-9A-Fa-f]{3,6})"/) ?? [])[1] ?? null;
+export const clayShapeArt = (shape) => clayWrap(shapeArt(shape), { paint: SHAPES[shape].paint });
+export const clayShapeThingArt = (thing) => clayWrap(shapeThingArt(thing), { paint: outlineFill(SHAPE_THINGS[thing]) ?? '#F3E7D0' });
+export const clayBlob = (color) => clayWrap(blob(color), { paint: COLORS[color].paint });
+// Odd one out's rule badges: the paint drop, the paw and the hanger in clay
+// made in code; the fruit bowl from clay fruit on a clay bowl drawn in code;
+// the toy box is the clay toy box (assets/art/props).
+const CLAY_RULE = {
+  fruit: () => svg('0 0 100 100',
+    '<image href="assets/art/objects/banana.webp" x="44" y="4" width="50" height="50"/>'
+      + '<image href="assets/art/objects/apple.webp" x="6" y="14" width="44" height="44"/>'
+      + '<image href="assets/art/objects/grapes.webp" x="30" y="10" width="42" height="42"/>'
+      + clayWrap(svg('0 0 100 100', '<path d="M6 50 H94 Q92 90 50 92 Q8 90 6 50 Z" fill="#4DB6E8" stroke="#2F8FC4" stroke-width="3" stroke-linejoin="round"/>'
+        + '<path d="M18 62 Q50 72 82 62" stroke="#fff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>'), { paint: '#4DB6E8' })
+        .replace('<svg ', '<svg x="0" y="0" width="100" height="100" ')),
+  toy: () => svg('0 0 100 100', '<image href="assets/art/props/toybox.webp" x="2" y="2" width="96" height="96" preserveAspectRatio="xMidYMid meet"/>'),
+};
+export const clayRuleArt = (rule, color = null) => {
+  if (CLAY_RULE[rule]) return CLAY_RULE[rule]();
+  const art = oddRuleArt(rule, color);
+  if (!art) return '';
+  const paint = rule === 'color' ? (PAINTS[color] ?? PAINTS.red).paint : '#9B6B43';
+  return clayWrap(art, { paint, swatch: rule === 'color' ? null : 'honey' });
+};
+// The shadows game in clay: the thing is its clay picture, and its shadow is
+// that same clay picture's outline in deep plum-grey clay (so a shadow always
+// matches its thing exactly).
+export const clayThingPicture = (id) => clayObject(id);
+export const clayShadowArt = (id) => clayPictureTinted(`assets/art/objects/${id}.webp`, 100, flatMatrix(SILHOUETTE), { swatch: 'blue', shadow: true });
+
+// Missing piece, level 4 (PR E): each picture is its clay object on a clay card
+// of its color. Two clay objects are not their color in MISSING_PICTURES (the
+// clay fish is orange, the clay sock striped): they are turned to it in code,
+// their shading kept (the fish from its own picture, the sock from the plain red one).
+const MISSING_TINTED = {
+  fish: { from: 'objects/fish', to: '#4D96FF', mean: 0.579 },
+  sock: CLAY_TINTED.sock,
+};
+export function clayMissingPicture(id, box) {
+  const t = MISSING_TINTED[id];
+  if (t) return tintedImage(`assets/art/${t.from}.webp`, box, tintMatrix(t.to, t.mean));
+  const [x, y, w, h] = box;
+  return `<image href="assets/art/objects/${id}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
+}
+// A flat drawn shape (markup) as clay, for code that draws its shapes itself (Missing piece).
+export const clayShapeLayers = (markup, box, paint, opts = {}) => clayLayers(markup, box, { paint, ...opts });
+
+// ---------------------------------------------------------------------------
+// PR E (E2): the games' menu tiles in clay (200 x 160, the same boxes as MENU).
+// Each tile shows clay pictures (assets/art) and clay made in code (src/clay.js);
+// the letters and numbers on them are drawn by code. MENU above stays as it was
+// (the tests read it); the menu shows CLAY_MENU.
+const at = (art, x, y, w, h = w) => art.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+const clayPic = (path, x, y, w, h = w) => `<image href="assets/art/${path}.webp" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;
+const CLAY_TEXT = 'font-family="Fredoka, sans-serif" font-weight="600" text-anchor="middle" style="filter:drop-shadow(0 3px 2px rgba(70,45,20,.3))"';
+// The level's dots in the corner, as little honey clay beads.
+const clayDots = (n) => clayWrap(svg('0 0 200 160', [...Array(n).keys()].map((i) => `<circle cx="${14 + i * 18}" cy="14" r="7" fill="#C98A3E"/>`).join('')), { swatch: 'honey' });
+// A clay road (the paths' road, drawn as in the game: clay colours, a soft shadow).
+const ROAD = 'M20 120 C70 150 80 20 130 60 S170 110 186 40';
+const clayRoad = () => clayWrap(svg('0 0 200 160', `<path d="${ROAD}" stroke="#9C6A38" stroke-width="30" fill="none" stroke-linecap="round"/>`
+  + `<path d="${ROAD}" stroke="#F6E7C8" stroke-width="22" fill="none" stroke-linecap="round"/>`
+  + `<path d="${ROAD}" stroke="#fff" stroke-width="3" stroke-dasharray="8 10" fill="none" stroke-linecap="round"/>`), { swatch: 'honey' });
+
+// The rooms path's homes (E2): small crops of the find scenes' room paintings
+// (assets/art/scenes, 1920 x 1080), each on the part that tells the room apart.
+// The bathroom has no painting: soft blue clay tiles and the clay duck.
+// The paintings' rooms are empty, so each room's own piece of clay furniture
+// stands in it, as the drawn rooms had theirs (`thing`: [x, y, w] in painting px).
+const ROOM_CROPS = {
+  bedroom: { file: 'scenes/scene-bedroom', view: '640 70 1110 757', thing: ['furniture/furniture-bed', 640, 330, 620] },
+  kitchen: { file: 'scenes/scene-kitchen', view: '240 90 1450 989', thing: ['furniture/furniture-stove', 760, 470, 440] },
+  living: { file: 'scenes/scene-living', view: '300 150 1350 920', thing: ['objects/sofa', 560, 410, 680] },
+};
+export const ROOM_PAINTED = Object.keys(ROOM_CROPS);
+export const clayRoomArt = (room) => {
+  const c = ROOM_CROPS[room];
+  if (c) {
+    return `<svg ${NS} viewBox="${c.view}" preserveAspectRatio="xMidYMid slice" class="art">`
+      + `<image href="assets/art/${c.file}.webp" x="0" y="0" width="1920" height="1080"/>`
+      + `<ellipse cx="${c.thing[1] + c.thing[3] / 2}" cy="${c.thing[2] + c.thing[3] * 0.9}" rx="${c.thing[3] * 0.4}" ry="${c.thing[3] * 0.05}" fill="#5A3A1A" opacity=".18"/>`
+      + clayPic(c.thing[0], c.thing[1], c.thing[2], c.thing[3]) + '</svg>';
+  }
+  // The bathroom: blue clay tiles (the blue swatch, its grain), the clay bathtub and the clay duck.
+  const tiles = [...Array(5).keys()].flatMap((r) => [...Array(7).keys()].map((c) => `<rect x="${c * 32 + 2}" y="${r * 32 + 2}" width="30" height="30" rx="5" fill="#CFE8F5"/>`)).join('');
+  return `<svg ${NS} viewBox="0 0 220 150" preserveAspectRatio="xMidYMid slice" class="art">`
+    + clayWrap(svg('0 0 220 150', `<rect x="0" y="0" width="220" height="150" fill="#A8D4EC"/>${tiles}`), { swatch: 'blue', shadow: false })
+    + clayPic('furniture/furniture-bathtub', 46, 34, 128)
+    + clayPic('objects/duck', 158, 18, 44)
+    + '</svg>';
+};
+
+const clayCount = (level) => {
+  const thing = (x, y, s, k) => clayPic('objects/apple', x + 2 * s, y + 2 * s, 56 * s)
+    + (k ? `<text x="${x + 30 * s}" y="${y - 4}" font-size="20" ${CLAY_TEXT} fill="#FFD43B" stroke="#2A2370" stroke-width="3" paint-order="stroke">${k}</text>` : '');
+  let body = '';
+  if (level === 1) body += thing(14, 48, 0.62, 1) + thing(56, 48, 0.62, 2) + thing(35, 98, 0.62, 3);
+  else {
+    body += clayWrap(svg('0 0 200 160', '<rect x="8" y="44" width="112" height="56" rx="10" fill="#F6EAD3" stroke="#D2AE7C" stroke-width="4"/>'), { swatch: 'cream' });
+    for (let i = 0; i < 10; i++) body += thing(11 + (i % 5) * 21.5, 49 + Math.floor(i / 5) * 25, 0.34, 0);
+    body += `<text x="64" y="38" font-size="22" ${CLAY_TEXT} fill="#FFD43B" stroke="#2A2370" stroke-width="3" paint-order="stroke">10</text>`
+      + thing(28, 110, 0.5, 0) + thing(66, 110, 0.5, 0);
+  }
+  return svg('0 0 200 160', clayDots(level) + body
+    + clayWrap(svg('0 0 200 160', '<rect x="126" y="52" width="68" height="68" rx="14" fill="#F6EAD3" stroke="#E0B04A" stroke-width="5"/>'), { swatch: 'cream' })
+    + `<text x="160" y="103" font-size="${level === 1 ? 52 : 40}" ${CLAY_TEXT} fill="#1D2B8F">${level === 1 ? 3 : 12}</text>`);
+};
+
+// Missing piece's tiles: the same shapes, gaps and pieces as MENU's, in clay.
+const GAP_CLAY = 'fill="#FFF8E7" stroke="#C9AE86" stroke-width="3" stroke-dasharray="7 6"';
+const clayBits = (markup, paint) => clayWrap(svg('0 0 200 160', markup), { paint });
+const missingTile = (level) => {
+  const red = 'fill="#FF4D4D" stroke="#D93636" stroke-width="4"';
+  const blue = 'fill="#4D96FF" stroke="#2F74D9" stroke-width="4"';
+  const yellow = 'fill="#FFD43B" stroke="#E7B500" stroke-width="4"';
+  const parts = {
+    1: [clayBits(`<circle cx="80" cy="88" r="56" ${red}/>`, '#FF4D4D'), `<path d="M80 88 L136 88 A56 56 0 0 0 80 32 Z" ${GAP_CLAY}/>`,
+      clayBits(`<path d="M150 70 L196 70 A46 46 0 0 0 150 24 Z" ${red} stroke-linejoin="round" transform="rotate(-8 170 50)"/>`, '#FF4D4D')],
+    2: [clayBits(`<rect x="26" y="36" width="104" height="104" rx="6" ${blue}/>`, '#4D96FF'), `<path d="M130 92 L130 140 L82 140 Z" ${GAP_CLAY}/>`,
+      clayBits(`<path d="M190 96 L190 144 L142 144 Z" ${blue} stroke-linejoin="round"/><rect x="148" y="30" width="40" height="40" rx="4" ${blue}/>`, '#4D96FF')],
+    3: [clayBits(`<rect x="20" y="36" width="110" height="110" rx="6" ${yellow}/>`, '#FFD43B'),
+      `<rect x="75" y="36" width="55" height="55" ${GAP_CLAY}/><rect x="20" y="91" width="55" height="55" ${GAP_CLAY}/>`,
+      clayBits(`<rect x="146" y="28" width="46" height="46" rx="3" ${yellow}/><rect x="146" y="96" width="46" height="46" rx="3" ${yellow}/>`, '#FFD43B')],
+    4: [clayBits('<rect x="22" y="30" width="118" height="118" rx="10" fill="#FFE3E3" stroke="#FF9A9A" stroke-width="4"/>', '#FFE3E3'),
+      clayPic('objects/apple', 36, 40, 90), `<path d="M140 92 L140 148 L84 148 Z" ${GAP_CLAY}/>`,
+      clayBits('<path d="M192 100 L192 152 L140 152 Z" fill="#FFE3E3" stroke="#FF9A9A" stroke-width="4" stroke-linejoin="round"/>', '#FFE3E3')],
+  };
+  return svg('0 0 200 160', clayDots(level) + parts[level].join(''));
+};
+const clayOddGrid = (ids) => svg('0 0 200 160', ids.map((id, i) => at(clayArt(id, 70), [22, 108][i % 2], [6, 84][Math.floor(i / 2)], 70)).join(''));
+const clayBasketTile = (sample, x) => clayBasketArt(sample).replace(/^<svg [^>]*>/, `<svg ${NS} x="${x}" y="20" width="104" height="124" viewBox="0 22 150 130">`);
+
+export const CLAY_MENU = {
+  numbers: svg('0 0 200 160', `<text x="52" y="118" font-size="110" ${CLAY_TEXT} fill="#1565C0" stroke="#fff" stroke-width="6" paint-order="stroke">3</text>`
+    + clayPic('objects/cup', 104, 30, 46) + clayPic('objects/cup', 142, 74, 46) + clayPic('objects/cup', 104, 112, 46)),
+  colors: svg('0 0 200 160', at(clayBlob('red'), 6, 30, 96) + clayPic('objects/apple', 104, 30, 96)),
+  letters: svg('0 0 200 160', `<text x="52" y="118" font-size="110" ${CLAY_TEXT} fill="#1D2B8F" stroke="#fff" stroke-width="6" paint-order="stroke">E</text>`
+    + clayPic('objects/egg', 104, 22, 92, 110)),
+  shadows: svg('0 0 200 160', clayPic('objects/elephant', 4, 28, 92) + at(clayShadowArt('elephant'), 104, 28, 92)),
+  shapes: svg('0 0 200 160', at(clayShapeArt('triangle'), 4, 30, 95) + at(clayShapeThingArt('roof'), 104, 30, 95)),
+  path: svg('0 0 200 160', clayRoad() + at(clayArt('bee', 120, { shadow: true }), -6, 74, 72) + at(clayArt('hive', 140, { shadow: true }), 128, -6, 74)),
+  'path-rooms': svg('0 0 200 160', clayRoad() + at(clayArt('bed', 120, { shadow: true }), -8, 74, 72)
+    + `<g transform="translate(118 2)">${at(clayWrap(svg('0 0 82 58', '<rect x="0" y="0" width="82" height="58" rx="8" fill="#F6EAD3" stroke="#D2AE7C" stroke-width="4"/>'), { swatch: 'cream' }), 0, 0, 82, 58)}`
+    + `${at(clayRoomArt('bedroom'), 5, 5, 72, 48)}</g>`),
+  'sort-colors': svg('0 0 200 160', clayBasketTile('apple', -4) + clayBasketTile('tshirt', 100)),
+  'sort-kinds': svg('0 0 200 160', clayBasketTile('apple', -4) + clayBasketTile('teddy', 100)),
+  'odd-kinds': clayOddGrid(['apple', 'banana', 'grapes', 'ball']),
+  'odd-colors': clayOddGrid(['ball-red', 'car-red', 'cup-red', 'cup-blue']),
+  'missing-1': missingTile(1), 'missing-2': missingTile(2), 'missing-3': missingTile(3), 'missing-4': missingTile(4),
+  'count-1': clayCount(1), 'count-2': clayCount(2),
+  // Memory's tiles were clay already (PR D); only their level dots become clay beads.
+  ...Object.fromEntries(['memory-1', 'memory-2', 'memory-3'].map((id, i) => [id, MENU[id].replace(/(<circle cx="\d+" cy="14" r="7" fill="#2A2370"\/>)+/, '').replace(/<\/svg>$/, `${clayDots(i + 1)}</svg>`)])),
+};
+
+// ---- PR E (E5): I spy ----
+// A place's painting (assets/art/scenes/scene-<place>.webp, 1920 x 1080) in a
+// cream clay frame: the room's middle, where its things stand.
+const ISPY_VIEW = '360 200 1200 960';
+const ispyFrame = (place, x, y, w, h) => {
+  const r = Math.round(w * 0.08);
+  const b = Math.max(6, Math.round(w * 0.06));
+  const id = `isf-${place}-${x}-${y}`;
+  return clayWrap(svg(`0 0 ${w + 2 * x} ${h + 2 * y}`, `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#F6EAD3" stroke="#D2AE7C" stroke-width="4"/>`), { swatch: 'cream' })
+    .replace('<svg ', `<svg x="0" y="0" width="${w + 2 * x}" height="${h + 2 * y}" `)
+    + `<clipPath id="${id}"><rect x="${x + b}" y="${y + b}" width="${w - 2 * b}" height="${h - 2 * b}" rx="${Math.max(2, r - b / 2)}"/></clipPath>`
+    + `<g clip-path="url(#${id})"><svg x="${x + b}" y="${y + b}" width="${w - 2 * b}" height="${h - 2 * b}" viewBox="${ISPY_VIEW}" preserveAspectRatio="xMidYMid slice">`
+    + `<image href="assets/art/scenes/scene-${place}.webp" x="0" y="0" width="1920" height="1080"/></svg></g>`
+    + `<rect x="${x + b}" y="${y + b}" width="${w - 2 * b}" height="${h - 2 * b}" rx="${Math.max(2, r - b / 2)}" fill="none" stroke="#7A5530" stroke-opacity=".25" stroke-width="2"/>`;
+};
+// A set's menu tile: its place's painting in the clay frame, the clay glasses in front.
+export const ispyTile = (place) => svg('0 0 200 160', ispyFrame(place, 6, 6, 176, 132)
+  + '<ellipse cx="150" cy="150" rx="44" ry="6" fill="#5A3A1A" opacity=".2"/>' + clayPic('objects/glasses', 104, 96, 92, 58));
+// The cubby on the games shelf: a small framed painting standing on the shelf's
+// top, the clay glasses leaning in front of it (drawn in src/rooms.js CUBBIES' box).
+export const ISPY_SHELF_ART = svg('0 0 300 220', '<ellipse cx="150" cy="204" rx="118" ry="8" fill="#5A3A1A" opacity=".24"/>'
+  + ispyFrame('garden', 50, 42, 200, 160) + clayPic('objects/glasses', 100, 128, 160, 90));
+for (const place of ['kitchen', 'living', 'bedroom', 'study', 'garden', 'zoo', 'sea']) CLAY_MENU[`ispy-${place}`] = ispyTile(place);

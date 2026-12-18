@@ -74,6 +74,9 @@ export const CUBBIES = [
   { kind: 'missing', box: px(280, 445, 505, 575) }, // the puzzle
   { kind: 'memory', box: px(515, 445, 745, 575) },  // the cards
   { kind: 'count', box: px(765, 445, 1010, 575) },  // the bears
+  // PR E (E5): I spy has no cubby in the painting: a small framed painting and the
+  // clay glasses stand on the shelf's top, drawn in code (data/games.js ISPY_SHELF_ART).
+  { kind: 'ispy', box: px(553, 113, 753, 260), art: true },
 ];
 
 // Her gallery (assets/art/backdrops/gallery-frames.webp, 1920 x 1051): seven

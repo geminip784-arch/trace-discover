@@ -5,7 +5,7 @@
 // character and on the left. Every tap on an object, a group or an item goes
 // into the attempt log as a "find" entry.
 
-import { PLACES } from '../data/finds.js';
+import { clayGroup } from '../data/games.js';
 import { glyphOf } from './session.js';
 import {
   HINT_MS, WORD_MS, letterScene, numberScene, groupArt, groupWord, startCount, tapCount,
@@ -52,7 +52,11 @@ function replay(el, cls) {
 // view: the screen's element. char: 'E' or '4'. color: her character's color.
 // lastKind: the kind of her last counted group. onDone(): back to the board.
 // Returns { stop, pause, resume }, or null when the character has no scene.
-export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null }) {
+// backdrop (PR E, E5): a painting's path for the room behind the tiles in place of
+// the Learn room (I spy: that place's own scene painting, soft behind the tiles).
+const NUMBER_PAINTING = 'assets/art/backdrops/number-path.webp';
+
+export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null }) {
   const isNumber = /^\d+$/.test(char); // 1 to 9, and 10 to 20 (Slice 9B part 3)
   // PR D (D1): a letter's picture words are six clay tiles (TILE_FINDS); place: from her gallery (Slice H2).
   const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand, undefined, place, TILE_FINDS);
@@ -72,10 +76,15 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
   // PR D (D1): a letter's picture words stand on six cream clay tiles in the
   // Learn room (soft behind them), Jugnu in the bottom-right corner; a number's
   // groups still stand in their room.
-  if (isNumber) view.innerHTML = `<div class="sc-stage">${PLACES[scene.room].backdrop}</div>${JUGNU_IMG}`;
+  // PR E (E3): a number's groups stand in the clay meadow of the number path
+  // painting (assets/art/backdrops/number-path.webp), on cream clay mats, each
+  // thing its clay object (data/games.js clayGroup). The scene's room still
+  // decides which things are counted; only the picture behind them changes.
+  if (isNumber) view.innerHTML = `<div class="sc-stage"><img class="sc-painting" src="${NUMBER_PAINTING}" alt="" draggable="false"></div>${JUGNU_IMG}`;
   else {
     view.classList.add('sc-tiles');
     view.innerHTML = `<div class="wt-room" aria-hidden="true"></div><div class="sc-stage wt-grid"></div><img class="wt-jugnu" src="${HOME_ART.jugnu}" alt="" draggable="false">`;
+    if (backdrop) view.querySelector('.wt-room').style.backgroundImage = `url(${backdrop})`;
   }
   const stage = view.querySelector('.sc-stage');
   if (isNumber) stage.firstElementChild.classList.add('sc-backdrop');
@@ -228,7 +237,8 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
   function playNumber() {
     let chosen = false;
     const groups = scene.groups.map((g, i) => {
-      const art = groupArt(g.kind, g.count, g.gold); // 10 to 20: ten-frames
+      const flat = groupArt(g.kind, g.count, g.gold); // 10 to 20: ten-frames
+      const art = { ...flat, svg: clayGroup(flat.svg, g.kind) }; // PR E (E3): clay things on a cream clay mat
       const k = Math.min(groupScale(art.W, g.spot.maxW), g.spot.maxH ? g.spot.maxH / art.H : Infinity);
       const el = document.createElement('div');
       el.className = 'sc-group';

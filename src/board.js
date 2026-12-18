@@ -10,6 +10,7 @@
 
 import { BOARD_ART, WALL } from '../data/boards.js';
 import { moveLayout } from './practice.js';
+import { CARD } from './render.js';
 
 export { WALL };
 // px between the board's frame and the screen's edges.
@@ -30,11 +31,15 @@ const fromShares = ([x, y, w, h], art, ix, iy, s) => ({
 // `margin` of the edges, centred. Returns, in CSS px, the whole picture
 // (`image`, which may run past the screen), the `frame` and the writing
 // `surface`, plus the picture's file and the wall colour.
-export function placeBoard(kind, w, h, { art = BOARD_ART[kind], margin = BOARD_MARGIN } = {}) {
+// PR E (E4): `room` ({ left, right, top, bottom } px, from boardRoom) stands the
+// board in the Learn room: its frame within those edges instead (centred there).
+export function placeBoard(kind, w, h, { art = BOARD_ART[kind], margin = BOARD_MARGIN, room = null } = {}) {
   const [, , fw, fh] = art.frame;
-  const s = Math.min((w - 2 * margin) / (fw * art.width), (h - 2 * margin) / (fh * art.height));
+  const e = room ?? { left: margin, right: margin, top: margin, bottom: margin };
+  const aw = w - e.left - e.right, ah = h - e.top - e.bottom;
+  const s = Math.min(aw / (fw * art.width), ah / (fh * art.height));
   const fwPx = fw * art.width * s, fhPx = fh * art.height * s;
-  const fx = (w - fwPx) / 2, fy = (h - fhPx) / 2;
+  const fx = e.left + (aw - fwPx) / 2, fy = e.top + (ah - fhPx) / 2;
   const ix = fx - art.frame[0] * art.width * s, iy = fy - art.frame[1] * art.height * s;
   return {
     kind,
@@ -45,6 +50,31 @@ export function placeBoard(kind, w, h, { art = BOARD_ART[kind], margin = BOARD_M
     frame: fromShares(art.frame, art, ix, iy, s),
     surface: fromShares(art.surface, art, ix, iy, s),
   };
+}
+
+// PR E (E4): the practice pages' board stands in the soft Learn room, as the
+// letter boards do (mock-up panels 2 and 3): right of the button column, clear
+// of the stars on the right (and Jugnu's corner under them), with the room
+// showing above and below. A small screen (a phone held sideways) keeps the
+// board as large as it fits (null: BOARD_MARGIN all round).
+export const BOARD_ROOM = { left: 124, right: 100, top: 18, bottom: 18, minW: 900, minH: 560 };
+export const boardRoom = (w, h, r = BOARD_ROOM) => (w >= r.minW && h >= r.minH ? { left: r.left, right: r.right, top: r.top, bottom: r.bottom } : null);
+
+// PR E (E4): the board's own outline in the picture (picture px, as an SVG for a
+// CSS mask): its box with the rounded corners of BOARD_SLICES, and the takhti's
+// handle. In the room the wall round the board in its picture is left out.
+// The blackboard's own edge is measured on its picture by hand (BOARD_SLICES' box
+// reaches past its right side, into the wall, for the nine pieces); the takhti's is its box.
+export const BOARD_OUTLINE = { chalk: { box: [120, 38, 1804, 1004], radius: 42, bottom: 70 } };
+export function boardOutline(kind, art = BOARD_ART[kind], sl = BOARD_SLICES[kind]) {
+  const [x0, y0, x1, y1] = BOARD_OUTLINE[kind]?.box ?? sl.box;
+  const r = BOARD_OUTLINE[kind]?.radius ?? sl.radius;
+  const b = BOARD_OUTLINE[kind]?.bottom ?? r; // the bottom corners' radius (the blackboard's posts round off into the ledge)
+  const parts = [`<path d="M${x0 + r} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1} ${y0 + r} V${y1 - b} A${b} ${b} 0 0 1 ${x1 - b} ${y1} H${x0 + b} A${b} ${b} 0 0 1 ${x0} ${y1 - b} V${y0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z"/>`];
+  for (const p of sl.props) {
+    if (p.at === 'top' && p.mask) parts.push(`<path fill-rule="evenodd" transform="translate(${p.src[0]} ${p.src[1]})" d="${p.mask}"/>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${art.width} ${art.height}" preserveAspectRatio="none"><g fill="#000">${parts.join('')}</g></svg>`;
 }
 
 // The surface's shape (width / height): a page is laid out first for a screen
@@ -77,9 +107,11 @@ export function pageBox(layout, offset, { letters, ys }) {
 // letters stay right of it (the button column, BUTTONS_RIGHT in src/render.js),
 // where the surface reaches under the buttons; the lines still run under them.
 // Returns { layout, offset }.
-export function onSurface(layout, offset, box, surface, w, h, { left = 0 } = {}) {
+// `right` (PR E): the letters also stay this many px clear of the screen's right
+// edge (a short screen's music corner, for the rounds).
+export function onSurface(layout, offset, box, surface, w, h, { left = 0, right = 0 } = {}) {
   const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
-  const rx = Math.max(surface.x, left), rw = surface.x + surface.w - rx;
+  const rx = Math.max(surface.x, left), rw = Math.min(surface.x + surface.w, w - right) - rx;
   const s = Math.min(rw / bw, surface.h / bh);
   const tx = rx + (rw - bw * s) / 2 - box.x0 * s;
   const ty = surface.y + (surface.h - bh * s) / 2 - box.y0 * s;
@@ -97,15 +129,31 @@ export function onSurface(layout, offset, box, surface, w, h, { left = 0 } = {})
 // surface's shape, as tall as the real one with `left` px of button column
 // beside it, then put on the surface (pageBox, onSurface).
 // Returns { layout, offset, board }.
-export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0 }) {
-  const board = placeBoard(kind, w, h);
+export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0, right = 0, room = null }) {
+  const board = placeBoard(kind, w, h, { room });
   const v = virtualScreen(kind, w, h, left);
   const r = raw(v.w, v.h);
   const box = pageBox(r.layout, r.offset, { letters, ys });
-  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left }), board };
+  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left, right }), board };
 }
 // The screen a page is first laid out for: the surface's shape, as tall as the real one.
 export const virtualScreen = (kind, w, h, left = 0) => ({ w: Math.round(h * surfaceAspect(kind)) + left, h });
+
+// PR E (E3): the copy round's model card (src/render.js modelCard), moved with
+// its page onto the board (pageOnBoard moves layout.card): its own mapping into
+// the letter's units again, and the writing lines stopping short of it.
+// Returns { layout, offset, card } (card null when the page has none).
+export function cardOnBoard(layout, offset, gap = CARD.gap, scale = CARD.scale) {
+  const { card: c, ...rest } = layout;
+  if (!c) return { layout: rest, offset, card: null };
+  const unit = rest.unit;
+  const toMain = ([px, py]) => [
+    (c.origin[0] - rest.originX) / unit - offset + px * scale,
+    (c.origin[1] - rest.top) / unit + py * scale,
+  ];
+  const lineEnd = c.x - gap * unit;
+  return { layout: { ...rest, lineEnd }, offset, card: { ...c, lineEnd, toMain } };
+}
 
 // A rect { x, y, w, h } on a w0 x h0 screen, moved as fitPage moves a page to w x h
 // (src/practice.js): the board stays under the page when the screen changes size.

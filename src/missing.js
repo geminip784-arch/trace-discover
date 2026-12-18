@@ -22,8 +22,8 @@ import {
   trayOf, pieceTrayScale, hitGap, hitPiece, startMissing, dropPiece, pieceLabel, marginUnits, gameLogEntry,
   isPlainTap, showMeMissing, showMeLogEntry,
 } from './games.js';
-import { COLORS, MISSING_PICTURES, missingPictureArt } from '../data/games.js';
-import { MISSING_CUTS } from '../data/missing-cuts.js';
+import { COLORS, MISSING_PICTURES, clayMissingPicture, clayShapeLayers } from '../data/games.js';
+import { MISSING_CUTS } from '../data/missing-cuts.js'; // the rules read the cuts (which pictures fit)
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { missingLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
@@ -52,7 +52,6 @@ function tint(hex, white = 0.78) {
 }
 // A paint's colors: a color name (levels 1 to 3) or a picture (level 4).
 const colorsOf = (paint) => COLORS[MISSING_PICTURES[paint] ?? paint];
-const inner = (art) => art.replace(/^<svg[^>]*>|<\/svg>$/g, '');
 
 // game: 'missing-1' to 'missing-4'. onDone(): three rounds are done.
 // Returns { stop, pause, resume }.
@@ -118,11 +117,12 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     const g = svgEl('g', { transform: `translate(${x0} ${y0})`, class: 'mp-shape' }, layer);
     const body = svgEl('g', { class: 'mp-body' }, g);
     const c = colorsOf(sh.paint);
+    // PR E (E1): the same outline, filled with clay in code (src/clay.js); level 4: a clay card, its clay picture.
     if (sh.shape === 'card') {
-      svgEl('rect', { x: 0, y: 0, width: S, height: S, rx: 18, fill: tint(c.paint), stroke: c.edge, 'stroke-width': 4 }, body);
+      body.insertAdjacentHTML('beforeend', clayShapeLayers(`<rect x="0" y="0" width="${S}" height="${S}" rx="18" fill="${tint(c.paint)}" stroke="${c.edge}" stroke-width="4"/>`, [0, 0, S, S], c.paint, { swatch: 'cream' }));
       body.insertAdjacentHTML('beforeend', pictureSVG(sh.paint));
     } else {
-      svgEl('polygon', { points: pts(SHAPE_POLYS[sh.shape]), fill: c.paint, stroke: c.edge, 'stroke-width': 4, 'stroke-linejoin': 'round' }, body);
+      body.insertAdjacentHTML('beforeend', clayShapeLayers(`<polygon points="${pts(SHAPE_POLYS[sh.shape])}" fill="${c.paint}" stroke="${c.edge}" stroke-width="4" stroke-linejoin="round"/>`, [0, 0, S, S], c.paint));
     }
     for (const part of sh.parts) {
       const gap = round.gaps.findIndex((g) => g.shapeIdx === i && g.part === part);
@@ -131,9 +131,9 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     return body;
   }
 
-  // Level 4's picture inside its card, cropped to fill it (data/missing-cuts.js);
-  // the same place in the card and in its pieces.
-  const pictureSVG = (id) => `<svg x="${S * 0.06}" y="${S * 0.06}" width="${S * 0.88}" height="${S * 0.88}" viewBox="${MISSING_CUTS[id].view}">${inner(missingPictureArt(id))}</svg>`;
+  // Level 4's picture inside its card (PR E: its clay picture, data/games.js
+  // clayMissingPicture); the same place in the card and in its pieces.
+  const pictureSVG = (id) => clayMissingPicture(id, [S * 0.08, S * 0.08, S * 0.84, S * 0.84]);
 
   // A piece: its part of the shape, drawn about the centre of its own box.
   // outer: placed with a transform (where and how big); wig: what wiggles.
@@ -151,16 +151,18 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     const c = colorsOf(p.paint);
     const poly = pts(partPoly(p.shape, p.part), -cx, -cy);
     if (p.shape === 'card') {
+      // PR E (E1): the card's part with its part of the clay picture, the piece's edge, all as clay.
       const id = `mp-clip-${roundNo}-${p.slot}`;
-      const clip = svgEl('clipPath', { id }, wig);
-      svgEl('polygon', { points: poly }, clip);
-      const pic = svgEl('g', { 'clip-path': `url(#${id})` }, wig);
-      const shift = svgEl('g', { transform: `translate(${-cx} ${-cy})` }, pic);
-      svgEl('rect', { x: 0, y: 0, width: S, height: S, rx: 18, fill: tint(c.paint) }, shift);
-      shift.insertAdjacentHTML('beforeend', pictureSVG(p.paint));
-      svgEl('polygon', { points: poly, fill: 'none', stroke: c.edge, 'stroke-width': 4, 'stroke-linejoin': 'round' }, wig);
+      const b2 = bbox(partPoly(p.shape, p.part));
+      const piece = `<clipPath id="${id}"><polygon points="${poly}"/></clipPath>`
+        + `<g clip-path="url(#${id})"><g transform="translate(${-cx} ${-cy})"><rect x="0" y="0" width="${S}" height="${S}" rx="18" fill="${tint(c.paint)}"/>${pictureSVG(p.paint)}</g></g>`
+        + `<polygon points="${poly}" fill="none" stroke="${c.edge}" stroke-width="4" stroke-linejoin="round"/>`;
+      wig.insertAdjacentHTML('beforeend', clayShapeLayers(piece, [b2.x0 * S - cx, b2.y0 * S - cy, (b2.x1 - b2.x0) * S, (b2.y1 - b2.y0) * S], c.paint, { swatch: 'cream' }));
     } else {
-      svgEl('polygon', { points: poly, fill: c.paint, stroke: c.edge, 'stroke-width': 4, 'stroke-linejoin': 'round' }, wig);
+      // PR E (E1): the piece's own outline, filled with clay in code.
+      const b2 = bbox(partPoly(p.shape, p.part));
+      wig.insertAdjacentHTML('beforeend', clayShapeLayers(`<polygon points="${poly}" fill="${c.paint}" stroke="${c.edge}" stroke-width="4" stroke-linejoin="round"/>`,
+        [b2.x0 * S - cx, b2.y0 * S - cy, (b2.x1 - b2.x0) * S, (b2.y1 - b2.y0) * S], c.paint));
     }
     p.el = outer;
     p.wig = wig;

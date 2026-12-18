@@ -482,7 +482,7 @@ const boardState = (page) => page.evaluate(async () => {
   const p = area.practicePage;
   if (!img || !p) return null;
   const kind = area.dataset.board;
-  const place = B.placeBoard(kind, area.clientWidth, area.clientHeight);
+  const place = B.placeBoard(kind, area.clientWidth, area.clientHeight, { room: B.boardRoom(area.clientWidth, area.clientHeight) }); // PR E: in the Learn room
   const r = img.getBoundingClientRect();
   return {
     kind,

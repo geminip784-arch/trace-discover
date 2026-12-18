@@ -173,5 +173,7 @@ test('writingLayout is the game\'s own placement: the copy round\'s card sits wh
   const { toMain: theirs, ...expected } = modelCard(full, offset, char);
   assert.deepEqual(where, expected);
   assert.deepEqual(toMain([0.5, 0.5]), theirs([0.5, 0.5]));
-  assert.match(read('src/game.js'), /\(\{ layout, offset, card \} = writingLayout\(w, h, char, isCopy\(\)\)\);/);
+  // PR E (E3): laid out by writingLayout for the board's surface shape, then put on the board.
+  assert.match(read('src/game.js'), /const r = writingLayout\(vw, vh, char, isCopy\(\)\);/);
+  assert.match(read('src/game.js'), /\(\{ layout, offset, card \} = cardOnBoard\(placed\.layout, placed\.offset\)\);/);
 });

@@ -38,7 +38,11 @@
 
 import {
   drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, START_DOT_RADIUS, trackLook, markPath,
+  setLook, BUTTONS_RIGHT, TAIL_LINE, isShort, MUSIC_CORNER,
 } from './render.js';
+import { boardFor, pageOnBoard, boardRoom, virtualScreen } from './board.js';
+import { mountBoard } from './board-view.js';
+import { STAR } from './art.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
 import {
@@ -59,7 +63,7 @@ import { createJugnu, restingSpot } from './jugnu.js';
 import { createDemoSkip } from './demo-skip.js';
 import { createDebugPanel } from './debug.js';
 import { loadChar, pauseAnimations } from './game.js';
-import { NAME_ID, nameLayout, spaceLetters, nameLogEntry, nameRows, wrapName } from './name.js';
+import { NAME_ID, nameLayout, spaceLetters, nameLogEntry, nameRows, wrapName, NAME_ROWS } from './name.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
 const TRAIL_WIDTH = 0.16;            // Jugnu's trail when he draws a stroke himself, line units
@@ -82,10 +86,22 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   // letter's box narrower than LETTER_SPACING.least), so narrow letters never
   // crowd or overlap. Slice 5Q: on a small screen a long name goes onto two rows
   // (src/name.js wrapName), chosen once for this screen. `placed`: where they stand.
+  // PR E (E3): her name is written on the clay blackboard, in the soft Learn room
+  // (src/board-view.js), laid out for a screen of the board's surface shape.
+  const kind = boardFor('latin');
+  setLook(kind);
+  const boardView = mountBoard(els.area, kind);
   const flat = spaceLetters(loaded);
-  const wrapped = wrapName(flat, nameRows(window.innerWidth, window.innerHeight, flat));
+  const v0 = virtualScreen(kind, window.innerWidth, window.innerHeight, BUTTONS_RIGHT);
+  const wrapped = wrapName(flat, nameRows(v0.w, v0.h, flat));
   const placed = wrapped.letters;
   const { width } = wrapped;
+  const allPts = placed.flatMap((c) => c.strokes.flatMap((st) => st.points));
+  const letterBox = [
+    Math.min(0, ...allPts.map((q) => q[0])), Math.min(...allPts.map((q) => q[1])),
+    Math.max(width, ...allPts.map((q) => q[0])), Math.max(...allPts.map((q) => q[1])),
+  ];
+  const lineYs = [0, TAIL_LINE + (wrapped.rows - 1) * NAME_ROWS.step];
 
   const ink = createInk(els.ink);
   const fx = createFx(els.fx);
@@ -192,9 +208,11 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
 
   function drawLights(lit = -1) {
     if (!els.rounds) return;
+    els.rounds.classList.add('stars'); // PR E (E3): the clay stars, as on the practice pages
     els.rounds.replaceChildren(...roundLights(rp, rounds).map((kind, i) => {
       const el = document.createElement('i');
-      el.className = `rl ${kind}${i === lit ? ' lit' : ''}`;
+      el.className = `rl st ${kind}${i === lit ? ' lit' : ''}`;
+      el.innerHTML = STAR;
       return el;
     }));
     els.rounds.hidden = false;
@@ -227,7 +245,11 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   function applyLayout() {
     const w = els.area.clientWidth || window.innerWidth;
     const h = els.area.clientHeight || window.innerHeight;
-    layout = nameLayout(w, h, width, undefined, wrapped.rows);
+    const room = boardRoom(w, h);
+    const raw = (vw, vh) => { const L = nameLayout(vw, vh, width, undefined, wrapped.rows); return { layout: L, offset: L.offset }; };
+    const on = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, right: isShort(h) ? MUSIC_CORNER.w : 0, room });
+    layout = { ...on.layout, offset: on.offset };
+    boardView.place(on.board, !!room);
     cfg = withMinLeeway(DEFAULTS, layout.unit);
     redraw();
     ink.resize(layout, layout.offset);
@@ -683,7 +705,10 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
       if (els.rounds) {
         els.rounds.replaceChildren();
         els.rounds.hidden = true;
+        els.rounds.classList.remove('stars');
       }
+      boardView.remove(); // PR E (E3)
+      setLook('paper');
       debug?.remove();
     },
   };

@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { navigate, GAME_KINDS as NAV_KINDS } from '../src/session.js';
 import {
-  GAME_ROWS, GAME_KINDS, GAMES, gamesOf, kindOf, kindStars, gameTile, menuTileSize, MENU_TILE, MISSING,
+  GAME_ROWS, GAME_KINDS, GAMES, gamesOf, kindOf, kindStars, gameTile, menuTileSize, menuRows, MENU_TILE, MISSING,
 } from '../src/games.js';
-import { MENU } from '../data/games.js';
+import { MENU, CLAY_MENU } from '../data/games.js';
 import { openFromHome } from './rooms-nav.js';
 import { CUBBIES } from '../src/rooms.js';
 import { readGameStars, saveGameStar, GAME_STARS_KEY } from '../src/storage.js';
@@ -29,10 +29,11 @@ function memoryStore(data = {}) {
 // Slice 5N: Memory's three levels; Count's two, in their own kind since Slice H2.
 const COUNT_IDS = ['count-1', 'count-2'];
 const NEW_IDS = ['memory-1', 'memory-2', 'memory-3'];
+const ISPY_IDS = ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea']; // PR E (E5)
 
-test('seven kinds, in order, and every game id kept in its kind', () => {
-  assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'count']);
-  assert.deepEqual(GAMES, [...OLD_IDS, ...NEW_IDS, ...COUNT_IDS]);
+test('eight kinds (PR E: I spy), in order, and every game id kept in its kind', () => {
+  assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'count', 'ispy']);
+  assert.deepEqual(GAMES, [...OLD_IDS, ...NEW_IDS, ...COUNT_IDS, ...ISPY_IDS]);
   assert.deepEqual(Object.keys(NAV_KINDS), GAME_KINDS, 'src/session.js agrees with src/games.js');
   for (const kind of GAME_KINDS) assert.deepEqual(NAV_KINDS[kind], gamesOf(kind), kind);
   for (const id of OLD_IDS) assert.ok(gamesOf(kindOf(id)).includes(id), id);
@@ -41,7 +42,9 @@ test('seven kinds, in order, and every game id kept in its kind', () => {
 
 test('every kind has its cubby on the games shelf (Slice H2), and every set its own picture', () => {
   assert.deepEqual(CUBBIES.map((c) => c.kind).sort(), [...GAME_KINDS].sort());
-  for (const id of GAMES) assert.match(MENU[id], /^<svg /, id);
+  // PR E (E2): every set's tile shows its clay picture (CLAY_MENU); the flat MENU stays for the older sets.
+  for (const id of GAMES) assert.match(CLAY_MENU[id], /^<svg /, id);
+  for (const id of GAMES.filter((g) => !ISPY_IDS.includes(g))) assert.match(MENU[id], /^<svg /, id);
 });
 
 test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to the Play room', () => {
@@ -77,12 +80,13 @@ test('a tile only opens what its step holds', () => {
 test('every set tile is at least 140 px, and each kind\'s row fits across', () => {
   for (const [w, h] of [[1280, 626], [1280, 800]]) {
     for (const k of GAME_KINDS) {
-      const n = gamesOf(k).length;
-      const t = menuTileSize(w, h, n);
+      // PR E (E5): more than five sets take two rows (menuRows); each row fits across.
+      const { rows, perRow, size: t } = menuRows(w, h, gamesOf(k).length);
+      const n = perRow;
       assert.ok(t >= MENU_TILE.min && t >= 140, `${k}: ${n} tiles at ${w}x${h}: ${t}`);
       const row = n * t + (n - 1) * MENU_TILE.gap;
       assert.ok(row <= w - MENU_TILE.left - MENU_TILE.right + 0.001, `${k} fits across at ${w}x${h}`);
-      assert.ok(t <= h - 100, `${k} fits down at ${w}x${h}`);
+      assert.ok(rows * t + (rows - 1) * MENU_TILE.gap <= h - 100, `${k} fits down at ${w}x${h}`);
     }
   }
   assert.equal(menuTileSize(1280, 626, 5), 200);
@@ -94,15 +98,15 @@ test('stars saved by the old menu still show: on their set, and counted on their
   const stars = readGameStars(store);
   assert.deepEqual(stars, saved);
   for (const id of GAMES) assert.equal(gameTile(id, stars, {}).star, saved.includes(id), id);
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, stars)), [2, 1, 1, 1, 1, 0, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, stars)), [2, 1, 1, 1, 1, 0, 0, 0]);
   assert.equal(GAME_KINDS.reduce((n, k) => n + kindStars(k, stars), 0), saved.length);
   // Every old star at once: each kind counts all its sets.
   const all = memoryStore({ [GAME_STARS_KEY]: JSON.stringify(OLD_IDS) });
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, readGameStars(all))), [5, 2, 2, 2, 4, 0, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, readGameStars(all))), [5, 2, 2, 2, 4, 0, 0, 0]);
   // A new star still lands in the same place.
   saveGameStar('letters', store);
   assert.equal(kindStars('match', readGameStars(store)), 3);
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test('Missing piece levels 2 to 4 stay locked until earned; every other set but Memory\'s and Count\'s level 2 is open', () => {
@@ -120,8 +124,26 @@ test('Missing piece levels 2 to 4 stay locked until earned; every other set but 
 test('the tile rule in index.html matches menuTileSize', async () => {
   const { readFile } = await import('node:fs/promises');
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('--t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc(100vh - 120px));'));
+  assert.ok(html.includes('--t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100vh - 120px - (var(--rows, 1) - 1) * 28px) / var(--rows, 1)));'));
   assert.equal(MENU_TILE.left + MENU_TILE.right, 160);
   assert.match(html, /\.view-games, \.view-play \{ touch-action: none; \}/);
   assert.match(html, /\.gm-tile \{[^}]*touch-action: none;/);
+});
+
+// ---- PR E (E5): I spy ----
+test('I spy: one set per find place, in the gallery\'s order, each opening that place', async () => {
+  const { ispyPlace, ISPY_GAMES } = await import('../src/games.js');
+  const { GALLERY_PLACES } = await import('../src/rooms.js');
+  assert.deepEqual(ISPY_GAMES.map(ispyPlace), GALLERY_PLACES);
+  assert.equal(ispyPlace('count-1'), null);
+  for (const id of ISPY_GAMES) assert.match(CLAY_MENU[id], new RegExp(`scenes/scene-${ispyPlace(id)}\\.webp`), id);
+});
+
+test('more than five sets take two rows of big tiles; five or fewer stay one row', () => {
+  assert.deepEqual(menuRows(1280, 800, 5), { rows: 1, perRow: 5, size: menuTileSize(1280, 800, 5) });
+  const seven = menuRows(1280, 800, 7);
+  assert.equal(seven.rows, 2);
+  assert.equal(seven.perRow, 4);
+  assert.equal(seven.size, 200);
+  assert.ok(menuRows(1280, 626, 7).size >= 140);
 });

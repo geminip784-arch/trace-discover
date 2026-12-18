@@ -21,7 +21,8 @@ import {
   showMeMatch, showMeLogEntry,
 } from './games.js';
 import {
-  blob, colorThingArt, letterArt, objectPicture, shadowArt, shapeArt, shapeThingArt, clayArt, clayObject, clayGroup,
+  colorThingArt, letterArt, clayArt, clayObject, clayGroup,
+  clayBlob, clayShapeArt, clayShapeThingArt, clayShadowArt,
 } from '../data/games.js';
 import { trackSinglePointer } from './input.js';
 import { tileColorOf, charFile } from './session.js';
@@ -170,13 +171,15 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
 
   function cardHTML(side, pair) {
     if (game === 'letters') return side === 'left' ? letterArt(letters[pair.left.letter]) : clayObject(pair.right.object); // PR D: clay
-    if (game === 'shadows') return side === 'left' ? objectPicture(pair.left.object) : shadowArt(pair.right.shadow);
-    if (game === 'shapes') return side === 'left' ? shapeArt(pair.left.shape) : shapeThingArt(pair.right.thing);
+    // PR E (E1): the thing's clay picture and its shadow in plum-grey clay, made from that same picture.
+    if (game === 'shadows') return side === 'left' ? clayObject(pair.left.object) : clayShadowArt(pair.right.shadow);
+    // PR E (E1): the shapes and their things keep their drawn outlines, filled with clay in code.
+    if (game === 'shapes') return side === 'left' ? clayShapeArt(pair.left.shape) : clayShapeThingArt(pair.right.thing);
     if (game === 'numbers') {
       if (side === 'left') return `<span class="gm-digit" style="color:${tileColorOf(String(pair.left.digit))}">${pair.left.digit}</span>`;
       return mats[set.pairs.indexOf(pair)];
     }
-    return side === 'left' ? blob(pair.left.color) : clayArt(pair.right.thing, 60, { forColor: true }) ?? colorThingArt(pair.right.thing);
+    return side === 'left' ? clayBlob(pair.left.color) : clayArt(pair.right.thing, 60, { forColor: true }) ?? colorThingArt(pair.right.thing);
   }
 
   // Numbers: every placemat in rows of five (up to 9: two rows), each in a
