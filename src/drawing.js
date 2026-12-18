@@ -124,3 +124,33 @@ export const rainbowColor = (length) => `hsl(${Math.round((length * 0.6) % 360)}
 export function drawLogEntry({ picture, thing, level, dot, ms, helped, now = new Date() }) {
   return { type: 'draw', time: now.toISOString(), picture, thing, level, dot, ms: Math.max(0, Math.round(ms)), helped: helped === true };
 }
+
+// ---- PR F (F3): the box of 12 crayons ----
+// The crayon row in board units (1280 x 640), for a board shown at `scale`
+// (CSS px per unit). One row of 12 crayons, the eraser, then the button; where
+// a crayon in that row would be narrower than CRAYON_FIT.oneRowPx on screen (a
+// narrow phone), two rows of 6 with bigger slots, the eraser and the button
+// beside them. Every crayon's tap box stays at least CRAYON_FIT.minPx (44) wide
+// and tall. Returns { rows, top (units: no line starts below it), slots: 13
+// boxes { x, y, w, h } (the 12 crayons, then the eraser), button: { x, y, size } }.
+export const CRAYON_FIT = { oneRowPx: 56, minPx: 44 };
+const ONE_ROW = { x: 110, y: 514, w: 72, h: 116, gap: 4 };
+const TWO_ROWS = { x: 120, w: 100, max: 128, gap: 8, bottom: 634 };
+export function crayonLayout(scale = 1, n = 12) {
+  if (ONE_ROW.w * scale >= CRAYON_FIT.oneRowPx) {
+    const { x, y, w, h, gap } = ONE_ROW;
+    const slots = Array.from({ length: n + 1 }, (_, i) => ({ x: x + i * (w + gap), y, w, h }));
+    return { rows: 1, top: y - 6, slots, button: { x: x + (n + 1) * (w + gap) + 10, y: y + 2, size: h - 4 } };
+  }
+  // Two rows: square slots, bigger on a smaller board so each stays 44 px or more on screen.
+  const { x, gap, bottom } = TWO_ROWS;
+  const w = Math.min(TWO_ROWS.max, Math.max(TWO_ROWS.w, Math.ceil((CRAYON_FIT.minPx + 2) / scale)));
+  const ys = [bottom - 2 * w - gap, bottom - w];
+  const per = Math.ceil(n / 2);
+  const slots = Array.from({ length: n }, (_, i) => ({ x: x + (i % per) * (w + gap), y: ys[Math.floor(i / per)], w, h: w }));
+  const right = x + per * (w + gap) + 12;
+  slots.push({ x: right, y: ys[1], w, h: w }); // the eraser, at the end of the second row
+  const bx = right + w + 16;
+  const size = Math.min(140, 1270 - bx);
+  return { rows: 2, top: ys[0] - 6, slots, button: { x: bx, y: ys[0] + (2 * w + gap - size) / 2, size } };
+}

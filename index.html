@@ -1044,6 +1044,8 @@
     .dw-crayon { transition: transform 0.15s; transform-origin: 50% 100%; }
     .dw-crayon > svg, .dw-button > svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
     .dw-crayon.on { transform: translateY(-14px) scale(1.06); filter: drop-shadow(0 0 10px rgba(255, 212, 59, 0.9)); }
+    /* PR F (F3): two rows of 6 on a narrow phone: each crayon a little bigger in its (44 px or more) tap box. */
+    .dw-crayons.rows-2 .dw-crayon > svg { transform: scale(1.22); transform-origin: 50% 100%; }
     .dw-button:active { transform: scale(0.94); }
     .dw-button.holding { transform: scale(0.94); }
     .dw-button > svg.dw-ring { position: absolute; inset: -12px; width: calc(100% + 24px); height: calc(100% + 24px); transform: rotate(-90deg); }
