@@ -1,0 +1,23 @@
+# Devices, coordinates, character files, phone layout
+
+Read before you touch input, layout, sizes, `src/render.js`, `src/phone-layout.js`, `src/input.js`, or any file in `data/chars/`.
+
+## Device facts (verified — design around them)
+- Neither tablet supports the S Pen. Input is a finger, or a thick-tipped capacitive stylus that the browser reports as an ordinary touch. Never branch on `pointerType === 'pen'`.
+- No palm rejection. The app must follow only the first pointer that goes down inside the writing area and ignore every other pointer until that one lifts.
+- Landscape only. Use the CSS viewport the tablet reports. Never hard-code 1920x1200: those are physical pixels.
+- Measured in Chrome: landscape is 1280 x 626 CSS px, portrait is 800 x 1106 CSS px, devicePixelRatio is 1.5. The full screen (installed app, no browser bars) is probably 1280 x 800 CSS px.
+
+## Coordinates and character files
+- Characters are stored in line units: y = 0 sky line, 0.5 fence (dashed), 1 grass line, 1.5 tail line (brown; where the tails of g j p q y end). x = 0 at the left edge of the character box.
+- Urdu screens show only a writing band, as in her school workbook: a blue top line at 0.5 and a green bottom line at 1 (`URDU_LINES`, `linesFor(char)` in `src/render.js`). Bodies fill the band, tails drop below it, ا ل and ط's stem start on its top line, only the madd and the slants of ک گ go above. The units are the same, so the letters keep their size.
+- At render time, 1 unit = pixel distance from sky line to grass line.
+- One file per character: `data/chars/<id>.json`; lowercase letters are `lower-<id>.json` (so `a.json` and `A.json` never clash on Windows or Mac; use `charFile(id)` from `src/session.js`). Format: see `data/chars/L.example.json`.
+- `strokes` are in the order she must draw them. `kind` is `line` (a path), `dot` (a single target point, for Urdu nuqtas and the dot on i or j) or `mark` (a small Urdu mark, the little ṭ on ٹ ڈ ڑ or the madd on آ; its points show its shape, but it is judged only by its place, like a dot).
+- Urdu strokes run right to left. The body comes first, then dots.
+- Character files are generated from `data/glyphs.js` by `npm run glyphs` (capitals, digits and lowercase); `recorder.html` makes hand-recorded overrides. Do not hand-edit their points.
+
+## Phone layout
+- The games' and letter boards' layouts on a phone held sideways: `src/phone-layout.js` (*pure*). A phone keeps the practice board full screen.
+- On a short screen (a phone held sideways, `SHORT_SCREEN` in `src/render.js`) music sits top right with the round lights under it; nothing she writes may reach that corner.
+- The device check (`node tools/device-checks.cjs`, see `docs/rules/tools-and-checks.md`) fails on overlaps, cut-offs, targets under 88 px or tiny letters; `tests/layout.test.js` is part of `npm test`.
