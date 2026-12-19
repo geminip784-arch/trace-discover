@@ -379,3 +379,14 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - The shadows are now made from the clay pictures (plum-grey clay). Their outlines are the clay things' outlines, not the drawn shadows'; the drawn `shadowArt` stays for the rules and their tests. Two more look-alike groups were added by eye (lion with cat and dog; the cup with the jug and kettle).
 - The tracing rounds' Jugnu still flies at the letters' scale (only the practice pages' Jugnu has the fixed size asked for).
 
+
+## From PR F (guides and checks, how to play, the crayon box)
+- The app is landscape only, so tablet portrait (800 x 1280) and a phone held upright (412 x 915) show the "turn me" picture; PR F's screenshots add the phone held sideways (915 x 412). The general phone layout PR decides whether anything should work upright.
+- On a phone held sideways, Odd one out's five round dots touch the bottom of the game's line, and Jugnu's glow peeks out under the back button on the drawing page. Both were there before PR F (phone layout PR).
+- Memory's words on a phone: a long word ("strawberry") is a little wider than its small card when face up. Taller cards (`memoryCardSize`) would fix it.
+- Missing piece's words are drawn on the board (an outlined SVG word), not on a cream clay pill like the other games' words.
+- The first-open demo and the "?" use each game's own show-me, which still adds a "help" entry to the attempt log (as the old show-me button did). The parent page could leave out the first automatic one.
+- Dot to dot and free drawing are in the drawing book, not the games: they have no "?" or demo. Dot to dot's Jugnu already flies to the next dot after a pause.
+- The rainbow crayon left the box (the brief asked for exactly 12). Its drawing code (`rainbowColor`, the rainbow ink) stays, unused by the crayon row.
+- On a narrow phone the two rows of crayons cover the bottom of a dot-to-dot picture while she colors it.
+- Her name's review now has page 3's ghost and check. A review is meant as writing from memory; a later PR may want the review without the ghost but with the check.

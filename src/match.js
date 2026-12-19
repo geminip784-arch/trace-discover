@@ -25,6 +25,7 @@ import {
   clayBlob, clayShapeArt, clayShapeThingArt, clayShadowArt,
 } from '../data/games.js';
 import { trackSinglePointer } from './input.js';
+import { labelItem } from './howto-view.js';
 import { tileColorOf, charFile } from './session.js';
 import { phoneArea, matchLayout, MATCH_PHONE } from './phone-layout.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
@@ -74,6 +75,7 @@ export function mountBoard(view, { phone = false } = {}) {
       ? { s: Math.min(now.w / size.w, now.h / size.h), left: now.x, top: now.y }
       : boardFit(w, h);
     board.s = s;
+    el.style.setProperty('--bs', String(s)); // PR F (F2): the labels stay 22 px or more on screen
     el.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
   };
   // trackSinglePointer gives CSS px from the board's top-left corner on screen.
@@ -182,6 +184,16 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
     return side === 'left' ? clayBlob(pair.left.color) : clayArt(pair.right.thing, 60, { forColor: true }) ?? colorThingArt(pair.right.thing);
   }
 
+  // PR F (F2): the word under a card's picture: the thing, the color or the shape.
+  // A letter or a digit is its own label; a shadow has none (its word would be the answer).
+  function cardWord(side, pair) {
+    if (game === 'letters') return side === 'right' ? pair.right.object : null;
+    if (game === 'shadows') return side === 'left' ? pair.left.object : null;
+    if (game === 'shapes') return side === 'left' ? pair.left.shape : pair.right.thing;
+    if (game === 'colors') return side === 'left' ? pair.left.color : pair.right.thing;
+    return null;
+  }
+
   // Numbers: every placemat in rows of five (up to 9: two rows), each in a
   // viewBox the size of the set's biggest, so all four share one scale.
   function makeMats() {
@@ -204,6 +216,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
       el.className = `gm-card gm-${c.side} gm-${game}`;
       Object.assign(el.style, { left: `${c.x0}px`, top: `${c.y0}px`, width: `${c.x1 - c.x0}px`, height: `${c.y1 - c.y0}px` });
       el.innerHTML = cardHTML(c.side, set.pairs[c.pair]);
+      labelItem(el, cardWord(c.side, set.pairs[c.pair])); // PR F (F2): its word under it
       el.setAttribute('role', 'button');
       layer.appendChild(el);
       c.el = el;

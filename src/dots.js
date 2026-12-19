@@ -17,7 +17,7 @@ import {
 } from './drawing.js';
 import { PICTURES, TICK } from '../data/drawings.js';
 import { mountBoard, svgEl, JUGNU_IMG } from './match.js';
-import { createInk, createCanvasInk, createCrayonRow, onCrayonRow } from './paper.js';
+import { createInk, createCanvasInk, createCrayonRow } from './paper.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -196,7 +196,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
       if (paused) return;
       const u = board.toUnits(p);
       if (phase === 'coloring') {
-        if (onCrayonRow(u)) return;
+        if (crayons.covers(u)) return;
         if (crayons.eraser()) colorInk.erase(u);
         else colorInk.begin(u, crayons.color(), 24);
         return;

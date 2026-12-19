@@ -9,8 +9,9 @@
 // checked and not there yet: Jugnu says try again, her ink fades out and the
 // part she missed glows; after 2 misses on the page Jugnu flies that part once.
 // He never draws it for her.
-// Her name's review (startFreeWriting) is page 3 alone, with one firefly: free
-// writing as before (no ghost, no check), done, a star, then the next tile.
+// Her name's review (startFreeWriting) is page 3 alone, with one firefly. PR F
+// (F1): it has page 3's ghost, a green start dot on every letter and page 3's
+// check (a scribble never passes); then its star and the next tile.
 //
 // While she writes on a page:
 //   - every stroke she makes stays where she put it, anywhere on the screen, at
@@ -34,7 +35,7 @@
 import {
   drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
-  setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT,
+  setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT, AHEAD_FADE,
 } from './render.js';
 import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, boardRoom } from './board.js';
 import { mountBoard } from './board-view.js';
@@ -49,7 +50,7 @@ import { traceNote, pageNote } from './notes.js';
 import {
   startPractice as firstPage, finishPage, nextPage, canShowMe, canFinishFree, fireflies, guidePoints, coverage,
   coverageReach, freeLines, fitPage, practiceLogEntry, PAGE_ONE_RULES,
-  judgePage, guideParts, readyToCheck, afterPass, canCheck, CHECK,
+  judgePage, guideParts, readyToCheck, afterPass, canCheck, CHECK, strokeChecked,
 } from './practice.js';
 import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
@@ -78,7 +79,7 @@ export function startPractice(els, { id, letters = [id], manifest = [], onFinish
   return run(els, { id, letters, manifest, review: false, onFinish });
 }
 
-// Her name's review (Slice 5K's copy-it round, now free writing): page 3 alone.
+// Her name's review (Slice 5K's copy-it round): page 3 alone, checked as page 3 (PR F).
 // onDone({ id, star: false, helped: false, failedCopies: 0, wrongStarts: 0, mirrored: 0, review: true })
 // once she has tapped done and then the next tile.
 export function startFreeWriting(els, { id = NAME_ID, letters, manifest = [], onDone = () => {} }) {
@@ -180,7 +181,8 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     if (alive) rescue.fail(step, e, recover);
   });
 
-  const score = (child, ref, st) => scoreMark(child, ref, st, cfg);
+  // PR F (F1): page 1's strokes pass the pages' real check too (strokeChecked).
+  const score = (child, ref, st) => strokeChecked(scoreMark(child, ref, st, cfg), child, ref, coverageReach(layout.unit));
   const ref = () => planNow()[progress.current].points;
   const startDot = () => ref()[0];
   // PR E (E4): one fixed size where the board stands in the room (the tablet); a
@@ -271,12 +273,12 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     if (state.page === 3) {
       drawLines(els.lines, layout, freeLines(placed));
       drawModelCard(els.lines, layout, layout.card, model, placed);
-      if (!review) {
-        // PR A: a very faint ghost on the lines (fainter than page 2's) and a green start dot.
-        const ghost = placed.flatMap((c) => c.strokes.map((s) => markPath(s.points)));
-        const dots = [{ at: placed[0].strokes[0].points[0], label: null }];
-        drawCopyHelper(els.lines, layout, model, offset, { marks: { ghost, dots }, faint: PAGE3_FAINT, dot: START_GREEN });
-      }
+      // PR A: a very faint ghost on the lines (fainter than page 2's) and a green start dot.
+      // PR F (F1): her name gets a green start dot on every letter, and her
+      // name's review has the same ghost, dots and check as page 3.
+      const ghost = placed.flatMap((c) => c.strokes.map((s) => markPath(s.points)));
+      const dots = (isName ? placed : placed.slice(0, 1)).map((c) => ({ at: c.strokes[0].points[0], label: null }));
+      drawCopyHelper(els.lines, layout, model, offset, { marks: { ghost, dots }, faint: PAGE3_FAINT, dot: START_GREEN });
       return;
     }
     drawLines(els.lines, layout, isName ? undefined : linesFor(loaded[0]));
@@ -291,7 +293,8 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
       const opts = { stage: TRACE_STAGE };
       if (np.done[i] || state.done) drawStageTrack(els.lines, layout, c, offset, { ...opts, done: allDone(c), markers: false });
       else if (i === np.letter) drawStageTrack(els.lines, layout, shownTraceChar(traceNow(), c), offset, { ...opts, done: progress.done });
-      else drawStageTrack(els.lines, layout, c, offset, { ...opts, done: c.strokes.map(() => false), markers: false });
+      // PR F (F1): every letter still to come shows its start dots and arrows, softer.
+      else drawStageTrack(els.lines, layout, c, offset, { ...opts, done: c.strokes.map(() => false), markerFade: AHEAD_FADE });
     });
   }
 
@@ -503,7 +506,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
 
   // The check, now (the done button, or the wait is over).
   function checkNow() {
-    if (!alive || phase !== 'trace' || attempt || turned || state.page < 2 || review) return;
+    if (!alive || phase !== 'trace' || attempt || turned || state.page < 2) return;
     checkToken += 1;
     const r = judgeNow();
     if (r.ok) { chime(); return pageDone(); }
@@ -695,7 +698,6 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     mine.push({ id: inkId, points: a.points });
     if (a.free) {
       undoList = pushUndo(undoList, { kind: 'free', id: inkId });
-      if (review) return; // her name's review: free writing, never checked
       if (judgeNow().ok) {
         chime();
         return pageDone();
@@ -751,7 +753,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     const extra = { in: 'practice', of: id, page: setNo, sheet: state.page };
     if (entry.kind === 'free') {
       logAttempt(undoLogEntry({ char: id, mode: 'free', stroke: mine.length, extra }));
-      if (!review) armCheck(); // a waiting check starts again, for what is left
+      armCheck(); // a waiting check starts again, for what is left
       return true;
     }
     cancelLater();
@@ -812,11 +814,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   // ---- the done button: her name's review is done; pages 2 and 3 are checked ----
   function finishFree() {
     if (!alive || phase !== 'trace' || attempt || turned) return;
-    if (review) {
-      if (!canFinishFree(state)) return;
-      popSound();
-      return pageDone();
-    }
+    // PR F (F1): her name's review is checked too: a scribble never passes.
     if (!canCheck(state)) return;
     popSound();
     checkNow();

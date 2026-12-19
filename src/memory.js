@@ -25,6 +25,8 @@ import { clayObject } from '../data/games.js';
 import { mountBoard, JUGNU_IMG } from './match.js';
 import { memoryLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
+import { memoryDemoPair, itemWord } from './howto.js';
+import { pointAt } from './howto-view.js';
 import { logAttempt, readLastPlay, saveLastPlay, addMemoryBoard } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
@@ -82,7 +84,8 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
       el.setAttribute('role', 'button');
       Object.assign(el.style, { left: `${box.x0}px`, top: `${box.y0}px`, width: `${box.x1 - box.x0}px`, height: `${box.y1 - box.y0}px` });
       el.innerHTML = `<div class="mm-inner"><div class="mm-back"></div>` // PR D: the clay card back and front (CSS)
-        + `<div class="mm-face">${clayObject(deal.cards[box.slot].pic)}</div></div>`;
+        + `<div class="mm-face">${clayObject(deal.cards[box.slot].pic)}<span class="mm-word"></span></div></div>`;
+      el.querySelector('.mm-word').textContent = itemWord(deal.cards[box.slot].pic); // PR F (F2): its word, when face up
       board.el.appendChild(el);
       return el;
     });
@@ -127,6 +130,23 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
   // untouched, and the log gets a help entry.
   async function showMe() {
     if (busy || paused) return false;
+    // PR F (F2): the demo: Jugnu turns two cards that are the same, one after
+    // the other, then they turn back (never counted as her pair).
+    const pair = memoryDemoPair(deal, state);
+    if (pair) {
+      busy = true;
+      logAttempt(showMeLogEntry({ game, set: 1, ms: performance.now() - opened }));
+      for (const s of pair) {
+        const pointing = pointAt(board.el, cardEls[s], { ms: 900 });
+        cardEls[s].classList.add('up', 'peek');
+        await pointing;
+        if (!alive) return false;
+      }
+      if (!(await wait(MEMORY.peekMs / 2))) return false;
+      for (const s of pair) cardEls[s].classList.remove('up', 'peek');
+      busy = false;
+      return true;
+    }
     const peek = showMeMemory(deal, state);
     if (!peek) return false;
     busy = true;

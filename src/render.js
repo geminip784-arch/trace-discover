@@ -374,9 +374,10 @@ const GAME_TRACK = {
   arrow: { color: '#2F4BD6', size: 0.042 },
 };
 
-// markers: false draws the track alone, with no start dots (her name, Slice 9C:
-// only the letter she traces now has them).
-export function drawStageTrack(svg, layout, char, offset, { stage, done, markers: withMarkers = true }) {
+// markers: false draws the track alone, with no start dots. PR F (F1): her
+// name's letters still to come show theirs at markerFade opacity (AHEAD_FADE).
+export const AHEAD_FADE = 0.5;
+export function drawStageTrack(svg, layout, char, offset, { stage, done, markers: withMarkers = true, markerFade = 1 }) {
   const unit = penOf(layout); // Slice 5T: every size here is her pen's (the places come from letterToPx)
   const look = trackLook(stage);
   const { track: TRACK_COLOR, trackDots, done: DONE_LOOK, marker: GAME_TRACK } = currentLook();
@@ -461,6 +462,7 @@ export function drawStageTrack(svg, layout, char, offset, { stage, done, markers
   const markers = withMarkers ? startMarkers(char, done, stage) : [];
   markers.sort((a, b) => (a.kind === 'small' ? 0 : 1) - (b.kind === 'small' ? 0 : 1));
   const ring = MARKERS.ring * unit;
+  const before = svg.childNodes.length;
   for (const m of markers) {
     const [cx, cy] = px(m.at);
     if (m.kind === 'arrow') {
@@ -479,6 +481,7 @@ export function drawStageTrack(svg, layout, char, offset, { stage, done, markers
       if (m.label) label(cx, cy, m.label, GAME_TRACK.number.color, GAME_TRACK.number.size);
     }
   }
+  if (markerFade < 1) for (const el of [...svg.childNodes].slice(before)) el.setAttribute('opacity', String(markerFade));
 }
 
 // Her ink. Every point is stored in letter units ({ x, y }, as the character

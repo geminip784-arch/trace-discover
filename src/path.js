@@ -20,6 +20,7 @@ import { ANIMALS, HOMES, FURNITURE, ROOM_HOME, clayRoomArt, clayArt } from '../d
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { pathLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
+import { labelItem } from './howto-view.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
@@ -108,6 +109,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     const h = document.createElement('div');
     h.className = rooms ? 'gm-home gm-room' : 'gm-home';
     h.innerHTML = homeOf(r.animal);
+    labelItem(h, rooms ? FURNITURE[r.animal].home : ANIMALS[r.animal].home); // PR F (F2)
     const end = r.points[r.points.length - 1];
     if (rooms) place(h, [end[0] + (L ? 0 : 10), end[1]], roomHome.w, roomHome.h);
     else place(h, end, homeSize);
@@ -117,6 +119,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     a.className = 'gm-animal';
     a.setAttribute('role', 'button');
     a.innerHTML = artOf(r.animal);
+    labelItem(a, r.animal); // PR F (F2)
     place(a, r.points[0], animalSize);
     board.el.appendChild(a);
     r.el = a;

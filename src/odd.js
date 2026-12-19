@@ -31,6 +31,7 @@ import { oddNote } from './notes.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { oddLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
+import { labelItem } from './howto-view.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
@@ -108,6 +109,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
       el.setAttribute('role', 'button');
       Object.assign(el.style, { left: `${c.x0}px`, top: `${c.y0}px`, width: `${c.x1 - c.x0}px`, height: `${c.y1 - c.y0}px` });
       el.innerHTML = clayArt(row.items[i].id) ?? oddThingArt(row.items[i].id); // PR D: its clay picture
+      labelItem(el, row.items[i].id); // PR F (F2)
       board.el.appendChild(el);
       return el;
     });

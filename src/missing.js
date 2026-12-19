@@ -27,6 +27,7 @@ import { MISSING_CUTS } from '../data/missing-cuts.js'; // the rules read the cu
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { missingLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
+import { itemWord } from './howto.js';
 import { logAttempt, readLastPlay, saveLastPlay, addMissingRound } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
@@ -124,6 +125,9 @@ export function playMissing(view, { game, onDone = () => {}, rand = Math.random 
     } else {
       body.insertAdjacentHTML('beforeend', clayShapeLayers(`<polygon points="${pts(SHAPE_POLYS[sh.shape])}" fill="${c.paint}" stroke="${c.edge}" stroke-width="4" stroke-linejoin="round"/>`, [0, 0, S, S], c.paint));
     }
+    // PR F (F2): its word under it: the shape, or level 4's picture.
+    const word = svgEl('text', { class: 'svg-word', x: S / 2, y: S + 34, 'text-anchor': 'middle' }, g);
+    word.textContent = itemWord(sh.shape === 'card' ? sh.paint : sh.shape);
     for (const part of sh.parts) {
       const gap = round.gaps.findIndex((g) => g.shapeIdx === i && g.part === part);
       svgEl('polygon', { points: pts(partPoly(sh.shape, part)), class: 'mp-gap', fill: GAP_FILL, 'data-gap': gap }, body);

@@ -6,6 +6,8 @@
 // dots[2]: level 2 (up to 10, dots only); level 3 uses the level 2 dots.
 // All pictures are closed: the last dot joins back to dot 1.
 
+import { clayWrap } from '../src/clay.js'; // PR F (F3): the clay crayons
+
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 
 export const PICTURES = {
@@ -138,15 +140,21 @@ export function previewSVG(id, level) {
 }
 
 // ---- crayons: seven colors and a rainbow ----
+// PR F (F3): the box of 12, in this order (her family's choice). The rainbow
+// crayon of Slice 5E is not in the box any more (its drawing code stays).
 export const CRAYONS = [
-  { id: 'red', color: '#FF4D4D' },
-  { id: 'orange', color: '#FF9A1F' },
-  { id: 'yellow', color: '#FFD43B' },
-  { id: 'green', color: '#35C46A' },
-  { id: 'blue', color: '#4D96FF' },
-  { id: 'purple', color: '#9B5DE5' },
-  { id: 'pink', color: '#FF8FD6' },
-  { id: 'rainbow', color: null },
+  { id: 'black', color: '#212121' },
+  { id: 'gray', color: '#9E9E9E' },
+  { id: 'brown', color: '#795548' },
+  { id: 'red', color: '#E53935' },
+  { id: 'orange', color: '#FB8C00' },
+  { id: 'yellow', color: '#FDD835' },
+  { id: 'light-green', color: '#7CB342' },
+  { id: 'dark-green', color: '#2E7D32' },
+  { id: 'sky-blue', color: '#4FC3F7' },
+  { id: 'dark-blue', color: '#1565C0' },
+  { id: 'purple', color: '#8E24AA' },
+  { id: 'pink', color: '#EC407A' },
 ];
 
 const RAINBOW_STRIPES = ['#FF4D4D', '#FF9A1F', '#FFD43B', '#35C46A', '#4D96FF', '#9B5DE5'];
@@ -163,6 +171,10 @@ export function crayonSVG(c) {
     + `<polygon points="14,30 46,30 30,4" fill="#FFD9A8"/><polygon points="24,14 36,14 30,4" fill="${tip}"/>`
     + '<rect x="18" y="34" width="5" height="76" rx="2.5" fill="#fff" opacity=".3"/></svg>';
 }
+
+// PR F (F3): a crayon of the box, in clay made in code (src/clay.js): the same
+// crayon drawing, its colour's clay grain, a soft light and a contact shadow.
+export const clayCrayonSVG = (c) => clayWrap(crayonSVG(c), { paint: c.color ?? '#E53935' });
 
 // The pink eraser, standing in a crayon's place in the row (60 x 120).
 export const ERASER = `<svg ${NS} viewBox="0 0 60 120" class="art" style="overflow:visible">`

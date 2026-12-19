@@ -18,6 +18,7 @@ import {
   readCountPlays, readUnlockAll,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
   finishOldPractices, readChildren, chooseChild, currentChild, readWelcomed,
+  readHowto, saveHowto,
 } from './storage.js';
 import { needsSetup, tileFontSize, childById, LOCK_MS } from './children.js';
 import { drawChildrenPage } from './setup.js';
@@ -36,6 +37,7 @@ import { drawPicture } from './room-view.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
+import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
 import { ICONS, ANIMAL_ART, GEAR, STAR, REWARD_STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
@@ -283,7 +285,12 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     // Back: one step up; from a room's screen, back to the room (Slice H2). In a room, home is the way out.
     els.back.hidden = !(screen === 'find' && state.from === 'gallery') && !['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'toys', 'gallery'].includes(screen);
     els.music.hidden = screen === 'door' || screen === 'children';
-    if (els.showme) els.showme.hidden = screen !== 'play';
+    if (els.showme) {
+      els.showme.hidden = screen !== 'play';
+      // PR F (F2): on every game screen it is the round "?" (how to play); on the practice pages, "show me".
+      els.showme.innerHTML = screen === 'play' ? ICONS.help : ICONS.showMe;
+      els.showme.setAttribute('aria-label', screen === 'play' ? 'How to play' : 'Show me');
+    }
     showGameNote(screen === 'play' ? setNote(state.game, kindOf(state.game)) : null); // Slice 5N: a set may have its own line
     setTune(tuneFor(screen));
 
@@ -1257,6 +1264,21 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     // onNote: Odd one out's line per row (Slice 5M); Dot Detective's reason, then its own line again (noteLine).
     game = play(view, { game: id, onDone, onNote: showGameNote, noteLine: setNote(id, kindOf(id)) });
     if (upright) game.pause();
+    // PR F (F2): the first time she opens this kind of game, Jugnu shows how to
+    // play once (the "?" button shows it again), under the game's line.
+    const kind = howtoKind(id);
+    const seen = readHowto();
+    if (firstTime(seen, kind)) {
+      const started = game;
+      const tryDemo = (left) => {
+        if (state !== mine || game !== started) return;
+        const again = () => { if (left > 0) setTimeout(() => tryDemo(left - 1), HOWTO_DELAY_MS); };
+        if (upright) return again();
+        // A game that is busy (a board still coming in) says no: try again a little later.
+        Promise.resolve(game.showMe?.()).then((shown) => (shown === false ? again() : saveHowto(markSeen(readHowto(), kind))));
+      };
+      setTimeout(() => tryDemo(8), HOWTO_DELAY_MS);
+    }
   }
 
   // ---- I spy (PR E, E5): the find-the-things scene of one place, as a game ----
@@ -1272,6 +1294,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       color: tileColorOf(char),
       lastKind: lastGroupKind(readFinds()),
       backdrop: `assets/art/scenes/scene-${place}.webp`,
+      words: true, // PR F (F2): every picture's word under it
     });
     if (!scene) { setTimeout(onDone, 0); return { stop() {}, pause() {}, resume() {} }; }
     els.note?.classList.add('low');
