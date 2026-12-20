@@ -1183,13 +1183,24 @@
        picture's 480 px at each edge, scaled by --ch (the card's height). The picture
        keeps its size from before (0.503 of the height across, 0.148 of it top and bottom). */
     .mm-inner { inset: 0 var(--side, 13%); }
-    .mm-back, .mm-face { border: 0 solid transparent; background: none; }
+    /* A cream underlay inside the clay edge: where two of the nine pieces meet on a part pixel,
+       the hairline shows cream, not the table. */
+    .mm-back, .mm-face, .mm-card.matched .mm-face { border: 0 solid transparent;
+      background: linear-gradient(#E7D6B8, #E7D6B8) center / calc(100% - var(--ch, 480px) * 0.12) calc(100% - var(--ch, 480px) * 0.12) no-repeat; }
+    /* The back: the front's plain card stretches; its star is cut from card-back.webp's middle at
+       its own shape (stretched, it went flat, and the back's highlight streak became a long line). */
     .mm-back { border-radius: 0; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3));
-      border-image: url(assets/art/ui/card-back.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch; }
+      --star: url(assets/art/ui/card-back.webp);
+      border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch; }
+    .mm-back::after { content: ''; position: absolute; left: 50%; top: 50%;
+      width: calc(var(--ch, 480px) * 220 / 480); height: calc(var(--ch, 480px) * 220 / 480); transform: translate(-50%, -50%);
+      background: var(--star) center / auto var(--ch, 480px) no-repeat;
+      -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent);
+      mask-image: radial-gradient(closest-side, #000 74%, transparent); pointer-events: none; }
     .mm-face { border-radius: 0; box-shadow: none; padding: calc(var(--ch, 480px) * 0.148) calc(50% - var(--ch, 480px) * 0.2516);
       border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch;
       filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3)); }
-    .mm-card.matched .mm-face { background: none; box-shadow: none;
+    .mm-card.matched .mm-face { box-shadow: none;
       filter: drop-shadow(0 0 4px #FFD43B) drop-shadow(0 0 16px rgba(255, 212, 59, 0.9)); }
     /* Missing piece's shelf and the paths' roads: clay colors and a soft shadow, on the table. */
     .mp-tray { fill: #F3E2C4; stroke: #CFA874; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.22)); }
