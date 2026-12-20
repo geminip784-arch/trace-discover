@@ -1,5 +1,6 @@
 import { resample, pathLength } from './geometry.js';
 import { markCentre, markReach } from './variants.js';
+import { shortColumn, shortTap, SHORT_SIZES } from './rooms.js';
 
 // Guide lines (SVG) and her ink (canvas). Everything is sized in line units:
 // 1 unit = sky line to grass line, worked out from the viewport height.
@@ -113,7 +114,16 @@ export const isShort = (height) => height <= SHORT_SCREEN;
 export const MUSIC_CORNER = { w: 124, h: 112 };
 // The corner's box on a w x h screen, { x0, x1, y0, y1 } in CSS px, or null when
 // the screen is not short (music then sits bottom left, in the button column).
-export const musicCorner = (w, h) => (isShort(h) ? { x0: w - MUSIC_CORNER.w, x1: w, y0: 0, y1: MUSIC_CORNER.h } : null);
+// PR G: the buttons on a short screen are sized by its height (src/rooms.js
+// SHORT_SIZES), so the corner is too: the right-hand column's width, square.
+// musicBox(h): { w, h }, MUSIC_CORNER's size on a short screen `h` px tall.
+export const musicBox = (h) => (isShort(h) ? { w: shortColumn(h), h: shortColumn(h) } : MUSIC_CORNER);
+export const musicCorner = (w, h) => (isShort(h) ? { x0: w - musicBox(h).w, x1: w, y0: 0, y1: musicBox(h).h } : null);
+// PR G: where her room starts, right of the left-hand button column: BUTTONS_RIGHT,
+// or on a short screen the slim column (src/rooms.js shortColumn); and how much
+// the right-hand column takes on a short screen (0 otherwise).
+export const leftRoom = (h) => (isShort(h) ? shortColumn(h) : BUTTONS_RIGHT);
+export const rightRoom = (h) => (isShort(h) ? shortColumn(h) : 0);
 // How big a copy may be (src/copy.js COPY_SIZE.max), and room to spare beside it, in units.
 export const COPY_ROOM = { size: 1.25, spare: 0.25 };
 
@@ -935,10 +945,10 @@ export function writingLayout(w, h, char, copy = false) {
   const full = urdu
     // Rounds 1 and 2: her pen as on the tablet before (the English unit); a review copy scales it with the letter.
     // On a short screen (a phone) a wide letter, centred, also stays clear of the music corner (top right).
-    ? (copy ? urduLayout(w, h, fitUnit(w, char.width)) : urduLayout(w, h, (w - (isShort(h) ? 2 * Math.max(BUTTONS_RIGHT, MUSIC_CORNER.w) : BUTTONS_RIGHT)) / (char.width + 2 * PAD_UNITS), computeLayout(w, h).unit))
+    ? (copy ? urduLayout(w, h, fitUnit(w, char.width)) : urduLayout(w, h, (w - (isShort(h) ? 2 * Math.max(leftRoom(h), musicBox(h).w) : BUTTONS_RIGHT)) / (char.width + 2 * PAD_UNITS), computeLayout(w, h).unit))
     : computeLayout(w, h, char.width); // a wide character gets smaller lines (Slice 9B)
   // Slice 5Q: on a short screen the model card ends left of the music corner (top right).
-  if (copy && isShort(h)) full.lineEnd = Math.min(full.lineEnd, w - MUSIC_CORNER.w);
+  if (copy && isShort(h)) full.lineEnd = Math.min(full.lineEnd, w - musicBox(h).w);
   if (!copy) {
     const offset = letterOffset(full, char.width);
     return { layout: full, offset, card: null };
@@ -953,17 +963,19 @@ export function writingLayout(w, h, char, copy = false) {
 // tests/lights.test.js checks these against index.html, and that no letter's
 // model ink (Urdu marks above ک گ آ included) ever reaches them.
 // On a short screen (Slice 5Q) they stand one under another below music, in
-// the right-hand column (index.html: `shortTop` px down, `shortRight` px in),
+// the right-hand column (PR G: the slim column, sized by the height),
 // so the top of the screen is all hers. Names and practice pages already stop
 // left of that column (MUSIC_CORNER.w).
-export const ROUND_LIGHTS = { top: 6, right: 28, shortTop: 118, shortRight: 42, size: 44, gap: 10, shadow: 4, most: 4 }; // Slice 5T: a letter's practice page has 4 fireflies (was 3)
+export const ROUND_LIGHTS = { top: 6, right: 28, size: 44, gap: 10, shadow: 4, most: 4 }; // Slice 5T: a letter's practice page has 4 fireflies (was 3)
 // Their box on a screen `width` px wide (and `height` tall: a short screen
 // stacks them under music): { x0, x1, y0, y1 }.
 export function roundLightsBox(width, lights = ROUND_LIGHTS, height = Infinity) {
   const run = lights.most * lights.size + (lights.most - 1) * lights.gap;
   if (isShort(height)) {
-    const x1 = width - lights.shortRight;
-    return { x0: x1 - lights.size, x1, y0: lights.shortTop, y1: lights.shortTop + run + lights.shadow };
+    // PR G: the right-hand slim column under music (index.html; src/rooms.js shortColumn):
+    // the lights (or the practice stars, under the check and the wipe) stand anywhere in it.
+    const t = shortTap(height);
+    return { x0: width - 8 - t, x1: width - 8, y0: 8 + t + SHORT_SIZES.gap, y1: height - 8 };
   }
   const x1 = width - lights.right;
   return { x0: x1 - run, x1, y0: lights.top, y1: lights.top + lights.size + lights.shadow };

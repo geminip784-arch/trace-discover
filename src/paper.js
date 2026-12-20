@@ -8,7 +8,13 @@
 // Jugnu the only character.
 
 import { CRAYONS, clayCrayonSVG, CLEAR, ERASER } from '../data/drawings.js';
-import { rainbowColor, crayonLayout } from './drawing.js';
+import { rainbowColor, crayonLayout, CRAYON_FIT } from './drawing.js';
+import { isShort } from './render.js';
+import { SHORT_SIZES } from './rooms.js';
+
+// PR G: the crayons' smallest tap box on this screen (src/drawing.js crayonLayout).
+const crayonMin = () => (isShort(window.innerHeight) ? SHORT_SIZES.object : CRAYON_FIT.minPx);
+const crayonsFor = (board) => crayonLayout(board.s, undefined, crayonMin(), board.h);
 import { mountBoard, svgEl, replay as replayAnim, JUGNU_IMG } from './match.js';
 import { inkStroke, eraseStroke, canvasSize, drawStroke, setUnits, replay, RAINBOW_CHUNK } from './strokes.js';
 import { createHold } from './hold.js';
@@ -128,7 +134,8 @@ export function createCanvasInk(board, { clip = null } = {}) {
   let clearing = null;
 
   function fit() {
-    size = canvasSize(board.s, globalThis.devicePixelRatio || 1);
+    size = canvasSize(board.s, globalThis.devicePixelRatio || 1, { w: board.w, h: board.h });
+    canvas.style.height = `${board.h}px`; // PR G: a short screen's board may be taller than 640
     canvas.width = size.width; // this also resets the context
     canvas.height = size.height;
     setUnits(ctx, size.k, clip);
@@ -207,7 +214,7 @@ export function createCanvasInk(board, { clip = null } = {}) {
 // under it. With hold: true the button acts only after a press-and-hold
 // (src/hold.js): a ring fills round it; a short tap only wiggles it.
 // Returns { el, layout, covers(u), color(), eraser(), cancelHold(), remove() }.
-export function createCrayonRow(board, { button, onButton, hold = false, layout = crayonLayout(board.s) }) {
+export function createCrayonRow(board, { button, onButton, hold = false, layout = crayonsFor(board) }) {
   const row = document.createElement('div');
   row.className = `dw-crayons rows-${layout.rows}`;
   let picked = CRAYONS.find((c) => c.id === 'dark-blue'); // blue to start; or 'eraser'
@@ -305,11 +312,12 @@ export function createCrayonRow(board, { button, onButton, hold = false, layout 
 // and the clear button (press and hold). Returns { stop, pause, resume }.
 export function playPaper(view) {
   view.innerHTML = JUGNU_IMG;
-  const board = mountBoard(view);
+  const board = mountBoard(view, { tall: true });
   board.el.classList.add('dw-board');
   // PR F (F3): on a narrow phone the two rows of crayons take more of the board: the paper stops above them.
-  const fit = crayonLayout(board.s);
-  const PAPER = { x: 24, y: 18, w: 1232, h: Math.min(484, fit.top - 18 - 6) };
+  // PR G: on a short screen's taller board the paper reaches down to them.
+  const fit = crayonsFor(board);
+  const PAPER = { x: 24, y: 18, w: 1232, h: board.h > 640 ? fit.top - 18 - 6 : Math.min(484, fit.top - 18 - 6) };
   svgEl('rect', { class: 'dw-paper', x: PAPER.x, y: PAPER.y, width: PAPER.w, height: PAPER.h, rx: 26 }, board.svg);
   const ink = createCanvasInk(board, { clip: { ...PAPER, r: 26 } });
   let paused = false;

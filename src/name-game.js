@@ -39,10 +39,10 @@
 
 import {
   drawLines, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, START_DOT_RADIUS, trackLook, markPath,
-  setLook, BUTTONS_RIGHT, TAIL_LINE, isShort, MUSIC_CORNER, AHEAD_FADE,
+  setLook, TAIL_LINE, AHEAD_FADE, leftRoom,
 } from './render.js';
-import { boardFor, pageOnBoard, boardRoom, virtualScreen } from './board.js';
-import { mountBoard } from './board-view.js';
+import { boardFor, pageOnBoard, boardRoom, virtualScreen, writingRoom } from './board.js';
+import { mountBoard, placeNote } from './board-view.js';
 import { STAR } from './art.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
@@ -94,7 +94,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
   setLook(kind);
   const boardView = mountBoard(els.area, kind);
   const flat = spaceLetters(loaded);
-  const v0 = virtualScreen(kind, window.innerWidth, window.innerHeight, BUTTONS_RIGHT);
+  const v0 = virtualScreen(kind, window.innerWidth, window.innerHeight, leftRoom(window.innerHeight));
   const wrapped = wrapName(flat, nameRows(v0.w, v0.h, flat));
   const placed = wrapped.letters;
   const { width } = wrapped;
@@ -252,7 +252,8 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     const h = els.area.clientHeight || window.innerHeight;
     const room = boardRoom(w, h);
     const raw = (vw, vh) => { const L = nameLayout(vw, vh, width, undefined, wrapped.rows); return { layout: L, offset: L.offset }; };
-    const on = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, right: isShort(h) ? MUSIC_CORNER.w : 0, room });
+    const on = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, ...writingRoom(h), room });
+    placeNote(els.note, on.board, h);
     layout = { ...on.layout, offset: on.offset };
     boardView.place(on.board, !!room);
     cfg = withMinLeeway(DEFAULTS, layout.unit);

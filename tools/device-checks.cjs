@@ -13,7 +13,7 @@
 //                                               instead (the layout check only, not Safari
 //                                               itself); their screenshots go to --out or a
 //                                               temporary folder, never over the Safari ones
-//   node tools/device-checks.cjs --only small-phone,ipad-mini   only those devices
+//   node tools/device-checks.cjs --only small-phone,ipad-mini-portrait   only those devices (a device id, or id-orientation)
 //   node tools/device-checks.cjs --screens home,name            only those screens
 //
 // Screenshots: docs/screenshots/devices/<device>-<orientation>/<screen>.png
@@ -27,6 +27,17 @@
 //     or the picture word;
 //   - the letter itself is not cut off and not smaller than MIN_UNIT;
 //   - (PR B) each of home's five objects shows at least 88 px each way.
+// PR G: on a short screen (a phone held sideways, at most SHORT_SCREEN tall) the
+// smallest tap area is SHORT_SIZES.tap (64 px, src/rooms.js), and a round button's
+// tap area counts its ::after ring. And these fail too:
+//   - a word label wider than its card, touching another card's label or
+//     picture, or a picture leaving its card;
+//   - any button, message, resting Jugnu or word label on the writing lines
+//     (from the top line to the bottom line, first end to last);
+//   - on a short screen, a message on a writing board's frame (it sits outside
+//     the frame, or inside its surface);
+//   - a message, word label, board or anything she taps cut off at an edge;
+//   - home in the phone row (phoneLayout) on an installed phone size.
 // It plays a made-up child ("Mina").
 
 const { openFromHome, tapTarget, tapHome } = require('./room-path.cjs');
@@ -39,7 +50,11 @@ const ROOT = path.join(__dirname, '..');
 const argOut = process.argv.indexOf('--out');
 const OUT = argOut > 0 ? path.resolve(process.argv[argOut + 1]) : path.join(ROOT, 'docs', 'screenshots', 'devices');
 const NAME = 'Mina'; // made up
-const TARGET = 88;   // the smallest touch target, CSS px
+const TARGET = 88;   // the smallest touch target, CSS px (src/rooms.js TARGET)
+// PR G: on a short screen (a phone held sideways) the smallest tap area, from
+// src/rooms.js SHORT_SIZES (read in main), and SHORT_SCREEN from src/render.js.
+// The crayons (PR F) keep their own smallest tap box on a taller screen (src/drawing.js CRAYON_FIT.minPx).
+let SHORT_SCREEN = 520, SHORT_TAP = 64, CRAYON_MIN = 44;
 const MIN_UNIT = 64; // the smallest sky-to-grass distance on screen, CSS px: smaller and a letter is too small to trace
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
 
@@ -60,6 +75,12 @@ const DEVICES = [
   { id: 'small-phone', o: 'landscape-safari', w: 667, h: 330, engine: 'webkit', note: 'Safari bars showing' },
   { id: 'small-phone', o: 'landscape-android', w: 640, h: 360, engine: 'chromium', note: 'small Android phone' },
   { id: 'small-phone', o: 'portrait', w: 375, h: 667, engine: 'webkit' },
+  // PR G: the Galaxy S24 Ultra held sideways, installed (two display sizes) and
+  // in a browser tab, and a small Android phone's browser tab.
+  { id: 'galaxy-s24-ultra', o: 'landscape-full', w: 915, h: 412, engine: 'chromium', note: 'installed' },
+  { id: 'galaxy-s24-ultra', o: 'landscape-full-alt', w: 832, h: 384, engine: 'chromium', note: 'installed, at the other display size Android may report' },
+  { id: 'galaxy-s24-ultra', o: 'landscape-browser', w: 826, h: 324, engine: 'chromium', note: 'browser bars + side navigation bar, measured from a screen recording' },
+  { id: 'small-phone', o: 'landscape-android-browser', w: 592, h: 280, engine: 'chromium', note: 'estimate: Chrome bars + side navigation bar on a 640 x 360 phone' },
 ];
 
 const SCREENS = [
@@ -100,7 +121,90 @@ const SCREENS = [
   // Extra checks (not in the list asked for): the Urdu board's font, and a review's copy round.
   { id: '8-urdu-board', book: 'urdu' },
   { id: '9-copy-review', url: '?debug=1&char=A&review=1', wait: 3500, debug: true },
+  // PR G: the screens the check did not cover yet.
+  { id: 'd-drawing', book: 'drawing', act: (page) => tapWait(page, '.dw-free', 1500) },
+  { id: 'd-dots-picker', book: 'drawing' },
+  { id: 'd-dots-puzzle', book: 'drawing', act: (page) => tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500) },
+  { id: 'd-dots-coloring', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return joinDots(page); } },
+  { id: 'g-ispy', game: ['ispy', 'ispy-kitchen'], seen: true, wait: 2500 },
+  { id: 'p-chalk-almost', url: '?practice=A', wait: 300, stars: ['A'], act: (page) => missOnPage2(page) },
+  { id: 'b-abc-last', book: 'abc', act: (page) => lastBoardPage(page) },
 ];
+
+// PR G: the actions that reach a screen inside a book.
+async function tapWait(page, selector, ms) {
+  const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); el?.click(); return !!el; }, selector);
+  await page.waitForTimeout(ms);
+  return ok;
+}
+// A dot-to-dot puzzle: her finger goes through every dot, part by part, until the crayons come.
+async function joinDots(page) {
+  for (let part = 0; part < 3; part++) {
+    await page.waitForTimeout(600);
+    const pts = await page.evaluate(() => [...document.querySelectorAll('.dw-dots .dw-dot-fill')].map((c) => { const r = c.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
+    if (!pts.length) break;
+    await page.mouse.move(...pts[0]);
+    await page.mouse.down();
+    for (const p of [...pts.slice(1), pts[0]]) {
+      const [x0, y0] = (await page.evaluate(() => window.__last)) ?? p;
+      for (let i = 1; i <= 8; i++) await page.mouse.move(x0 + ((p[0] - x0) * i) / 8, y0 + ((p[1] - y0) * i) / 8);
+      await page.evaluate((q) => { window.__last = q; }, p);
+    }
+    await page.mouse.up();
+    await page.evaluate(() => { window.__last = null; });
+    await page.waitForTimeout(1800);
+    if (await page.$('.dw-tick')) break;
+  }
+  await page.waitForTimeout(800);
+  return !!(await page.$('.dw-tick'));
+}
+// The practice pages: trace page 1, then on page 2 one stroke and the check button: "Almost!".
+function areaDraw(page, pts) {
+  return page.evaluate(async (pts) => {
+    const el = document.getElementById('area');
+    const r = el.getBoundingClientRect();
+    const ev = (type, [x, y]) => el.dispatchEvent(new PointerEvent(type, { pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: r.left + x, clientY: r.top + y, bubbles: true, buttons: type === 'pointerup' ? 0 : 1 }));
+    ev('pointerdown', pts[0]);
+    for (const p of pts.slice(1)) { ev('pointermove', p); await new Promise((res) => setTimeout(res, 4)); }
+    ev('pointerup', pts[pts.length - 1]);
+  }, pts);
+}
+const pageStrokes = (page) => page.evaluate(async () => {
+  const R = await import('/src/render.js');
+  const p = document.getElementById('area').practicePage;
+  const px = R.letterToPx(p.layout, p.offset);
+  return p.letters.map((c) => c.strokes.map((s) => { const pts = s.points.map(px); return s.kind === 'line' ? pts : [pts[Math.floor(pts.length / 2)]]; }));
+});
+async function missOnPage2(page) {
+  await page.waitForTimeout(2500);
+  for (const letter of await pageStrokes(page)) for (const s of letter) { await areaDraw(page, s); await page.waitForTimeout(700); }
+  for (let i = 0; i < 40; i++) {
+    const lit = await page.evaluate(() => [...document.querySelectorAll('#rounds .rl')].map((e) => (e.classList.contains('done') ? 'd' : e.classList.contains('now') ? 'n' : '-')).join(''));
+    if (lit === 'dn-') break;
+    await page.waitForTimeout(250);
+  }
+  await page.waitForTimeout(1200);
+  const p2 = await pageStrokes(page);
+  await areaDraw(page, p2[0][0]);
+  await page.waitForTimeout(600);
+  await page.evaluate(() => document.getElementById('done').click());
+  await page.waitForTimeout(500);
+  return page.evaluate(() => document.getElementById('note').classList.contains('on'));
+}
+// A letter board's last page (a phone's pages; the tablet has one page).
+async function lastBoardPage(page) {
+  for (let i = 0; i < 8; i++) {
+    const more = await page.evaluate(() => {
+      const pips = [...document.querySelectorAll('.next-page .pip')];
+      if (!pips.length || pips[pips.length - 1].classList.contains('on')) return false;
+      document.querySelector('.next-page').click();
+      return true;
+    });
+    if (!more) break;
+    await page.waitForTimeout(1200);
+  }
+  return true;
+}
 
 function serve() {
   return new Promise((resolve) => {
@@ -128,7 +232,7 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-async function openApp(browser, base, dev, url, name = NAME) {
+async function openApp(browser, base, dev, url, name = NAME, extra = {}) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: 1, hasTouch: true, isMobile: dev.engine === 'chromium' && dev.w < 1000 });
   // The same "random" deal on every run (a fixed seed), so before and after
   // screenshots of a game can be compared picture for picture.
@@ -140,7 +244,7 @@ async function openApp(browser, base, dev, url, name = NAME) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
   await page.goto(`${base}viewport.html`);
-  await page.evaluate(([name, day]) => {
+  await page.evaluate(([name, day, extra]) => {
     localStorage.clear();
     localStorage.setItem('td.children', JSON.stringify({ next: 2, list: [{ id: 'c1', name, sayAs: '', animal: 'cat', color: '#E53935' }] }));
     localStorage.setItem('td.current', 'c1');
@@ -150,7 +254,8 @@ async function openApp(browser, base, dev, url, name = NAME) {
     localStorage.setItem('td.child.c1.lastVisit', day);
     localStorage.setItem('td.child.c1.unlockAll', 'on');
     localStorage.setItem('td.a2hsSeen', 'yes'); // the parent's grey line is checked on its own
-  }, [name, today()]);
+    for (const [k, v] of Object.entries(extra)) localStorage.setItem(k, v);
+  }, [name, today(), extra]);
   await page.goto(`${base}index.html${url}`);
   await page.waitForTimeout(1500);
   return { ctx, page, errors };
@@ -193,7 +298,19 @@ function measure(page) {
     const taps = upright ? [] : [...document.querySelectorAll(tapSel)]
       .filter((el) => vis(el) && !el.parentElement.closest(tapSel) && getComputedStyle(el).pointerEvents !== 'none')
       .filter((el) => !el.closest('[style*="z-index: 10"]')) // ?debug=1's grown-up panels
-      .map((el) => ({ label: label(el), ...box(el), fixed: el.classList.contains('btn') }));
+      .map((el) => {
+        // PR G: a round button drawn smaller than its tap area on a short screen
+        // takes taps on its ::after ring too (index.html .btn::after).
+        // A picked crayon grows a little (a transform): its tap box is its own size.
+        const b = el.matches('.dw-crayon.on') && el.offsetParent ? (() => {
+          const p = el.offsetParent, r = p.getBoundingClientRect(), k = r.width / p.offsetWidth;
+          return { x: r.left + el.offsetLeft * k, y: r.top + el.offsetTop * k, w: el.offsetWidth * k, h: el.offsetHeight * k };
+        })() : box(el);
+        const a = getComputedStyle(el, '::after');
+        const tw = a.content !== 'none' && a.position === 'absolute' ? parseFloat(a.width) || 0 : 0;
+        const th = a.content !== 'none' && a.position === 'absolute' ? parseFloat(a.height) || 0 : 0;
+        return { label: label(el), ...b, tapW: Math.max(b.w, tw), tapH: Math.max(b.h, th), fixed: el.classList.contains('btn'), crayon: el.classList.contains('dw-crayon') };
+      });
     // Things a button must never sit on.
     const keep = [];
     for (const id of ['jugnu', 'rounds', 'wordpic']) {
@@ -221,21 +338,87 @@ function measure(page) {
       if (urdu) unit = 2 * (ys[1] - ys[0]);
       else if (ys.length >= 3) unit = ys[2] - ys[0];
     }
+    // PR G: the writing lines (top line to bottom line, first end to last), in screen px.
+    let lines = null;
+    if (vis(area)) {
+      const ls = [...document.getElementById('lines').querySelectorAll('line')].filter((l) => !l.closest('.model-card') && vis(l)).map((l) => l.getBoundingClientRect());
+      if (ls.length) {
+        const x = Math.min(...ls.map((r) => r.left)), y = Math.min(...ls.map((r) => r.top));
+        lines = { label: 'the writing lines', x, y, w: Math.max(...ls.map((r) => r.right)) - x, h: Math.max(...ls.map((r) => r.bottom)) - y };
+      }
+    }
+    // PR G: the messages (the grown-up's line while it shows) and the resting Jugnu.
+    const notes = ['note', 'homenote'].map((id) => document.getElementById(id))
+      .filter((el) => vis(el) && (el.id !== 'note' || el.classList.contains('on')) && el.textContent.trim())
+      .map((el) => ({ label: `#${el.id}`, ...box(el) }));
+    const buddies = [...document.querySelectorAll('.buddy')].filter((el) => vis(el) && !el.classList.contains('away')).map((el) => ({ label: 'Jugnu', ...box(el) }));
+    // PR G: the board's frame on the writing screens (the picture minus its writing surface).
+    let frame = null;
+    const art = document.getElementById('board-art');
+    if (vis(area) && vis(art) && area.dataset.board) {
+      const D = await import('/data/boards.js');
+      const kind = area.dataset.board;
+      const a = D.BOARD_ART[kind];
+      if (a) {
+        const r = box(art);
+        const sf = a.surface;
+        frame = { image: r, surface: { x: r.x + sf[0] * r.w, y: r.y + sf[1] * r.h, w: sf[2] * r.w, h: sf[3] * r.h } };
+      }
+    }
+    // PR G: every word label, with its card and its picture. A label drawn by
+    // CSS (.has-word::after) is copied into a real element for a moment to be measured.
+    const words = [];
+    for (const el of document.querySelectorAll('.sc-word.show, .mm-word')) {
+      if (!vis(el)) continue;
+      const card = el.closest('.wt-tile, .sc-obj, .mm-card') ?? el.parentElement;
+      const pic = card.querySelector('.wt-pic > img, .wt-pic > svg, :scope > img, :scope > svg, .mm-face > svg, .mm-face > img');
+      words.push({ label: `word "${el.textContent.trim()}"`, word: box(el), card: box(card), pic: pic && vis(pic) ? box(pic) : null });
+    }
+    for (const el of document.querySelectorAll('.has-word')) {
+      if (!vis(el)) continue;
+      const a = getComputedStyle(el, '::after');
+      if (a.content === 'none' || a.display === 'none') continue;
+      const probe = document.createElement('span');
+      for (let i = 0; i < a.length; i++) probe.style.setProperty(a[i], a.getPropertyValue(a[i]));
+      probe.style.setProperty('content', 'normal');
+      probe.textContent = el.dataset.word;
+      el.appendChild(probe);
+      const pic = el.querySelector(':scope > img, :scope > svg');
+      // A word under a loose thing (Sort's things, a road's ends) has no card: it
+      // may be wider than its picture, as long as it touches nothing else.
+      const card = el.matches('.gm-card, .od-card, .wt-tile, .sc-obj, .mm-card') ? box(el) : null;
+      words.push({ label: `word "${el.dataset.word}"`, word: box(probe), card, pic: pic && vis(pic) ? box(pic) : null });
+      probe.remove();
+    }
     // PR B: home's five objects (cut-outs of the painting; a tap is judged by their shape, not a box).
     const homeObjs = upright ? [] : [...document.querySelectorAll('.view-shelf .hp-obj')].filter(vis).map((el) => ({ label: `home ${el.dataset.place}`, ...box(el) }));
-    return { upright, taps, keep, letter, unit, homeObjs, vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight };
+    // PR G: does home fall back to the phone row (src/home-layout.js phoneLayout)?
+    let homeRow = null;
+    if (document.querySelector('.view-shelf .hp-obj')) homeRow = (await import('/src/home-layout.js')).homeLayout(innerWidth, innerHeight).mode === 'row';
+    // PR G: the boards and the drawing paper, which must not be cut off either.
+    const boards = [...document.querySelectorAll('.board, .gm-board')].filter(vis).map((el) => ({ label: label(el), ...box(el) }));
+    return { upright, taps, keep, letter, unit, homeObjs, lines, notes, buddies, frame, words, homeRow, boards, vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight };
   });
 }
 
+const btns = (m) => m.taps.filter((t) => t.fixed);
 const overlap = (a, b, slack = 1) => a.x + a.w - slack > b.x && b.x + b.w - slack > a.x && a.y + a.h - slack > b.y && b.y + b.h - slack > a.y;
 
-function judge(tag, m) {
+// PR G: the installed phone sizes, where home must show its painting, never the row.
+const INSTALLED_PHONE = (dev) => ['landscape-full', 'landscape-full-alt'].includes(dev.o) || (['large-phone', 'small-phone'].includes(dev.id) && dev.o === 'landscape');
+const inside = (a, b, slack = 1) => a.x >= b.x - slack && a.y >= b.y - slack && a.x + a.w <= b.x + b.w + slack && a.y + a.h <= b.y + b.h + slack;
+const cutOff = (b, m) => b.x < -1 || b.y < -1 || b.x + b.w > m.vw + 1 || b.y + b.h > m.vh + 1;
+
+function judge(tag, m, dev = {}) {
   const fails = [];
+  const short = m.vh <= SHORT_SCREEN;
+  const min = short ? SHORT_TAP : TARGET;
   if (m.scrollW > m.vw + 1 || m.scrollH > m.vh + 1) fails.push(`page scrolls (${m.scrollW}x${m.scrollH})`);
   if (m.upright) return fails;
   for (const t of m.taps) {
-    if (t.w < TARGET - 0.5 || t.h < TARGET - 0.5) fails.push(`${t.label} is ${Math.round(t.w)}x${Math.round(t.h)} (under ${TARGET})`);
-    if (t.x < -1 || t.y < -1 || t.x + t.w > m.vw + 1 || t.y + t.h > m.vh + 1) fails.push(`${t.label} is cut off by the screen edge`);
+    const least = t.crayon && !short ? CRAYON_MIN : min;
+    if (t.tapW < least - 0.5 || t.tapH < least - 0.5) fails.push(`${t.label} is ${Math.round(t.tapW)}x${Math.round(t.tapH)} (under ${least})`);
+    if (cutOff(t, m)) fails.push(`${t.label} is cut off by the screen edge`);
   }
   for (let i = 0; i < m.taps.length; i++) {
     for (let j = i + 1; j < m.taps.length; j++) {
@@ -245,11 +428,32 @@ function judge(tag, m) {
   // Home's objects: the part on screen at least TARGET each way (the painting may cut a sliver of one).
   for (const o of m.homeObjs ?? []) {
     const w = Math.min(o.x + o.w, m.vw) - Math.max(o.x, 0), h = Math.min(o.y + o.h, m.vh) - Math.max(o.y, 0);
-    if (w < TARGET - 0.5 || h < TARGET - 0.5) fails.push(`${o.label} is ${Math.round(w)}x${Math.round(h)} on screen (under ${TARGET})`);
+    if (w < min - 0.5 || h < min - 0.5) fails.push(`${o.label} is ${Math.round(w)}x${Math.round(h)} on screen (under ${min})`);
   }
-  const btns = m.taps.filter((t) => t.fixed);
+  if (m.homeRow && INSTALLED_PHONE(dev)) fails.push('home falls back to the row of objects (phoneLayout), not the painting');
+  // PR G: nothing over the writing lines: no button, message, Jugnu or word label.
+  if (m.lines) {
+    for (const b of [...btns(m), ...m.notes, ...m.buddies, ...m.words.map((w) => ({ ...w.word, label: w.label }))]) {
+      if (overlap(b, m.lines)) fails.push(`${b.label} sits on the writing lines`);
+    }
+  }
+  // PR G: a message is outside the board's frame, or inside its surface: never on the frame.
+  if (m.frame && short) for (const n of m.notes) if (overlap(n, m.frame.image) && !inside(n, m.frame.surface)) fails.push(`${n.label} sits on the board's frame`);
+  // PR G: word labels: no wider than their card, never on another card's label or
+  // picture, and a picture never leaves its card.
+  m.words.forEach((a, i) => {
+    if (a.card && a.word.w > a.card.w + 1) fails.push(`${a.label} is wider than its card (${Math.round(a.word.w)} > ${Math.round(a.card.w)})`);
+    if (a.card && a.pic && !inside(a.pic, a.card, 2)) fails.push(`the picture of ${a.label} leaves its card`);
+    m.words.forEach((b, j) => {
+      if (i === j) return;
+      if (j > i && overlap(a.word, b.word, 0)) fails.push(`${a.label} touches ${b.label}`);
+      if (b.pic && overlap(a.word, b.pic)) fails.push(`${a.label} touches the picture of ${b.label}`);
+    });
+  });
+  // PR G: nothing cut off at an edge: messages, labels, boards.
+  for (const b of [...m.notes, ...m.words.map((w) => ({ ...w.word, label: w.label })), ...m.boards]) if (cutOff(b, m)) fails.push(`${b.label} is cut off by the screen edge`);
   const keep = [...m.keep, ...(m.letter ? [m.letter] : [])];
-  for (const b of btns) for (const k of keep) if (overlap(b, k)) fails.push(`${b.label} sits on ${k.label}`);
+  for (const b of btns(m)) for (const k of keep) if (overlap(b, k)) fails.push(`${b.label} sits on ${k.label}`);
   if (m.unit !== null && m.unit < MIN_UNIT) fails.push(`the letter is tiny: ${Math.round(m.unit)} px sky to grass (under ${MIN_UNIT})`);
   if (m.letter) {
     const l = m.letter;
@@ -259,13 +463,16 @@ function judge(tag, m) {
 }
 
 async function main() {
+  ({ SHORT_SCREEN } = await import('../src/render.js'));
+  SHORT_TAP = (await import('../src/rooms.js')).SHORT_SIZES.object;
+  CRAYON_MIN = (await import('../src/drawing.js')).CRAYON_FIT.minPx;
   const tabOnly = process.argv.includes('--tab-only');
   const argOnly = process.argv.indexOf('--only');
   const only = argOnly > 0 ? process.argv[argOnly + 1].split(',') : null;
   const argScreens = process.argv.indexOf('--screens');
   const screens = argScreens > 0 ? SCREENS.filter((s) => process.argv[argScreens + 1].split(',').some((k) => s.id.includes(k))) : SCREENS;
   const devices = DEVICES.filter((d) => (tabOnly ? d.id === 'galaxy-tab' : true))
-    .filter((d) => !only || only.some((k) => `${d.id}-${d.o}`.includes(k)))
+    .filter((d) => !only || only.some((k) => `${d.id}-${d.o}` === k || d.id === k))
     .filter((d) => !(process.argv.includes('--no-webkit') && d.engine === 'webkit'));
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
@@ -281,19 +488,23 @@ async function main() {
     const tag = `${dev.id}-${dev.o} ${dev.w}x${dev.h} ${stand ? 'chromium (for webkit)' : dev.engine}`;
     const row = { tag, fails: [] };
     for (const s of screens) {
-      const { ctx, page, errors } = await openApp(browser, base, dev, s.url ?? '', s.name);
+      const extra = {};
+      if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
+      if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0]]);
+      const { ctx, page, errors } = await openApp(browser, base, dev, s.url ?? '', s.name, extra);
       let ok = true;
       // Upright, the turn picture covers everything: that picture is the screenshot.
       const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
       if (s.game && !upright) ok = await openGame(page, s.game);
       if (s.book && !upright) ok = await openFromHome(page, s.book);
       if (s.room && !upright) ok = await tapHome(page, s.room, 1200);
+      if (s.act && ok && !upright) ok = await s.act(page);
       // ?debug=1's own panels (grown-up tools) are not part of the layout.
       if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
       await page.waitForTimeout(s.wait ?? 600);
       await page.screenshot({ path: path.join(dir, `${s.id}.png`) });
       const m = await measure(page);
-      const fails = [...(ok ? [] : ['could not open the screen']), ...judge(tag, m), ...errors.map((e) => `page error: ${e}`)];
+      const fails = [...(ok ? [] : ['could not open the screen']), ...judge(tag, m, dev), ...errors.map((e) => `page error: ${e}`)];
       check(`${tag} ${s.id}`, fails.length === 0, fails.join('; '));
       for (const f of fails) row.fails.push(`${s.id}: ${f}`);
       await ctx.close();

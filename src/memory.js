@@ -26,7 +26,7 @@ import { mountBoard, JUGNU_IMG } from './match.js';
 import { memoryLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { memoryDemoPair, itemWord } from './howto.js';
-import { pointAt } from './howto-view.js';
+import { pointAt, watchWord } from './howto-view.js';
 import { logAttempt, readLastPlay, saveLastPlay, addMemoryBoard } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
@@ -86,6 +86,7 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
       el.innerHTML = `<div class="mm-inner"><div class="mm-back"></div>` // PR D: the clay card back and front (CSS)
         + `<div class="mm-face">${clayObject(deal.cards[box.slot].pic)}<span class="mm-word"></span></div></div>`;
       el.querySelector('.mm-word').textContent = itemWord(deal.cards[box.slot].pic); // PR F (F2): its word, when face up
+      watchWord(el.querySelector('.mm-word')); // PR G: never wider than its card
       board.el.appendChild(el);
       return el;
     });

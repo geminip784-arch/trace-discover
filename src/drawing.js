@@ -133,18 +133,40 @@ export function drawLogEntry({ picture, thing, level, dot, ms, helped, now = new
 // beside them. Every crayon's tap box stays at least CRAYON_FIT.minPx (44) wide
 // and tall. Returns { rows, top (units: no line starts below it), slots: 13
 // boxes { x, y, w, h } (the 12 crayons, then the eraser), button: { x, y, size } }.
+// PR G: on a short screen (a phone held sideways) every tap box is at least the
+// short screen's smallest target (src/rooms.js SHORT_SIZES.object, 64 px): pass it as `minPx`.
 export const CRAYON_FIT = { oneRowPx: 56, minPx: 44 };
+// PR G: a short screen's crayon box: square slots of at least minPx on screen, in
+// as few rows as the board's width takes (the 12 crayons, the eraser, then the
+// button, in reading order), `gap` units apart, at the board's foot.
+export const CRAYON_GRID = { gap: 4, edge: 4, foot: 6 };
+function crayonGrid(scale, n, minPx, boardH, c = CRAYON_GRID) {
+  const w = Math.max(TWO_ROWS.w, Math.ceil((minPx + 2) / scale));
+  const all = n + 2;
+  const fits = (per) => per * w + (per - 1) * c.gap <= 1280 - 2 * c.edge;
+  let rows = 2;
+  while (rows < all && !fits(Math.ceil(all / rows))) rows++;
+  const per = Math.ceil(all / rows);
+  const x0 = (1280 - (per * w + (per - 1) * c.gap)) / 2;
+  const y0 = boardH - c.foot - rows * w - (rows - 1) * c.gap;
+  const at = (i) => ({ x: x0 + (i % per) * (w + c.gap), y: y0 + Math.floor(i / per) * (w + c.gap), w, h: w });
+  const b = at(n + 1);
+  return { rows, top: y0 - 6, slots: Array.from({ length: n + 1 }, (_, i) => at(i)), button: { x: b.x, y: b.y, size: w } };
+}
 const ONE_ROW = { x: 110, y: 514, w: 72, h: 116, gap: 4 };
 const TWO_ROWS = { x: 120, w: 100, max: 128, gap: 8, bottom: 634 };
-export function crayonLayout(scale = 1, n = 12) {
-  if (ONE_ROW.w * scale >= CRAYON_FIT.oneRowPx) {
+// PR G: `boardH` (units) is the board's height: a short screen's drawing board
+// can be taller than 640 (src/phone-layout.js tallBoardH), the crayons at its foot.
+export function crayonLayout(scale = 1, n = 12, minPx = CRAYON_FIT.minPx, boardH = 640) {
+  if (ONE_ROW.w * scale >= Math.max(CRAYON_FIT.oneRowPx, minPx)) {
     const { x, y, w, h, gap } = ONE_ROW;
     const slots = Array.from({ length: n + 1 }, (_, i) => ({ x: x + i * (w + gap), y, w, h }));
     return { rows: 1, top: y - 6, slots, button: { x: x + (n + 1) * (w + gap) + 10, y: y + 2, size: h - 4 } };
   }
+  if (minPx > CRAYON_FIT.minPx) return crayonGrid(scale, n, minPx, boardH);
   // Two rows: square slots, bigger on a smaller board so each stays 44 px or more on screen.
   const { x, gap, bottom } = TWO_ROWS;
-  const w = Math.min(TWO_ROWS.max, Math.max(TWO_ROWS.w, Math.ceil((CRAYON_FIT.minPx + 2) / scale)));
+  const w = Math.min(TWO_ROWS.max, Math.max(TWO_ROWS.w, Math.ceil((minPx + 2) / scale)));
   const ys = [bottom - 2 * w - gap, bottom - w];
   const per = Math.ceil(n / 2);
   const slots = Array.from({ length: n }, (_, i) => ({ x: x + (i % per) * (w + gap), y: ys[Math.floor(i / per)], w, h: w }));

@@ -38,4 +38,5 @@ The rules in `CLAUDE.md` and `docs/rules/` say what is true now. This list says 
 - 2026-12-17 — PR D: picture words on six clay tiles, the games on the clay play table, the app icon and `manifest.webmanifest` (`npm run icons`).
 - 2026-12-18 — PR E: clay made in code (`clay.js`), I spy (`ispyPlace`), `menuRows`, boards in the room (`board-view.js`), one fixed Jugnu size on the practice pages; `pr-e-shots.cjs`.
 - 2026-12-19 — PR F: F1, every traced stroke must pass the pages' check too (`strokeChecked`), letters still to come shown softer, her name's review checked as page 3; F2, every game shows how to play (`howto.js`, the "?" button, word labels); F3, the box of 12 crayons (`crayonLayout`); `pr-f-shots.cjs`.
+- 2026-12-20 — PR G: phones held sideways, installed first (`SHORT_SIZES`, `fillBoard`, `writingRoom`, word labels fitted to their cards); four phone sizes and seven screens added to the device check.
 - PR R1: the rules split into a short `CLAUDE.md` and topic files in `docs/rules/`; this history file; `tests/rules-docs.test.js`.

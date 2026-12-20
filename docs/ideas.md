@@ -390,3 +390,10 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - The rainbow crayon left the box (the brief asked for exactly 12). Its drawing code (`rainbowColor`, the rainbow ink) stays, unused by the crayon row.
 - On a narrow phone the two rows of crayons cover the bottom of a dot-to-dot picture while she colors it.
 - Her name's review now has page 3's ghost and check. A review is meant as writing from memory; a later PR may want the review without the ghost but with the check.
+
+## From PR G (phones held sideways)
+- On the tablet and the iPads, page 2's show-me button sits under the check button (both at 352 px in index.html). It was there before PR G; PR G left tablet layouts unchanged, so it is only fixed on phones (show me in the left column, check in the right).
+- On a very short screen (a small phone in a browser tab, about 592 x 280) the 12 crayons need three rows at 64 px, so the drawing paper is a thin strip. Crayons in the side columns, or a crayon drawer that opens, would give the paper more room.
+- On the tablet the "Almost!" line still sits on the chalkboard's frame (only short screens move it above the top line).
+- A word label that is much longer than its card shrinks its text below the 22 px of PR F to fit (only on small phones). Shorter words for small cards, or two-line labels, would keep the 22 px.
+- The letter board's page dots sit on the board's bottom frame on the smallest phone.

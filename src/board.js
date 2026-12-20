@@ -10,7 +10,7 @@
 
 import { BOARD_ART, WALL } from '../data/boards.js';
 import { moveLayout } from './practice.js';
-import { CARD } from './render.js';
+import { CARD, BUTTONS_RIGHT, isShort, leftRoom, rightRoom } from './render.js';
 
 export { WALL };
 // px between the board's frame and the screen's edges.
@@ -41,6 +41,26 @@ export function placeBoard(kind, w, h, { art = BOARD_ART[kind], margin = BOARD_M
   const fwPx = fw * art.width * s, fhPx = fh * art.height * s;
   const fx = e.left + (aw - fwPx) / 2, fy = e.top + (ah - fhPx) / 2;
   const ix = fx - art.frame[0] * art.width * s, iy = fy - art.frame[1] * art.height * s;
+  return {
+    kind,
+    file: art.file,
+    wall: WALL,
+    scale: s,
+    image: { x: ix, y: iy, w: art.width * s, h: art.height * s },
+    frame: fromShares(art.frame, art, ix, iy, s),
+    surface: fromShares(art.surface, art, ix, iy, s),
+  };
+}
+
+// PR G: on a short screen (a phone held sideways) the writing surface fills the
+// screen's height but for a thin `rim` px of the frame above and below it (the
+// rest of the frame and the ledge run past the edges, as a picture behind the
+// page), centred across: the letters get the whole height.
+export const SHORT_BOARD = { rim: 6 };
+export function fillBoard(kind, w, h, { art = BOARD_ART[kind], rim = SHORT_BOARD.rim } = {}) {
+  const [sx, sy, sw, sh] = art.surface;
+  const s = (h - 2 * rim) / (sh * art.height);
+  const ix = w / 2 - (sx + sw / 2) * art.width * s, iy = rim - sy * art.height * s;
   return {
     kind,
     file: art.file,
@@ -109,16 +129,22 @@ export function pageBox(layout, offset, { letters, ys }) {
 // Returns { layout, offset }.
 // `right` (PR E): the letters also stay this many px clear of the screen's right
 // edge (a short screen's music corner, for the rounds).
-export function onSurface(layout, offset, box, surface, w, h, { left = 0, right = 0 } = {}) {
+// PR G: on a short screen (a phone held sideways) `clip` stops the lines at the
+// two button columns too (nothing sits on them), and `top` px at the surface's
+// top are kept for the grown-up's line (NOTE_ROOM), above the top line.
+// `lead` px more are kept free left of the letters (not of the lines): Jugnu's
+// perch beside the first start dot, clear of the button column.
+export function onSurface(layout, offset, box, surface, w, h, { left = 0, right = 0, clip = false, top = 0, lead = 0 } = {}) {
   const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
-  const rx = Math.max(surface.x, left), rw = Math.min(surface.x + surface.w, w - right) - rx;
-  const s = Math.min(rw / bw, surface.h / bh);
+  const rx = Math.max(surface.x, left + lead), rw = Math.min(surface.x + surface.w, w - right) - rx;
+  const sy = surface.y + top, sh = surface.h - top;
+  const s = Math.min(rw / bw, sh / bh);
   const tx = rx + (rw - bw * s) / 2 - box.x0 * s;
-  const ty = surface.y + (surface.h - bh * s) / 2 - box.y0 * s;
+  const ty = sy + (sh - bh * s) / 2 - box.y0 * s;
   const moved = moveLayout(layout, s, tx, ty, w, h);
   const inset = SURFACE_PAD.lines * moved.unit;
-  const originX = surface.x + inset;
-  const lineEnd = surface.x + surface.w - inset;
+  const originX = clip ? Math.max(surface.x + inset, left) : surface.x + inset;
+  const lineEnd = clip ? Math.min(surface.x + surface.w - inset, w - right) : surface.x + surface.w - inset;
   const out = { ...moved, originX, lineEnd };
   // The card's lines (page 3) stop at its own edge, as before: unchanged by the move.
   return { layout: out, offset: offset + (moved.originX - originX) / moved.unit };
@@ -129,13 +155,27 @@ export function onSurface(layout, offset, box, surface, w, h, { left = 0, right 
 // surface's shape, as tall as the real one with `left` px of button column
 // beside it, then put on the surface (pageBox, onSurface).
 // Returns { layout, offset, board }.
-export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0, right = 0, room = null }) {
-  const board = placeBoard(kind, w, h, { room });
+export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0, right = 0, room = null, clip = false, top = 0, fill = false, lead = 0 }) {
+  const board = fill ? fillBoard(kind, w, h) : placeBoard(kind, w, h, { room });
   const v = virtualScreen(kind, w, h, left);
   const r = raw(v.w, v.h);
   const box = pageBox(r.layout, r.offset, { letters, ys });
-  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left, right }), board };
+  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left, right, clip, top, lead }), board };
 }
+// PR G: the room kept at a writing board's top for the grown-up's line (index.html
+// #note) on a short screen, in px, and where that line then sits (its top, px).
+export const NOTE_ROOM = 32;
+// PR G: px kept between a short screen's left column and the first letter, for
+// Jugnu perched at its start dot (his practice picture is PRACTICE_JUGNU.px wide).
+export const JUGNU_LEAD = 56;
+export const noteTop = (board) => Math.round(board.surface.y + 2);
+// The writing screens' room on a w x h screen (pageOnBoard's left, right, clip
+// and top): right of the button column on the tablet, as before; on a short
+// screen between the two slim columns, the lines stopping at them, the
+// grown-up's line kept above the top line, and the surface filling the height (fillBoard).
+export const writingRoom = (h) => (isShort(h)
+  ? { left: leftRoom(h), right: rightRoom(h), clip: true, top: NOTE_ROOM, fill: true, lead: JUGNU_LEAD }
+  : { left: BUTTONS_RIGHT, right: 0 });
 // The screen a page is first laid out for: the surface's shape, as tall as the real one.
 export const virtualScreen = (kind, w, h, left = 0) => ({ w: Math.round(h * surfaceAspect(kind)) + left, h });
 

@@ -11,7 +11,15 @@
 //   board: a placement from src/board.js (placeBoard, fitBoard).
 //   inRoom: whether it stands in the room (src/board.js boardRoom gave edges).
 
-import { boardOutline, WALL } from './board.js';
+import { boardOutline, WALL, noteTop } from './board.js';
+import { isShort } from './render.js';
+
+// PR G: on a short screen the grown-up's line (#note) sits inside the board's
+// writing surface, in the room kept above the top line (src/board.js NOTE_ROOM),
+// never on the frame. Elsewhere it keeps its place (index.html).
+export function placeNote(note, board, h) {
+  if (note) note.style.top = isShort(h) ? `${noteTop(board)}px` : '';
+}
 
 export function mountBoard(area, kind) {
   const room = document.createElement('div');

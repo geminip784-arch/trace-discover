@@ -8,17 +8,20 @@
 //     practice pages, her name (made-up names up to 8 letters) and the games'
 //     board stay on the screen, right of the button column, clear of the round
 //     lights and, on a short screen, clear of the music corner; no letter is
-//     smaller than MIN_UNIT; every button is at least 88 px; the buttons never
-//     overlap each other.
-//   - index.html's short-screen rules agree with SHORT_SCREEN and MUSIC_CORNER.
+//     smaller than MIN_UNIT; every button is at least 88 px (PR G: on a short
+//     screen it is drawn clamp(56px, 18vh, 88px) and takes taps on 64 px or
+//     more, src/rooms.js SHORT_SIZES); the buttons never overlap each other.
+//   - index.html's short-screen rules agree with SHORT_SCREEN and SHORT_SIZES.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, BUTTONS_RIGHT, SHORT_SCREEN, MUSIC_CORNER, isShort, musicCorner, TAIL_LINE,
+  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, BUTTONS_RIGHT, SHORT_SCREEN, MUSIC_CORNER, isShort, musicCorner, TAIL_LINE, leftRoom, rightRoom,
 } from '../src/render.js';
+import { boardFor, virtualScreen, pageOnBoard, writingRoom, JUGNU_LEAD } from '../src/board.js';
 import { nameLayout, nameCopyLayout, spaceLetters, placeLetters, nameWidth, nameRows, wrapName, NAME_ROWS, NAME_CARD, fitFor } from '../src/name.js';
 import { boardFit, BOARD } from '../src/games.js';
+import { SHORT_SIZES, shortButton, shortTap, shortColumn } from '../src/rooms.js';
 import { charFile, boardSpace } from '../src/session.js';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
@@ -32,6 +35,8 @@ export const DEVICES = {
   'ipad-10': [1180, 820], 'ipad-mini': [1133, 744],
   'large-phone': [932, 430], 'large-phone-safari': [932, 370], 'large-phone-android': [915, 412],
   'small-phone': [667, 375], 'small-phone-safari': [667, 330], 'small-phone-android': [640, 360],
+  // PR G: the Galaxy S24 Ultra held sideways (installed, twice; in a browser tab) and a small phone's browser tab.
+  's24-full': [915, 412], 's24-full-alt': [832, 384], 's24-browser': [826, 324], 'small-phone-browser': [592, 280],
 };
 const MIN_UNIT = 64;   // CSS px sky line to grass line: smaller is too small to trace
 const TARGET = 88;     // the smallest touch target, CSS px
@@ -55,21 +60,32 @@ function assertClear(label, box, w, h, lights = roundLightsBox(w, ROUND_LIGHTS, 
   assert.ok(!overlaps(box, corner(w, h)), `${label}: under the music button`);
 }
 
-test('index.html: the short-screen rules use SHORT_SCREEN, and music, the lights and the boards match MUSIC_CORNER', () => {
+test('index.html: the short-screen rules use SHORT_SCREEN, and the buttons, music, the lights and the boards match SHORT_SIZES', () => {
   assert.equal(SHORT_SCREEN, 520);
   assert.match(HTML, /@media \(max-height: 520px\) \{/);
   // Slice H1: the bookshelf's own portrait rule went with the shelf (the meadow
   // is placed by src/home-layout.js on every size); nothing else had one.
   assert.doesNotMatch(HTML, /\.books \{/);
-  const short = HTML.slice(HTML.indexOf('@media (max-height: 520px) {'));
-  assert.match(short, /#music \{ top: 8px; bottom: auto; left: auto; right: 16px; \}/);
-  // Music (8 px down, 16 px in, 96 across) lies inside the corner box, with room round it.
-  assert.ok(MUSIC_CORNER.w >= 16 + BUTTON + 8 && MUSIC_CORNER.h >= 8 + BUTTON + 8);
-  assert.match(short, new RegExp(`#rounds \\{ top: ${ROUND_LIGHTS.shortTop}px; right: ${ROUND_LIGHTS.shortRight}px; flex-direction: column; \\}`));
-  // The lights stand under music, inside the right-hand column.
-  const lights = roundLightsBox(667, ROUND_LIGHTS, 375);
-  assert.ok(lights.x0 >= 667 - MUSIC_CORNER.w && lights.y0 >= MUSIC_CORNER.h, 'the lights stand under music');
-  assert.match(short, new RegExp(`\\.board \\{ right: ${MUSIC_CORNER.w}px; \\}`));
+  // PR G: the buttons' block, sized by the height (src/rooms.js SHORT_SIZES).
+  const g = HTML.slice(HTML.indexOf('/* ---- PR G: a short screen'));
+  const b = SHORT_SIZES.button;
+  assert.match(g, new RegExp(`--btn: clamp\\(${b.min}px, ${Math.round(b.vh * 100)}vh, ${b.max}px\\);`));
+  assert.match(g, new RegExp(`--tap: clamp\\(${SHORT_SIZES.tap}px, ${Math.round(b.vh * 100)}vh, ${b.max}px\\);`));
+  assert.match(g, new RegExp(`--col: calc\\(var\\(--tap\\) \\+ ${2 * SHORT_SIZES.edge}px\\);`));
+  assert.match(g, new RegExp(`--step: calc\\(var\\(--tap\\) \\+ ${SHORT_SIZES.gap}px\\);`));
+  assert.match(g, /#music \{ top: calc\(8px \+ var\(--in\)\); bottom: auto; left: auto; right: calc\(8px \+ var\(--in\)\); \}/);
+  assert.match(g, /\.btn::after \{ content: ''; position: absolute;[^}]*width: var\(--tap\); height: var\(--tap\);/);
+  // shortTap is the larger of the drawn size and SHORT_SIZES.tap, as --tap is.
+  for (const h of [280, 324, 360, 412, 520]) assert.equal(shortTap(h), Math.min(b.max, Math.max(SHORT_SIZES.tap, b.vh * h)));
+  for (const h of [280, 412]) assert.equal(shortColumn(h), shortTap(h) + 2 * SHORT_SIZES.edge);
+  // Music lies inside the corner box; the lights stand under it, in the right-hand column.
+  for (const [w, h] of [[667, 375], [915, 412], [592, 280]]) {
+    const c = musicCorner(w, h);
+    assert.ok(c.x1 - c.x0 >= 2 * SHORT_SIZES.edge + shortTap(h) - 1e-9 && c.y1 - c.y0 >= 2 * SHORT_SIZES.edge + shortTap(h) - 1e-9);
+    const lights = roundLightsBox(w, ROUND_LIGHTS, h);
+    assert.ok(lights.x0 >= c.x0 && lights.y0 >= 8 + shortTap(h), 'the lights stand under music');
+  }
+  assert.match(g, /\.board \{ right: var\(--col\); \}/);
   assert.match(HTML, new RegExp(`\\.btn \\{[^}]*width: ${BUTTON}px;[^}]*height: ${BUTTON}px;`, 's'));
 });
 
@@ -108,18 +124,24 @@ test('the Galaxy Tab is unchanged: every layout exactly as before Slice 5Q, but 
   }
 });
 
-test('the buttons: at least 88 px, inside the screen and never on each other, on every size', () => {
+test('the buttons: at least 88 px (a short screen: a 64 px tap area or more), inside the screen and never on each other, on every size', () => {
   for (const [dev, [w, h]] of Object.entries(DEVICES)) {
     // index.html: tall screens stack home, back, undo (16, 128, 240) with music
     // at the bottom; short ones keep home and back top left (8, 112), undo
     // bottom left and music top right.
-    const at = (x, y) => ({ x0: x, x1: x + BUTTON, y0: y, y1: y + BUTTON });
+    // PR G: short ones size them by the height: tap areas `t` px (SHORT_SIZES) in
+    // the slim columns, home and back top left, undo bottom left, music top right.
+    const t = isShort(h) ? shortTap(h) : BUTTON;
+    const at = (x, y) => ({ x0: x, x1: x + t, y0: y, y1: y + t });
+    const slot = Math.min(t + SHORT_SIZES.gap, (h - 16 - t) / 3);
     const spots = isShort(h)
-      ? { home: at(LEFT, 8), back: at(LEFT, 112), undo: at(LEFT, h - 8 - BUTTON), music: at(w - 16 - BUTTON, 8) }
+      ? { home: at(8, 8), back: at(8, 8 + slot), undo: at(8, h - 8 - t), music: at(w - 8 - t, 8) }
       : { home: at(LEFT, 16), back: at(LEFT, 128), undo: at(LEFT, 240), music: at(LEFT, h - 16 - BUTTON) };
     const list = Object.entries(spots);
     for (const [id, b] of list) {
-      assert.ok(b.x1 - b.x0 >= TARGET && b.y1 - b.y0 >= TARGET, `${dev} ${id}`);
+      const least = isShort(h) ? SHORT_SIZES.tap : TARGET;
+      assert.ok(b.x1 - b.x0 >= least && b.y1 - b.y0 >= least, `${dev} ${id}`);
+      if (isShort(h)) assert.ok(shortButton(h) >= SHORT_SIZES.button.min, `${dev} ${id}: drawn`);
       assert.ok(b.x0 >= 0 && b.y0 >= 0 && b.x1 <= w && b.y1 <= h, `${dev} ${id}: inside the screen`);
     }
     for (let i = 0; i < list.length; i++) {
@@ -174,10 +196,28 @@ test('the practice pages, on every size: the letter on screen, clear of the butt
 // Made-up names: the widest 8-letter one the setup page takes, and others.
 const NAMES = ['Ali', 'Mina', 'Sara', 'Rosamund', 'Mmmmmmmm', 'Wilhelmo', 'Ilij'];
 
+// PR G: on a short screen her name is written on the board as src/name-game.js
+// puts it there (pageOnBoard with writingRoom): its real sky-to-grass unit,
+// and the letters between the two button columns.
+function shortName(dev, name, flat, w, h) {
+  const kind = boardFor('latin');
+  const v0 = virtualScreen(kind, w, h, leftRoom(h));
+  const wrapped = wrapName(flat, nameRows(v0.w, v0.h, flat));
+  const pts = wrapped.letters.flatMap((c) => c.strokes.flatMap((st) => st.points));
+  const letters = [Math.min(0, ...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(wrapped.width, ...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+  const raw = (vw, vh) => { const L = nameLayout(vw, vh, wrapped.width, undefined, wrapped.rows); return { layout: L, offset: L.offset }; };
+  const on = pageOnBoard(kind, w, h, raw, { letters, ys: [0, TAIL_LINE + (wrapped.rows - 1) * NAME_ROWS.step], ...writingRoom(h) });
+  const L = on.layout;
+  assert.ok(L.unit >= MIN_UNIT, `${dev} ${name}: ${L.unit.toFixed(1)} px on ${wrapped.rows} row(s)`);
+  const X = (x) => L.originX + (on.offset + x) * L.unit;
+  assert.ok(X(letters[0]) >= leftRoom(h) + JUGNU_LEAD - 0.5 && X(letters[2]) <= w - rightRoom(h) + 0.5, `${dev} ${name}: between the columns`);
+}
+
 test('her name, on every size: on one row or two, on screen, clear of everything, never tiny', () => {
   for (const [dev, [w, h]] of Object.entries(DEVICES)) {
     for (const name of NAMES) {
       const flat = spaceLetters([...name].map(load));
+      if (isShort(h)) { shortName(dev, name, flat, w, h); continue; }
       const wrapped = wrapName(flat, nameRows(w, h, flat));
       const L = nameLayout(w, h, wrapped.width, undefined, wrapped.rows);
       assert.ok(L.unit >= MIN_UNIT, `${dev} ${name}: ${L.unit.toFixed(1)} px on ${wrapped.rows} row(s)`);

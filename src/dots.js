@@ -36,7 +36,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   const pic = findPicture(level, picture);
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
-  const board = mountBoard(view);
+  const board = mountBoard(view, { tall: true }); // PR G: on a phone the crayons get a strip under the picture
   board.el.classList.add('dw-board');
   const boxes = boxesFor(pic.things);
 

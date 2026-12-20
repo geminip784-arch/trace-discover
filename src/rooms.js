@@ -4,9 +4,30 @@
 // tap lands on (by the object's own cut-out shape, never a plain rectangle).
 // The pictures and shapes come from data/rooms.js (written by `npm run art:rooms`).
 
-import { MUSIC_CORNER, isShort } from './render.js';
+import { isShort, musicBox } from './render.js';
 
 export const TARGET = 88; // a child's tap target, CSS px (CLAUDE.md)
+// PR G: on a short screen (a phone held sideways, render.js SHORT_SCREEN) an
+// 88 px button takes a quarter of the height. There:
+//  - a round button is drawn `button` px: clamp(min, vh x the height, max), as
+//    index.html's clamp(56px, 18vh, 88px), and takes taps on at least `tap` px
+//    (its ::after ring, when it is drawn smaller);
+//  - home's objects, the rooms' objects and everything else she taps (tiles,
+//    cards, pieces, crayons) are at least `object` px each way;
+//  - the buttons stand in a slim column on the left and on the right, `edge`
+//    px from the screen's edge and `gap` px apart; what she writes, taps or
+//    reads starts `edge` px past a column (shortColumn).
+// The device check (tools/device-checks.cjs) uses the same numbers.
+// Below SHORT_SCREEN nothing changes: TARGET stays 88.
+export const SHORT_SIZES = { button: { min: 56, vh: 0.18, max: 88 }, tap: 64, object: 64, edge: 8, gap: 6 };
+const clampTo = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+// A round button as drawn, and its tap area, on a short screen `h` px tall.
+export const shortButton = (h, z = SHORT_SIZES) => clampTo(z.button.vh * h, z.button.min, z.button.max);
+export const shortTap = (h, z = SHORT_SIZES) => Math.max(z.tap, shortButton(h, z));
+// A side column's width (the screen's edge to where her room starts) on a short screen.
+export const shortColumn = (h, z = SHORT_SIZES) => 2 * z.edge + shortTap(h, z);
+// The smallest thing she taps on a screen `h` px tall: TARGET, or SHORT_SIZES.object on a short screen.
+export const minTarget = (h) => (isShort(h) ? SHORT_SIZES.object : TARGET);
 
 // ---- the cut-out shapes ----
 // A shape is a grid of cells (`cell` picture px each) over the object's box,
@@ -109,11 +130,15 @@ export const COLUMN = 124;     // the button column (as home-layout.js): a targe
 export const CORNER = 120;     // a corner button's height, with room (16 + 96 + 8)
 export const BACK_CORNER = { tall: 232, short: 216 }; // home and back, stacked (index.html #back), with room
 export const EDGE = 2;         // a target stays whole on screen (this close to the edge at most)
+// PR G: the button column's width on a screen `h` px tall: COLUMN, or the slim column on a short screen.
+export const columnFor = (h) => (isShort(h) ? shortColumn(h) : COLUMN);
 export function fitPicture(w, h, [W, H], boxes, { back = false } = {}) {
   const short = isShort(h);
-  const top = back ? BACK_CORNER[short ? 'short' : 'tall'] : CORNER;
+  // PR G: on a short screen the corner buttons are the slim column's (SHORT_SIZES).
+  const top = short ? (back ? 2 * SHORT_SIZES.edge + 2 * shortTap(h) + SHORT_SIZES.gap : shortColumn(h)) : back ? BACK_CORNER.tall : CORNER;
   const left = short ? [[0, top]] : [[0, top], [h - CORNER, h]];
-  const right = short ? [[0, MUSIC_CORNER.h]] : [];
+  const right = short ? [[0, musicBox(h).h]] : [];
+  const COL = columnFor(h);
   const beside = (y0, y1, zones) => zones.some(([a, b]) => y0 < b && y1 > a);
   // Within lo..hi; inside the strip-free range when it can; as near the middle as it can.
   const choose = (lo, hi, len, total, s) => {
@@ -129,8 +154,8 @@ export function fitPicture(w, h, [W, H], boxes, { back = false } = {}) {
     let lo = -Infinity, hi = Infinity;
     for (const [bx, by, bw, bh] of boxes) {
       const y0 = y + by * s, y1 = y0 + bh * s;
-      lo = Math.max(lo, (beside(y0, y1, left) ? COLUMN : EDGE) - bx * s);
-      hi = Math.min(hi, w - (beside(y0, y1, right) ? MUSIC_CORNER.w : EDGE) - (bx + bw) * s);
+      lo = Math.max(lo, (beside(y0, y1, left) ? COL : EDGE) - bx * s);
+      hi = Math.min(hi, w - (beside(y0, y1, right) ? musicBox(h).w : EDGE) - (bx + bw) * s);
     }
     const x = choose(lo, hi, W, w, s);
     if (x !== null || s < 0.01) return { s, x: x ?? 0, y };

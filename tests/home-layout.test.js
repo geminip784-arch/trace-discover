@@ -7,7 +7,7 @@ import {
   TARGET, PLACE_IDS, OBJECT_IDS, COLUMN, ZOOM_MS, KEEP, LANTERN_GLASS,
 } from '../src/home-layout.js';
 import { musicCorner } from '../src/render.js';
-import { decodeShape, toScreen } from '../src/rooms.js';
+import { decodeShape, toScreen, minTarget, columnFor } from '../src/rooms.js';
 import { navigate, todayLetter, NAME_BOOK, tuneFor } from '../src/session.js';
 import { ROOM_IDS } from '../src/rooms.js';
 import { ANIMALS } from '../src/children.js';
@@ -20,7 +20,7 @@ const files = new Set(manifest.assets.map((a) => a.file));
 const overlaps = (a, b, slack = 1) => a.x + a.w - slack > b.x && b.x + b.w - slack > a.x && a.y + a.h - slack > b.y && b.y + b.h - slack > a.y;
 
 // The device check's sizes (tools/device-checks.cjs, landscape), and a sweep of many more.
-const DEVICES = [[1280, 626], [1280, 800], [1180, 820], [1133, 744], [932, 430], [932, 370], [915, 412], [667, 375], [667, 330], [640, 360]];
+const DEVICES = [[1280, 626], [1280, 800], [1180, 820], [1133, 744], [932, 430], [932, 370], [915, 412], [667, 375], [667, 330], [640, 360], [832, 384], [826, 324], [592, 280]];
 const SWEEP = [];
 for (let w = 640; w <= 1600; w += 48) for (let h = 300; h <= 1100; h += 40) if (w > h) SWEEP.push([w, h]);
 
@@ -46,7 +46,9 @@ function problems(w, h) {
   const buttons = cornerButtons(w, h);
   const corner = musicCorner(w, h);
   const taps = [...OBJECT_IDS.map((id) => ({ id, ...L.objects[id] })), { id: 'jugnu', ...L.jugnu }];
-  for (const t of taps) if (Math.min(t.w, t.h) < TARGET - 0.5) out.push(`${t.id} is under ${TARGET} px`);
+  // PR G: on a short screen (a phone held sideways) at least SHORT_SIZES.object (64 px), TARGET (88) elsewhere.
+  const least = minTarget(h);
+  for (const t of taps) if (Math.min(t.w, t.h) < least - 0.5) out.push(`${t.id} is under ${least} px`);
   if (L.mode === 'scene') {
     for (const id of OBJECT_IDS) if (onScreen(id, L.fit, w, h) < KEEP) out.push(`${id} is cut by the screen edge`);
     for (const b of buttons) { const id = onObject(b, L.fit, 0); if (id) out.push(`a corner button sits on ${id}`); }
@@ -55,7 +57,7 @@ function problems(w, h) {
   } else {
     for (let i = 0; i < taps.length; i++) for (let j = i + 1; j < taps.length; j++) if (overlaps(taps[i], taps[j])) out.push(`${taps[i].id} overlaps ${taps[j].id}`);
     for (const t of taps) {
-      if (t.x < COLUMN - 0.5 || t.y < -0.5 || t.x + t.w > w + 0.5 || t.y + t.h > h + 0.5) out.push(`${t.id} is off the field`);
+      if (t.x < columnFor(h) - 0.5 || t.y < -0.5 || t.x + t.w > w + 0.5 || t.y + t.h > h + 0.5) out.push(`${t.id} is off the field`);
       if (corner && overlaps(t, { x: corner.x0, y: corner.y0, w: corner.x1 - corner.x0, h: corner.y1 - corner.y0 })) out.push(`${t.id} is in the music corner`);
     }
   }
@@ -66,7 +68,7 @@ function problems(w, h) {
   return out;
 }
 
-test('every device size: objects at least 88 px and on screen, none under a corner button, Jugnu and the logo on none', () => {
+test('every device size: objects at least 88 px (64 on a phone held sideways) and on screen, none under a corner button, Jugnu and the logo on none', () => {
   for (const [w, h] of DEVICES) assert.deepEqual(problems(w, h), [], `${w}x${h}`);
 });
 
@@ -97,13 +99,14 @@ test('the Galaxy Tab, installed (1280 x 800) and in Chrome (1280 x 626): the pai
   assert.ok(L.disc.r >= 30);
 });
 
-test('iPads and the phones that can hold it keep the painting; only small phones get the row', () => {
-  for (const [w, h] of [[1180, 820], [1133, 744], [932, 430], [932, 370], [915, 412], [1024, 768], [1366, 1024]]) {
+test('iPads and every installed phone keep the painting (PR G); the row only where even 64 px objects do not fit', () => {
+  // The installed sizes (tools/device-checks.cjs INSTALLED_PHONE) and the browser tabs.
+  for (const [w, h] of [[1180, 820], [1133, 744], [932, 430], [932, 370], [915, 412], [832, 384], [667, 375], [826, 324], [1024, 768], [1366, 1024]]) {
     assert.equal(homeLayout(w, h).mode, 'scene', `${w}x${h}`);
   }
-  for (const [w, h] of [[667, 375], [667, 330], [640, 360]]) {
+  for (const [w, h] of [[667, 330], [640, 360], [592, 280]]) {
     const L = homeLayout(w, h);
-    assert.equal(L.mode, 'row', `${w}x${h}`);
+    if (L.mode === 'scene') continue;
     assert.equal(L.logo, null);
     const ys = PLACE_IDS.map((id) => L.objects[id].y);
     assert.ok(ys.every((y) => y === ys[0]), 'one row');

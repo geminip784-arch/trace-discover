@@ -99,8 +99,9 @@ test('all game text is at least 22 px on screen, whatever the board\'s scale', (
   const px = (re) => Number(html.match(re)?.[1]);
   assert.ok(px(/#note\.game \{ font-size: (\d+)px/) >= LABEL_MIN_PX, 'the line');
   // The labels are sized against the board's scale (--bs), so they never shrink with it.
-  assert.ok(px(/font: 600 calc\((\d+)px \/ var\(--bs, 1\)\)\/1\.25 Fredoka/) >= LABEL_MIN_PX, 'the labels');
-  assert.ok(px(/\.mm-word \{[^}]*font-size: calc\((\d+)px \/ var\(--bs, 1\)\)/) >= LABEL_MIN_PX, 'Memory\'s words');
+  // PR G: --wf is 1 unless a word is wider than its card; then it shrinks to fit (howto-view.js fitWordLabel).
+  assert.ok(px(/font: 600 calc\((\d+)px \* var\(--wf, 1\) \/ var\(--bs, 1\)\)\/1\.25 Fredoka/) >= LABEL_MIN_PX, 'the labels');
+  assert.ok(px(/\.mm-word \{[^}]*font-size: calc\((\d+)px \* var\(--wf, 1\) \/ var\(--bs, 1\)\)/) >= LABEL_MIN_PX, 'Memory\'s words');
   assert.ok(px(/\.svg-word \{ font: 600 calc\((\d+)px \/ var\(--bs, 1\)\)/) >= LABEL_MIN_PX, 'Missing piece\'s words');
   assert.ok(px(/\.wt-tile \.sc-word \{[^}]*font-size: (\d+)px/) >= LABEL_MIN_PX, 'I spy\'s words');
   assert.match(read('src/match.js'), /setProperty\('--bs', String\(s\)\)/);
