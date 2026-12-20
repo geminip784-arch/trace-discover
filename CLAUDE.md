@@ -16,7 +16,7 @@ Full product spec: `docs/spec.md`. Scope and roadmap: `02-scope.md`. Build order
 - Keep one module per concern in `src/`. Pure-logic modules (no DOM, no storage, no audio) are marked *pure* and are tested in `tests/`.
 
 ## Ship list
-Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/pages.yml`: only `index.html`, `src/`, `data/` and `assets/`, without the dev pages and their modules (`SITE` in that file). A new dev page or dev-only module must be added there; `tests/site.test.js` checks the site.
+Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/pages.yml`: only `index.html`, `src/`, `data/` and `assets/`, without the dev pages and their modules (`SITE` in that file). A new dev page or dev-only module must be added there, and art no screen draws to `SITE.notShipped`; `tests/site.test.js` checks the site.
 
 ## Hard rules
 - Never hand-edit generated files. Change their source and rerun the tool:

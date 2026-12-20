@@ -343,7 +343,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   // The board's picture under the page (moved and scaled with it, never stretched).
   function placeBoardArt(b) {
     boardView.place(b, !!boardRoom(base.w, base.h));
-    placeNote(els.note, b, els.area.clientHeight || window.innerHeight);
+    placeNote(els.note, b, els.area.clientHeight || window.innerHeight, layout.top);
   }
 
   // The takhti page's letter card, left of the takhti (src/board.js letterCardBox).

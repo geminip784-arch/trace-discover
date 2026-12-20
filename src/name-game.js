@@ -253,7 +253,7 @@ export async function startNameGame(els, { letters, manifest = [], debugOn = fal
     const room = boardRoom(w, h);
     const raw = (vw, vh) => { const L = nameLayout(vw, vh, width, undefined, wrapped.rows); return { layout: L, offset: L.offset }; };
     const on = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, ...writingRoom(h), room });
-    placeNote(els.note, on.board, h);
+    placeNote(els.note, on.board, h, on.layout.top);
     layout = { ...on.layout, offset: on.offset };
     boardView.place(on.board, !!room);
     cfg = withMinLeeway(DEFAULTS, layout.unit);

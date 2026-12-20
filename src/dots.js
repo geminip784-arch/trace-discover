@@ -13,11 +13,11 @@
 
 import {
   findPicture, dotsFor, boxesFor, placeDots, reachUnits, startDots, nextDot, startsAtDot, stepDots,
-  startIdle, tickIdle, reachedIdle, drawLogEntry,
+  startIdle, tickIdle, reachedIdle, drawLogEntry, fitPicture, useDrawer,
 } from './drawing.js';
 import { PICTURES, TICK } from '../data/drawings.js';
 import { mountBoard, svgEl, JUGNU_IMG } from './match.js';
-import { createInk, createCanvasInk, createCrayonRow } from './paper.js';
+import { createInk, createCanvasInk, createCrayonRow, crayonsFor } from './paper.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -28,6 +28,7 @@ const DOT_R = 17;            // units
 const TICK_MS = 250;         // the idle clock's step
 const FLY_MS = 1500;         // Jugnu flies from one dot to the next
 const JUGNU_SIZE = 100;
+const BOARD_H = 640;          // the board's height in units on the tablet (src/games.js BOARD)
 const FILL_MS = 1300;        // the colors fill in, then the next thing (level 3) or the crayons
 
 // level: 1, 2 or 3; picture: 'house', 'car-building', ...; onDone(): the tick.
@@ -38,7 +39,14 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   const buddy = view.querySelector('.buddy');
   const board = mountBoard(view, { tall: true }); // PR G: on a phone the crayons get a strip under the picture
   board.el.classList.add('dw-board');
-  const boxes = boxesFor(pic.things);
+  // PR H: on a short screen's tall board the whole picture stays above the
+  // crayons (src/drawing.js fitPicture), from the first dot; with the crayon
+  // drawer (a very short screen) it keeps its size. The tablet is unchanged.
+  const crayonFit = crayonsFor(board);
+  const fitted = board.h > BOARD_H
+    ? fitPicture(boxesFor(pic.things), useDrawer(crayonFit) ? board.h : crayonFit.top, { scene: pic.things.length > 1 })
+    : null;
+  const boxes = fitted ? fitted.boxes : boxesFor(pic.things);
 
   // Layers, bottom to top: the scene (level 3, at the end), the colors (in the
   // board's SVG); her coloring (a canvas, the only layer the eraser touches);
@@ -47,6 +55,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   svgEl('rect', { x: 12, y: 12, width: 1256, height: 616, rx: 30, fill: '#DDF1FF' }, scene);
   svgEl('rect', { x: 12, y: 448, width: 1256, height: 180, rx: 30, fill: '#9ED58A' }, scene);
   svgEl('rect', { x: 12, y: 448, width: 1256, height: 14, fill: '#7FC46B' }, scene);
+  if (fitted && fitted.k < 1) scene.setAttribute('transform', fitted.transform);
   const artG = svgEl('g', {}, board.svg);
   const colorInk = createCanvasInk(board);
   const top = svgEl('svg', { viewBox: board.svg.getAttribute('viewBox'), class: 'gm-svg dw-top' }, board.el);
@@ -158,7 +167,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
     if (pic.things.length > 1) scene.classList.add('on');
     letterChime();
     phase = 'coloring';
-    crayons = createCrayonRow(board, { button: TICK, onButton: () => { if (!paused) onDone(); } });
+    crayons = createCrayonRow(board, { layout: crayonFit, button: TICK, onButton: () => { if (!paused) onDone(); } });
     crayons.el.querySelector('.dw-button').classList.add('dw-tick');
   }
 

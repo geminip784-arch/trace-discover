@@ -84,6 +84,9 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
       el.className = 'mm-card';
       el.setAttribute('role', 'button');
       Object.assign(el.style, { left: `${box.x0}px`, top: `${box.y0}px`, width: `${box.x1 - box.x0}px`, height: `${box.y1 - box.y0}px` });
+      // PR H: the clay card (box.face wide, src/memory-cards.js) centred in its place; --ch: its height, for its frame (index.html).
+      el.style.setProperty('--side', `${(box.x1 - box.x0 - box.face) / 2}px`);
+      el.style.setProperty('--ch', `${box.y1 - box.y0}px`);
       el.innerHTML = `<div class="mm-inner"><div class="mm-back"></div>` // PR D: the clay card back and front (CSS)
         + `<div class="mm-face">${clayObject(deal.cards[box.slot].pic)}<span class="mm-word"></span></div></div>`;
       el.querySelector('.mm-word').textContent = itemWord(deal.cards[box.slot].pic); // PR F (F2): its word, when face up

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { buildSite, appFiles, SITE } from '../tools/build-site.js';
+import { buildSite, appFiles, SITE, notShipped } from '../tools/build-site.js';
 
 const out = fs.mkdtempSync(path.join(os.tmpdir(), 'site-'));
 buildSite(out);
@@ -29,6 +29,18 @@ test('raw art, docs, tools, tests and dev pages are left out', () => {
 test('no dev module is loaded by the app', () => {
   const files = new Set(appFiles());
   for (const m of SITE.devModules) assert.ok(!files.has(m), m);
+});
+
+// PR H: art no screen draws stays in the repository but is not published.
+test('PR H: the files no screen draws are kept in the repository and left out of the site', () => {
+  const list = (d) => fs.readdirSync(d).flatMap((n) => (fs.statSync(path.join(d, n)).isDirectory() ? list(path.join(d, n)) : [path.join(d, n)]));
+  const inRepo = list('assets').map((f) => f.split(path.sep).join('/'));
+  for (const k of Object.keys(SITE.notShipped)) assert.ok(inRepo.some((f) => notShipped(f) && f.startsWith(k)), `${k}: nothing in the repository matches it`);
+  const left = inRepo.filter(notShipped);
+  assert.ok(left.length >= 50, `${left.length} files left out`);
+  for (const f of left) assert.ok(!has(f), `${f} is published`);
+  for (const f of left) assert.ok(!appFiles().includes(f), `${f} is loaded by the app`);
+  assert.ok(has('assets/art/jugnu/jugnu-wave.webp') && has('assets/art/story') === false && has('assets/fonts/noto-naskh-arabic-arabic-700-normal.woff2'));
 });
 
 test.after(() => fs.rmSync(out, { recursive: true, force: true }));

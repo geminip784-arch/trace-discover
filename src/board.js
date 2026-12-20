@@ -169,6 +169,23 @@ export const NOTE_ROOM = 32;
 // Jugnu perched at its start dot (his practice picture is PRACTICE_JUGNU.px wide).
 export const JUGNU_LEAD = 56;
 export const noteTop = (board) => Math.round(board.surface.y + 2);
+// PR H: on a taller screen (the tablet, the iPads) the grown-up's line sits inside
+// the board too, centred in the room between the surface's top and the top
+// writing line (`lineTop`, px), never on the frame. NOTE_H: the line's height
+// (index.html #note: 16 px text, 1.3 line height, 4 px padding); where that room
+// is tight (the iPad mini) the compact line (#note.tight: 15 px text, 2 px
+// padding, NOTE_H_TIGHT tall) is used. null when even that does not fit: the
+// line then keeps its place at the screen's top.
+export const NOTE_H = 30;
+export const NOTE_H_TIGHT = 23;
+const NOTE_GAP = 2; // px kept clear above and below it
+export function tallNotePlace(board, lineTop) {
+  const room = lineTop - board.surface.y;
+  for (const [h, tight] of [[NOTE_H, false], [NOTE_H_TIGHT, true]]) {
+    if (room >= h + 2 * NOTE_GAP) return { top: Math.round(board.surface.y + (room - h) / 2), tight };
+  }
+  return null;
+}
 // The writing screens' room on a w x h screen (pageOnBoard's left, right, clip
 // and top): right of the button column on the tablet, as before; on a short
 // screen between the two slim columns, the lines stopping at them, the

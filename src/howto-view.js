@@ -4,6 +4,7 @@
 
 import { itemWord } from './howto.js';
 import { isShort } from './render.js';
+import { fitLabel } from './word-fit.js';
 
 const FADE_MS = 400;
 
@@ -46,26 +47,41 @@ export function labelItem(el, id) {
 // thing's width, WORD_ROOM px of it kept free; taller screens keep PR F's labels.
 // A CSS label (.has-word::after) is measured with the font it is drawn in; a
 // real one (Memory's .mm-word) by its own width. Kept up to date as sizes change.
+// PR H: never below WORD_MIN px on screen (src/word-fit.js); a word that still
+// does not fit goes onto two lines inside its card (.wrap: a CSS label shows
+// data-lines, a real one its two lines).
 export const WORD_ROOM = 6;
 let pen = null;
 export function fitWordLabel(el) {
   const label = el.matches('.has-word') ? null : el;
   const card = label ? (el.closest('.mm-face') ?? el.parentElement) : el;
+  if (label) label.dataset.word ??= label.textContent;
+  const word = el.dataset.word ?? '';
   el.style.setProperty('--wf', '1');
+  if (el.classList.contains('wrap')) {
+    el.classList.remove('wrap');
+    if (label) label.textContent = word;
+    else delete el.dataset.lines;
+  }
   if (!isShort(window.innerHeight)) return;
   const avail = card.offsetWidth - WORD_ROOM;
   if (!card.offsetWidth) return;
-  let need;
-  if (label) need = label.offsetWidth;
-  else {
-    const cs = getComputedStyle(el, '::after');
-    if (cs.content === 'none') return;
-    pen ??= document.createElement('canvas').getContext('2d');
-    pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    need = pen.measureText(el.dataset.word ?? '').width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)
-      + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
-  }
-  if (need > avail && avail > 0) el.style.setProperty('--wf', String(Math.floor((avail / need) * 1000) / 1000));
+  const cs = getComputedStyle(el, label ? null : '::after');
+  if (!label && cs.content === 'none') return;
+  pen ??= document.createElement('canvas').getContext('2d');
+  pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  // The padding shrinks with the text (index.html --wf); the border does not.
+  const border = parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+  const frame = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + border;
+  const need = (label ? label.offsetWidth : pen.measureText(word).width + frame) - border;
+  const lineNeed = (lines) => Math.max(...lines.map((t) => pen.measureText(t).width)) + frame - border;
+  // Its normal size on screen: Memory's 22 px, the others' 24 px (index.html).
+  const fit = fitLabel({ need, avail: avail - border, base: label ? 22 : 24, word, lineNeed });
+  if (fit.scale < 1) el.style.setProperty('--wf', String(fit.scale));
+  if (!fit.lines) return;
+  el.classList.add('wrap');
+  if (label) label.textContent = fit.lines.join('\n');
+  else el.dataset.lines = fit.lines.join('\n');
 }
 let watching = null;
 export function watchWord(el) {

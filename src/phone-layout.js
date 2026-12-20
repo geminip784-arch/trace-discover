@@ -12,6 +12,7 @@
 
 import { isShort, musicBox } from './render.js';
 import { SHORT_SIZES, shortColumn } from './rooms.js';
+import { MEMORY_CARD, memoryFaceWidth } from './memory-cards.js';
 
 export const TARGET = 88;
 // PR G: the smallest piece she taps or drags on a phone held sideways (src/rooms.js SHORT_SIZES.object).
@@ -141,9 +142,10 @@ export function sortLayout(area, sp = SORT_PHONE, g = PHONE_AREA.gap) {
 // ---------------------------------------------------------------------------
 // Odd one out: the progress dots, the rule picture and the band at the top,
 // the 4 cards in one row below the music corner, as big as fits.
-export const ODD_PHONE = { maxCard: 220, ruleShare: 0.4, dotR: 6, dotGap: 20 };
+// PR H: `dotDrop` px between the game's line (above the board) and the dots.
+export const ODD_PHONE = { maxCard: 220, ruleShare: 0.4, dotR: 6, dotGap: 20, dotDrop: 8 };
 export function oddLayout(area, o = ODD_PHONE, g = PHONE_AREA.gap) {
-  const top = 2 * o.dotR + 10;   // below the dots
+  const top = 2 * o.dotR + o.dotDrop + 10;   // below the dots
   const card = Math.min(o.maxCard, (area.w - 3 * g) / 4, (area.h - top - 38) / (1 + o.ruleShare));
   const rule = o.ruleShare * card;
   const k = card / 220;
@@ -155,7 +157,7 @@ export function oddLayout(area, o = ODD_PHONE, g = PHONE_AREA.gap) {
     card,
     xs,
     y,
-    dots: { y: o.dotR + 2, xs: Array.from({ length: 5 }, (_, i) => cx + (i - 2) * o.dotGap), r: o.dotR },
+    dots: { y: o.dotR + o.dotDrop, xs: Array.from({ length: 5 }, (_, i) => cx + (i - 2) * o.dotGap), r: o.dotR },
     rule: { x: cx, y: top + rule / 2, size: rule },
     band: { y: bandY, gap: 6 * k, hop: 70 * k, rise: 48 * k },
     jugnu: 0.5 * card,
@@ -193,19 +195,24 @@ export function missingLayout(area, pieces = 4, mp = MISSING_PHONE, g = PHONE_AR
 // ---------------------------------------------------------------------------
 // Memory: level 1 a 2 x 3 grid (3 pairs), level 2 3 x 4 (6 pairs), level 3
 // rows of 4, 5 and 5 (7 pairs, not 8: 16 cards cannot be 88 px on a phone).
-// The top row ends left of the music corner. Cards are square, as on the tablet.
+// The top row ends left of the music corner. A card's place is at least square,
+// as on the tablet; its clay card as wide as its word needs (PR H).
 export const MEMORY_PHONE = { 1: { pairs: 3, rows: [3, 3] }, 2: { pairs: 6, rows: [4, 4, 4] }, 3: { pairs: 7, rows: [4, 5, 5] }, maxCard: 210 };
 export function memoryLayout(area, level, mm = MEMORY_PHONE, g = PHONE_AREA.gap) {
   const { pairs, rows } = mm[level];
   const R = rows.length;
   const widest = Math.max(...rows);
-  const card = Math.min(mm.maxCard, (area.h - (R - 1) * g) / R, (area.corner.x0 - (rows[0] - 1) * g) / rows[0], (area.w - (widest - 1) * g) / widest);
-  const width = (n) => n * card + (n - 1) * g;
+  const room = Math.min((area.corner.x0 - (rows[0] - 1) * g) / rows[0], (area.w - (widest - 1) * g) / widest);
+  const card = Math.min(mm.maxCard, (area.h - (R - 1) * g) / R, room);
+  // PR H: the clay card as wide as its word needs (src/memory-cards.js), its place at least square.
+  const face = memoryFaceWidth(card, room, MEMORY_CARD.phoneWord);
+  const cw = Math.max(card, face);
+  const width = (n) => n * cw + (n - 1) * g;
   const x0 = Math.min((area.w - width(widest)) / 2, area.corner.x0 - width(rows[0]));
   const y0 = (area.h - (R * card + (R - 1) * g)) / 2;
   const slots = [];
   rows.forEach((n, r) => {
-    for (let k = 0; k < n; k++) slots.push({ x0: x0 + k * (card + g), y0: y0 + r * (card + g), x1: x0 + k * (card + g) + card, y1: y0 + r * (card + g) + card });
+    for (let k = 0; k < n; k++) slots.push({ x0: x0 + k * (cw + g), y0: y0 + r * (card + g), x1: x0 + k * (cw + g) + cw, y1: y0 + r * (card + g) + card, face });
   });
   return { pairs, card, slots };
 }

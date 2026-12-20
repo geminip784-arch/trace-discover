@@ -5,7 +5,8 @@
 // about 155 MB) and screenshots (docs/screenshots, about 130 MB) included.
 // Now only what the app needs is published: index.html, src/, data/, assets/
 // and .nojekyll. Left out: the raw art, docs, tools, tests, and the dev pages
-// (recorder, glyphs, finds, voice, viewport, art-review) with their own modules.
+// (recorder, glyphs, finds, voice, viewport, art-review) with their own modules;
+// PR H: and the files in assets/ that no screen draws (SITE.notShipped).
 // Before finishing it follows every import and fetch from index.html and fails
 // if the app would ask for a file the site does not have.
 
@@ -21,7 +22,25 @@ export const SITE = {
   // Dev pages (never published) and the modules only they load.
   devPages: ['recorder.html', 'glyphs.html', 'finds.html', 'voice.html', 'viewport.html', 'art-review.html'],
   devModules: ['src/recorder.js', 'src/glyphs-page.js', 'src/finds-page.js', 'src/voice-page.js', 'src/art-review-page.js', 'data/art-assets.js', 'data/room-art.js'],
+  // PR H: files in assets/ that no screen draws (made ahead by `npm run art`, for
+  // screens still to come, or set aside): kept in the repository, not published.
+  // A path ending in '/' or '-' leaves out everything that starts with it.
+  notShipped: {
+    'assets/art/story/': 'the animal stories: the storybook is not built yet ("soon", src/rooms.js)',
+    'assets/art/backdrops/story-': "the prophets' stories' paintings: no story screen yet",
+    'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore (Slice H2)',
+    'assets/art/backdrops/inside-play.webp': 'the old Play room: the rooms use room-play (Slice H2)',
+    'assets/art/backdrops/mydeen-base.webp': 'the old My Deen room: the rooms use room-mydeen (Slice H2)',
+    'assets/art/backdrops/week-train.webp': 'the week train: not built yet',
+    'assets/art/backdrops/world-table.webp': 'the World table: not built yet (Explore, after the freeze)',
+    ...Object.fromEntries(['back', 'body', 'front', 'point', 'side', 'sleep', 'wing-left', 'wing-right']
+      .map((n) => [`assets/art/jugnu/jugnu-${n}.webp`, "a Jugnu pose or rig piece no screen uses (the app draws assets/jugnu.svg; home uses wave, cheer and think)"])),
+    'assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2': 'Regular Urdu: index.html declares only the Bold (700) face',
+    'assets/fonts/README.md': 'where the fonts came from: a note for the repository, not the app',
+  },
 };
+// PR H: whether a file (a path from the repository's root) is left out of the site (SITE.notShipped).
+export const notShipped = (rel) => Object.keys(SITE.notShipped).some((k) => (/[/-]$/.test(k) ? rel.startsWith(k) || `${rel}/` === k : rel === k));
 
 // Every file the app can load, starting from index.html: static and dynamic
 // imports, src/href attributes, and fetches of fixed paths. data/chars/ is
@@ -65,7 +84,7 @@ export function buildSite(out = path.join(ROOT, '_site'), root = ROOT) {
   for (const f of SITE.files) if (existsSync(path.join(root, f))) cpSync(path.join(root, f), path.join(out, f));
   const skip = new Set(SITE.devModules.map((m) => path.join(root, m)));
   for (const d of SITE.dirs) {
-    cpSync(path.join(root, d), path.join(out, d), { recursive: true, filter: (src) => !skip.has(src) });
+    cpSync(path.join(root, d), path.join(out, d), { recursive: true, filter: (src) => !skip.has(src) && !notShipped(path.relative(root, src).split(path.sep).join('/')) });
   }
   const missing = appFiles(root).filter((f) => !existsSync(path.join(out, f)));
   if (missing.length) throw new Error(`The site would miss files the app loads:\n- ${missing.join('\n- ')}`);

@@ -17,6 +17,7 @@ import { logAttempt, saveFind } from './storage.js';
 import { pointAt } from './howto-view.js';
 import { chime, letterChime, popSound, countTone, goldTone } from './audio.js';
 import { isShort } from './render.js';
+import { fitLabel, WORD_MIN } from './word-fit.js';
 
 const FOUND_MS = 1500;   // a found object glows and plays before it flies
 const FLY_MS = 700;      // into the card (Slice 5T; was the basket)
@@ -60,18 +61,37 @@ const NUMBER_PAINTING = 'assets/art/backdrops/number-path.webp';
 
 // words (PR F, F2: I spy): every picture's word shows under it from the start.
 // PR G: on a short screen (a phone held sideways) a word is never wider than its
-// tile: its text shrinks to fit (WORD_FIT.pad px of the tile kept free), never
-// under WORD_FIT.min px. Taller screens keep PR F's labels.
-export const WORD_FIT = { pad: 12, min: 12 };
+// tile: its text shrinks to fit (WORD_FIT.pad px of the tile kept free). PR H:
+// never under WORD_MIN px (src/word-fit.js); a word that still does not fit goes
+// onto two lines inside its tile. Taller screens keep PR F's labels.
+export const WORD_FIT = { pad: 12, min: WORD_MIN };
 const WAIT_PICTURES_MS = 2500;
 function fitWord(it) {
   const label = it.label;
+  label.dataset.word ??= label.textContent;
   label.style.fontSize = '';
+  label.textContent = label.dataset.word;
+  label.classList.remove('wrap');
   if (!isShort(window.innerHeight)) return;
   const max = it.el.clientWidth - WORD_FIT.pad;
-  for (let k = 0; k < 3 && max > 0 && label.offsetWidth > max; k++) {
-    const size = parseFloat(getComputedStyle(label).fontSize);
-    label.style.fontSize = `${Math.max(WORD_FIT.min, Math.floor((size * max) / label.offsetWidth))}px`;
+  const need = label.offsetWidth;
+  if (!(max > 0) || need <= max) return;
+  const base = parseFloat(getComputedStyle(label).fontSize);
+  const cs = getComputedStyle(label);
+  // The scene may be drawn a little scaled: WORD_FIT.min is px on screen.
+  const k = label.getBoundingClientRect().width / need || 1;
+  const frame = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  // The text's own width (its padding does not shrink with it).
+  const lineNeed = (lines) => {
+    const w = Math.max(...lines.map((t) => { label.textContent = t; return label.offsetWidth; }));
+    label.textContent = label.dataset.word;
+    return Math.max(1, w - frame);
+  };
+  const fit = fitLabel({ need: need - frame, avail: max - frame, base, word: label.dataset.word, lineNeed, min: WORD_FIT.min / k });
+  label.style.fontSize = `${Math.max(WORD_FIT.min / k, Math.floor(base * fit.scale * 10) / 10)}px`;
+  if (fit.lines) {
+    label.classList.add('wrap');
+    label.textContent = fit.lines.join('\n');
   }
 }
 export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null, words = false }) {

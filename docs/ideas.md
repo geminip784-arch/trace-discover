@@ -382,18 +382,21 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## From PR F (guides and checks, how to play, the crayon box)
 - The app is landscape only, so tablet portrait (800 x 1280) and a phone held upright (412 x 915) show the "turn me" picture; PR F's screenshots add the phone held sideways (915 x 412). The general phone layout PR decides whether anything should work upright.
-- On a phone held sideways, Odd one out's five round dots touch the bottom of the game's line, and Jugnu's glow peeks out under the back button on the drawing page. Both were there before PR F (phone layout PR).
-- Memory's words on a phone: a long word ("strawberry") is a little wider than its small card when face up. Taller cards (`memoryCardSize`) would fix it.
+- ✅ (PR H) On a phone held sideways, Odd one out's five round dots touch the bottom of the game's line, and Jugnu's glow peeks out under the back button on the drawing page. Both were there before PR F (phone layout PR). Done in PR H: the dots stand `dotDrop` px lower (`ODD_PHONE`), and on the paper and the dot-to-dot pictures Jugnu rests under back with his glow clear of it.
+- ✅ (PR H) Memory's words on a phone: a long word ("strawberry") is a little wider than its small card when face up. Taller cards (`memoryCardSize`) would fix it. Done in PR H: the clay card is as wide as the longest word needs (`MEMORY_CARD`, `src/memory-cards.js`), drawn in nine pieces so its frame keeps its shape; on a phone the picture stands above its word.
 - Missing piece's words are drawn on the board (an outlined SVG word), not on a cream clay pill like the other games' words.
 - The first-open demo and the "?" use each game's own show-me, which still adds a "help" entry to the attempt log (as the old show-me button did). The parent page could leave out the first automatic one.
 - Dot to dot and free drawing are in the drawing book, not the games: they have no "?" or demo. Dot to dot's Jugnu already flies to the next dot after a pause.
 - The rainbow crayon left the box (the brief asked for exactly 12). Its drawing code (`rainbowColor`, the rainbow ink) stays, unused by the crayon row.
-- On a narrow phone the two rows of crayons cover the bottom of a dot-to-dot picture while she colors it.
+- ✅ (PR H) On a narrow phone the two rows of crayons cover the bottom of a dot-to-dot picture while she colors it. Done in PR H: on a short screen the picture is scaled to end above the crayons from its first dot (`fitPicture`).
 - Her name's review now has page 3's ghost and check. A review is meant as writing from memory; a later PR may want the review without the ghost but with the check.
 
 ## From PR G (phones held sideways)
-- On the tablet and the iPads, page 2's show-me button sits under the check button (both at 352 px in index.html). It was there before PR G; PR G left tablet layouts unchanged, so it is only fixed on phones (show me in the left column, check in the right).
-- On a very short screen (a small phone in a browser tab, about 592 x 280) the 12 crayons need three rows at 64 px, so the drawing paper is a thin strip. Crayons in the side columns, or a crayon drawer that opens, would give the paper more room.
-- On the tablet the "Almost!" line still sits on the chalkboard's frame (only short screens move it above the top line).
-- A word label that is much longer than its card shrinks its text below the 22 px of PR F to fit (only on small phones). Shorter words for small cards, or two-line labels, would keep the 22 px.
-- The letter board's page dots sit on the board's bottom frame on the smallest phone.
+- ✅ (PR H) On the tablet and the iPads, page 2's show-me button sits under the check button (both at 352 px in index.html). It was there before PR G; PR G left tablet layouts unchanged, so it is only fixed on phones (show me in the left column, check in the right). Done in PR H: on a taller screen too the check stands in the right column, under the stars; show me keeps its place in the left column.
+- ✅ (PR H) On a very short screen (a small phone in a browser tab, about 592 x 280) the 12 crayons need three rows at 64 px, so the drawing paper is a thin strip. Crayons in the side columns, or a crayon drawer that opens, would give the paper more room. Done in PR H: a crayon drawer (`useDrawer`): one button under music shows her crayon and opens the box; the paper fills the board.
+- ✅ (PR H) On the tablet the "Almost!" line still sits on the chalkboard's frame (only short screens move it above the top line). Done in PR H: on every screen it sits inside the board, between its top and the top line (`tallNotePlace`; a compact line where the room is tight, the iPad mini).
+- ✅ (PR H) A word label that is much longer than its card shrinks its text below the 22 px of PR F to fit (only on small phones). Shorter words for small cards, or two-line labels, would keep the 22 px. Done in PR H: never below 14 px (`WORD_MIN`, `src/word-fit.js`); a word that still does not fit goes onto two lines inside its card.
+- ✅ (PR H) The letter board's page dots sit on the board's bottom frame on the smallest phone. Done in PR H: they sit inside the next-page tile, as Slice 5S meant (a later rule had moved them under it).
+
+## From PR H (the bug sweep)
+- ✅ (PR H) Shipped art that no screen draws: the animal and prophets' story pictures, five old or unbuilt backdrops, eight unused Jugnu pictures and the Regular Urdu font left the site (`SITE.notShipped` in `tools/build-site.js`); they stay in the repository for the screens still to come.
