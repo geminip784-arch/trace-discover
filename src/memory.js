@@ -18,9 +18,10 @@
 // every card at least 120 px on her tablet, Jugnu the only character.
 
 import {
-  MEMORY, memoryLevel, memoryPlay, memoryKey, memoryCards, hitMemory, startMemory, flipCard, hideMismatch,
+  MEMORY, memoryLevel, memoryPlay, memoryKey, startMemory, flipCard, hideMismatch,
   showMeMemory, gameLogEntry, showMeLogEntry,
 } from './games.js';
+import { memoryCards, hitMemory } from './memory-cards.js';
 import { clayObject } from '../data/games.js';
 import { mountBoard, JUGNU_IMG } from './match.js';
 import { memoryLayout } from './phone-layout.js';

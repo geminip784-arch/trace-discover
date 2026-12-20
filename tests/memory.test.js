@@ -6,9 +6,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   MEMORY, MEMORY_GAMES, MEMORY_PICTURES, memoryLevel, memoryBoard, memoryKey, memoryPlay, memoryLevelOpen,
-  memoryCardSize, memoryCards, hitMemory, startMemory, flipCard, hideMismatch, showMeMemory,
+  startMemory, flipCard, hideMismatch, showMeMemory,
   gamesOf, kindOf, gameTile, boardFit, BOARD, shadowsClash, gameLogEntry, showMeLogEntry,
 } from '../src/games.js';
+import { memoryCardSize, memoryCards, hitMemory } from '../src/memory-cards.js';
 import { looksAlike } from '../src/finds.js';
 import { OBJECTS, LOOKALIKES } from '../data/finds.js';
 import { MENU, MEMORY_BACK, memoryFaceArt, SHADOW_LOOKALIKES } from '../data/games.js';
