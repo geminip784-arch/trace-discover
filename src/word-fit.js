@@ -2,7 +2,7 @@
 // PR H: a thing's word label (src/howto-view.js fitWordLabel, src/scene.js fitWord)
 // shrinks to fit its card on a short screen, but never below WORD_MIN px on
 // screen. A word that still does not fit at WORD_MIN goes onto two lines
-// inside its card (splitWord), as big as the wider line then allows.
+// inside its card (splitWord), at WORD_MIN.
 
 export const WORD_MIN = 14;
 
@@ -53,6 +53,6 @@ export function fitLabel({ need, avail, base, word, lineNeed, min = WORD_MIN }) 
   if (scale >= floor) return { scale, lines: null };
   const lines = splitWord(word);
   if (!lines) return { scale: floor, lines: null };
-  const two = lineNeed(lines);
-  return { scale: Math.max(floor, Math.min(1, Math.floor((avail / two) * 1000) / 1000)), lines };
+  // On two lines at WORD_MIN (or smaller still, never below it): it covers as little of the picture as it can.
+  return { scale: Math.max(floor, Math.min(floor, Math.floor((avail / lineNeed(lines)) * 1000) / 1000)), lines };
 }

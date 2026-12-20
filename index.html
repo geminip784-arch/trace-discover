@@ -1204,6 +1204,8 @@
        at its foot, so it never runs into the next row or off the screen. */
     .gm-board.gm-phone .has-word::after { top: auto; bottom: 0; margin-top: 0; }
     .gm-board.gm-phone .st-thing.has-word > svg, .gm-board.gm-phone .st-thing.has-word > img { height: 78%; }
+    /* PR H: a word on two lines: its picture gives it a little more room. */
+    .gm-board.gm-phone .has-word.wrap > svg, .gm-board.gm-phone .has-word.wrap > img { height: 64%; }
     .dd-card { fill: #F6EAD3; stroke: #CFA874; }
 
     /* PR E (E1): clay made in code (src/clay.js) carries its own contact shadow,

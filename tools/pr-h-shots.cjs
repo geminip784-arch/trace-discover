@@ -27,7 +27,7 @@ const screen = (id) => D.SCREENS.find((s) => s.id === id);
 const SHOTS = [
   ['1-2-check-and-almost-tablet-installed', TAB, 'p-chalk-almost'],
   ['2-almost-tablet-chrome', TAB_CHROME, 'p-chalk-almost'],
-  ['3-word-labels-smallest-phone', SMALLEST, 'g-sort-kinds'],
+  ['3-word-labels-smallest-phone', SMALLEST, 'g-sort-colors'],
   ['3-memory-words-smallest-phone', SMALLEST, 'g-memory-3-up'],
   ['4-memory-face-up-s24', S24, 'g-memory-3-up'],
   ['4-memory-face-up-tablet', TAB, 'g-memory-3-up'],

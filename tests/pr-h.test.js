@@ -50,7 +50,7 @@ test('fix 3: a label shrinks to fit, never below 14 px; then it goes onto two li
   assert.ok(a.scale * 24 >= WORD_MIN && a.scale < 1);
   const b = fitLabel({ need: 200, avail: 70, base: 24, word: 'strawberry', lineNeed });
   assert.deepEqual(b.lines, ['straw-', 'berry']);
-  assert.ok(b.scale * 24 >= WORD_MIN - 1e-9, `${b.scale * 24} px`);
+  assert.ok(Math.abs(b.scale * 24 - WORD_MIN) < 1e-9, `on two lines at 14 px: ${b.scale * 24} px`);
   const c = fitLabel({ need: 200, avail: 70, base: 22, word: 'cat', lineNeed });
   assert.equal(c.lines, null, 'too short to split: 14 px');
   assert.equal(c.scale, WORD_MIN / 22);
