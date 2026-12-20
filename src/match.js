@@ -25,9 +25,10 @@ import {
   clayBlob, clayShapeArt, clayShapeThingArt, clayShadowArt,
 } from '../data/games.js';
 import { trackSinglePointer } from './input.js';
+import { isShort } from './render.js';
 import { labelItem } from './howto-view.js';
 import { tileColorOf, charFile } from './session.js';
-import { phoneArea, matchLayout, MATCH_PHONE } from './phone-layout.js';
+import { phoneArea, matchLayout, MATCH_PHONE, shortBoardFit, tallBoardH } from './phone-layout.js';
 import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
 import { REWARD_STAR } from './art.js';
@@ -49,12 +50,16 @@ export const JUGNU_IMG = '<img class="buddy at-left" src="assets/jugnu.svg" alt=
 // and a short screen, the board is instead the phone's play area, its units CSS
 // px when the game starts (`board.phone`: that area, else null); a later resize
 // rescales it to the new area.
-export function mountBoard(view, { phone = false } = {}) {
+// PR G: `tall` (the Drawing book): on a short screen the board is taller than
+// 640 units where the screen has the room (src/phone-layout.js tallBoardH).
+export function mountBoard(view, { phone = false, tall = false } = {}) {
   const el = document.createElement('div');
   el.className = 'gm-board';
   const svg = document.createElementNS(SVG_NS, 'svg');
-  const area = phone ? phoneArea(view.clientWidth || innerWidth, view.clientHeight || innerHeight) : null;
-  const size = area ? { w: area.w, h: area.h } : { w: BOARD.w, h: BOARD.h };
+  const vw0 = view.clientWidth || innerWidth, vh0 = view.clientHeight || innerHeight;
+  const area = phone ? phoneArea(vw0, vh0) : null;
+  const size = area ? { w: area.w, h: area.h } : { w: BOARD.w, h: tall && isShort(vh0) ? tallBoardH(vw0, vh0) : BOARD.h };
+  if (!area && size.h !== BOARD.h) el.style.height = `${size.h}px`;
   // Phone: unit (0, 0) is `pad` px inside the board (index.html .gm-phone moves
   // the pieces there too), so its frame never covers a piece.
   const pad = area ? area.pad : 0;
@@ -73,7 +78,7 @@ export function mountBoard(view, { phone = false } = {}) {
     const now = area ? phoneArea(w, h) : null;
     const { s, left, top } = now
       ? { s: Math.min(now.w / size.w, now.h / size.h), left: now.x, top: now.y }
-      : boardFit(w, h);
+      : isShort(h) ? shortBoardFit(w, h, size) : boardFit(w, h); // PR G: a phone held sideways: between the slim columns
     board.s = s;
     el.style.setProperty('--bs', String(s)); // PR F (F2): the labels stay 22 px or more on screen
     el.style.transform = `translate(${left}px, ${top}px) scale(${s})`;

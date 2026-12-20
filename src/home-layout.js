@@ -19,8 +19,8 @@
 //  - disc { x, y, r }: today's letter on a soft cream disc over the lantern's glass.
 // tests/home-layout.test.js checks every size the device check uses and a sweep of many more.
 
-import { isShort, MUSIC_CORNER } from './render.js';
-import { fitPicture, toScreen, decodeShape, TARGET, COLUMN } from './rooms.js';
+import { isShort, musicBox } from './render.js';
+import { fitPicture, toScreen, decodeShape, TARGET, COLUMN, columnFor, minTarget, shortTap } from './rooms.js';
 import { HOME_ART as SCENE } from '../data/rooms.js';
 
 export { TARGET, COLUMN };
@@ -60,9 +60,10 @@ export const JUGNU = { max: 150, share: 0.19, margin: 12 };
 export const LOGO = { max: 340, min: 150, y: 12 };
 // The corner buttons (index.html): the switch child top left, music bottom left
 // (a short screen: top right). Home has no back button.
+// PR G: on a short screen both are the slim columns' buttons (src/rooms.js SHORT_SIZES).
 export function cornerButtons(w, h) {
   return isShort(h)
-    ? [{ x: 16, y: 8, w: 96, h: 96 }, { x: w - MUSIC_CORNER.w, y: 0, w: MUSIC_CORNER.w, h: MUSIC_CORNER.h }]
+    ? [{ x: 8, y: 8, w: shortTap(h), h: shortTap(h) }, { x: w - musicBox(h).w, y: 0, w: musicBox(h).w, h: musicBox(h).h }]
     : [{ x: 16, y: 16, w: 96, h: 96 }, { x: 16, y: h - 112, w: 96, h: 96 }];
 }
 
@@ -85,13 +86,14 @@ export function onObject(box, fit, pad = 6) {
 }
 
 // Jugnu: on the grass bottom left, right of the button column; slides right
-// (and then shrinks, never under TARGET) until he is on no object.
+// (and then shrinks, never under TARGET, or minTarget on a short screen) until he is on no object.
 function placeJugnu(w, h, fit) {
   const buttons = cornerButtons(w, h);
-  for (let jh = Math.min(JUGNU.max, Math.max(TARGET * JUGNU_RATIO, h * JUGNU.share)); jh >= TARGET * JUGNU_RATIO - 0.5; jh -= 8) {
+  const least = minTarget(h) * JUGNU_RATIO;
+  for (let jh = Math.min(JUGNU.max, Math.max(least, h * JUGNU.share)); jh >= least - 0.5; jh -= 8) {
     const jw = jh / JUGNU_RATIO;
     const y = h - jh - JUGNU.margin;
-    for (let x = COLUMN; x + jw <= w - JUGNU.margin; x += 16) {
+    for (let x = columnFor(h); x + jw <= w - JUGNU.margin; x += 16) {
       const box = { x, y, w: jw, h: jh };
       if (!onObject(box, fit) && !buttons.some((b) => hits(box, b))) return box;
     }
@@ -104,7 +106,7 @@ function placeLogo(w, h, fit) {
   if (isShort(h)) return null;
   const k = Math.min(w / 1280, h / 800);
   for (let lw = LOGO.max * k; lw >= LOGO.min; lw -= 10) {
-    const box = { x: COLUMN, y: LOGO.y, w: lw, h: lw * LOGO_RATIO };
+    const box = { x: columnFor(h), y: LOGO.y, w: lw, h: lw * LOGO_RATIO };
     if (box.x + box.w <= w - 16 && !onObject(box, fit, 2)) return box;
   }
   return null;
@@ -184,7 +186,7 @@ export function homeLayout(w, h) {
   const fit = homeFit(w, h);
   const objects = Object.fromEntries(SCENE.objects.map((o) => [o.id, toScreen(fit, o.box)]));
   const jugnu = placeJugnu(w, h, fit);
-  const big = Object.values(objects).every((b) => Math.min(b.w, b.h) >= TARGET);
+  const big = Object.values(objects).every((b) => Math.min(b.w, b.h) >= minTarget(h));
   if (!big || !jugnu) return phoneLayout(w, h);
   const g = LANTERN_GLASS;
   const disc = { x: fit.x + g.x * fit.s, y: fit.y + g.y * fit.s, r: g.r * fit.s };
@@ -199,19 +201,20 @@ export function homeLayout(w, h) {
 export const PHONE = { top: 8, bottom: 8, right: 8, gap: 8 };
 function phoneLayout(w, h) {
   const a = PHONE;
-  // Jugnu bottom left and the lantern bottom right, each at least TARGET wide.
-  const jugnu = { x: COLUMN, y: h - a.bottom - TARGET * JUGNU_RATIO, w: TARGET, h: TARGET * JUGNU_RATIO };
-  const tw = TARGET, th = (TARGET * TODAY_BOX[3]) / TODAY_BOX[2];
+  // Jugnu bottom left and the lantern bottom right, each at least minTarget wide.
+  const T = minTarget(h), COL = columnFor(h), M = musicBox(h);
+  const jugnu = { x: COL, y: h - a.bottom - T * JUGNU_RATIO, w: T, h: T * JUGNU_RATIO };
+  const tw = T, th = (T * TODAY_BOX[3]) / TODAY_BOX[2];
   const today = { x: w - a.right - tw, y: h - a.bottom - th, w: tw, h: th };
   // The row: above Jugnu, left of the lantern, below the music corner (on a
   // very short screen, beside it).
   const bottom = jugnu.y - a.gap;
-  const below = !isShort(h) || bottom - MUSIC_CORNER.h >= TARGET;
-  const top = isShort(h) && below ? MUSIC_CORNER.h : a.top;
-  const x1 = Math.min(today.x - a.gap, below ? w : w - MUSIC_CORNER.w);
-  const s = Math.max(TARGET, Math.min(220, (x1 - COLUMN - 3 * a.gap) / 4, bottom - top));
-  const gap = Math.max(a.gap, Math.min(40, (x1 - COLUMN - 4 * s) / 3));
-  const start = COLUMN + Math.max(0, (x1 - COLUMN - 4 * s - 3 * gap) / 2);
+  const below = !isShort(h) || bottom - M.h >= T;
+  const top = isShort(h) && below ? M.h : a.top;
+  const x1 = Math.min(today.x - a.gap, below ? w : w - M.w);
+  const s = Math.max(T, Math.min(220, (x1 - COL - 3 * a.gap) / 4, bottom - top));
+  const gap = Math.max(a.gap, Math.min(40, (x1 - COL - 4 * s) / 3));
+  const start = COL + Math.max(0, (x1 - COL - 4 * s - 3 * gap) / 2);
   const y = top + Math.max(0, (bottom - top - s) / 2);
   const objects = {};
   PLACE_IDS.forEach((id, i) => { objects[id] = { x: start + i * (s + gap), y, w: s, h: s }; });
@@ -265,7 +268,7 @@ export function doorLayout(n, w, h) {
     return best;
   };
   // The bottom third, below the step; then higher only if the tiles would be too small.
-  const want = isShort(h) ? TARGET : t.min;
+  const want = isShort(h) ? minTarget(h) : t.min;
   let g = null;
   for (const top of [Math.max((2 * h) / 3, stepBottom + 8), (2 * h) / 3, Math.min((2 * h) / 3, stepTop), h / 2, 24]) {
     g = grid(top);
@@ -274,9 +277,9 @@ export function doorLayout(n, w, h) {
   const width = g.cols * g.size + (g.cols - 1) * g.gap, height = g.rows * g.size + (g.rows - 1) * g.gap;
   const tiles = { ...g, x: t.left + (roomW - width) / 2, y: g.top + (h - t.bottom - g.top - height) / 2, w: width, h: height };
   // Jugnu: left of the step, standing on the path at its level (above the tiles if they reach up there).
-  const jh = Math.max(TARGET, Math.min(170, h * 0.22));
+  const jh = Math.max(minTarget(h), Math.min(170, h * 0.22));
   const jw = jh / JUGNU_RATIO;
-  const jx = Math.max(COLUMN, stepLeft - jw - 16);
+  const jx = Math.max(columnFor(h), stepLeft - jw - 16);
   const besideTiles = jx + jw <= tiles.x || jx >= tiles.x + tiles.w;
   const jy = besideTiles ? stepBottom - jh : Math.min(stepBottom - jh, tiles.y - jh - 4);
   const jugnu = { x: jx, y: Math.max(8, jy), w: jw, h: jh };

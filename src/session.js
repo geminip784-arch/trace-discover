@@ -2,7 +2,7 @@
 // What is on each board, which characters are bright, the first visit of the
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
-import { isShort, MUSIC_CORNER } from './render.js';
+import { isShort, musicBox } from './render.js';
 import { ROOMS, ROOM_IDS, GALLERY_PLACES } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
 
@@ -182,7 +182,7 @@ export const BOARD_BOX = { left: 136, gap: LETTER_BOARD.gap };
 // screen (a phone held sideways) the board ends left of the music corner.
 export const boardSpace = (w, h, book = 'abc') => {
   const script = BOARDS[book]?.script ?? 'latin';
-  const { inner } = letterBoard(boardFor(script), w, h, { right: isShort(h) ? MUSIC_CORNER.w : LETTER_BOARD.margin });
+  const { inner } = letterBoard(boardFor(script), w, h, { right: isShort(h) ? musicBox(h).w : LETTER_BOARD.margin });
   return { x: inner.x, y: inner.y, w: Math.floor(inner.w), h: Math.floor(inner.h) };
 };
 

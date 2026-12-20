@@ -35,10 +35,10 @@
 import {
   drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
-  setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT, AHEAD_FADE,
+  setLook, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT, AHEAD_FADE, leftRoom,
 } from './render.js';
-import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, boardRoom } from './board.js';
-import { mountBoard } from './board-view.js';
+import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, boardRoom, writingRoom } from './board.js';
+import { mountBoard, placeNote } from './board-view.js';
 import { cardPicture, objectPicture } from './finds.js';
 import { glyphOf } from './session.js';
 import { trackSinglePointer } from './input.js';
@@ -99,7 +99,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   setLook(kind);
   // A page is laid out for a screen of the surface's shape (as tall as the real
   // one, with the button column's room beside it), then put on the surface.
-  const virtual = (w, h) => virtualScreen(kind, w, h, BUTTONS_RIGHT);
+  const virtual = (w, h) => virtualScreen(kind, w, h, leftRoom(h));
   // The letters in the page's units: her name spaced (no letter crowds the next)
   // and, on a small screen, on two rows (chosen once, for the whole sitting).
   const flat = isName ? spaceLetters(loaded) : placeLetters(loaded);
@@ -300,7 +300,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
 
   // The page's own layout, for a w x h screen: on the board's writing surface (Slice A2).
   function pageLayout(w, h) {
-    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, room: boardRoom(w, h) });
+    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, ...writingRoom(h), room: boardRoom(w, h) });
   }
   // The page as laid out before Slice A2, for a w x h screen.
   function rawLayout(w, h) {
@@ -343,12 +343,13 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   // The board's picture under the page (moved and scaled with it, never stretched).
   function placeBoardArt(b) {
     boardView.place(b, !!boardRoom(base.w, base.h));
+    placeNote(els.note, b, els.area.clientHeight || window.innerHeight);
   }
 
   // The takhti page's letter card, left of the takhti (src/board.js letterCardBox).
   function placeCard(b, w) {
     if (!card) return;
-    const box = letterCardBox(b, BUTTONS_RIGHT * Math.min(1, w / base.w));
+    const box = letterCardBox(b, leftRoom(base.h) * Math.min(1, w / base.w));
     card.hidden = !box;
     if (!box) return;
     Object.assign(card.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });

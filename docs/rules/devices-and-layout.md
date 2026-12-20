@@ -7,6 +7,7 @@ Read before you touch input, layout, sizes, `src/render.js`, `src/phone-layout.j
 - No palm rejection. The app must follow only the first pointer that goes down inside the writing area and ignore every other pointer until that one lifts.
 - Landscape only. Use the CSS viewport the tablet reports. Never hard-code 1920x1200: those are physical pixels.
 - Measured in Chrome: landscape is 1280 x 626 CSS px, portrait is 800 x 1106 CSS px, devicePixelRatio is 1.5. The full screen (installed app, no browser bars) is probably 1280 x 800 CSS px.
+- Phones are tested installed first (`manifest.webmanifest`: fullscreen, landscape), the browser tab second. Galaxy S24 Ultra held sideways (PR G): installed 915 x 412, or 832 x 384 at Android's other display size; in a browser tab 826 x 324 (bars plus the side navigation bar, measured from a screen recording). A small Android phone in a browser tab: about 592 x 280 (an estimate).
 
 ## Coordinates and character files
 - Characters are stored in line units: y = 0 sky line, 0.5 fence (dashed), 1 grass line, 1.5 tail line (brown; where the tails of g j p q y end). x = 0 at the left edge of the character box.
@@ -19,5 +20,9 @@ Read before you touch input, layout, sizes, `src/render.js`, `src/phone-layout.j
 
 ## Phone layout
 - The games' and letter boards' layouts on a phone held sideways: `src/phone-layout.js` (*pure*). A phone keeps the practice board full screen.
-- On a short screen (a phone held sideways, `SHORT_SCREEN` in `src/render.js`) music sits top right with the round lights under it; nothing she writes may reach that corner.
-- The device check (`node tools/device-checks.cjs`, see `docs/rules/tools-and-checks.md`) fails on overlaps, cut-offs, targets under 88 px or tiny letters; `tests/layout.test.js` is part of `npm test`.
+- On a short screen (a phone held sideways, height at most `SHORT_SCREEN` = 520 px in `src/render.js`) music sits top right with the round lights under it; nothing she writes may reach that corner.
+- Sizes on a short screen (PR G): one setting, `SHORT_SIZES` next to `TARGET` in `src/rooms.js`, used by `home-layout.js`, `phone-layout.js`, the writing boards and the device check. Round buttons are drawn `clamp(56px, 18vh, 88px)` (`shortButton`); their tap area is at least 64 px even when drawn smaller (`shortTap`; index.html `--tap`, a `::after` ring). Home's and the rooms' objects, letter-board tiles and crayons may go down to 64 px. Screens taller than 520 px keep `TARGET` = 88 px and are unchanged.
+- Short-screen order of priority: the paper, board or letter gets the space. Buttons stand in a slim column at the left (home, back, undo, show me) and the right (music, check, eraser, round lights), never over the content (`leftRoom`, `rightRoom`, `musicBox` in `src/render.js`). A writing board fills the height (`fillBoard`, `writingRoom` in `src/board.js`); the writing lines stop at the two columns; the grown-up's line sits above the top line (`NOTE_ROOM`); Jugnu's perch has `JUGNU_LEAD` px beside the left column. Word labels shrink their text to fit their card (`fitWordLabel`, `fitWord`); a picture never leaves its card.
+- Home keeps the painting (`mode: 'scene'`) on every installed phone; `phoneLayout` is only a backup.
+- If a letter's sky-to-grass height would end up under `MIN_UNIT` (64 px) on any device, stop and ask: never lower `MIN_UNIT`.
+- The device check (`node tools/device-checks.cjs`, see `docs/rules/tools-and-checks.md`) fails on overlaps, anything cut off at the screen's edge, targets under 88 px (64 on a short screen; crayons 44 on a tall one), tiny letters, a button, note, Jugnu or label on a board's writing lines, a note on a short screen's board frame, a word label wider than its card or touching another, a picture leaving its card, and home in `phoneLayout` on an installed phone; `tests/layout.test.js` is part of `npm test`.

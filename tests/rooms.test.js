@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import {
   encodeBits, decodeBits, maskToCells, ROOMS, ROOM_IDS, BOARD_OBJECTS, CUBBIES, SHELF_ART, FRAMES, GALLERY_ART, GALLERY_PLACES,
-  fitPicture, toScreen, decodeShape, hitTest, tapPoint, COLUMN, CORNER, EDGE, TARGET,
+  fitPicture, toScreen, decodeShape, hitTest, tapPoint, COLUMN, CORNER, EDGE, TARGET, SHORT_SIZES, shortTap, shortColumn,
 } from '../src/rooms.js';
 import { ROOMS_ART, HOME_ART } from '../data/rooms.js';
 import { PLACES } from '../data/finds.js';
 import { GAME_KINDS } from '../src/games.js';
 import { BOARDS } from '../src/session.js';
-import { isShort, MUSIC_CORNER } from '../src/render.js';
+import { isShort } from '../src/render.js';
 
 const ROOT = new URL('../', import.meta.url);
 const SIZES = [[1280, 800], [1280, 626], [1180, 820], [1133, 744], [932, 430], [915, 412], [667, 375], [667, 330], [640, 360]];
@@ -71,12 +71,16 @@ test('on every screen the picture keeps its shape, every target is on screen and
     ['gallery', GALLERY_ART.size, FRAMES.map((f) => f.box), true],
   ];
   for (const [w, h] of SIZES) {
-    const buttons = isShort(h) ? [{ x: 0, y: 0, w: COLUMN, h: CORNER }, { x: w - MUSIC_CORNER.w, y: 0, w: MUSIC_CORNER.w, h: MUSIC_CORNER.h }]
+    // PR G: on a short screen the buttons are shortTap(h) px (index.html --tap), music in its corner box.
+    const t = shortTap(h);
+    const buttons = isShort(h) ? [{ x: 8, y: 8, w: t, h: t }, { x: w - shortColumn(h), y: 0, w: shortColumn(h), h: shortColumn(h) }]
       : [{ x: 0, y: 0, w: COLUMN, h: CORNER }, { x: 0, y: h - CORNER, w: COLUMN, h: CORNER }];
     for (const [name, size, boxes, back] of pictures) {
       const fit = fitPicture(w, h, size, boxes, { back });
       // The back button (index.html #back: 96 px under home) on the screens that show it.
-      const all = back ? [...buttons, { x: 0, y: isShort(h) ? 112 : 128, w: COLUMN, h: 96 }] : buttons;
+      // Short screens: index.html --slot, min(--step, (100vh - 16px - --tap) / 3), under home.
+      const backBox = isShort(h) ? { x: 8, y: 8 + Math.min(t + SHORT_SIZES.gap, (h - 16 - t) / 3), w: t, h: t } : { x: 0, y: 128, w: COLUMN, h: 96 };
+      const all = back ? [...buttons, backBox] : buttons;
       for (const b of boxes) {
         const s = toScreen(fit, b);
         assert.ok(s.x >= EDGE - 0.01 && s.y >= EDGE - 0.01 && s.x + s.w <= w - EDGE + 0.01 && s.y + s.h <= h - EDGE + 0.01, `${w}x${h} ${name}: ${JSON.stringify(s)}`);

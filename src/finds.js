@@ -6,6 +6,8 @@
 
 import { OBJECTS, ROOMS, PLACES, THINGS, LOOKALIKES, RENAMED_FINDS, URDU_OBJECTS, URDU_RETIRED, URDU_LOOKALIKES, SAME_SOUND, URDU_FINDS } from '../data/finds.js';
 import { URDU } from './session.js';
+import { isShort } from './render.js';
+import { shortColumn } from './rooms.js';
 
 export const FINDS = 3;          // right objects in a letter scene, when the letter has 3 or more
 export const MIN_FINDS = 2;      // a letter with fewer find pictures than this has no scene
@@ -471,7 +473,12 @@ export const hasClay = (id) => !CLAY_MISSING.includes(id);
 // screen's (between tagMin and tagMax); `gap` between tiles (a share of the
 // shorter side, at least gapMin); tiles at most `max`, never under `min`.
 export const WORD_TILES = { cols: 3, rows: 2, left: 136, right: 136, top: 8, bottom: 16, tag: 0.13, tagMin: 64, tagMax: 104, gap: 0.03, gapMin: 10, max: 250, min: 88 };
+// PR G: on a short screen (a phone held sideways) the tiles stand between the
+// two slim button columns (src/rooms.js shortColumn), and the grown-up's line
+// (I spy's, index.html #note.low) has `bottom` px under them.
+export const WORD_TILES_SHORT = { bottom: 48 };
 export function wordTileLayout(w, h, t = WORD_TILES) {
+  if (t === WORD_TILES && isShort(h)) t = { ...t, left: shortColumn(h), right: shortColumn(h), bottom: WORD_TILES_SHORT.bottom };
   const tagH = Math.round(Math.min(t.tagMax, Math.max(t.tagMin, h * t.tag)));
   const gap = Math.max(t.gapMin, Math.round(Math.min(w, h) * t.gap));
   const x0 = t.left, x1 = w - t.right;

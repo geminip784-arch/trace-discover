@@ -16,6 +16,7 @@ import { HOME_ART } from './home-layout.js';
 import { logAttempt, saveFind } from './storage.js';
 import { pointAt } from './howto-view.js';
 import { chime, letterChime, popSound, countTone, goldTone } from './audio.js';
+import { isShort } from './render.js';
 
 const FOUND_MS = 1500;   // a found object glows and plays before it flies
 const FLY_MS = 700;      // into the card (Slice 5T; was the basket)
@@ -58,6 +59,21 @@ function replay(el, cls) {
 const NUMBER_PAINTING = 'assets/art/backdrops/number-path.webp';
 
 // words (PR F, F2: I spy): every picture's word shows under it from the start.
+// PR G: on a short screen (a phone held sideways) a word is never wider than its
+// tile: its text shrinks to fit (WORD_FIT.pad px of the tile kept free), never
+// under WORD_FIT.min px. Taller screens keep PR F's labels.
+export const WORD_FIT = { pad: 12, min: 12 };
+const WAIT_PICTURES_MS = 2500;
+function fitWord(it) {
+  const label = it.label;
+  label.style.fontSize = '';
+  if (!isShort(window.innerHeight)) return;
+  const max = it.el.clientWidth - WORD_FIT.pad;
+  for (let k = 0; k < 3 && max > 0 && label.offsetWidth > max; k++) {
+    const size = parseFloat(getComputedStyle(label).fontSize);
+    label.style.fontSize = `${Math.max(WORD_FIT.min, Math.floor((size * max) / label.offsetWidth))}px`;
+  }
+}
 export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null, words = false }) {
   const isNumber = /^\d+$/.test(char); // 1 to 9, and 10 to 20 (Slice 9B part 3)
   // PR D (D1): a letter's picture words are six clay tiles (TILE_FINDS); place: from her gallery (Slice H2).
@@ -169,10 +185,18 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
     placeTiles = () => {
       const L = wordTileLayout(view.clientWidth || innerWidth, view.clientHeight || innerHeight);
       items.forEach((it, i) => Object.assign(it.el.style, { left: `${L.tiles[i].x}px`, top: `${L.tiles[i].y}px`, width: `${L.size}px`, height: `${L.size}px` }));
+      items.forEach(fitWord);
       card.style.setProperty('--tag', `${L.tag.h}px`);
       card.style.top = `${L.tag.y}px`;
     };
     placeTiles();
+    // PR G: the pictures are loaded before the tiles show, so no tile is ever
+    // blank (at most WAIT_PICTURES_MS: a picture that has not come by then shows when it does).
+    stage.style.visibility = 'hidden';
+    Promise.race([
+      Promise.all([...stage.querySelectorAll('img')].map((img) => img.decode().catch(() => {}))),
+      new Promise((resolve) => setTimeout(resolve, WAIT_PICTURES_MS)),
+    ]).then(() => { if (alive) stage.style.visibility = ''; });
 
     function tapObject(it) {
       if (it.found || found >= goal) return;
@@ -181,6 +205,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
         // Wiggle and say its own name (on screen) for a moment. No sound.
         replay(it.el, 'wig');
         it.label.replaceChildren(wordHTML(it.word, null));
+        fitWord(it);
         it.label.classList.add('show');
         if (it.wordTimer) cancel(it.wordTimer);
         if (!words) it.wordTimer = later(() => it.label.classList.remove('show'), WORD_MS);
@@ -191,6 +216,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       saveFind({ o: it.id });
       if (it.wordTimer) cancel(it.wordTimer);
       it.label.replaceChildren(wordHTML(it.word, color));
+      fitWord(it);
       it.label.classList.add('show');
       it.el.classList.add('found', `rw-${it.reward}`);
       chime();
@@ -241,11 +267,13 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       showing = true;
       replay(it.el, 'wig');
       it.label.replaceChildren(wordHTML(it.word, color));
+      fitWord(it);
       it.label.classList.add('show');
       pointAt(view, it.el, { ms: 1500, size: 130, over: true }).then(() => {
         showing = false;
         if (it.found) return;
         it.label.replaceChildren(wordHTML(it.word, null));
+        fitWord(it);
         if (!words) it.label.classList.remove('show');
       });
       return true;

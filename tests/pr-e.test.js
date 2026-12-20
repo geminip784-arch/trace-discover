@@ -94,7 +94,8 @@ test('E3: the tracing rounds and her name\'s rounds are written on the clay boar
     const s = read(f);
     assert.match(s, /setLook\(kind\);/, f);
     assert.match(s, /mountBoard\(els\.area, kind\)/, f);
-    assert.match(s, /pageOnBoard\(kind, w, h, raw, \{[^}]*right: isShort\(h\) \? MUSIC_CORNER\.w : 0, room \}\)/, `${f}: clear of a short screen's music corner`);
+    // PR G: board.js writingRoom(h) keeps a short screen's button columns (music included) clear.
+    assert.match(s, /pageOnBoard\(kind, w, h, raw, \{[^}]*\.\.\.writingRoom\(h\), room \}\)/, `${f}: clear of a short screen's music corner`);
     assert.match(s, /boardView\.remove\(\);/, f);
     assert.match(s, /setLook\('paper'\);/, f);
     assert.match(s, /`rl st \$\{/, `${f}: the clay stars`);

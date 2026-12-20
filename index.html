@@ -152,18 +152,19 @@
     #note.game { font-size: 22px; font-weight: 600; color: #4A3726; background: rgba(250, 242, 226, 0.95);
       border: 2px solid #D9C2A0; padding: 4px 18px; max-width: min(72vw, 760px); }
     /* PR F (F2): a thing's word under its picture: a cream clay label, 22 px or more
-       on screen (--bs: the board's scale, so the label never shrinks with it). */
+       on screen (--bs: the board's scale, so the label never shrinks with it).
+       PR G: --wf (src/howto-view.js fitWordLabel) shrinks a word wider than its thing to fit it. */
     .has-word::after, .mm-word {
       content: attr(data-word); position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
       margin-top: calc(2px / var(--bs, 1)); z-index: 6; pointer-events: none; white-space: nowrap;
-      font: 600 calc(24px / var(--bs, 1))/1.25 Fredoka, system-ui, sans-serif; color: #4A3726;
+      font: 600 calc(24px * var(--wf, 1) / var(--bs, 1))/1.25 Fredoka, system-ui, sans-serif; color: #4A3726;
       background: #F6EAD3; border: calc(2px / var(--bs, 1)) solid #D9C2A0; border-radius: 999px;
-      padding: 0 calc(12px / var(--bs, 1)); box-shadow: 0 2px 0 rgba(90, 58, 26, 0.18);
+      padding: 0 calc(12px * var(--wf, 1) / var(--bs, 1)); box-shadow: 0 2px 0 rgba(90, 58, 26, 0.18);
     }
     .has-word.ur::after { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; direction: rtl; line-height: 1.5; }
     .gm-card.has-word::after, .od-card.has-word::after { top: auto; bottom: calc(6px / var(--bs, 1)); margin-top: 0; }
     .gm-card.has-word, .od-card.has-word { padding-bottom: calc(44px / var(--bs, 1)); }
-    .mm-word { top: auto; bottom: 5%; margin-top: 0; font-size: calc(22px / var(--bs, 1)); }
+    .mm-word { top: auto; bottom: 5%; margin-top: 0; font-size: calc(22px * var(--wf, 1) / var(--bs, 1)); } /* PR G: --wf shrinks a word to its card (src/howto-view.js fitWordLabel) */
     .svg-word { font: 600 calc(24px / var(--bs, 1)) Fredoka, system-ui, sans-serif; fill: #4A3726; paint-order: stroke;
       stroke: #F6EAD3; stroke-width: calc(8px / var(--bs, 1)); stroke-linejoin: round; pointer-events: none; }
     #rounds .rl {
@@ -1099,17 +1100,8 @@
        to the top-right corner, away from her right palm (MUSIC_CORNER). The round
        lights stand under it, one below another. Every button keeps its 96 px. */
     @media (max-height: 520px) {
-      #home { top: 8px; }
-      #back { top: 112px; }
-      #switch { top: 8px; }
-      #undo, #showme { top: auto; bottom: 8px; }
-      /* The practice pages: undo bottom left, "show me" or done beside it. */
-      body[data-sheet] #showme, #done { top: auto; bottom: 8px; left: 120px; width: 96px; height: 96px; }
-      #erase { top: auto; bottom: 8px; left: 224px; }
-      .page-star { right: 92px; width: 72px; height: 72px; }
-      body[data-game="detective-3"] #undo { top: 112px; bottom: auto; left: auto; right: 16px; }
-      #music { top: 8px; bottom: auto; left: auto; right: 16px; }
-      #rounds.stars, #rounds, body[data-sheet] #rounds { top: 118px; right: 42px; flex-direction: column; } /* ROUND_LIGHTS.shortTop, shortRight */
+      /* PR G: the buttons' places and sizes, the lights, the menus' and boards' sides
+         are in the PR G block at the end (sized by the screen's height). */
       .view-play .buddy.at-left { top: auto; bottom: 8px; left: 120px; width: 64px; }
       /* Slice 5S: a game's board fills the phone's play area (src/phone-layout.js):
          the resting Jugnu would sit on it, so he waits off screen (show me still
@@ -1124,15 +1116,13 @@
       .sc-card.show { transform: translate(50%, -50%) scale(1.4); }
       .gm-phone .od-band { stroke-width: 5; }
       /* Slice 5S: a game menu (the kinds, or one kind's sets) wraps onto up to 3
-         rows of tiles at least 88 px, between the buttons and the music corner. */
-      .gm-menu { left: 128px; right: 124px; gap: 10px; row-gap: 10px; flex-wrap: wrap; align-content: center; }
+         rows of tiles, between the buttons and the music corner. */
+      .gm-menu { gap: 10px; row-gap: 10px; flex-wrap: wrap; align-content: center; }
       .gm-menu .gm-break { display: none; }
-      .gm-menu .gm-tile { --t: clamp(88px, min(calc((100vh - 36px) / 3), calc((100vw - 272px) / 3)), 140px); padding: 10px; border-width: 6px; border-radius: 24px; }
-      .board { right: 124px; } /* MUSIC_CORNER.w: a letter board ends left of music (src/session.js boardSpace) */
+      .gm-menu .gm-tile { padding: 10px; border-width: 6px; border-radius: 24px; }
       /* Slice 5S: a letter board on a phone (src/phone-layout.js BOARD_PHONE): pages of
-         88 px tiles, a thin frame (4 px border + 6 px padding), and the music corner
-         left empty by the grid itself. */
-      .board.phone-board { left: 128px; right: 8px; top: 8px; bottom: 8px; border-width: 4px; padding: 6px; border-radius: 18px; }
+         square tiles and a thin frame (4 px border + 6 px padding). */
+      .board.phone-board { top: 8px; bottom: 8px; border-width: 4px; padding: 6px; border-radius: 18px; }
     }
 
     /* ---- PR D: the games in clay. Every game and its menus sit on the clay play
@@ -1198,6 +1188,85 @@
     .od-card > svg.clay-made, .gm-card > svg.clay-made, .od-rule > svg.clay-made { filter: none; }
     .mp-body, .mp-wig { filter: none; }
 
+    /* ---- PR G: a short screen (a phone held sideways, at most 520 CSS px tall:
+       SHORT_SCREEN in src/render.js), installed or in a browser tab. 96 px
+       buttons took a quarter of the height there, so the buttons are sized by
+       the screen's height (src/rooms.js SHORT_SIZES; tests/layout.test.js keeps
+       the numbers equal): drawn clamp(56px, 18vh, 88px), and a tap counts on at
+       least 64 px (the ::after ring round a smaller button). They stand in slim
+       columns, 8 px from the edges and 6 px apart: home, back, undo and show me
+       on the left; music top right, and on the practice pages the check and the
+       wipe under it. What she writes, taps or reads stays between the columns
+       (--col: shortColumn in src/rooms.js). Nothing here touches a taller screen. ---- */
+    @media (max-height: 520px) {
+      :root {
+        --btn: clamp(56px, 18vh, 88px);
+        --tap: clamp(64px, 18vh, 88px);
+        --col: calc(var(--tap) + 16px);
+        --in: calc((var(--tap) - var(--btn)) / 2);
+        --step: calc(var(--tap) + 6px);
+        --slot: min(var(--step), calc((100vh - 16px - var(--tap)) / 3)); /* four in the left column, closer on the shortest */
+        --rl: clamp(22px, 9vh, 44px);
+      }
+      .btn { width: var(--btn); height: var(--btn); left: calc(8px + var(--in)); }
+      .btn::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tap); height: var(--tap); transform: translate(-50%, -50%); border-radius: 50%; }
+      .btn svg { width: calc(var(--btn) * 0.625); height: calc(var(--btn) * 0.625); }
+      #undo svg, #showme svg, #done svg, #erase svg, #switch.one svg { width: calc(var(--btn) * 0.75); height: calc(var(--btn) * 0.75); }
+      #home, #switch { top: calc(8px + var(--in)); }
+      #back { top: calc(8px + var(--slot) + var(--in)); }
+      #music { top: calc(8px + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); }
+      #undo, #showme { top: auto; bottom: calc(8px + var(--in)); left: calc(8px + var(--in)); }
+      body[data-game="detective-3"] #undo { top: calc(8px + var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); }
+      /* The practice pages: undo and show me under back; the check (done) and the wipe in the right column, under music. */
+      body[data-sheet] #undo { top: calc(8px + 2 * var(--slot) + var(--in)); bottom: auto; }
+      body[data-sheet] #showme { top: calc(8px + 3 * var(--slot) + var(--in)); bottom: auto; left: calc(8px + var(--in)); width: var(--btn); height: var(--btn); }
+      #done { top: calc(8px + var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); width: var(--btn); height: var(--btn); }
+      #erase { top: calc(8px + 2 * var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); }
+      /* The round lights and the practice stars: in the right column, under music (and the check and the wipe). */
+      #rounds, #rounds.stars, body[data-sheet] #rounds {
+        top: calc(8px + var(--step)); right: 8px; width: var(--tap); gap: 6px;
+        flex-direction: column; flex-wrap: wrap; align-content: center; justify-content: flex-start;
+        max-height: calc(100vh - 16px - var(--step));
+      }
+      body[data-sheet] #rounds { top: calc(8px + 3 * var(--step)); max-height: calc(100vh - 16px - 3 * var(--step)); }
+      #rounds .rl, #rounds .rl.st { width: var(--rl); height: var(--rl); }
+      #rounds .rl.st svg { width: 68%; height: 68%; }
+      .page-star { right: calc(var(--col) + 8px); width: 64px; height: 64px; }
+      .next-tile { left: 8px; top: auto; bottom: 8px; width: var(--tap); height: var(--tap); border-width: 4px; border-radius: 20px; }
+      .next-tile svg { width: 78%; height: 78%; }
+      /* The game menus, the letter boards: between the columns. */
+      .gm-menu { left: var(--col); right: var(--col); }
+      .gm-menu .gm-tile { --t: clamp(64px, min(calc((100vh - 36px) / 3), calc((100vw - 2 * var(--col) - 20px) / 3)), 140px); }
+      .board { right: var(--col); }
+      .board.phone-board { left: var(--col); right: var(--col); }
+      /* The Drawing book's menu: the paper tile, then the three levels' rows, as big as fits. */
+      .dw-menu {
+        --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 84px) / 7.25), calc((100vh - 36px) / 3)), 130px);
+        left: var(--col); right: var(--col); gap: 10px;
+      }
+      .dw-free { width: calc(var(--t) * 1.25); height: calc(var(--t) * 2 + 10px); padding: 8px; border-width: 6px; border-radius: 24px; }
+      .dw-levels { gap: 10px; }
+      .dw-level { gap: 10px; }
+      .dw-row { gap: 8px; }
+      .dw-tile { padding: 4px; border-width: 4px; border-radius: 18px; }
+      .dw-tile.wide { width: calc(var(--t) * 1.5 + 4px); }
+      /* I spy and the picture words: the line for the grown-up just above the bottom edge, under the tiles. */
+      #note.low { bottom: 6px; }
+      #note.game { font-size: 18px; padding: 2px 14px; }
+      .wt-jugnu { width: var(--tap); height: var(--tap); right: 8px; bottom: 8px; }
+      /* The crayons: two or three rows (src/drawing.js crayonGrid); a picked crayon
+         grows where it is (no lift onto the row above it). */
+      .dw-crayons.rows-3 .dw-crayon > svg { transform: scale(1.22); transform-origin: 50% 100%; }
+      .dw-crayons:not(.rows-1) .dw-crayon.on { transform: scale(1.06); transform-origin: 50% 50%; }
+    }
+    /* PR G: a narrow short screen (a small phone, in a browser tab or not): the
+       Drawing book's paper tile stands in the left column under back, and the
+       level marks give their room to the pictures. */
+    @media (max-height: 520px) and (max-width: 700px) {
+      .dw-menu { --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 40px) / 6), calc((100vh - 36px) / 3)), 130px); }
+      .dw-mark { display: none; }
+      .dw-free { position: fixed; left: 8px; top: calc(8px + 2 * var(--slot)); bottom: 8px; width: var(--tap); height: auto; padding: 4px; border-width: 4px; border-radius: 18px; }
+    }
   </style>
 </head>
 <body>

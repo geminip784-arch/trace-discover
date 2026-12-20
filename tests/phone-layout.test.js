@@ -15,6 +15,7 @@ import {
   checkRound, pieceHome, trayOf, shapeBoxes, gapBox, memoryPlay, roadLine, pathBoard, CARDS, SORT, ODD, MISSING, PATH,
 } from '../src/games.js';
 import { BOARDS } from '../src/session.js';
+import { SHORT_SIZES } from '../src/rooms.js';
 import { COLORS, MISSING_PICTURES } from '../data/games.js';
 import { MISSING_CUTS } from '../data/missing-cuts.js';
 
@@ -159,11 +160,13 @@ test('Memory on every phone: 3, 6 and 7 pairs, every card at least 88 px, the to
   assert.equal(memoryPlay(3).cards.length, 16); // the tablet: 8 pairs, as before
 });
 
-test('letter boards on every phone: 88 px tiles, the top row clear of music, every tile on exactly one page', () => {
+test('letter boards on every phone: tiles 64 to 88 px (PR G), the board between the button columns, every tile on exactly one page', () => {
   const counts = { urdu: BOARDS.urdu.tiles.length + 2, abc: BOARDS.abc.pages.upper.length + 2, num: BOARDS.num.tiles.length + 1 };
   for (const [dev, [w, h]] of Object.entries(PHONES)) {
     const g = boardPageGrid(w, h);
-    assert.ok(g.size >= TARGET && g.topCols < g.cols && g.rows >= 3, dev);
+    // PR G: the board stands between the left and right button columns, so music never covers
+    // its top row; tiles shrink from 88 to SHORT_SIZES.object px to keep a page as full as it can.
+    assert.ok(g.size >= SHORT_SIZES.object && g.size <= TARGET && g.topCols === g.cols && g.rows >= 3, dev);
     for (const [book, n] of Object.entries(counts)) {
       const items = Array.from({ length: n }, (_, i) => i);
       const pages = boardPages(items, g);
@@ -173,11 +176,12 @@ test('letter boards on every phone: 88 px tiles, the top row clear of music, eve
       else assert.ok(n <= g.perPage);
     }
   }
-  // Small phones: Urdu 4 pages, ABC 3, numbers 2 (as planned).
+  // Small phones: Urdu 2 pages, ABC 2, numbers 1 (PR G: smaller tiles, fewer pages).
   const small = boardPageGrid(667, 330);
-  assert.equal(boardPages(Array(counts.urdu).fill(0), small).length, 4);
-  assert.equal(boardPages(Array(counts.abc).fill(0), small).length, 3);
-  assert.equal(boardPages(Array(counts.num).fill(0), small).length, 2);
+  assert.equal(boardPages(Array(counts.urdu).fill(0), small).length, 2);
+  assert.equal(boardPages(Array(counts.abc).fill(0), small).length, 2);
+  assert.equal(boardPages(Array(counts.num).fill(0), small).length, 1);
+  assert.equal(boardPages(Array(counts.abc).fill(0), boardPageGrid(915, 412)).length, 1, 'the S24 Ultra: ABC on one page');
   assert.equal(boardPages(Array(counts.urdu).fill(0), boardPageGrid(932, 430)).length, 2);
 });
 

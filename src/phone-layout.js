@@ -6,18 +6,22 @@
 // has: right of the button column, below the grown-up's line at the top, and
 // never in the music corner (top right). Board units are then CSS px (s = 1 when
 // the game starts; a later resize only rescales). Every piece she taps or drags
-// is at least TARGET px each way (tests/phone-layout.test.js). The layout
+// is at least PIECE_MIN px each way (tests/phone-layout.test.js; 88 before PR G). The layout
 // functions take `area` = phoneArea(...).inner.
 // Nothing here is used on the tablet or an iPad: their layouts are unchanged.
 
-import { isShort, MUSIC_CORNER } from './render.js';
+import { isShort, musicBox } from './render.js';
+import { SHORT_SIZES, shortColumn } from './rooms.js';
 
 export const TARGET = 88;
-// The phone's play area: right of the buttons (16 + 96 + 12), below the
+// PR G: the smallest piece she taps or drags on a phone held sideways (src/rooms.js SHORT_SIZES.object).
+export const PIECE_MIN = SHORT_SIZES.object;
+// The phone's play area: right of the buttons (PR G: the slim left column,
+// src/rooms.js shortColumn, when `left` is null), below the
 // grown-up's line (index.html #note, at the top on a short screen), 8 px from
 // the other edges. `gap`: between pieces.
 // The board fills it, with a thin frame; the pieces stay `pad` px inside.
-export const PHONE_AREA = { left: 124, top: 36, right: 8, bottom: 4, pad: 4, gap: 8 };
+export const PHONE_AREA = { left: null, top: 36, right: 8, bottom: 4, pad: 4, gap: 8 };
 
 // The play area on a w x h screen, or null when the screen is not short:
 // { x, y, w, h } the board on screen (CSS px), and `inner`: the room the pieces
@@ -25,12 +29,30 @@ export const PHONE_AREA = { left: 124, top: 36, right: 8, bottom: 4, pad: 4, gap
 // board), `corner` being the music corner (x0: where it starts, y1: where it ends).
 export function phoneArea(w, h, a = PHONE_AREA) {
   if (!isShort(h)) return null;
-  const W = w - a.left - a.right;
+  const left = a.left ?? shortColumn(h);
+  const W = w - left - a.right;
   const H = h - a.top - a.bottom;
+  const m = musicBox(h);
   return {
-    x: a.left, y: a.top, w: W, h: H, pad: a.pad,
-    inner: { w: W - 2 * a.pad, h: H - 2 * a.pad, corner: { x0: w - MUSIC_CORNER.w - a.left - a.pad, y1: MUSIC_CORNER.h - a.top - a.pad } },
+    x: left, y: a.top, w: W, h: H, pad: a.pad,
+    inner: { w: W - 2 * a.pad, h: H - 2 * a.pad, corner: { x0: w - m.w - left - a.pad, y1: m.h - a.top - a.pad } },
   };
+}
+
+// PR G: a 1280 x 640 board (Count, Dot Detective, the Drawing book) on a short
+// screen: as big as fits between the two slim button columns, centred.
+export function shortBoardFit(w, h, b = { w: 1280, h: 640 }) {
+  const c = shortColumn(h), e = SHORT_SIZES.edge;
+  const s = Math.min((w - 2 * c) / b.w, (h - 2 * e) / b.h);
+  return { s, left: c + (w - 2 * c - b.w * s) / 2, top: (h - b.h * s) / 2 };
+}
+
+// PR G: the Drawing book's board on a short screen: 1280 units wide, and as tall
+// as the space between the columns allows (at least 640), so the crayons get a
+// strip of their own under the paper or the picture. Its height in units.
+export function tallBoardH(w, h, b = { w: 1280, h: 640 }) {
+  const f = shortBoardFit(w, h, b);
+  return Math.max(b.h, Math.floor((h - 2 * SHORT_SIZES.edge) / f.s));
 }
 
 const centres = (n, size, gap, start = 0) => Array.from({ length: n }, (_, k) => start + size / 2 + k * (size + gap));
@@ -144,7 +166,7 @@ export function oddLayout(area, o = ODD_PHONE, g = PHONE_AREA.gap) {
 // Missing piece: 2 shapes a round (not 3) on the left, and the pieces on the
 // right in a grid 2 rows tall (2 x 2; at level 3, where one shape has two gaps,
 // 3 x 2), below the music corner. Every piece's box, which she touches, is at
-// least TARGET px each way; the piece is drawn to fit inside it.
+// least PIECE_MIN px each way; the piece is drawn to fit inside it.
 // `pieces`: how many the round has (4, or 6 at level 3).
 // Returns { shapes, size (a shape's box), shapeXY ([x0, y0] per shape),
 // tray: { grid: true, cols, rows, box, gap, x0, y0 }, jugnu }.
@@ -153,7 +175,7 @@ export function missingLayout(area, pieces = 4, mp = MISSING_PHONE, g = PHONE_AR
   const rows = 2;
   const cols = Math.ceil(pieces / rows);
   const top = Math.max(0, area.corner.y1 + g);
-  const box = Math.max(TARGET, Math.min(mp.maxBox, (area.h - top - (rows - 1) * g) / rows));
+  const box = Math.max(PIECE_MIN, Math.min(mp.maxBox, (area.h - top - (rows - 1) * g) / rows));
   const trayW = cols * box + (cols - 1) * g;
   const x0 = area.w - trayW;
   const y0 = top + (area.h - top - (rows * box + (rows - 1) * g)) / 2;
@@ -189,23 +211,32 @@ export function memoryLayout(area, level, mm = MEMORY_PHONE, g = PHONE_AREA.gap)
 }
 
 // ---------------------------------------------------------------------------
-// Letter boards on a phone: pages of TARGET-px tiles. A thinner frame than the
-// tablet's; the music corner keeps its own tiles out (the top row is one tile
-// shorter there). Every page but a lone one ends with the next-page tile.
-export const BOARD_PHONE = { left: 128, top: 8, right: 8, bottom: 8, frame: 10, tile: TARGET, gap: 8 };
+// Letter boards on a phone: pages of square tiles. A thinner frame than the
+// tablet's. PR G: the board stands between the two slim button columns (src/rooms.js
+// shortColumn), so music never covers its corner and every row is whole; its
+// tiles are as big as fits (TARGET at most, PIECE_MIN at least) while a page
+// still holds `fill` places (the ABC board's 26 letters, the switch and the
+// pencil) where the screen has room for that many. Every page but a lone one
+// ends with the next-page tile.
+export const BOARD_PHONE = { left: null, top: 8, right: null, bottom: 8, frame: 10, tile: TARGET, min: PIECE_MIN, gap: 8, fill: 28 };
 // Columns, rows and the top row's columns that fit on a w x h screen, or null when not short.
 export function boardPageGrid(w, h, b = BOARD_PHONE) {
   if (!isShort(h)) return null;
-  const W = w - b.left - b.right - 2 * b.frame;
+  const left = b.left ?? shortColumn(h), right = b.right ?? shortColumn(h);
+  const W = w - left - right - 2 * b.frame;
   const H = h - b.top - b.bottom - 2 * b.frame;
-  const step = b.tile + b.gap;
-  const cols = Math.floor((W + b.gap) / step);
-  const rows = Math.floor((H + b.gap) / step);
-  const gridLeft = b.left + b.frame + (W - (cols * step - b.gap)) / 2;
-  // The top row stops before the first column that reaches into the music corner.
-  const cornerX = w - MUSIC_CORNER.w;
-  const topCols = Array.from({ length: cols }, (_, c) => gridLeft + c * step + b.tile).filter((x1) => x1 <= cornerX).length;
-  return { cols, rows, topCols, perPage: topCols + (rows - 1) * cols, size: b.tile, gap: b.gap };
+  const at = (tile) => {
+    const step = tile + b.gap;
+    const cols = Math.floor((W + b.gap) / step);
+    const rows = Math.floor((H + b.gap) / step);
+    return { cols, rows, topCols: cols, perPage: cols * rows, size: tile, gap: b.gap };
+  };
+  const want = Math.min(b.fill, at(b.min).perPage);
+  for (let tile = b.tile; tile > b.min; tile--) {
+    const g = at(tile);
+    if (g.perPage >= want) return g;
+  }
+  return at(b.min);
 }
 
 // The board's items (its tiles, in board order, then any extra tiles such as

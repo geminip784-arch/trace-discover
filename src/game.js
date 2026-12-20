@@ -71,10 +71,10 @@
 import {
   drawLines, linesFor, penOf, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
-  setLook, BUTTONS_RIGHT, TAIL_LINE, URDU_EXTENT, isShort, MUSIC_CORNER,
+  setLook, TAIL_LINE, URDU_EXTENT,
 } from './render.js';
-import { boardFor, pageOnBoard, boardRoom, cardOnBoard } from './board.js';
-import { mountBoard } from './board-view.js';
+import { boardFor, pageOnBoard, boardRoom, cardOnBoard, writingRoom } from './board.js';
+import { mountBoard, placeNote } from './board-view.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withPen } from './geometry.js';
 import {
@@ -354,7 +354,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       const r = writingLayout(vw, vh, char, isCopy());
       return { layout: r.card ? { ...r.layout, card: r.card } : r.layout, offset: r.offset };
     };
-    const placed = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, left: BUTTONS_RIGHT, right: isShort(h) ? MUSIC_CORNER.w : 0, room });
+    const placed = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, ...writingRoom(h), room });
+    placeNote(els.note, placed.board, h);
     ({ layout, offset, card } = cardOnBoard(placed.layout, placed.offset));
     boardView.place(placed.board, !!room);
     cfg = withPen(DEFAULTS, layout.unit, penOf(layout));

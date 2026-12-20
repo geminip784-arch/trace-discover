@@ -8,7 +8,7 @@
 // Her name is never written in the code, the tests or the docs: tests use a
 // made-up name.
 
-import { computeLayout, TAIL_LINE, isShort, MUSIC_CORNER } from './render.js';
+import { computeLayout, TAIL_LINE, isShort, musicBox } from './render.js';
 
 // The name's id: its rounds, helper, star and review are saved under it.
 export const NAME_ID = 'name';
@@ -101,7 +101,7 @@ export const NAME_ROWS = { step: 1.75, minUnit: 80 };
 
 // On a short screen (a phone held sideways) the name also stays clear of the
 // music button in the top-right corner (render.js MUSIC_CORNER).
-export const fitFor = (h, fit = NAME_FIT) => (isShort(h) ? { ...fit, right: Math.max(fit.right, MUSIC_CORNER.w) } : fit);
+export const fitFor = (h, fit = NAME_FIT) => (isShort(h) ? { ...fit, right: Math.max(fit.right, musicBox(h).w) } : fit);
 
 // Where row 2 starts: the cut (letter index) that makes the wider row narrowest.
 export function rowCut(letters) {
