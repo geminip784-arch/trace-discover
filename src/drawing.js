@@ -125,79 +125,48 @@ export function drawLogEntry({ picture, thing, level, dot, ms, helped, now = new
   return { type: 'draw', time: now.toISOString(), picture, thing, level, dot, ms: Math.max(0, Math.round(ms)), helped: helped === true };
 }
 
-// ---- PR F (F3): the box of 12 crayons ----
-// The crayon row in board units (1280 x 640), for a board shown at `scale`
-// (CSS px per unit). One row of 12 crayons, the eraser, then the button; where
-// a crayon in that row would be narrower than CRAYON_FIT.oneRowPx on screen (a
-// narrow phone), two rows of 6 with bigger slots, the eraser and the button
-// beside them. Every crayon's tap box stays at least CRAYON_FIT.minPx (44) wide
-// and tall. Returns { rows, top (units: no line starts below it), slots: 13
-// boxes { x, y, w, h } (the 12 crayons, then the eraser), button: { x, y, size } }.
-// PR G: on a short screen (a phone held sideways) every tap box is at least the
-// short screen's smallest target (src/rooms.js SHORT_SIZES.object, 64 px): pass it as `minPx`.
-export const CRAYON_FIT = { oneRowPx: 56, minPx: 44 };
-// PR G: a short screen's crayon box: square slots of at least minPx on screen, in
-// as few rows as the board's width takes (the 12 crayons, the eraser, then the
-// button, in reading order), `gap` units apart, at the board's foot.
-export const CRAYON_GRID = { gap: 4, edge: 4, foot: 6 };
-function crayonGrid(scale, n, minPx, boardH, c = CRAYON_GRID) {
-  const w = Math.max(TWO_ROWS.w, Math.ceil((minPx + 2) / scale));
-  const all = n + 2;
-  const fits = (per) => per * w + (per - 1) * c.gap <= 1280 - 2 * c.edge;
-  let rows = 2;
-  while (rows < all && !fits(Math.ceil(all / rows))) rows++;
-  const per = Math.ceil(all / rows);
-  const x0 = (1280 - (per * w + (per - 1) * c.gap)) / 2;
-  const y0 = boardH - c.foot - rows * w - (rows - 1) * c.gap;
-  const at = (i) => ({ x: x0 + (i % per) * (w + c.gap), y: y0 + Math.floor(i / per) * (w + c.gap), w, h: w });
-  const b = at(n + 1);
-  return { rows, top: y0 - 6, slots: Array.from({ length: n + 1 }, (_, i) => at(i)), button: { x: b.x, y: b.y, size: w } };
-}
-const ONE_ROW = { x: 110, y: 514, w: 72, h: 116, gap: 4 };
-const TWO_ROWS = { x: 120, w: 100, max: 128, gap: 8, bottom: 634 };
-// PR G: `boardH` (units) is the board's height: a short screen's drawing board
-// can be taller than 640 (src/phone-layout.js tallBoardH), the crayons at its foot.
-export function crayonLayout(scale = 1, n = 12, minPx = CRAYON_FIT.minPx, boardH = 640) {
-  if (ONE_ROW.w * scale >= Math.max(CRAYON_FIT.oneRowPx, minPx)) {
-    const { x, y, w, h, gap } = ONE_ROW;
-    const slots = Array.from({ length: n + 1 }, (_, i) => ({ x: x + i * (w + gap), y, w, h }));
-    return { rows: 1, top: y - 6, slots, button: { x: x + (n + 1) * (w + gap) + 10, y: y + 2, size: h - 4 } };
-  }
-  if (minPx > CRAYON_FIT.minPx) return crayonGrid(scale, n, minPx, boardH);
-  // Two rows: square slots, bigger on a smaller board so each stays 44 px or more on screen.
-  const { x, gap, bottom } = TWO_ROWS;
-  const w = Math.min(TWO_ROWS.max, Math.max(TWO_ROWS.w, Math.ceil((minPx + 2) / scale)));
-  const ys = [bottom - 2 * w - gap, bottom - w];
-  const per = Math.ceil(n / 2);
-  const slots = Array.from({ length: n }, (_, i) => ({ x: x + (i % per) * (w + gap), y: ys[Math.floor(i / per)], w, h: w }));
-  const right = x + per * (w + gap) + 12;
-  slots.push({ x: right, y: ys[1], w, h: w }); // the eraser, at the end of the second row
-  const bx = right + w + 16;
-  const size = Math.min(140, 1270 - bx);
-  return { rows: 2, top: ys[0] - 6, slots, button: { x: bx, y: ys[0] + (2 * w + gap - size) / 2, size } };
+// ---- PR I: the crayon box ----
+// The crayons wait in a box: a round clay button at the top of the right
+// button column shows her crayon (or the eraser); a tap opens the box, a clay
+// panel over the paper's top-right corner, left of the button column, with the
+// 12 crayons standing upright in their order (CRAYONS in data/drawings.js),
+// every one the same size, in a grid. Each crayon's tap box is at least `minPx`
+// wide (88 on a taller screen, 64 on a short one: src/rooms.js minTarget) and
+// `tall` times that tall, so an upright crayon fills it; where 2 rows (6 x 2)
+// do not fit the room (`room`: the paper's px, w x h, the panel may cover), 3
+// rows (4 x 3), then 4 (3 x 4), then 6 (2 x 6). `gap` between boxes, `pad`
+// round them inside the panel. Returns { cols, rows, cell: { w, h }, w, h,
+// slots: [{ x, y }] (each box's top-left inside the panel, in reading order) }.
+export const CRAYON_BOX = { gap: 6, pad: 12, tall: 1.3, shapes: [[6, 2], [4, 3], [3, 4], [2, 6]] };
+export function crayonBox(room, minPx, n = 12, c = CRAYON_BOX) {
+  const size = (cols, rows, k) => ({ w: cols * minPx + (cols - 1) * c.gap + 2 * c.pad, h: rows * Math.round(minPx * k) + (rows - 1) * c.gap + 2 * c.pad });
+  const fits = ([cols, rows], k) => { const b = size(cols, rows, k); return cols * rows >= n && b.w <= room.w && b.h <= room.h; };
+  // Upright crayons where they fit; square boxes (still minPx) before more rows.
+  const pick = c.shapes.find((g) => fits(g, c.tall)) ? [c.shapes.find((g) => fits(g, c.tall)), c.tall]
+    : c.shapes.find((g) => fits(g, 1)) ? [c.shapes.find((g) => fits(g, 1)), 1]
+      : [c.shapes[c.shapes.length - 1], 1];
+  const [[cols, rows], k] = pick;
+  const cell = { w: minPx, h: Math.round(minPx * k) };
+  const slots = Array.from({ length: n }, (_, i) => ({ x: c.pad + (i % cols) * (cell.w + c.gap), y: c.pad + Math.floor(i / cols) * (cell.h + c.gap) }));
+  return { cols, rows, cell, ...size(cols, rows, k), slots };
 }
 
-// ---- PR H: the crayons on a very short screen, and the picture above them ----
-// Where the crayons need DRAWER_ROWS rows or more (a small phone in a browser
-// tab, about 592 x 280), they wait in a drawer: one button in the right button
-// column, showing her crayon, opens the box at the board's foot; picking a
-// crayon closes it. The paper or the picture keeps the whole board.
-export const DRAWER_ROWS = 3;
-export const useDrawer = (layout) => layout.rows >= DRAWER_ROWS;
-
-// PR H: a dot-to-dot picture on a short screen's tall board ends above the
-// crayons (`top`, units, crayonLayout's top): its boxes (boxesFor) and, at
-// level 3, its scene (sky and grass, to 628 units) are scaled as one by k <= 1
-// about the board's middle and its top edge, `gap` units clear of the crayons.
-// Returns { k, boxes, transform } (transform: the same move, for an SVG group).
-export const PICTURE_FIT = { edge: 12, gap: 6, scene: 628, mid: 640 };
-export function fitPicture(boxes, top, { scene = false } = {}, f = PICTURE_FIT) {
+// ---- PR I: a dot-to-dot picture on the paper ----
+// The paper is 1280 units wide and as tall as its shape on this screen gives
+// (`h` units: src/paper-board.js). A picture was drawn for 1280 x 640: its
+// things (boxesFor) and, at level 3, its scene (sky and grass, to 628 units)
+// are scaled as one by k <= 1 about the paper's middle so the whole picture
+// fits its height, `edge` units from the top and bottom, and centred top to
+// bottom. Returns { k, boxes, transform } (transform: the same move, for an SVG group).
+export const PICTURE_FIT = { edge: 12, scene: 628, mid: 640 };
+export function fitPicture(boxes, h, { scene = false } = {}, f = PICTURE_FIT) {
   const bottom = scene ? f.scene : Math.max(...boxes.map((b) => b.y + b.size));
-  const k = Math.min(1, (top - f.gap - f.edge) / (bottom - f.edge));
-  const at = (x, y) => [f.mid + (x - f.mid) * k, f.edge + (y - f.edge) * k];
+  const k = Math.min(1, (h - 2 * f.edge) / (bottom - f.edge));
+  const ty = h / 2 - ((f.edge + bottom) * k) / 2; // the picture's [edge, bottom] centred in [0, h]
+  const at = (x, y) => [f.mid + (x - f.mid) * k, y * k + ty];
   return {
     k,
     boxes: boxes.map((b) => { const [x, y] = at(b.x, b.y); return { x, y, size: b.size * k }; }),
-    transform: `translate(${f.mid * (1 - k)} ${f.edge * (1 - k)}) scale(${k})`,
+    transform: `translate(${f.mid * (1 - k)} ${ty}) scale(${k})`,
   };
 }

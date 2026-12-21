@@ -886,3 +886,14 @@ export function saveHowto(kinds, store = activeStore()) {
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// PR I: whether she has opened free drawing before, per child ('yes'): the first
+// time, the crayon box starts open (src/paper.js).
+export const DRAW_BOX_KEY = 'td.drawBox';
+export function readDrawBoxSeen(store = activeStore()) {
+  try { return store.getItem(DRAW_BOX_KEY) === 'yes'; } catch { return false; }
+}
+export function saveDrawBoxSeen(store = activeStore()) {
+  try { store.setItem(DRAW_BOX_KEY, 'yes'); return true; } catch { return false; }
+}

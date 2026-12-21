@@ -11,6 +11,7 @@
 import { BOARD_ART, WALL } from '../data/boards.js';
 import { moveLayout } from './practice.js';
 import { CARD, BUTTONS_RIGHT, isShort, leftRoom, rightRoom } from './render.js';
+import { shortColumn, SHORT_SIZES } from './rooms.js';
 
 export { WALL };
 // px between the board's frame and the screen's edges.
@@ -250,6 +251,16 @@ export const BOARD_SLICES = {
       { id: 'duster', src: [1455, 866, 205, 76], at: 'br' },
     ],
   },
+  // PR I: the Drawing book's paper: the blackboard's frame with white paper
+  // (board-paper), measured by hand on its picture: the box is the frame's own
+  // edge (no wall); the bottom rim is the ledge, stretched only along its plain middle.
+  paper: {
+    box: [112, 35, 1810, 1006],
+    rim: { left: 107, top: 100, right: 90, bottom: 81 },
+    radius: 64,
+    edges: { bottom: [520, 1420] },
+    props: [],
+  },
   takhti: {
     box: [664, 226, 1236, 910],
     rim: { left: 60, top: 40, right: 40, bottom: 60 },
@@ -268,6 +279,18 @@ export const BOARD_SLICES = {
 // drawn at `scale` (at most `cap`, less on a screen under `refH` tall), so
 // the rims look the same on every board and leave the tiles room.
 export const LETTER_BOARD = { left: 124, margin: 8, pad: 8, gap: 10, cap: 0.5, refH: 800 };
+
+// PR I: the Drawing book's paper (board-paper in nine pieces) fills the screen
+// between the two button columns, full height: `column` px each side on a taller
+// screen (the buttons: 16 + 96 + 12), shortColumn on a short one, `margin` from
+// the top and bottom (SHORT_SIZES.edge on a short screen). The same nine pieces
+// as a letter board (letterBoard), with no pad: `inner` is the paper she draws on.
+export const PAPER_PLACE = { column: 124, margin: 8 };
+export function paperPlace(w, h, p = PAPER_PLACE) {
+  const short = isShort(h);
+  const col = short ? shortColumn(h) : p.column;
+  return letterBoard('paper', w, h, { right: col, b: { ...LETTER_BOARD, left: col, pad: 0, margin: short ? SHORT_SIZES.edge : p.margin } });
+}
 
 // How far the props stick out above the board's box, in picture px (the takhti's handle).
 const above = (sl) => Math.max(0, ...sl.props.filter((p) => p.at === 'top').map((p) => sl.box[1] - p.src[1]));

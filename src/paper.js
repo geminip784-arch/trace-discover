@@ -1,25 +1,22 @@
 // paper.js — free drawing (Slice 5E), and the pieces it shares with the
 // dot-to-dot pictures (dots.js): an SVG ink layer (her lines between dots), the
 // canvas crayon ink with its eraser (src/strokes.js) and the crayon row.
-// Everything she draws is kept in board units (the 1280 x 640 board of
-// src/games.js), so a resize or a rotation only rescales the board. No scoring
+// Everything she draws is kept in board units (PR I: the paper, 1280 units wide,
+// src/paper-board.js), so a resize or a rotation only rescales it. No scoring
 // and no logging here. Child-screen rules: no text; PR F (F3): the box of 12
-// crayons, each a tap box of at least 44 px on any screen (src/drawing.js crayonLayout);
-// Jugnu the only character.
+// crayons; PR I: they wait in a crayon box opened by a round button in the right
+// button column (createCrayonBox); Jugnu the only character.
 
 import { CRAYONS, clayCrayonSVG, CLEAR, ERASER } from '../data/drawings.js';
-import { rainbowColor, crayonLayout, CRAYON_FIT, useDrawer } from './drawing.js';
-import { isShort } from './render.js';
-import { SHORT_SIZES } from './rooms.js';
-
-// PR G: the crayons' smallest tap box on this screen (src/drawing.js crayonLayout).
-const crayonMin = () => (isShort(window.innerHeight) ? SHORT_SIZES.object : CRAYON_FIT.minPx);
-export const crayonsFor = (board) => crayonLayout(board.s, undefined, crayonMin(), board.h);
-import { mountBoard, svgEl, replay as replayAnim, JUGNU_IMG } from './match.js';
+import { rainbowColor, crayonBox } from './drawing.js';
+import { minTarget } from './rooms.js';
+import { svgEl, replay as replayAnim, JUGNU_IMG } from './match.js';
+import { mountPaper } from './paper-board.js';
 import { inkStroke, eraseStroke, canvasSize, drawStroke, setUnits, replay, RAINBOW_CHUNK } from './strokes.js';
 import { createHold } from './hold.js';
 import { trackSinglePointer } from './input.js';
 import { popSound } from './audio.js';
+import { readDrawBoxSeen, saveDrawBoxSeen } from './storage.js';
 
 const FADE_MS = 450;
 
@@ -207,116 +204,115 @@ export function createCanvasInk(board, { clip = null } = {}) {
   };
 }
 
-// The crayon row along the bottom of the board: the box of 12 clay crayons
-// (PR F, F3), the pink eraser, then one more button (clear, or the tick); on a
-// narrow phone, two rows of 6 (src/drawing.js crayonLayout). A crayon or the eraser acts on
-// finger-down and keeps the touch to itself, so the board never starts a line
-// under it. With hold: true the button acts only after a press-and-hold
-// (src/hold.js): a ring fills round it; a short tap only wiggles it.
-// Returns { el, layout, covers(u), color(), eraser(), cancelHold(), remove() }.
-// PR H: where the box would need three rows (src/drawing.js useDrawer), it is a
-// drawer: closed, only its button shows (in the right button column, her crayon
-// on it); a tap opens the box at the board's foot, on a clay tray; picking a
-// crayon or the eraser, or touching the paper, closes it.
-export const DRAWER_CLOSE_MS = 220;
-export function createCrayonRow(board, { button, onButton, hold = false, layout = crayonsFor(board) }) {
-  const row = document.createElement('div');
-  const drawer = useDrawer(layout);
-  row.className = `dw-crayons rows-${layout.rows}${drawer ? ' drawer' : ''}`;
+// PR I: the crayons, the eraser and one more button (clear, or the tick) in
+// the right button column, top to bottom: the crayon button (a round clay
+// button showing her crayon upright, or the eraser when she is erasing), the
+// eraser, then the last button. A tap on the crayon button opens the crayon box:
+// a clay panel over the paper's top-right corner, next to the button, with the
+// 12 crayons upright in their order, her crayon glowing (src/drawing.js
+// crayonBox: 6 x 2 on a taller screen; on a short one the grid that keeps every
+// crayon 64 px). A crayon picks it and closes the box; the paper or the button
+// again closes it and keeps her crayon; no line starts while it is open.
+// With hold: true the last button acts only after a press-and-hold (src/hold.js):
+// a ring fills round it; a short tap only wiggles it. `open`: the box starts open.
+// Returns { covers(), color(), eraser(), isOpen(), cancelHold(), remove(), place() }.
+export function createCrayonBox(view, board, { button, buttonClass = 'dw-clear', onButton, hold = false, open: startOpen = false }) {
   let picked = CRAYONS.find((c) => c.id === 'dark-blue'); // blue to start; or 'eraser'
-  const all = [];
-  let drawerBtn = null;
   let open = false;
-  const setOpen = (on) => {
-    open = on;
-    row.classList.toggle('open', on);
-    drawerBtn?.classList.toggle('on', on);
+  const made = [];
+  const btn = (cls, label, art) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `btn dw-side ${cls}`;
+    b.setAttribute('aria-label', label);
+    b.innerHTML = art;
+    view.appendChild(b);
+    made.push(b);
+    return b;
   };
-  const showPicked = () => { if (drawerBtn) drawerBtn.innerHTML = picked === 'eraser' ? ERASER : clayCrayonSVG(picked); };
-  if (drawer) {
-    // The tray under the open box: the crayons' and the button's boxes, and a rim round them.
-    const xs = [...layout.slots.map((b) => [b.x, b.x + b.w]), [layout.button.x, layout.button.x + layout.button.size]].flat();
-    const tray = document.createElement('div');
-    tray.className = 'dw-tray';
-    const x0 = Math.min(...xs) - 12, x1 = Math.max(...xs) + 12;
-    const t0 = layout.top - 30; // the top row's crayon tips stand a little above their boxes (index.html rows-3)
-    Object.assign(tray.style, { left: `${x0}px`, top: `${t0}px`, width: `${x1 - x0}px`, height: `${board.h - t0}px` });
-    row.appendChild(tray);
-    drawerBtn = document.createElement('button');
-    drawerBtn.type = 'button';
-    drawerBtn.className = 'btn dw-drawer';
-    drawerBtn.setAttribute('aria-label', 'crayons');
-    drawerBtn.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      popSound();
-      setOpen(!open);
-    });
-    board.el.parentElement.appendChild(drawerBtn);
-  }
-  const slot = (i, label, art, value, extra = '') => {
-    const { x, y, w, h } = layout.slots[i];
+  const pick = btn('dw-pick', 'crayons', '');
+  const rub = btn('dw-rub', 'eraser', ERASER);
+  const last = btn(buttonClass, buttonClass === 'dw-tick' ? 'done' : 'clear', button);
+
+  const panel = document.createElement('div');
+  panel.className = 'dw-box';
+  panel.hidden = true;
+  view.appendChild(panel);
+  made.push(panel);
+  const cells = CRAYONS.map((c) => {
     const el = document.createElement('div');
-    el.className = `dw-crayon${extra}${value === picked ? ' on' : ''}`;
+    el.className = 'dw-crayon';
     el.setAttribute('role', 'button');
-    el.setAttribute('aria-label', label);
-    Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-    el.innerHTML = art;
+    el.setAttribute('aria-label', c.id);
+    el.innerHTML = clayCrayonSVG(c);
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       e.preventDefault();
-      picked = value;
-      for (const o of all) o.classList.toggle('on', o === el);
+      picked = c;
       popSound();
-      if (drawer) {
-        showPicked();
-        setTimeout(() => setOpen(false), DRAWER_CLOSE_MS);
-      }
+      show();
+      setOpen(false);
     });
-    all.push(el);
-    row.appendChild(el);
-  };
-  CRAYONS.forEach((c, i) => slot(i, c.id, clayCrayonSVG(c), c));
-  slot(CRAYONS.length, 'eraser', ERASER, 'eraser', ' dw-eraser');
+    panel.appendChild(el);
+    return el;
+  });
 
-  const btn = document.createElement('div');
-  btn.className = 'dw-button';
-  btn.setAttribute('role', 'button');
-  const B = layout.button;
-  Object.assign(btn.style, { left: `${B.x}px`, top: `${B.y}px`, width: `${B.size}px`, height: `${B.size}px` });
-  btn.innerHTML = button;
-  row.appendChild(btn);
+  function show() {
+    pick.innerHTML = picked === 'eraser' ? ERASER : clayCrayonSVG(picked);
+    rub.classList.toggle('on', picked === 'eraser');
+    cells.forEach((el, i) => el.classList.toggle('on', CRAYONS[i] === picked));
+  }
+  function setOpen(on) {
+    open = on;
+    panel.hidden = !on;
+    pick.classList.toggle('on', on);
+  }
+  // The box's grid and place on this screen: next to the crayon button, its right
+  // edge at the button column, as high as the button (lower where it would not fit).
+  function place() {
+    const w = view.clientWidth || innerWidth, h = view.clientHeight || innerHeight;
+    const sf = board.surface; // the paper's px
+    const box = crayonBox({ w: sf.w, h: h - 16 }, minTarget(h));
+    const right = w - pick.getBoundingClientRect().left + 8; // 8 px left of the button column
+    const top = Math.max(8, Math.min(pick.getBoundingClientRect().top, h - 8 - box.h));
+    Object.assign(panel.style, { width: `${box.w}px`, height: `${box.h}px`, top: `${top}px`, right: `${right}px` });
+    panel.style.setProperty('--cw', `${box.cell.w}px`);
+    cells.forEach((el, i) => Object.assign(el.style, { left: `${box.slots[i].x}px`, top: `${box.slots[i].y}px`, width: `${box.cell.w}px`, height: `${box.cell.h}px` }));
+  }
+
+  const own = (el, fn) => el.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); fn(e); });
+  own(pick, () => { popSound(); setOpen(!open); if (open) place(); });
+  own(rub, () => { popSound(); picked = 'eraser'; show(); setOpen(false); });
+  // A touch on the box itself (between crayons) does nothing.
+  own(panel, () => {});
 
   let holder = null;
   if (!hold) {
-    btn.addEventListener('pointerdown', (e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      onButton();
-    });
+    own(last, () => { setOpen(false); onButton(); });
   } else {
-    btn.insertAdjacentHTML('beforeend', '<svg class="dw-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" pathLength="100"/></svg>');
-    const ring = btn.querySelector('.dw-ring circle');
+    last.insertAdjacentHTML('beforeend', '<svg class="dw-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" pathLength="100"/></svg>');
+    const ring = last.querySelector('.dw-ring circle');
     let holdId = null;
     holder = createHold({
       onProgress: (f) => {
         ring.style.strokeDashoffset = String(100 * (1 - f));
-        btn.classList.toggle('holding', f > 0 && f < 1);
+        last.classList.toggle('holding', f > 0 && f < 1);
       },
       onDone: () => { holdId = null; onButton(); },
-      onShort: () => replayAnim(btn, 'wig'),
+      onShort: () => replayAnim(last, 'wig'),
     });
     const step = (now) => {
       if (!holder.holding()) return;
       holder.tick(now);
       requestAnimationFrame(step);
     };
-    btn.addEventListener('pointerdown', (e) => {
+    last.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       e.preventDefault();
+      setOpen(false);
       if (holdId !== null) return;
       holdId = e.pointerId;
-      try { btn.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
+      try { last.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
       holder.press(performance.now());
       requestAnimationFrame(step);
     });
@@ -325,63 +321,55 @@ export function createCrayonRow(board, { button, onButton, hold = false, layout 
       holdId = null;
       holder.release(performance.now());
     };
-    btn.addEventListener('pointerup', letGo);
-    btn.addEventListener('lostpointercapture', letGo);
-    btn.addEventListener('pointercancel', (e) => {
+    last.addEventListener('pointerup', letGo);
+    last.addEventListener('lostpointercapture', letGo);
+    last.addEventListener('pointercancel', (e) => {
       if (e.pointerId !== holdId) return;
       holdId = null;
       holder.cancel();
     });
   }
 
-  board.el.appendChild(row);
-  showPicked();
+  show();
+  if (startOpen) { setOpen(true); requestAnimationFrame(place); place(); }
   return {
-    el: row,
-    layout,
-    drawer: drawerBtn,
-    // A board point on the crayons: no line starts there. PR H: with a drawer, a
-    // touch anywhere while it is open only closes it; closed, nothing covers the board.
-    covers: ([, py]) => {
-      if (!drawer) return py >= layout.top;
-      if (open && py < layout.top) setOpen(false);
-      return open;
+    // A touch on the paper: while the box is open it only closes it (no line starts).
+    covers: () => {
+      if (!open) return false;
+      setOpen(false);
+      return true;
     },
     color: () => (picked === 'eraser' ? null : picked.color),
     eraser: () => picked === 'eraser',
+    isOpen: () => open,
+    place: () => { if (open) place(); },
     cancelHold: () => holder?.cancel(),
-    remove: () => { row.remove(); drawerBtn?.remove(); },
+    remove: () => { for (const el of made) el.remove(); },
   };
 }
 
-
-// The free-drawing page: a big white paper, the crayon row with the eraser,
-// and the clear button (press and hold). Returns { stop, pause, resume }.
+// The free-drawing page: the paper (board-paper in the soft Play room, PR I),
+// the crayon button, the eraser and the clear button (press and hold) in the
+// right column. The first time she opens it the crayon box starts open.
+// Returns { stop, pause, resume }.
 export function playPaper(view) {
   view.innerHTML = JUGNU_IMG;
-  const board = mountBoard(view, { tall: true });
-  board.el.classList.add('dw-board');
-  // PR F (F3): on a narrow phone the two rows of crayons take more of the board: the paper stops above them.
-  // PR G: on a short screen's taller board the paper reaches down to them.
-  // PR H: with the crayon drawer (a very short screen) the paper fills the board.
-  const fit = crayonsFor(board);
-  const foot = useDrawer(fit) ? board.h - 12 : fit.top;
-  const PAPER = { x: 24, y: 18, w: 1232, h: board.h > 640 ? foot - 18 - 6 : Math.min(484, foot - 18 - 6) };
-  svgEl('rect', { class: 'dw-paper', x: PAPER.x, y: PAPER.y, width: PAPER.w, height: PAPER.h, rx: 26 }, board.svg);
-  const ink = createCanvasInk(board, { clip: { ...PAPER, r: 26 } });
+  const board = mountPaper(view);
+  const ink = createCanvasInk(board);
   let paused = false;
-  const crayons = createCrayonRow(board, {
-    layout: fit,
+  const first = !readDrawBoxSeen();
+  if (first) saveDrawBoxSeen();
+  const crayons = createCrayonBox(view, board, {
     button: CLEAR,
     hold: true,
+    open: first,
     onButton: () => { if (!paused) { popSound(); ink.clearFade(); } },
   });
 
   const stopTracking = trackSinglePointer(board.el, {
     onStart: (p) => {
-      if (paused) return;
+      if (paused || crayons.covers()) return;
       const u = board.toUnits(p);
-      if (crayons.covers(u)) return;
       if (crayons.eraser()) ink.erase(u);
       else ink.begin(u, crayons.color(), 22);
     },
@@ -389,7 +377,7 @@ export function playPaper(view) {
     onEnd: () => ink.end(),
   });
   // The stroke she was drawing is dropped; everything else is redrawn to fit.
-  board.onResize = () => { ink.drop(); ink.resize(); };
+  board.onResize = () => { ink.drop(); ink.resize(); crayons.place(); };
 
   return {
     pause() { paused = true; crayons.cancelHold(); ink.drop(); },

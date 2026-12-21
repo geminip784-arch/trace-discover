@@ -7,17 +7,21 @@
 // silently, and she carries on from the last dot. After 8 s without a new dot
 // Jugnu flies to it (then every 15 s, at most 3 times per dot). Closing the
 // shape fills it with its colors and a chime; level 3 then shows the second
-// thing's dots beside it. At the end, a crayon row to color over it (with the
-// eraser, which rubs out only her coloring) and a big tick that finishes. Everything is in board units. Each dot she reaches is a
-// "draw" attempt-log entry.
+// thing's dots beside it. At the end, the crayons to color over it (PR I: the
+// crayon button and its box, the eraser, which rubs out only her coloring, and
+// the tick that finishes, in the right button column; src/paper.js
+// createCrayonBox). PR I: on board-paper in the soft Play room (src/paper-board.js),
+// the whole picture fitted to the paper (src/drawing.js fitPicture). Everything
+// is in the paper's units. Each dot she reaches is a "draw" attempt-log entry.
 
 import {
   findPicture, dotsFor, boxesFor, placeDots, reachUnits, startDots, nextDot, startsAtDot, stepDots,
-  startIdle, tickIdle, reachedIdle, drawLogEntry, fitPicture, useDrawer,
+  startIdle, tickIdle, reachedIdle, drawLogEntry, fitPicture,
 } from './drawing.js';
-import { PICTURES, TICK } from '../data/drawings.js';
-import { mountBoard, svgEl, JUGNU_IMG } from './match.js';
-import { createInk, createCanvasInk, createCrayonRow, crayonsFor } from './paper.js';
+import { PICTURES } from '../data/drawings.js';
+import { svgEl, JUGNU_IMG } from './match.js';
+import { createInk, createCanvasInk, createCrayonBox } from './paper.js';
+import { mountPaper } from './paper-board.js';
 import { trackSinglePointer } from './input.js';
 import { logAttempt } from './storage.js';
 import { chime, letterChime } from './audio.js';
@@ -28,8 +32,9 @@ const DOT_R = 17;            // units
 const TICK_MS = 250;         // the idle clock's step
 const FLY_MS = 1500;         // Jugnu flies from one dot to the next
 const JUGNU_SIZE = 100;
-const BOARD_H = 640;          // the board's height in units on the tablet (src/games.js BOARD)
-const FILL_MS = 1300;        // the colors fill in, then the next thing (level 3) or the crayons
+const FILL_MS = 1300;
+// PR I: the tick that finishes, a white tick on the green clay button (as the practice pages' check).
+const TICK_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34 L27 47 L51 19" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';        // the colors fill in, then the next thing (level 3) or the crayons
 
 // level: 1, 2 or 3; picture: 'house', 'car-building', ...; onDone(): the tick.
 // Returns { stop, pause, resume }.
@@ -37,21 +42,10 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   const pic = findPicture(level, picture);
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
-  const board = mountBoard(view, { tall: true }); // PR G: on a phone the crayons get a strip under the picture
-  board.el.classList.add('dw-board');
-  // PR H: on a short screen's tall board the whole picture stays above the
-  // crayons (src/drawing.js fitPicture), from the first dot; with the crayon
-  // drawer (a very short screen) it keeps its size. The tablet is unchanged.
-  // PR I: on any screen where the crayons would cover the picture (two rows of
-  // crayons on a small tablet or an iPad mini), it is fitted above them too.
-  const crayonFit = crayonsFor(board);
-  const foot = useDrawer(crayonFit) ? board.h : crayonFit.top;
-  const scene = pic.things.length > 1;
-  const reach = Math.max(...boxesFor(pic.things).map((b) => b.y + b.size)); // the things' foot (not the scene's)
-  const fitted = board.h > BOARD_H || reach > foot
-    ? fitPicture(boxesFor(pic.things), foot, { scene })
-    : null;
-  const boxes = fitted ? fitted.boxes : boxesFor(pic.things);
+  const board = mountPaper(view);
+  // PR I: the whole picture on the paper, from the first dot, whatever its shape on this screen.
+  const fitted = fitPicture(boxesFor(pic.things), board.h, { scene: pic.things.length > 1 });
+  const boxes = fitted.boxes;
 
   // Layers, bottom to top: the scene (level 3, at the end), the colors (in the
   // board's SVG); her coloring (a canvas, the only layer the eraser touches);
@@ -60,10 +54,10 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   svgEl('rect', { x: 12, y: 12, width: 1256, height: 616, rx: 30, fill: '#DDF1FF' }, sceneG);
   svgEl('rect', { x: 12, y: 448, width: 1256, height: 180, rx: 30, fill: '#9ED58A' }, sceneG);
   svgEl('rect', { x: 12, y: 448, width: 1256, height: 14, fill: '#7FC46B' }, sceneG);
-  if (fitted && fitted.k < 1) sceneG.setAttribute('transform', fitted.transform);
+  sceneG.setAttribute('transform', fitted.transform);
   const artG = svgEl('g', {}, board.svg);
   const colorInk = createCanvasInk(board);
-  const top = svgEl('svg', { viewBox: board.svg.getAttribute('viewBox'), class: 'gm-svg dw-top' }, board.el);
+  const top = board.addSvg(svgEl('svg', { class: 'gm-svg dw-top' }, board.el));
   const outlineG = svgEl('g', { class: 'dw-outline' }, top);
   const lineInk = createInk(top, { width: LINE_WIDTH });
   const dotsG = svgEl('g', { class: 'dw-dots' }, top);
@@ -172,8 +166,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
     if (pic.things.length > 1) sceneG.classList.add('on');
     letterChime();
     phase = 'coloring';
-    crayons = createCrayonRow(board, { layout: crayonFit, button: TICK, onButton: () => { if (!paused) onDone(); } });
-    crayons.el.querySelector('.dw-button').classList.add('dw-tick');
+    crayons = createCrayonBox(view, board, { button: TICK_ICON, buttonClass: 'dw-tick', onButton: () => { if (!paused) onDone(); } });
   }
 
   // Jugnu flies from the dot she reached to the next one, once.
@@ -210,7 +203,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
       if (paused) return;
       const u = board.toUnits(p);
       if (phase === 'coloring') {
-        if (crayons.covers(u)) return;
+        if (crayons.covers()) return;
         if (crayons.eraser()) colorInk.erase(u);
         else colorInk.begin(u, crayons.color(), 24);
         return;
@@ -251,7 +244,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
     colorInk.drop();
   };
   // After a resize her coloring is redrawn to fit, erased parts and all.
-  board.onResize = () => { dropLine(); colorInk.resize(); };
+  board.onResize = () => { dropLine(); colorInk.resize(); crayons?.place(); };
 
   showPart(0);
 
@@ -266,6 +259,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
       timers.clear();
       stopTracking();
       colorInk.stop();
+      crayons?.remove();
       board.stop();
     },
   };
