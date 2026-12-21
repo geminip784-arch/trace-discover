@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 274 files, 6.45 MB** (6605.2 KB).
+**Total: 275 files, 6.49 MB** (6649.9 KB).
 
 Over 200 KB: none.
 
@@ -20,7 +20,7 @@ Over 200 KB: none.
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
 | backdrop | 33 | 2604.9 KB | 1280 | 1920 | 150 KB |
-| board | 2 | 76.3 KB | 1280 | 1920 | 150 KB |
+| board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 
 ## Every asset
@@ -294,6 +294,7 @@ Over 200 KB: none.
 | story-Prophet_Muhammad_SAW-hijrah-cave-web | backdrop | 100.3 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-cave-web.jpg |
 | story-Prophet_Muhammad_SAW-hijrah-madinah | backdrop | 149.7 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-madinah.jpg |
 | board-chalk | board | 46.5 KB | 1920x1051 | 86 | board-chalk.png.jpg |
+| board-paper | board | 44.6 KB | 1920x1051 | 86 | board-paper.png.jpg |
 | board-takhti | board | 29.7 KB | 1920x1051 | 86 | board-takhti.png.jpg |
 | swatch-cream | swatch | 0.7 KB | 256x256 | 86 | clay-swatches.jpg |
 | swatch-honey | swatch | 1.5 KB | 256x256 | 86 | clay-swatches.jpg |
@@ -326,4 +327,28 @@ Over 200 KB: none.
 - btn-drawing.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
 - btn-world.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
 - btn-mydeen.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
+- landmarks-pk-punjab.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-pk-sindh.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-pk-kpk.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-pk-balochistan.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-pk-balochistan-2.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-pk-gilgit-baltistan.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-pk-ajk.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-qatar-1.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-qatar-2.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-australia-1.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-australia-2.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-saudi.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-saudi-holy.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-turkiye.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-egypt.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-china.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-india.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-usa.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-brazil.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-peru.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-france.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-italy.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-mexico.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-jordan.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
 - home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped

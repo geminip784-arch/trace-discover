@@ -175,6 +175,14 @@ export const BOARDS = [
     span: 0.9, // wide enough to stop above the chalk and the eraser on the ledge
   },
   {
+    // PR I: the blackboard's frame with white paper on it: the Drawing book's paper.
+    name: 'board-paper', source: 'board-paper.png.jpg', usedIn: ['the Drawing book: free drawing, dot to dot and its colouring'],
+    seed: [0.5, 0.45],
+    isSurface: (r, g, b) => r > 200 && g > 200 && b > 195 && r - b < 30, // the white paper
+    isFrame: (r, g, b) => r > 110 && r - b > 55,                      // the honey clay frame and its ledge
+    frameSides: ['top', 'right', 'bottom', 'left'],
+  },
+  {
     name: 'board-takhti', source: 'board-takhti.png.jpg', usedIn: ['practice pages: Urdu letters'],
     seed: [0.495, 0.54],
     isSurface: (r, g, b) => r > 195 && g > 170 && b > 115 && r - b < 98, // the cream face
