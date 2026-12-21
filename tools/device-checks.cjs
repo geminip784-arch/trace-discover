@@ -31,7 +31,11 @@
 // smallest tap area is SHORT_SIZES.tap (64 px, src/rooms.js), and a round button's
 // tap area counts its ::after ring. And these fail too:
 //   - a word label wider than its card, touching another card's label or
-//     picture, or a picture leaving its card;
+//     picture, or a picture leaving its card; PR H: a word label under 14 px
+//     (src/word-fit.js WORD_MIN), and Memory's words judged face up against
+//     their clay card; the game's line within 4 px of Odd one out's dots; a
+//     letter board's page dots outside their tile; on the smallest phone, the
+//     paper with its crayon drawer open;
 //   - any button, message, resting Jugnu or word label on the writing lines
 //     (from the top line to the bottom line, first end to last);
 //   - on a short screen, a message on a writing board's frame (it sits outside
@@ -54,7 +58,8 @@ const TARGET = 88;   // the smallest touch target, CSS px (src/rooms.js TARGET)
 // PR G: on a short screen (a phone held sideways) the smallest tap area, from
 // src/rooms.js SHORT_SIZES (read in main), and SHORT_SCREEN from src/render.js.
 // The crayons (PR F) keep their own smallest tap box on a taller screen (src/drawing.js CRAYON_FIT.minPx).
-let SHORT_SCREEN = 520, SHORT_TAP = 64, CRAYON_MIN = 44;
+let SHORT_SCREEN = 520, SHORT_TAP = 64, CRAYON_MIN = 44, WORD_MIN = 14;
+const NOTE_CLEAR = 4; // PR H: px between the game's line and the dots under it
 const MIN_UNIT = 64; // the smallest sky-to-grass distance on screen, CSS px: smaller and a letter is too small to trace
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
 
@@ -129,6 +134,10 @@ const SCREENS = [
   { id: 'g-ispy', game: ['ispy', 'ispy-kitchen'], seen: true, wait: 2500 },
   { id: 'p-chalk-almost', url: '?practice=A', wait: 300, stars: ['A'], act: (page) => missOnPage2(page) },
   { id: 'b-abc-last', book: 'abc', act: (page) => lastBoardPage(page) },
+  // PR H: the paper with its crayon drawer open (only a very short screen has one; elsewhere the paper as it is).
+  { id: 'd-drawing-drawer', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return openDrawer(page); } },
+  // PR H: Memory's level 3 with every card face up: every word inside its clay card.
+  { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
 
 // PR G: the actions that reach a screen inside a book.
@@ -191,6 +200,18 @@ async function missOnPage2(page) {
   await page.waitForTimeout(500);
   return page.evaluate(() => document.getElementById('note').classList.contains('on'));
 }
+// PR H: a tap on the crayon drawer's button, where there is one.
+async function openDrawer(page) {
+  await page.evaluate(() => document.querySelector('.dw-drawer')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3 })));
+  await page.waitForTimeout(500);
+  return true;
+}
+// PR H: every Memory card turned face up (as if each were turned), to see every word.
+async function allFaceUp(page) {
+  await page.evaluate(() => document.querySelectorAll('.mm-card').forEach((c) => c.classList.add('up')));
+  await page.waitForTimeout(900);
+  return true;
+}
 // A letter board's last page (a phone's pages; the tablet has one page).
 async function lastBoardPage(page) {
   for (let i = 0; i < 8; i++) {
@@ -206,11 +227,12 @@ async function lastBoardPage(page) {
   return true;
 }
 
-function serve() {
+// `root` (PR H): another checkout to serve (tools/pr-h-shots.cjs's before pictures).
+function serve(root = ROOT) {
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
-      const file = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
-      if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+      const file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+      if (!file.startsWith(root)) { res.writeHead(403); res.end(); return; }
       fs.readFile(file, (err, data) => {
         if (err) { res.writeHead(404); res.end(); return; }
         res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
@@ -233,7 +255,7 @@ const today = () => {
 };
 
 async function openApp(browser, base, dev, url, name = NAME, extra = {}) {
-  const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: 1, hasTouch: true, isMobile: dev.engine === 'chromium' && dev.w < 1000 });
+  const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dsf ?? 1, hasTouch: true, isMobile: dev.engine === 'chromium' && dev.w < 1000 });
   // The same "random" deal on every run (a fixed seed), so before and after
   // screenshots of a game can be compared picture for picture.
   await ctx.addInitScript(() => {
@@ -368,11 +390,14 @@ function measure(page) {
     // PR G: every word label, with its card and its picture. A label drawn by
     // CSS (.has-word::after) is copied into a real element for a moment to be measured.
     const words = [];
+    // PR H: a label's size on screen (its font size times the board's scale).
+    const px = (el) => parseFloat(getComputedStyle(el).fontSize) * (el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1);
     for (const el of document.querySelectorAll('.sc-word.show, .mm-word')) {
       if (!vis(el)) continue;
-      const card = el.closest('.wt-tile, .sc-obj, .mm-card') ?? el.parentElement;
-      const pic = card.querySelector('.wt-pic > img, .wt-pic > svg, :scope > img, :scope > svg, .mm-face > svg, .mm-face > img');
-      words.push({ label: `word "${el.textContent.trim()}"`, word: box(el), card: box(card), pic: pic && vis(pic) ? box(pic) : null });
+      // PR H: a Memory word is judged against its clay card (.mm-face), not its place.
+      const card = el.closest('.wt-tile, .sc-obj, .mm-face') ?? el.parentElement;
+      const pic = card.querySelector('.wt-pic > img, .wt-pic > svg, :scope > img, :scope > svg');
+      words.push({ label: `word "${el.textContent.trim().replace(/\s+/g, ' ')}"`, word: box(el), card: box(card), pic: pic && vis(pic) ? box(pic) : null, px: px(el) });
     }
     for (const el of document.querySelectorAll('.has-word')) {
       if (!vis(el)) continue;
@@ -387,7 +412,8 @@ function measure(page) {
       // A word under a loose thing (Sort's things, a road's ends) has no card: it
       // may be wider than its picture, as long as it touches nothing else.
       const card = el.matches('.gm-card, .od-card, .wt-tile, .sc-obj, .mm-card') ? box(el) : null;
-      words.push({ label: `word "${el.dataset.word}"`, word: box(probe), card, pic: pic && vis(pic) ? box(pic) : null });
+      if (el.classList.contains('wrap')) probe.textContent = el.dataset.lines; // PR H: on two lines
+      words.push({ label: `word "${el.dataset.word}"`, word: box(probe), card, pic: pic && vis(pic) ? box(pic) : null, px: px(probe) });
       probe.remove();
     }
     // PR B: home's five objects (cut-outs of the painting; a tap is judged by their shape, not a box).
@@ -397,7 +423,11 @@ function measure(page) {
     if (document.querySelector('.view-shelf .hp-obj')) homeRow = (await import('/src/home-layout.js')).homeLayout(innerWidth, innerHeight).mode === 'row';
     // PR G: the boards and the drawing paper, which must not be cut off either.
     const boards = [...document.querySelectorAll('.board, .gm-board')].filter(vis).map((el) => ({ label: label(el), ...box(el) }));
-    return { upright, taps, keep, letter, unit, homeObjs, lines, notes, buddies, frame, words, homeRow, boards, vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight };
+    // PR H: a letter board's page dots, with the next-page tile they sit in.
+    const pagePips = [...document.querySelectorAll('.page-pips')].filter(vis).map((el) => ({ label: 'the page dots', ...box(el), tile: box(el.closest('.tile') ?? el.parentElement) }));
+    // PR H: Odd one out's progress dots.
+    const dots = [...document.querySelectorAll('.od-dot')].filter(vis).map((el) => ({ label: 'a progress dot', ...box(el) }));
+    return { upright, taps, keep, letter, unit, homeObjs, lines, notes, buddies, frame, words, homeRow, boards, dots, pagePips, vw: innerWidth, vh: innerHeight, scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight };
   });
 }
 
@@ -438,10 +468,13 @@ function judge(tag, m, dev = {}) {
     }
   }
   // PR G: a message is outside the board's frame, or inside its surface: never on the frame.
-  if (m.frame && short) for (const n of m.notes) if (overlap(n, m.frame.image) && !inside(n, m.frame.surface)) fails.push(`${n.label} sits on the board's frame`);
+  // PR H: on every screen, the tablet and the iPads too.
+  if (m.frame) for (const n of m.notes) if (overlap(n, m.frame.image) && !inside(n, m.frame.surface)) fails.push(`${n.label} sits on the board's frame`);
   // PR G: word labels: no wider than their card, never on another card's label or
   // picture, and a picture never leaves its card.
   m.words.forEach((a, i) => {
+    // PR H: a word never shrinks below WORD_MIN (14 px; src/word-fit.js): it goes onto two lines instead.
+    if (a.px && a.px < WORD_MIN - 0.5) fails.push(`${a.label} is ${a.px.toFixed(1)} px (under ${WORD_MIN})`);
     if (a.card && a.word.w > a.card.w + 1) fails.push(`${a.label} is wider than its card (${Math.round(a.word.w)} > ${Math.round(a.card.w)})`);
     if (a.card && a.pic && !inside(a.pic, a.card, 2)) fails.push(`the picture of ${a.label} leaves its card`);
     m.words.forEach((b, j) => {
@@ -450,6 +483,11 @@ function judge(tag, m, dev = {}) {
       if (b.pic && overlap(a.word, b.pic)) fails.push(`${a.label} touches the picture of ${b.label}`);
     });
   });
+  // PR H: a letter board's page dots stay inside their tile (off the board's frame).
+  for (const p of m.pagePips ?? []) if (!inside(p, p.tile)) fails.push(`${p.label} leave their tile`);
+  // PR H: the game's line keeps NOTE_CLEAR px from Odd one out's dots.
+  const grow = (b, k) => ({ x: b.x - k, y: b.y - k, w: b.w + 2 * k, h: b.h + 2 * k });
+  for (const n of m.notes) if ((m.dots ?? []).some((d) => overlap(grow(n, NOTE_CLEAR), d, 0))) fails.push(`${n.label} touches the progress dots`);
   // PR G: nothing cut off at an edge: messages, labels, boards.
   for (const b of [...m.notes, ...m.words.map((w) => ({ ...w.word, label: w.label })), ...m.boards]) if (cutOff(b, m)) fails.push(`${b.label} is cut off by the screen edge`);
   const keep = [...m.keep, ...(m.letter ? [m.letter] : [])];
@@ -466,6 +504,7 @@ async function main() {
   ({ SHORT_SCREEN } = await import('../src/render.js'));
   SHORT_TAP = (await import('../src/rooms.js')).SHORT_SIZES.object;
   CRAYON_MIN = (await import('../src/drawing.js')).CRAYON_FIT.minPx;
+  WORD_MIN = (await import('../src/word-fit.js')).WORD_MIN;
   const tabOnly = process.argv.includes('--tab-only');
   const argOnly = process.argv.indexOf('--only');
   const only = argOnly > 0 ? process.argv[argOnly + 1].split(',') : null;
@@ -519,4 +558,6 @@ async function main() {
   process.exitCode = failed.length ? 1 : 0;
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+// PR H: tools/pr-h-shots.cjs loads this file for its sizes, screens and helpers.
+module.exports = { DEVICES, SCREENS, openApp, openGame, measure, judge, serve, tapWait };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

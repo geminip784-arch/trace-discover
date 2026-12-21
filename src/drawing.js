@@ -176,3 +176,28 @@ export function crayonLayout(scale = 1, n = 12, minPx = CRAYON_FIT.minPx, boardH
   const size = Math.min(140, 1270 - bx);
   return { rows: 2, top: ys[0] - 6, slots, button: { x: bx, y: ys[0] + (2 * w + gap - size) / 2, size } };
 }
+
+// ---- PR H: the crayons on a very short screen, and the picture above them ----
+// Where the crayons need DRAWER_ROWS rows or more (a small phone in a browser
+// tab, about 592 x 280), they wait in a drawer: one button in the right button
+// column, showing her crayon, opens the box at the board's foot; picking a
+// crayon closes it. The paper or the picture keeps the whole board.
+export const DRAWER_ROWS = 3;
+export const useDrawer = (layout) => layout.rows >= DRAWER_ROWS;
+
+// PR H: a dot-to-dot picture on a short screen's tall board ends above the
+// crayons (`top`, units, crayonLayout's top): its boxes (boxesFor) and, at
+// level 3, its scene (sky and grass, to 628 units) are scaled as one by k <= 1
+// about the board's middle and its top edge, `gap` units clear of the crayons.
+// Returns { k, boxes, transform } (transform: the same move, for an SVG group).
+export const PICTURE_FIT = { edge: 12, gap: 6, scene: 628, mid: 640 };
+export function fitPicture(boxes, top, { scene = false } = {}, f = PICTURE_FIT) {
+  const bottom = scene ? f.scene : Math.max(...boxes.map((b) => b.y + b.size));
+  const k = Math.min(1, (top - f.gap - f.edge) / (bottom - f.edge));
+  const at = (x, y) => [f.mid + (x - f.mid) * k, f.edge + (y - f.edge) * k];
+  return {
+    k,
+    boxes: boxes.map((b) => { const [x, y] = at(b.x, b.y); return { x, y, size: b.size * k }; }),
+    transform: `translate(${f.mid * (1 - k)} ${f.edge * (1 - k)}) scale(${k})`,
+  };
+}

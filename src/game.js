@@ -355,7 +355,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       return { layout: r.card ? { ...r.layout, card: r.card } : r.layout, offset: r.offset };
     };
     const placed = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, ...writingRoom(h), room });
-    placeNote(els.note, placed.board, h);
+    placeNote(els.note, placed.board, h, placed.layout.top);
     ({ layout, offset, card } = cardOnBoard(placed.layout, placed.offset));
     boardView.place(placed.board, !!room);
     cfg = withPen(DEFAULTS, layout.unit, penOf(layout));

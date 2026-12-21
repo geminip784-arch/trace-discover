@@ -11,14 +11,18 @@
 //   board: a placement from src/board.js (placeBoard, fitBoard).
 //   inRoom: whether it stands in the room (src/board.js boardRoom gave edges).
 
-import { boardOutline, WALL, noteTop } from './board.js';
+import { boardOutline, WALL, noteTop, tallNotePlace } from './board.js';
 import { isShort } from './render.js';
 
 // PR G: on a short screen the grown-up's line (#note) sits inside the board's
 // writing surface, in the room kept above the top line (src/board.js NOTE_ROOM),
-// never on the frame. Elsewhere it keeps its place (index.html).
-export function placeNote(note, board, h) {
-  if (note) note.style.top = isShort(h) ? `${noteTop(board)}px` : '';
+// never on the frame. PR H: on a taller screen it sits inside the surface too,
+// between its top and the top writing line (`lineTop`, px; src/board.js tallNotePlace).
+export function placeNote(note, board, h, lineTop = null) {
+  if (!note) return;
+  const tall = isShort(h) || lineTop === null ? null : tallNotePlace(board, lineTop);
+  note.style.top = isShort(h) ? `${noteTop(board)}px` : tall ? `${tall.top}px` : '';
+  note.classList.toggle('tight', !!tall?.tight);
 }
 
 export function mountBoard(area, kind) {
@@ -55,6 +59,9 @@ export function mountBoard(area, kind) {
       area.style.background = wallWas;
       area.classList.remove('in-room');
       delete area.dataset.board;
+      // PR H: the grown-up's line goes back to its own place (the games use it too).
+      const note = document.getElementById('note');
+      if (note) { note.style.top = ''; note.classList.remove('tight'); }
     },
   };
 }

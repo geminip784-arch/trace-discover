@@ -143,6 +143,8 @@
       transition: opacity 0.4s;
     }
     #note.on { opacity: 1; }
+    /* PR H: a writing board with little room above its top line (the iPad mini): a compact line (src/board.js NOTE_H_TIGHT). */
+    #note.tight { padding: 2px 14px; font-size: 15px; line-height: 1.25; }
     /* In the games (Slice 5J part 2) the line is the game's instruction: grey, and it stays. */
     #note.game { color: #7A8396; font-weight: 500; background: rgba(255, 255, 255, 0.75); }
     /* PR E (E5): in I spy the letter's green tag is at the top: the line sits at the bottom. */
@@ -164,6 +166,9 @@
     .has-word.ur::after { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; direction: rtl; line-height: 1.5; }
     .gm-card.has-word::after, .od-card.has-word::after { top: auto; bottom: calc(6px / var(--bs, 1)); margin-top: 0; }
     .gm-card.has-word, .od-card.has-word { padding-bottom: calc(44px / var(--bs, 1)); }
+    /* PR H: a word that does not fit its card at 14 px goes onto two lines inside it (src/word-fit.js). */
+    .has-word.wrap::after { content: attr(data-lines); white-space: pre; text-align: center; line-height: 1.1; border-radius: calc(14px / var(--bs, 1)); }
+    .mm-word.wrap { white-space: pre; text-align: center; line-height: 1.1; border-radius: calc(14px / var(--bs, 1)); }
     .mm-word { top: auto; bottom: 5%; margin-top: 0; font-size: calc(22px * var(--wf, 1) / var(--bs, 1)); } /* PR G: --wf shrinks a word to its card (src/howto-view.js fitWordLabel) */
     .svg-word { font: 600 calc(24px / var(--bs, 1)) Fredoka, system-ui, sans-serif; fill: #4A3726; paint-order: stroke;
       stroke: #F6EAD3; stroke-width: calc(8px / var(--bs, 1)); stroke-linejoin: round; pointer-events: none; }
@@ -266,6 +271,13 @@
       body[data-sheet] #showme, body[data-sheet] #done { top: 308px; }
       body[data-sheet] #done { width: 104px; height: 104px; left: 12px; }
       body[data-sheet] #erase { top: 418px; }
+    }
+    /* PR H: on a taller screen (the tablet, the iPads) the check (done) stands in
+       the right column, under the three stars, as on a phone (PR G): page 2 has
+       both show me and the check, and in the left column they shared one place.
+       Show me keeps its place in the left column. Stars: 8 + 3 x 56 + 2 x 8 = 192 px. */
+    @media (min-height: 521px) {
+      #done, body[data-sheet] #done { top: 208px; left: auto; right: 8px; }
     }
     body[data-sheet] .next-tile { background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover; }
     .page-star { position: fixed; right: 28px; width: 96px; height: 96px; z-index: 15; pointer-events: none; animation: star-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
@@ -532,7 +544,9 @@
     .tile.next-page { border: 5px dashed #E0B84A; background: #FFFDF5; overflow: visible; }
     .tile.next-page > svg { width: 62%; height: 62%; display: block; margin-bottom: 18%; pointer-events: none; }
     .tile.next-page.rtl > svg { transform: scaleX(-1); }
-    .page-pips { bottom: 8px; gap: 4px; }
+    /* PR H: .pips.page-pips, so the level pips' rule below (bottom: -15px, under a tile)
+       no longer wins: the page dots sit inside the tile, off the board's frame. */
+    .pips.page-pips { bottom: 7px; gap: 4px; }
     .page-pips .pip { width: 15px; height: 15px; border-width: 3px; box-shadow: none; }
     .page-pips .pip.on { box-shadow: 0 0 6px rgba(255, 194, 26, 0.9); }
     .tile-gap { visibility: hidden; }
@@ -644,6 +658,8 @@
     /* Slice 10E: an Urdu picture's word, right to left in Noto Naskh Arabic. */
     .sc-word.ur { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; direction: rtl; line-height: 1.5; padding-bottom: 2px; }
     .sc-word.show { opacity: 1; }
+    /* PR H: a word on two lines inside its tile (src/word-fit.js splitWord). */
+    .sc-word.wrap { white-space: pre; text-align: center; line-height: 1.1; border-radius: 18px; }
     /* Slice 5T: the find scene's card, top right, clear of every spot: her letter, big,
        beside the grey shadows of the pictures to find; each found picture flies into its
        shadow; at the end the card comes to the middle, big, with all its pictures. */
@@ -1160,13 +1176,31 @@
       filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.25));
     }
     /* Memory: the UI kit's clay card back and its blank front, as tall as the slot. */
-    .mm-inner { inset: 0 13%; }
+    /* PR H: the clay card is box.face wide in its place (src/memory-cards.js; --side:
+       the room left on each side), wider than before where its word needs it. It is
+       drawn in nine pieces (border-image, no border of its own): the corners keep
+       their shape, the rims stretch along their length, the middle fills; 72 of the
+       picture's 480 px at each edge, scaled by --ch (the card's height). The picture
+       keeps its size from before (0.503 of the height across, 0.148 of it top and bottom). */
+    .mm-inner { inset: 0 var(--side, 13%); }
+    /* A cream underlay inside the clay edge: where two of the nine pieces meet on a part pixel,
+       the hairline shows cream, not the table. */
+    .mm-back, .mm-face, .mm-card.matched .mm-face { border: 0 solid transparent;
+      background: linear-gradient(#E7D6B8, #E7D6B8) center / calc(100% - var(--ch, 480px) * 0.12) calc(100% - var(--ch, 480px) * 0.12) no-repeat; }
+    /* The back: the front's plain card stretches; its star is cut from card-back.webp's middle at
+       its own shape (stretched, it went flat, and the back's highlight streak became a long line). */
     .mm-back { border-radius: 0; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3));
-      background: url(assets/art/ui/card-back.webp) center / 100% 100% no-repeat; }
-    .mm-face { border: 0; border-radius: 0; box-shadow: none; padding: 20% 16%;
-      background: url(assets/art/ui/card-front.webp) center / 100% 100% no-repeat;
+      --star: url(assets/art/ui/card-back.webp);
+      border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch; }
+    .mm-back::after { content: ''; position: absolute; left: 50%; top: 50%;
+      width: calc(var(--ch, 480px) * 220 / 480); height: calc(var(--ch, 480px) * 220 / 480); transform: translate(-50%, -50%);
+      background: var(--star) center / auto var(--ch, 480px) no-repeat;
+      -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent);
+      mask-image: radial-gradient(closest-side, #000 74%, transparent); pointer-events: none; }
+    .mm-face { border-radius: 0; box-shadow: none; padding: calc(var(--ch, 480px) * 0.148) calc(50% - var(--ch, 480px) * 0.2516);
+      border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch;
       filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3)); }
-    .mm-card.matched .mm-face { background: url(assets/art/ui/card-front.webp) center / 100% 100% no-repeat; box-shadow: none;
+    .mm-card.matched .mm-face { box-shadow: none;
       filter: drop-shadow(0 0 4px #FFD43B) drop-shadow(0 0 16px rgba(255, 212, 59, 0.9)); }
     /* Missing piece's shelf and the paths' roads: clay colors and a soft shadow, on the table. */
     .mp-tray { fill: #F3E2C4; stroke: #CFA874; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.22)); }
@@ -1181,6 +1215,8 @@
        at its foot, so it never runs into the next row or off the screen. */
     .gm-board.gm-phone .has-word::after { top: auto; bottom: 0; margin-top: 0; }
     .gm-board.gm-phone .st-thing.has-word > svg, .gm-board.gm-phone .st-thing.has-word > img { height: 78%; }
+    /* PR H: a word on two lines: its picture gives it a little more room. */
+    .gm-board.gm-phone .has-word.wrap > svg, .gm-board.gm-phone .has-word.wrap > img { height: 64%; }
     .dd-card { fill: #F6EAD3; stroke: #CFA874; }
 
     /* PR E (E1): clay made in code (src/clay.js) carries its own contact shadow,
@@ -1257,6 +1293,22 @@
       /* The crayons: two or three rows (src/drawing.js crayonGrid); a picked crayon
          grows where it is (no lift onto the row above it). */
       .dw-crayons.rows-3 .dw-crayon > svg { transform: scale(1.22); transform-origin: 50% 100%; }
+      /* PR H: the crayon drawer (src/paper.js; a very short screen): closed, only its
+         button shows, in the right column under music, her crayon on it; open, the
+         box stands on a clay tray at the board's foot. */
+      .dw-crayons.drawer { visibility: hidden; opacity: 0; transform: translateY(24px); transition: opacity 0.2s, transform 0.2s, visibility 0s 0.2s; }
+      .dw-crayons.drawer.open { visibility: visible; opacity: 1; transform: none; transition: opacity 0.2s, transform 0.2s; }
+      .dw-tray { position: absolute; pointer-events: none; border-radius: 40px 40px 0 0;
+        background: var(--clay-disc); box-shadow: var(--clay-rim), 0 -6px 14px rgba(92, 60, 28, 0.25); }
+      .dw-drawer { left: auto; right: calc(8px + var(--in)); top: calc(8px + var(--step) + var(--in)); }
+      .dw-drawer > svg { width: 70%; height: 70%; }
+      .dw-drawer.on { box-shadow: var(--clay-rim), 0 0 0 4px #FFD43B, 0 0 16px rgba(255, 212, 59, 0.8); }
+      /* PR H: on the paper and the dot-to-dot pictures Jugnu rests in the left column,
+         under back, his glow (14 px) clear of it. */
+      /* PR H: Memory's picture stands above its word (not under it) on a phone's small cards. */
+      .mm-face { padding: calc(var(--ch, 480px) * 0.06) 10% calc(var(--ch, 480px) * 0.08 + 22px * 1.3 * var(--wf, 1) / var(--bs, 1) + 4px); }
+      .mm-face:has(.mm-word.wrap) { padding-bottom: calc(var(--ch, 480px) * 0.06 + 22px * 2.3 * var(--wf, 1) / var(--bs, 1) + 4px); }
+      .view-paper .buddy.at-left, .view-dots .buddy.at-left { top: calc(8px + 2 * var(--slot) + 18px); left: calc(8px + var(--in)); width: var(--btn); }
       .dw-crayons:not(.rows-1) .dw-crayon.on { transform: scale(1.06); transform-origin: 50% 50%; }
     }
     /* PR G: a narrow short screen (a small phone, in a browser tab or not): the

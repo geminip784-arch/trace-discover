@@ -6,9 +6,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   MEMORY, MEMORY_GAMES, MEMORY_PICTURES, memoryLevel, memoryBoard, memoryKey, memoryPlay, memoryLevelOpen,
-  memoryCardSize, memoryCards, hitMemory, startMemory, flipCard, hideMismatch, showMeMemory,
+  startMemory, flipCard, hideMismatch, showMeMemory,
   gamesOf, kindOf, gameTile, boardFit, BOARD, shadowsClash, gameLogEntry, showMeLogEntry,
 } from '../src/games.js';
+import { memoryCardSize, memoryCards, hitMemory, MEMORY_CARD, memoryFaceWidth } from '../src/memory-cards.js';
 import { looksAlike } from '../src/finds.js';
 import { OBJECTS, LOOKALIKES } from '../data/finds.js';
 import { MENU, MEMORY_BACK, memoryFaceArt, SHADOW_LOOKALIKES } from '../data/games.js';
@@ -85,7 +86,7 @@ test('the three levels: 3 pairs in 2 x 3, 6 pairs in 3 x 4, 8 pairs in 4 x 4', (
   assert.equal(MEMORY.peekMs, 1500);
 });
 
-test('every card is at least 120 px on her tablet, square, on the board and below the instruction line', () => {
+test('every card is at least 120 px on her tablet, at least square (PR H), on the board and below the instruction line', () => {
   for (const [w, h] of SCREENS) {
     const { s } = boardFit(w, h);
     for (const level of MEMORY.levels) {
@@ -96,7 +97,8 @@ test('every card is at least 120 px on her tablet, square, on the board and belo
   for (const level of MEMORY.levels) {
     const cards = memoryCards(level);
     for (const c of cards) {
-      assert.ok(Math.abs((c.x1 - c.x0) - (c.y1 - c.y0)) < 1e-9, 'square');
+      assert.ok((c.x1 - c.x0) >= (c.y1 - c.y0) - 1e-9, 'at least square');
+      assert.ok(c.face <= c.x1 - c.x0 + 1e-9, 'its clay card fits its place');
       assert.ok(c.x0 >= 12 && c.x1 <= BOARD.w - 12, `level ${level}: inside the board's edge across`);
       assert.ok(c.y0 >= MEMORY.area.y0 - 1e-9 && c.y1 <= MEMORY.area.y1 + 1e-9, `level ${level}: in the card area`);
     }
@@ -334,4 +336,19 @@ test('the turn-back and the peek wait while the tablet is upright; the board is 
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /\.mm-card \{[^}]*touch-action: none;/);
   assert.doesNotMatch(src, /fetch\(|XMLHttpRequest|https?:\/\//, 'offline');
+});
+
+// PR H: a long word fits its card face up at its normal size: the clay card is
+// as wide as MEMORY_CARD.word where its column has room, never narrower than before.
+test('PR H: every clay card has room for the longest word, and keeps its old width where that was wider', () => {
+  for (const level of MEMORY.levels) {
+    const c = memoryCardSize(level);
+    for (const card of memoryCards(level)) {
+      assert.ok(card.face >= MEMORY_CARD.word - 1e-9, `level ${level}: ${card.face} units across`);
+      assert.ok(card.face >= MEMORY_CARD.aspect * c - 1e-9, `level ${level}: never narrower than before`);
+    }
+  }
+  assert.equal(memoryFaceWidth(200, 300), 160);
+  assert.equal(memoryFaceWidth(300, 1000), 0.74 * 300);
+  assert.equal(memoryFaceWidth(100, 120), 120, 'no wider than its column');
 });
