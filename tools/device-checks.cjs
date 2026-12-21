@@ -86,6 +86,9 @@ const DEVICES = [
   { id: 'galaxy-s24-ultra', o: 'landscape-full-alt', w: 832, h: 384, engine: 'chromium', note: 'installed, at the other display size Android may report' },
   { id: 'galaxy-s24-ultra', o: 'landscape-browser', w: 826, h: 324, engine: 'chromium', note: 'browser bars + side navigation bar, measured from a screen recording' },
   { id: 'small-phone', o: 'landscape-android-browser', w: 592, h: 280, engine: 'chromium', note: 'estimate: Chrome bars + side navigation bar on a 640 x 360 phone' },
+  // PR I: a small 7-inch Android tablet, installed and in a browser tab.
+  { id: 'small-tablet', o: 'landscape-full', w: 1024, h: 600, engine: 'chromium', note: '7-inch Android tablet (e.g. Amazon Fire 7), installed' },
+  { id: 'small-tablet', o: 'landscape-browser', w: 1024, h: 530, engine: 'chromium', note: 'estimate: the same tablet in a browser tab, just above SHORT_SCREEN (520)' },
 ];
 
 const SCREENS = [
@@ -525,7 +528,7 @@ async function main() {
     const dir = stand && argOut < 0 ? path.join(require('os').tmpdir(), 'device-checks-webkit-in-chromium', `${dev.id}-${dev.o}`) : path.join(OUT, `${dev.id}-${dev.o}`);
     fs.mkdirSync(dir, { recursive: true });
     const tag = `${dev.id}-${dev.o} ${dev.w}x${dev.h} ${stand ? 'chromium (for webkit)' : dev.engine}`;
-    const row = { tag, fails: [] };
+    const row = { tag, fails: [], screens: screens.length };
     for (const s of screens) {
       const extra = {};
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
@@ -545,6 +548,11 @@ async function main() {
       const m = await measure(page);
       const fails = [...(ok ? [] : ['could not open the screen']), ...judge(tag, m, dev), ...errors.map((e) => `page error: ${e}`)];
       check(`${tag} ${s.id}`, fails.length === 0, fails.join('; '));
+      // PR I: Memory's level 3 card size on this screen (the first card's box, face up).
+      if (s.id === 'g-memory-3-up' && !upright) {
+        row.memory3 = await page.evaluate(() => { const c = document.querySelector('.mm-card .mm-face') ?? document.querySelector('.mm-card'); if (!c) return null; const r = c.getBoundingClientRect(); return `${Math.round(r.width)} x ${Math.round(r.height)}`; });
+        console.log(`     ${tag} Memory level 3 card: ${row.memory3} px`);
+      }
       for (const f of fails) row.fails.push(`${s.id}: ${f}`);
       await ctx.close();
     }
@@ -554,6 +562,8 @@ async function main() {
   server.close();
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(summary, null, 2));
   const failed = results.filter((r) => !r.ok);
+  // PR I: one summary line per device.
+  for (const r of summary) console.log(`${r.fails.length ? "FAIL" : "ok  "} ${r.tag}: ${r.screens - new Set(r.fails.map((f) => f.split(":")[0])).size} of ${r.screens} screens pass${r.memory3 ? `; Memory level 3 card ${r.memory3} px` : ''}`);
   console.log(`\n${results.length - failed.length} of ${results.length} screens pass the layout check.`);
   process.exitCode = failed.length ? 1 : 0;
 }
