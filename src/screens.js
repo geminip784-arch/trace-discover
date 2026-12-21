@@ -835,7 +835,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     // Slice 5S: on a phone the tiles come in pages of 88 px tiles (src/phone-layout.js);
     // the tablet keeps one page with everything, as before.
     // PR I: in src/board-pages.js.
-    const { pages, phoneGrid } = boardPagesFor(items, window.innerWidth, window.innerHeight);
+    const { pages, phoneGrid } = boardPagesFor(items, window.innerWidth, window.innerHeight, state.book);
     const key = `${state.book}|${page}`;
     if (key !== boardPartKey) { boardPart = 0; boardPartKey = key; }
     boardPart = Math.min(boardPart, pages.length - 1);

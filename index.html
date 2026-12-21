@@ -279,6 +279,12 @@
     @media (min-height: 521px) {
       #done, body[data-sheet] #done { top: 208px; left: auto; right: 8px; }
     }
+    /* PR I: a small tablet (1024 x 600, 1024 x 530): the left column cannot hold the
+       eraser above music, so it stands in the right column, under the check, as on a
+       phone. The tablet in Chrome (626) and taller screens keep it on the left. */
+    @media (min-height: 521px) and (max-height: 625px) {
+      body[data-sheet] #erase { top: 320px; left: auto; right: 8px; }
+    }
     body[data-sheet] .next-tile { background: #F4ECDC url(assets/art/swatches/swatch-cream.webp) center / cover; }
     .page-star { position: fixed; right: 28px; width: 96px; height: 96px; z-index: 15; pointer-events: none; animation: star-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
     .page-star svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 12px rgba(255, 212, 59, 0.9)); }
@@ -1318,6 +1324,36 @@
       .dw-menu { --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 40px) / 6), calc((100vh - 36px) / 3)), 130px); }
       .dw-mark { display: none; }
       .dw-free { position: fixed; left: 8px; top: calc(8px + 2 * var(--slot)); bottom: 8px; width: var(--tap); height: auto; padding: 4px; border-width: 4px; border-radius: 18px; }
+    }
+    /* ---- PR I: the Drawing book's menu in clay. It sits on the clay play table, as the
+       games do; the paper and every picture are on a clay card: the UI kit's plain card
+       front (assets/art/ui/card-front.webp, as Memory's faces) in nine pieces (corners
+       whole, rims stretched along their length; 72 of its 480 px at each edge, scaled
+       by --ch, the card's height), a cream underlay inside the clay edge, a soft contact
+       shadow. Locked pictures: the same card, faint. Sizes and places are as before. ---- */
+    .view-drawing { background: #E7C48C url(assets/art/backdrops/play-table.webp) center / cover no-repeat; }
+    .dw-free, .dw-tile, .dw-level.locked .dw-tile {
+      border: 0 solid transparent; border-radius: 0; box-shadow: none;
+      background: linear-gradient(#EFE2C8, #EFE2C8) center / calc(100% - var(--ch) * 0.16) calc(100% - var(--ch) * 0.16) no-repeat;
+      border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch) * 72 / 480) stretch;
+      filter: drop-shadow(0 6px 5px rgba(70, 45, 20, 0.32));
+    }
+    .dw-tile { --ch: var(--t); padding: calc(var(--t) * 0.13); }
+    .dw-free { --ch: 260px; padding: 34px; }
+    .dw-level.locked .dw-tile { filter: saturate(0.7) drop-shadow(0 4px 4px rgba(70, 45, 20, 0.22)); }
+    .dw-free > svg { filter: drop-shadow(0 3px 3px rgba(70, 45, 20, 0.25)); }
+    /* A small tablet (1024 x 600, 1024 x 530: narrower than any iPad): the paper card
+       narrows as on a phone, so every picture's card stays 88 px or more. */
+    @media (min-height: 521px) and (max-width: 1099px) {
+      .dw-menu { --t: min(calc((100vw - 136px - 24px - 28px - 40px - 5 * 14px - 20px) / 7.25), calc((100vh - 60px) / 3 - 18px), 150px); }
+      .dw-free { width: calc(var(--t) * 1.25); height: calc(var(--t) * 2 + 10px); --ch: calc(var(--t) * 2 + 10px); padding: calc(var(--t) * 0.16); }
+    }
+    @media (max-height: 520px) {
+      .dw-free { --ch: calc(var(--t) * 2 + 10px); padding: calc(var(--t) * 0.12); }
+      .dw-tile { padding: calc(var(--t) * 0.1); }
+    }
+    @media (max-height: 520px) and (max-width: 700px) {
+      .dw-free { --ch: var(--tap); padding: 8px; }
     }
   </style>
 </head>

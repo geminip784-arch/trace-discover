@@ -25,6 +25,7 @@ import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
 const ANIMAL_SIZE = 120;  // units
+const TARGET = 88;        // px on screen: a child's smallest touch target
 const HOME_SIZE = 150;
 const FADE_MS = 450;      // a trace fades
 const HOP_MS = 750;       // the animal hops into its home
@@ -42,7 +43,9 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
   const board = mountBoard(view, { phone: true });
   // Slice 5S: on a phone, lanes, travellers and roads sized for its screen (src/phone-layout.js).
   const L = board.phone ? pathLayout(board.phone) : null;
-  const animalSize = L ? L.animal : ANIMAL_SIZE;
+  // PR I: on a small tablet the board is scaled under 0.74 (1024 x 600: 0.675): the
+  // travellers grow so they stay 88 px on screen. The tablet and the iPads keep ANIMAL_SIZE.
+  const animalSize = L ? L.animal : Math.max(ANIMAL_SIZE, Math.ceil((TARGET + 2) / board.s));
   const homeSize = L ? L.home : HOME_SIZE;
   const roomHome = L ? { w: ROOM_HOME.w * (L.home / HOME_SIZE), h: ROOM_HOME.h * (L.home / HOME_SIZE) } : ROOM_HOME;
   // A room is wider than a home: on a phone its column moves left by the difference, clear of music.

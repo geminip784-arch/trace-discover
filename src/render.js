@@ -111,6 +111,12 @@ export const BUTTONS_RIGHT = 136;
 // Nothing she writes, and no round light or picture, may reach into it.
 export const SHORT_SCREEN = 520;
 export const isShort = (height) => height <= SHORT_SCREEN;
+// PR I: a small tablet held sideways (a 7-inch tablet: 1024 x 600 installed,
+// 1024 x 530 in a browser tab) is taller than SHORT_SCREEN but narrower than any
+// iPad (1133 and up): the games' boards are scaled under 0.74 there. Its word
+// labels fit their cards as on a phone (src/howto-view.js fitWordLabel).
+export const NARROW_TABLET = 1100;
+export const isNarrow = (width) => width < NARROW_TABLET;
 export const MUSIC_CORNER = { w: 124, h: 112 };
 // The corner's box on a w x h screen, { x0, x1, y0, y1 } in CSS px, or null when
 // the screen is not short (music then sits bottom left, in the button column).

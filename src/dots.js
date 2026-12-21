@@ -42,20 +42,25 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   // PR H: on a short screen's tall board the whole picture stays above the
   // crayons (src/drawing.js fitPicture), from the first dot; with the crayon
   // drawer (a very short screen) it keeps its size. The tablet is unchanged.
+  // PR I: on any screen where the crayons would cover the picture (two rows of
+  // crayons on a small tablet or an iPad mini), it is fitted above them too.
   const crayonFit = crayonsFor(board);
-  const fitted = board.h > BOARD_H
-    ? fitPicture(boxesFor(pic.things), useDrawer(crayonFit) ? board.h : crayonFit.top, { scene: pic.things.length > 1 })
+  const foot = useDrawer(crayonFit) ? board.h : crayonFit.top;
+  const scene = pic.things.length > 1;
+  const reach = Math.max(...boxesFor(pic.things).map((b) => b.y + b.size)); // the things' foot (not the scene's)
+  const fitted = board.h > BOARD_H || reach > foot
+    ? fitPicture(boxesFor(pic.things), foot, { scene })
     : null;
   const boxes = fitted ? fitted.boxes : boxesFor(pic.things);
 
   // Layers, bottom to top: the scene (level 3, at the end), the colors (in the
   // board's SVG); her coloring (a canvas, the only layer the eraser touches);
   // then a second SVG on top: the dashed outline (level 1), her lines, the dots.
-  const scene = svgEl('g', { class: 'dw-scene' }, board.svg);
-  svgEl('rect', { x: 12, y: 12, width: 1256, height: 616, rx: 30, fill: '#DDF1FF' }, scene);
-  svgEl('rect', { x: 12, y: 448, width: 1256, height: 180, rx: 30, fill: '#9ED58A' }, scene);
-  svgEl('rect', { x: 12, y: 448, width: 1256, height: 14, fill: '#7FC46B' }, scene);
-  if (fitted && fitted.k < 1) scene.setAttribute('transform', fitted.transform);
+  const sceneG = svgEl('g', { class: 'dw-scene' }, board.svg);
+  svgEl('rect', { x: 12, y: 12, width: 1256, height: 616, rx: 30, fill: '#DDF1FF' }, sceneG);
+  svgEl('rect', { x: 12, y: 448, width: 1256, height: 180, rx: 30, fill: '#9ED58A' }, sceneG);
+  svgEl('rect', { x: 12, y: 448, width: 1256, height: 14, fill: '#7FC46B' }, sceneG);
+  if (fitted && fitted.k < 1) sceneG.setAttribute('transform', fitted.transform);
   const artG = svgEl('g', {}, board.svg);
   const colorInk = createCanvasInk(board);
   const top = svgEl('svg', { viewBox: board.svg.getAttribute('viewBox'), class: 'gm-svg dw-top' }, board.el);
@@ -164,7 +169,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   // Every thing is drawn: level 3 shows the whole picture in its scene; then
   // the crayons, to color over it if she likes, and the tick.
   function allDone() {
-    if (pic.things.length > 1) scene.classList.add('on');
+    if (pic.things.length > 1) sceneG.classList.add('on');
     letterChime();
     phase = 'coloring';
     crayons = createCrayonRow(board, { layout: crayonFit, button: TICK, onButton: () => { if (!paused) onDone(); } });
