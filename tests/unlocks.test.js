@@ -144,11 +144,13 @@ test('a locked tap glows the nearest open level before it, in every game', () =>
 });
 
 test('the screens: every leveled menu draws pips and answers a locked tap; never a dead tap', () => {
-  const src = read('src/screens.js');
+  // PR I: the Drawing book's menu moved to src/drawing-menu.js; the counts are over both files.
+  const src = read('src/screens.js') + read('src/drawing-menu.js');
   assert.match(src, /function lockedTap\(el, glowEls\)/);
   assert.equal((src.match(/pipsArt\(/g) ?? []).length, 3, 'the games menu, Dot Detective and the Drawing book');
   assert.equal((src.match(/lockedTap\(el,/g) ?? []).length, 4, 'the helper and its three callers');
   assert.equal((src.match(/readUnlockAll\(\)/g) ?? []).length, 3, 'each menu reads the switch');
+  assert.match(read('src/drawing-menu.js'), /if \(!open\) return busy\(\) \|\| lockedTap\(el,/, 'the Drawing book answers a locked tap');
   assert.doesNotMatch(src, /if \(locked\) return busy \|\| wiggle|if \(!open\) return wiggle/, 'no locked tile only wiggles any more');
   const css = read('index.html');
   assert.match(css, /\.pips\.hop \.pip \{ animation: pip-hop/);

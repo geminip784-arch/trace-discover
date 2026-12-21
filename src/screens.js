@@ -42,7 +42,8 @@ import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
 import { ICONS, ANIMAL_ART, GEAR, STAR, REWARD_STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
-import { boardPageGrid, boardPages, nextPageOf } from './phone-layout.js';
+import { boardPageGrid, nextPageOf } from './phone-layout.js';
+import { boardPagesFor, fillBoardPage, tileCount } from './board-pages.js';
 import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, galleryLetter, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { kindStars, gameTile, gameGlow, kindOf, gamesOf, COUNT_GAMES, ispyPlace, menuRows } from './games.js';
@@ -59,8 +60,8 @@ import { playDetective } from './detective-game.js';
 import { isDetective, detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
 import { playDots } from './dots.js';
 import { playPaper } from './paper.js';
-import { LEVELS, levelPictures, levelLockOf, levelGlow, pictureId } from './drawing.js';
-import { pictureSVG, previewSVG, LEVEL_MARK, PAPER_TILE } from '../data/drawings.js';
+import { pictureId } from './drawing.js';
+import { drawDrawingMenu as drawMenu } from './drawing-menu.js';
 
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
@@ -833,21 +834,12 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (hasDetective(state.book)) items.push(detectiveTile());
     // Slice 5S: on a phone the tiles come in pages of 88 px tiles (src/phone-layout.js);
     // the tablet keeps one page with everything, as before.
-    const phoneGrid = boardPageGrid(window.innerWidth, window.innerHeight);
-    const pages = boardPages(items, phoneGrid);
+    // PR I: in src/board-pages.js.
+    const { pages, phoneGrid } = boardPagesFor(items, window.innerWidth, window.innerHeight);
     const key = `${state.book}|${page}`;
     if (key !== boardPartKey) { boardPart = 0; boardPartKey = key; }
     boardPart = Math.min(boardPart, pages.length - 1);
-    if (phoneGrid) {
-      view.querySelector('.board').classList.add('phone-board');
-      // The top row stops short of the music corner (top right): empty places
-      // there. Urdu fills its rows right to left, so they come first.
-      const gaps = Array.from({ length: phoneGrid.cols - phoneGrid.topCols }, () => Object.assign(document.createElement('div'), { className: 'tile-gap' }));
-      const shown = [...pages[boardPart]];
-      if (pages.length > 1) shown.push(nextPageTile(boardPart, pages.length, board.dir === 'rtl'));
-      if (board.dir === 'rtl') grid.append(...gaps, ...shown);
-      else grid.append(...shown.slice(0, phoneGrid.topCols), ...gaps, ...shown.slice(phoneGrid.topCols));
-    } else grid.append(...pages[0]);
+    fillBoardPage(view.querySelector('.board'), grid, { pages, phoneGrid, part: boardPart, rtl: board.dir === 'rtl', nextTile: nextPageTile });
     if (turning) grid.classList.add(`turn-${turning}`);
     turning = null;
     sizeBoard();
@@ -960,7 +952,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       grid.style.setProperty('--gap', `${phoneGrid.gap}px`);
       return;
     }
-    const n = grid.children.length;
+    const n = tileCount(grid); // src/board-pages.js
     const w = window.innerWidth, h = window.innerHeight;
     const lb = letterBoard(boardFor(BOARDS[state.book].script), w, h);
     placeLetterBoard(lb);
@@ -1171,57 +1163,25 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   // ---- the Drawing book ----
-  // The menu: free drawing (always open), then a row per level, marked with
-  // 1, 2 or 3 dots. A level opens after 3 pictures of the one before it;
-  // locked tiles are faint and wiggle. A finished picture shows in color with a star.
+  // The menu (PR I: in src/drawing-menu.js).
   function drawDrawingMenu(view, newDrawStar) {
-    view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}
-      <div class="dw-menu"><div class="dw-free" role="button" aria-label="paper">${PAPER_TILE}</div><div class="dw-levels"></div></div>`;
-    const stars = readDrawStars();
-    const pick = (el, event) => {
-      if (busy) return;
-      busy = true;
-      popSound();
-      el.classList.add('picked');
-      setTimeout(() => {
-        busy = false;
-        go(navigate(state, event));
-      }, TILE_PICK_MS);
-    };
-    const free = view.querySelector('.dw-free');
-    free.addEventListener('click', () => pick(free, { type: 'openPaper' }));
-    const levels = view.querySelector('.dw-levels');
-    const all = readUnlockAll(); // Slice 5R: the parent's switch
-    for (const level of LEVELS) {
-      const lock = levelLockOf(level, stars, all);
-      const open = lock === null;
-      const row = document.createElement('div');
-      row.className = `dw-level${open ? '' : ' locked'}`;
-      row.dataset.level = level;
-      row.innerHTML = `<span class="dw-mark">${LEVEL_MARK(level)}</span><div class="dw-row"></div>`;
-      for (const p of levelPictures(level)) {
-        const id = pictureId(level, p.id);
-        const done = stars.includes(id);
-        const el = document.createElement('div');
-        el.className = `dw-tile${p.things.length > 1 ? ' wide' : ''}`;
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', id);
-        el.innerHTML = p.things.map((t) => `<span>${done ? pictureSVG(t) : previewSVG(t, level)}</span>`).join('');
-        if (done) {
-          const star = document.createElement('span');
-          star.className = `star${id === newDrawStar ? ' new' : ''}`;
-          star.innerHTML = STAR;
-          el.appendChild(star);
-        }
-        if (!open) el.insertAdjacentHTML('beforeend', pipsArt(lock));
-        el.addEventListener('click', () => {
-          if (!open) return busy || lockedTap(el, [...levels.querySelectorAll(`.dw-level[data-level="${levelGlow(level, stars, all)}"] .dw-tile`)]);
-          pick(el, { type: 'openPicture', level, picture: p.id });
-        });
-        row.querySelector('.dw-row').appendChild(el);
-      }
-      levels.appendChild(row);
-    }
+    drawMenu(view, {
+      newDrawStar,
+      stars: readDrawStars(),
+      all: readUnlockAll(), // Slice 5R: the parent's switch
+      busy: () => busy,
+      lockedTap,
+      pick: (el, event) => {
+        if (busy) return;
+        busy = true;
+        popSound();
+        el.classList.add('picked');
+        setTimeout(() => {
+          busy = false;
+          go(navigate(state, event));
+        }, TILE_PICK_MS);
+      },
+    });
   }
 
   // A dot-to-dot picture. The tick earns its star; back to the menu.
