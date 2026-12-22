@@ -1,6 +1,6 @@
 # Little Lanterns: Explore facts, Pakistan (v4, Dec 22: Claude's check + ChatGPT's review merged)
 
-**What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap. 6 regions (Punjab and Islamabad together), 24 landmarks, 72 lines, plus the markhor (25th, 75 lines) once its tile exists.
+**What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap. 6 regions (Punjab and Islamabad together), 24 landmarks, 72 lines, plus Takht-i-Bahi (KPK), Taxila and Harappa (Punjab) once their tiles exist: 27 landmarks, 81 lines.
 
 **The three taps**
 1. **Discover:** what is this place, and why is it special?
@@ -45,6 +45,20 @@
 | pk-khewra-1 | Khewra is the second-biggest salt mine in the world, deep inside the Salt Range mountains. | en.wikipedia.org/wiki/Khewra_Salt_Mine; PMDC |
 | pk-khewra-2 | Millions of years ago, seawater dried up here and left its salt behind, which became pink and white salt rock. | en.wikipedia.org/wiki/Khewra_Salt_Mine (Ediacaran to early Cambrian evaporites); pubs.usgs.gov/of/1968/0153 ("Marine evaporites underlie wide sections of the Salt Range"); atlasobscura.com (red, pink and white salt bricks) |
 | pk-khewra-3 | Deep inside the mine, people built a little mosque out of salt bricks. | atlasobscura.com/places/khewra-salt-mines; dawn.com/news/1507289 |
+
+### Taxila (art pending: tile 1 in `landmarks-pk-punjab-2`; draft, awaiting ChatGPT review)
+| ID | Line | Source |
+|---|---|---|
+| pk-taxila-1 | Taxila is a very old city near Islamabad, where people came from far away to learn from famous teachers. | en.wikipedia.org/wiki/Taxila ("a great centre of learning with world-famous teachers"); worldhistory.org/taxila ("about 30 km north of … Islamabad") |
+| pk-taxila-2 | Long ago, Taxila was the capital of a kingdom called Gandhara. | en.wikipedia.org/wiki/Taxila ("The capital of the kingdom was in Taxila") |
+| pk-taxila-3 | Its ruins include old cities, a cave where very early people lived, monasteries, and a mosque. | whc.unesco.org/en/list/139 ("a Mesolithic cave and the archaeological remains of four early settlement sites, Buddhist monasteries, and a Muslim mosque and madrassa") |
+
+### Harappa (art pending: tile 2 in `landmarks-pk-punjab-2`; draft, awaiting ChatGPT review)
+| ID | Line | Source |
+|---|---|---|
+| pk-harappa-1 | Harappa, in Punjab, is where people first found the Indus Valley Civilization. | doam.gov.pk/public/sites/6579 ("the first site where the remains of … the Indus Valley Civilization were first discovered") |
+| pk-harappa-2 | Because it was found first, the whole civilization is sometimes called the Harappan Civilization. | en.wikipedia.org/wiki/Indus_Valley_Civilisation ("sometimes referred to as the Harappan, after its type site, Harappa") |
+| pk-harappa-3 | Harappa and Mohenjo-daro were the two great cities of this civilization. | courses.lumenlearning.com (world history: "the two great cities of the Indus Valley Civilization"); en.wikipedia.org/wiki/Harappa ("The two greatest cities, Mohenjo-daro and Harappa") |
 
 ## Sindh (`landmarks-pk-sindh`)
 
@@ -99,12 +113,12 @@
 | pk-tirich-2 | A team from Norway was the first to climb to its top, in 1950. | en.wikipedia.org/wiki/Tirich_Mir (21 July 1950) |
 | pk-tirich-3 | On clear days, people in Chitral can look up and see its snowy top. | en.wikipedia.org/wiki/Tirich_Mir ("can be easily seen from the main bazaar") |
 
-### Markhor, Chitral Gol National Park (art pending: new tile 3 in `landmarks-pk-kpk-2`)
+### Takht-i-Bahi, Mardan (art pending: new tile 3 in `landmarks-pk-kpk-2`)
 | ID | Line | Source |
 |---|---|---|
-| pk-markhor-1 | The markhor is Pakistan's national animal, a wild mountain goat that lives in Chitral Gol National Park. | en.wikipedia.org/wiki/Markhor ("the national animal of Pakistan"); arabnews.pk/node/1969531 ("a majestic horned mountain goat … Chitral Gol National Park") |
-| pk-markhor-2 | Its horns twist round and round like a corkscrew, so people call it the screw-horned goat. | en.wikipedia.org/wiki/Markhor ("also known (in English) as the 'screw-horn' or screw-horned goat"); dawn.com/news/1337364 ("sturdy, spiral-shaped horns") |
-| pk-markhor-3 | This park is also home to Pakistan's national tree, the deodar, and its national bird, the chukar. | dawn.com/news/1337364 ("home of Pakistan's national tree, the Deodar, the national bird, Chuker, and the national animal, Markhor") |
+| pk-takhtibahi-1 | Takht-i-Bahi is a very old monastery on top of a hill, where monks once lived and studied. | en.wikipedia.org/wiki/Takht-i-Bahi ("around 150 metres (500 ft) atop the small hill"; "a center for Buddhist learning") |
+| pk-takhtibahi-2 | It was built almost 2,000 years ago, from local stone held together with lime and mud. | en.wikipedia.org/wiki/Takht-i-Bahi ("founded in the 1st century CE"; "constructed from local stone and are mortared with lime and mud") |
+| pk-takhtibahi-3 | Each monk had a small room around a courtyard, and they all ate together in a dining hall. | en.wikipedia.org/wiki/Takht-i-Bahi ("individual cells arranged around a courtyard, assembly halls, and a dining area") |
 
 ## Balochistan (`landmarks-pk-balochistan`, `landmarks-pk-balochistan-2`)
 
@@ -209,4 +223,4 @@
 - Kept against ChatGPT: Minar-e-Pakistan's stage marks Quaid-e-Azam's spot (Arab News says so directly); Neelum named for its river's color (two Dawn articles say so); Red Fort's name kept as "Rutta Qila means Red Fort", not "named for its color" (no source we checked gives the reason).
 - Not taken from ChatGPT: "ten petals" on Minar-e-Pakistan's base (not found in sources); "many houses in Arang Kel are wooden" (not found in sources).
 - Shandur: Usman's decision (Dec 22): shown under Gilgit-Baltistan (Wikipedia places the polo ground in Ghizer District). Its tile is still cut from the KPK image; KPK now has 3 landmarks, Gilgit-Baltistan 5.
-- Markhor added for KPK (Dec 23), hidden until its tile exists. Left out: the markhor's name meaning (sources disagree: 'snake-eater' vs 'curly'), and the drop in numbers from poaching.
+- Dec 23: Takht-i-Bahi chosen as KPK's 4th landmark (Usman: landmarks over animals; the markhor is kept as a later idea). Taxila and Harappa added to Punjab. All three hidden until their tiles exist. Left out: Takht-i-Bahi's name meaning (sources disagree), Taxila as 'the first university' (scholars disagree), Harappa as UNESCO (it is not on the list; Mohenjo-daro and Taxila are).
