@@ -233,7 +233,7 @@ export const NOT_YET = {
   ...Object.fromEntries(['section-slate', 'section-takhti', 'section-abacus', 'section-kite-lattu', 'section-storybook', 'btn-drawing', 'btn-world', 'btn-mydeen']
     .map((n) => [`${n}.png.jpg`, 'the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)'])),
   // The landmark grids (Dec 20): approved, cut into tiles when the Explore screens are built (after the freeze).
-  ...Object.fromEntries(['pk-punjab', 'pk-sindh', 'pk-kpk', 'pk-balochistan', 'pk-balochistan-2', 'pk-gilgit-baltistan', 'pk-ajk',
+  ...Object.fromEntries(['pk-punjab', 'pk-sindh', 'pk-kpk', 'pk-kpk-2', 'pk-balochistan', 'pk-balochistan-2', 'pk-gilgit-baltistan', 'pk-ajk',
     'qatar-1', 'qatar-2', 'australia-1', 'australia-2', 'saudi', 'saudi-holy', 'turkiye', 'egypt', 'china', 'india', 'usa',
     'brazil', 'peru', 'france', 'italy', 'mexico', 'jordan']
     .map((n) => [`landmarks-${n}.jpg`, 'a landmark grid: cut into tiles when the Explore screens are built (after the freeze)'])),
