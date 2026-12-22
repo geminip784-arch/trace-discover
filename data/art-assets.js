@@ -50,6 +50,7 @@ export const CATEGORIES = {
   board:     { css: 1280, px: 1920, kb: 150, dir: 'boards',   note: 'the practice pages: the clay blackboard and the takhti' },
   story:     { css: 220, px: 440, kb: 25, dir: 'story',       note: 'story animals, five poses each' },
   kit:       { css: 240, px: 480, kb: 30, dir: 'ui',          note: 'the games: the reward star, card backs and faces (PR D)' },
+  landmark:  { css: 400, px: 800, kb: 60, dir: 'landmarks',    note: 'Explore: a landmark on its clay tile, whole, on a square of plain wall (PR K)' },
   swatch:    { css: 128, px: 256, kb: 14, dir: 'swatches',    note: 'clay textures for buttons' },
 };
 // Categories shown full screen: made at 1.5x (the tablet's device pixel ratio), not 2x.
@@ -211,6 +212,23 @@ export const SWATCHES = {
   ],
 };
 
+// PR K: Explore's landmark grids: the landmark on each clay tile, left to right,
+// by what the tile shows (null: a tile that matches no landmark). The names are
+// the landmarks' ids in docs/explore-facts-pakistan.md. tools/art/landmarks.js
+// finds the tiles and puts each one, whole, on a square of `wall`.
+export const LANDMARK_GRIDS = [
+  { source: 'landmarks-pk-punjab.jpg', names: ['pk-badshahi', 'pk-minar', 'pk-faisal', 'pk-khewra'] },
+  { source: 'landmarks-pk-sindh.jpg', names: ['pk-mohenjo', 'pk-mazar', 'pk-thatta', 'pk-ranikot'] },
+  { source: 'landmarks-pk-kpk-2.jpg', names: ['pk-khyber', 'pk-saiful', 'pk-takhtibahi', 'pk-tirich'] },
+  { source: 'landmarks-pk-balochistan.jpg', names: ['pk-ziarat', 'pk-bolan'] },
+  { source: 'landmarks-pk-balochistan-2.jpg', names: ['pk-princess', 'pk-gwadar'] },
+  { source: 'landmarks-pk-gilgit-baltistan.jpg', names: ['pk-k2', 'pk-baltit', 'pk-attabad', 'pk-deosai'] },
+  { source: 'landmarks-pk-ajk.jpg', names: ['pk-redfort', 'pk-neelum', 'pk-arangkel', 'pk-mangla'] },
+];
+// The one wall colour round every tile, and how strong every grid's blue skies are
+// made (OKLCH chroma), so tiles from different grids look like one set.
+export const LANDMARK_LOOK = { wall: '#F7EBD3', sky: 0.040 };
+
 // Raw files in art/incoming/ that this slice does not process, and why.
 export const NOT_YET = {
   'explore-base.png.jpg': 'a near copy of the empty den: inside-explore.jpg is used instead (the brief)',
@@ -232,11 +250,12 @@ export const NOT_YET = {
   // The old meadow's section tiles and round book buttons (Slice H1): no screen draws them since the rooms (H2).
   ...Object.fromEntries(['section-slate', 'section-takhti', 'section-abacus', 'section-kite-lattu', 'section-storybook', 'btn-drawing', 'btn-world', 'btn-mydeen']
     .map((n) => [`${n}.png.jpg`, 'the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)'])),
-  // The landmark grids (Dec 20): approved, cut into tiles when the Explore screens are built (after the freeze).
-  ...Object.fromEntries(['pk-punjab', 'pk-sindh', 'pk-kpk', 'pk-kpk-2', 'pk-balochistan', 'pk-balochistan-2', 'pk-gilgit-baltistan', 'pk-ajk',
-    'qatar-1', 'qatar-2', 'australia-1', 'australia-2', 'saudi', 'saudi-holy', 'turkiye', 'egypt', 'china', 'india', 'usa',
+  // The landmark grids: Pakistan's are cut (LANDMARK_GRIDS, PR K); a country's wait for its approved facts.
+  'landmarks-pk-kpk.jpg': 'replaced by landmarks-pk-kpk-2.jpg (Shandur dropped)',
+  'landmarks-saudi-holy.jpg': 'no facts approved; waiting for the scholar',
+  ...Object.fromEntries(['qatar-1', 'qatar-2', 'australia-1', 'australia-2', 'saudi', 'turkiye', 'egypt', 'china', 'india', 'usa',
     'brazil', 'peru', 'france', 'italy', 'mexico', 'jordan']
-    .map((n) => [`landmarks-${n}.jpg`, 'a landmark grid: cut into tiles when the Explore screens are built (after the freeze)'])),
+    .map((n) => [`landmarks-${n}.jpg`, 'waiting for approved facts'])),
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
@@ -346,6 +365,9 @@ export function artAssets() {
   }
   for (const b of BOARDS) list.push({ name: b.name, source: b.source, sheet: null, index: 0, category: 'board', usedIn: b.usedIn, color: null, options: {} });
   for (const s of SWATCHES.swatches) list.push({ name: s.name, source: SWATCHES.source, sheet: null, index: 0, category: 'swatch', usedIn: ['practice pages: button faces'], color: null, options: { box: s.box, share: SWATCHES.share } });
+  for (const g of LANDMARK_GRIDS) {
+    g.names.forEach((name, i) => { if (name) list.push({ name, source: g.source, sheet: null, index: i, category: 'landmark', usedIn: ['Explore'], color: null, options: {} }); });
+  }
   return list.map((a) => {
     const c = CATEGORIES[a.category];
     return { ...a, css: c.css, px: c.px, kb: c.kb, file: `assets/art/${c.dir}/${a.name}.webp` };

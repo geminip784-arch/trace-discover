@@ -54,6 +54,9 @@ test('every listed asset was made, with the size and budget its category gives',
       // Slice A2: whole, never cropped: 1920 wide at the masters' own shape.
       assert.deepEqual([size.width, size.height], [1920, 1051], a.name);
       assert.equal(size.alpha, false, a.name);
+    } else if (a.category === 'landmark') {
+      // PR K: a whole clay tile on a square of plain wall.
+      assert.deepEqual([size.width, size.height, size.alpha], [a.px, a.px, false], a.name);
     } else if (a.category === 'swatch') {
       assert.deepEqual([size.width, size.height], [a.px, a.px], a.name);
     } else if (a.category === 'scene') {
