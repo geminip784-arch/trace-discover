@@ -34,8 +34,8 @@
 //     picture, or a picture leaving its card; PR H: a word label under 14 px
 //     (src/word-fit.js WORD_MIN), and Memory's words judged face up against
 //     their clay card; the game's line within 4 px of Odd one out's dots; a
-//     letter board's page dots outside their tile; on the smallest phone, the
-//     paper with its crayon drawer open;
+//     letter board's page dots outside their tile; PR I: the paper with its
+//     crayon box open (the first time) and closed, and the colouring step with it open;
 //   - any button, message, resting Jugnu or word label on the writing lines
 //     (from the top line to the bottom line, first end to last);
 //   - on a short screen, a message on a writing board's frame (it sits outside
@@ -45,7 +45,8 @@
 // It plays a made-up child ("Mina").
 
 const { openFromHome, tapTarget, tapHome } = require('./room-path.cjs');
-const { chromium, webkit } = require('playwright');
+// Playwright is loaded only when the check runs, so tests can read DEVICES without it (CI has no Playwright).
+const playwright = () => require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -57,8 +58,8 @@ const NAME = 'Mina'; // made up
 const TARGET = 88;   // the smallest touch target, CSS px (src/rooms.js TARGET)
 // PR G: on a short screen (a phone held sideways) the smallest tap area, from
 // src/rooms.js SHORT_SIZES (read in main), and SHORT_SCREEN from src/render.js.
-// The crayons (PR F) keep their own smallest tap box on a taller screen (src/drawing.js CRAYON_FIT.minPx).
-let SHORT_SCREEN = 520, SHORT_TAP = 64, CRAYON_MIN = 44, WORD_MIN = 14;
+// PR I: the crayons meet the screen's smallest tap area too (the crayon box).
+let SHORT_SCREEN = 520, SHORT_TAP = 64, WORD_MIN = 14;
 const NOTE_CLEAR = 4; // PR H: px between the game's line and the dots under it
 const MIN_UNIT = 64; // the smallest sky-to-grass distance on screen, CSS px: smaller and a letter is too small to trace
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.css': 'text/css' };
@@ -86,6 +87,9 @@ const DEVICES = [
   { id: 'galaxy-s24-ultra', o: 'landscape-full-alt', w: 832, h: 384, engine: 'chromium', note: 'installed, at the other display size Android may report' },
   { id: 'galaxy-s24-ultra', o: 'landscape-browser', w: 826, h: 324, engine: 'chromium', note: 'browser bars + side navigation bar, measured from a screen recording' },
   { id: 'small-phone', o: 'landscape-android-browser', w: 592, h: 280, engine: 'chromium', note: 'estimate: Chrome bars + side navigation bar on a 640 x 360 phone' },
+  // PR I: a small 7-inch Android tablet, installed and in a browser tab.
+  { id: 'small-tablet', o: 'landscape-full', w: 1024, h: 600, engine: 'chromium', note: '7-inch Android tablet (e.g. Amazon Fire 7), installed' },
+  { id: 'small-tablet', o: 'landscape-browser', w: 1024, h: 530, engine: 'chromium', note: 'estimate: the same tablet in a browser tab, just above SHORT_SCREEN (520)' },
 ];
 
 const SCREENS = [
@@ -127,15 +131,17 @@ const SCREENS = [
   { id: '8-urdu-board', book: 'urdu' },
   { id: '9-copy-review', url: '?debug=1&char=A&review=1', wait: 3500, debug: true },
   // PR G: the screens the check did not cover yet.
-  { id: 'd-drawing', book: 'drawing', act: (page) => tapWait(page, '.dw-free', 1500) },
+  { id: 'd-drawing', book: 'drawing', boxSeen: true, act: (page) => tapWait(page, '.dw-free', 1500) },
   { id: 'd-dots-picker', book: 'drawing' },
   { id: 'd-dots-puzzle', book: 'drawing', act: (page) => tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500) },
   { id: 'd-dots-coloring', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return joinDots(page); } },
   { id: 'g-ispy', game: ['ispy', 'ispy-kitchen'], seen: true, wait: 2500 },
   { id: 'p-chalk-almost', url: '?practice=A', wait: 300, stars: ['A'], act: (page) => missOnPage2(page) },
   { id: 'b-abc-last', book: 'abc', act: (page) => lastBoardPage(page) },
-  // PR H: the paper with its crayon drawer open (only a very short screen has one; elsewhere the paper as it is).
-  { id: 'd-drawing-drawer', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return openDrawer(page); } },
+  // PR I: the first time she opens free drawing: the crayon box starts open.
+  { id: 'd-drawing-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return page.evaluate(() => !document.querySelector('.dw-box').hidden); } },
+  // PR I: the colouring step with its crayon box open (a tap on the crayon button).
+  { id: 'd-dots-coloring-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return (await joinDots(page)) && openBox(page); } },
   // PR H: Memory's level 3 with every card face up: every word inside its clay card.
   { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
@@ -200,11 +206,11 @@ async function missOnPage2(page) {
   await page.waitForTimeout(500);
   return page.evaluate(() => document.getElementById('note').classList.contains('on'));
 }
-// PR H: a tap on the crayon drawer's button, where there is one.
-async function openDrawer(page) {
-  await page.evaluate(() => document.querySelector('.dw-drawer')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3 })));
+// PR I: a tap on the crayon button: the crayon box opens.
+async function openBox(page) {
+  await page.evaluate(() => document.querySelector('.dw-pick')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 3 })));
   await page.waitForTimeout(500);
-  return true;
+  return page.evaluate(() => !!document.querySelector('.dw-box:not([hidden])'));
 }
 // PR H: every Memory card turned face up (as if each were turned), to see every word.
 async function allFaceUp(page) {
@@ -323,21 +329,21 @@ function measure(page) {
       .map((el) => {
         // PR G: a round button drawn smaller than its tap area on a short screen
         // takes taps on its ::after ring too (index.html .btn::after).
-        // A picked crayon grows a little (a transform): its tap box is its own size.
-        const b = el.matches('.dw-crayon.on') && el.offsetParent ? (() => {
-          const p = el.offsetParent, r = p.getBoundingClientRect(), k = r.width / p.offsetWidth;
-          return { x: r.left + el.offsetLeft * k, y: r.top + el.offsetTop * k, w: el.offsetWidth * k, h: el.offsetHeight * k };
-        })() : box(el);
+        const b = box(el);
         const a = getComputedStyle(el, '::after');
         const tw = a.content !== 'none' && a.position === 'absolute' ? parseFloat(a.width) || 0 : 0;
         const th = a.content !== 'none' && a.position === 'absolute' ? parseFloat(a.height) || 0 : 0;
-        return { label: label(el), ...b, tapW: Math.max(b.w, tw), tapH: Math.max(b.h, th), fixed: el.classList.contains('btn'), crayon: el.classList.contains('dw-crayon') };
+        return { label: label(el), ...b, tapW: Math.max(b.w, tw), tapH: Math.max(b.h, th), fixed: el.classList.contains('btn') };
       });
     // Things a button must never sit on.
     const keep = [];
     for (const id of ['jugnu', 'rounds', 'wordpic']) {
       const el = document.getElementById(id);
       if (vis(el)) keep.push({ label: `#${id}`, ...box(el) });
+    }
+    // PR I: the Drawing book's paper and its resting Jugnu: no button on them.
+    for (const el of document.querySelectorAll('.view-paper .dw-board, .view-dots .dw-board, .view-paper .buddy, .view-dots .buddy')) {
+      if (vis(el)) keep.push({ label: el.classList.contains('buddy') ? 'Jugnu' : 'the paper', ...box(el) });
     }
     // The letter: the bounding box of the track drawn in #lines (paths, not the lines themselves).
     let letter = null;
@@ -446,8 +452,7 @@ function judge(tag, m, dev = {}) {
   if (m.scrollW > m.vw + 1 || m.scrollH > m.vh + 1) fails.push(`page scrolls (${m.scrollW}x${m.scrollH})`);
   if (m.upright) return fails;
   for (const t of m.taps) {
-    const least = t.crayon && !short ? CRAYON_MIN : min;
-    if (t.tapW < least - 0.5 || t.tapH < least - 0.5) fails.push(`${t.label} is ${Math.round(t.tapW)}x${Math.round(t.tapH)} (under ${least})`);
+    if (t.tapW < min - 0.5 || t.tapH < min - 0.5) fails.push(`${t.label} is ${Math.round(t.tapW)}x${Math.round(t.tapH)} (under ${min})`);
     if (cutOff(t, m)) fails.push(`${t.label} is cut off by the screen edge`);
   }
   for (let i = 0; i < m.taps.length; i++) {
@@ -503,7 +508,6 @@ function judge(tag, m, dev = {}) {
 async function main() {
   ({ SHORT_SCREEN } = await import('../src/render.js'));
   SHORT_TAP = (await import('../src/rooms.js')).SHORT_SIZES.object;
-  CRAYON_MIN = (await import('../src/drawing.js')).CRAYON_FIT.minPx;
   WORD_MIN = (await import('../src/word-fit.js')).WORD_MIN;
   const tabOnly = process.argv.includes('--tab-only');
   const argOnly = process.argv.indexOf('--only');
@@ -520,16 +524,17 @@ async function main() {
   for (const dev of devices) {
     const stand = dev.engine === 'webkit' && process.argv.includes('--webkit-in-chromium');
     const engine = stand ? 'chromium' : dev.engine;
-    if (!engines[engine]) engines[engine] = await (engine === 'webkit' ? webkit : chromium).launch();
+    if (!engines[engine]) engines[engine] = await playwright()[engine === 'webkit' ? 'webkit' : 'chromium'].launch();
     const browser = engines[engine];
     const dir = stand && argOut < 0 ? path.join(require('os').tmpdir(), 'device-checks-webkit-in-chromium', `${dev.id}-${dev.o}`) : path.join(OUT, `${dev.id}-${dev.o}`);
     fs.mkdirSync(dir, { recursive: true });
     const tag = `${dev.id}-${dev.o} ${dev.w}x${dev.h} ${stand ? 'chromium (for webkit)' : dev.engine}`;
-    const row = { tag, fails: [] };
+    const row = { tag, fails: [], screens: screens.length };
     for (const s of screens) {
       const extra = {};
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
       if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0]]);
+      if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
       const { ctx, page, errors } = await openApp(browser, base, dev, s.url ?? '', s.name, extra);
       let ok = true;
       // Upright, the turn picture covers everything: that picture is the screenshot.
@@ -545,6 +550,11 @@ async function main() {
       const m = await measure(page);
       const fails = [...(ok ? [] : ['could not open the screen']), ...judge(tag, m, dev), ...errors.map((e) => `page error: ${e}`)];
       check(`${tag} ${s.id}`, fails.length === 0, fails.join('; '));
+      // PR I: Memory's level 3 card size on this screen (the first card's box, face up).
+      if (s.id === 'g-memory-3-up' && !upright) {
+        row.memory3 = await page.evaluate(() => { const c = document.querySelector('.mm-card .mm-face') ?? document.querySelector('.mm-card'); if (!c) return null; const r = c.getBoundingClientRect(); return `${Math.round(r.width)} x ${Math.round(r.height)}`; });
+        console.log(`     ${tag} Memory level 3 card: ${row.memory3} px`);
+      }
       for (const f of fails) row.fails.push(`${s.id}: ${f}`);
       await ctx.close();
     }
@@ -554,6 +564,8 @@ async function main() {
   server.close();
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(summary, null, 2));
   const failed = results.filter((r) => !r.ok);
+  // PR I: one summary line per device.
+  for (const r of summary) console.log(`${r.fails.length ? "FAIL" : "ok  "} ${r.tag}: ${r.screens - new Set(r.fails.map((f) => f.split(":")[0])).size} of ${r.screens} screens pass${r.memory3 ? `; Memory level 3 card ${r.memory3} px` : ''}`);
   console.log(`\n${results.length - failed.length} of ${results.length} screens pass the layout check.`);
   process.exitCode = failed.length ? 1 : 0;
 }

@@ -366,7 +366,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## From the clay overhaul (PR D)
 - ✅ (PR E: clay made in code, `src/clay.js`, for all of these) Still drawn flat in the games (left as they are because a rule or its test reads the drawing, or no clay picture exists): the shadows game (each shadow is made from its own picture, so both stay drawn), the shapes game (its tests measure each shape's proportions), Missing piece's shapes (the puzzle itself), the colors game's paint blobs and its pink sock (the clay sock is striped), Odd one out's rule badges, the room pictures at the end of the rooms path, and the small pictures on the games' menu tiles (Memory's tiles are clay). Clay versions would need new art: clay shapes and shape things, clay silhouettes, a pink clay sock, clay rule badges.
-- The Drawing book (dot to dot, free drawing) keeps its own look; it is not in the games shelf and was not part of PR D.
+- ✅ (PR I) The Drawing book (dot to dot, free drawing) keeps its own look; it is not in the games shelf and was not part of PR D. Done in PR I: its menu is on the clay play table; free drawing and the dot pictures are on `board-paper` in the soft Play room; the crayons are in a clay crayon box.
 - Memory's clay cards are the UI kit's tall cards inside the game's square slots (a tap anywhere in the slot still counts). Taller slots would show them bigger; that is a layout change in `src/games.js` (`memoryCardSize`), so it was left.
 - ✅ The app's name: "Little Lanterns" everywhere since PR E (E0); the repository keeps its name.
 - `src/finds.js` `CLAY_MISSING` lists pictures with no clay object; every find object has one today, so it only guards future finds.
@@ -387,7 +387,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Missing piece's words are drawn on the board (an outlined SVG word), not on a cream clay pill like the other games' words.
 - The first-open demo and the "?" use each game's own show-me, which still adds a "help" entry to the attempt log (as the old show-me button did). The parent page could leave out the first automatic one.
 - Dot to dot and free drawing are in the drawing book, not the games: they have no "?" or demo. Dot to dot's Jugnu already flies to the next dot after a pause.
-- The rainbow crayon left the box (the brief asked for exactly 12). Its drawing code (`rainbowColor`, the rainbow ink) stays, unused by the crayon row.
+- The rainbow crayon left the box (the brief asked for exactly 12). Its drawing code (`rainbowColor`, the rainbow ink) stays, unused by the crayon box.
 - ✅ (PR H) On a narrow phone the two rows of crayons cover the bottom of a dot-to-dot picture while she colors it. Done in PR H: on a short screen the picture is scaled to end above the crayons from its first dot (`fitPicture`).
 - Her name's review now has page 3's ghost and check. A review is meant as writing from memory; a later PR may want the review without the ghost but with the check.
 
@@ -400,3 +400,9 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## From PR H (the bug sweep)
 - ✅ (PR H) Shipped art that no screen draws: the animal and prophets' story pictures, five old or unbuilt backdrops, eight unused Jugnu pictures and the Regular Urdu font left the site (`SITE.notShipped` in `tools/build-site.js`); they stay in the repository for the screens still to come.
+
+## From PR I (the 7-inch tablet, the drawing book in clay)
+- ✅ (PR I) Small 7-inch tablets were never in the device check. Done in PR I: 1024 x 600 and 1024 x 530 are in it and every screen passes.
+- The 1024 x 530 browser-tab size is an estimate (as the smallest phone's is); a measurement on a real 7-inch tablet in Chrome would confirm it.
+- On the small tablet the Urdu board turns pages (32 places, then 10 letters). A second takhti page with letters at 88 px could instead be one page if the takhti's handle and rims were drawn thinner on a small screen.
+

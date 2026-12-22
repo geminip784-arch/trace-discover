@@ -3,7 +3,7 @@
 // in src/howto.js. He never makes her move: the state of the game is untouched.
 
 import { itemWord } from './howto.js';
-import { isShort } from './render.js';
+import { isShort, isNarrow } from './render.js';
 import { fitLabel } from './word-fit.js';
 
 const FADE_MS = 400;
@@ -43,8 +43,8 @@ export function labelItem(el, id) {
   return el;
 }
 
-// PR G: on a short screen (a phone held sideways) shrink a word label to its
-// thing's width, WORD_ROOM px of it kept free; taller screens keep PR F's labels.
+// PR G: on a short screen (a phone held sideways; PR I: or a small tablet,
+// src/render.js isNarrow) shrink a word label to its thing's width, WORD_ROOM px of it kept free; taller screens keep PR F's labels.
 // A CSS label (.has-word::after) is measured with the font it is drawn in; a
 // real one (Memory's .mm-word) by its own width. Kept up to date as sizes change.
 // PR H: never below WORD_MIN px on screen (src/word-fit.js); a word that still
@@ -63,7 +63,7 @@ export function fitWordLabel(el) {
     if (label) label.textContent = word;
     else delete el.dataset.lines;
   }
-  if (!isShort(window.innerHeight)) return;
+  if (!isShort(window.innerHeight) && !isNarrow(window.innerWidth)) return; // PR I: a small tablet too
   const avail = card.offsetWidth - WORD_ROOM;
   if (!card.offsetWidth) return;
   const cs = getComputedStyle(el, label ? null : '::after');

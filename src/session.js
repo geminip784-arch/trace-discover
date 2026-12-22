@@ -212,6 +212,20 @@ export const MIN_TILE = 88;
 // A board page's grid: the book's fixed columns (the 123 book's rows of ten),
 // or the best fit (gridFor); fixed columns only while their tiles are at least
 // MIN_TILE (PR C: on an iPad the 123 tiles take the best fit instead).
+// PR I: a small tablet (1024 x 600, 1024 x 530: taller than SHORT_SCREEN, so
+// not a phone) cannot hold the Urdu board's 41 tiles at MIN_TILE on one page.
+// Then the tiles come in pages, as on a phone (src/phone-layout.js boardPages),
+// on the same clay board: as many MIN_TILE tiles as fit in the w x h space,
+// the last place of each page the next-page tile. Returns { cols, rows, topCols,
+// perPage, size, gap }, or null when one page holds all n at MIN_TILE or more
+// (the tablet and the iPads: unchanged).
+export function tallBoardPages(book, n, w, h, gap = BOARD_BOX.gap) {
+  if (boardGrid(book, n, w, h, gap).size >= MIN_TILE) return null;
+  const cols = Math.max(1, Math.floor((w + gap) / (MIN_TILE + gap)));
+  const rows = Math.max(1, Math.floor((h + gap) / (MIN_TILE + gap)));
+  return { cols, rows, topCols: cols, perPage: cols * rows, size: MIN_TILE, gap };
+}
+
 export function boardGrid(book, n, w, h, gap = BOARD_BOX.gap) {
   const cols = BOARDS[book]?.cols;
   if (cols) {

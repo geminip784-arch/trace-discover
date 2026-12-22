@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 6763758,
+ "totalBytes": 6809464,
  "assets": [
   {
    "name": "avatar-cat",
@@ -2976,6 +2976,29 @@
     0.0563,
     0.0304,
     0.9068,
+    0.9696
+   ]
+  },
+  {
+   "name": "board-paper",
+   "file": "assets/art/boards/board-paper.webp",
+   "category": "board",
+   "source": "board-paper.png.jpg",
+   "sourceSha": "9f83b3bf2d44b9d020d5b2a6a5e53dfc7cc8d379eabda3be441268771580e976",
+   "fileSha": "5cc3b4c45c1c5cb92434ee0539e13d144bb3fa100dc4cfb75b2eb78abe36821c",
+   "width": 1920,
+   "height": 1051,
+   "bytes": 45706,
+   "surface": [
+    0.1229,
+    0.1361,
+    0.7641,
+    0.7326
+   ],
+   "frame": [
+    0.0563,
+    0.0304,
+    0.9063,
     0.9696
    ]
   },

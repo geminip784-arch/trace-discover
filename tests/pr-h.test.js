@@ -2,8 +2,9 @@
 // PR H: the bug sweep. The pure parts: the grown-up's line inside a tall board
 // (fix 2), word labels never under 14 px and on two lines when they still do
 // not fit (fix 3), Memory's clay cards on a phone (fix 4), Odd one out's dots
-// below the game's line (fix 5), the dot-to-dot picture above the crayons
-// (fix 7) and the crayon drawer on a very short screen (fix 9).
+// below the game's line (fix 5). PR I: fix 7 (the picture above the crayons)
+// and fix 9 (the crayon drawer) gave way to the crayon box and the paper
+// (tests/pr-i.test.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,8 +12,6 @@ import { tallNotePlace, NOTE_H, NOTE_H_TIGHT } from '../src/board.js';
 import { splitWord, fitLabel, WORD_MIN } from '../src/word-fit.js';
 import { phoneArea, oddLayout, memoryLayout, ODD_PHONE, tallBoardH, shortBoardFit } from '../src/phone-layout.js';
 import { MEMORY_CARD } from '../src/memory-cards.js';
-import { crayonLayout, useDrawer, fitPicture, boxesFor, BOXES } from '../src/drawing.js';
-import { SHORT_SIZES } from '../src/rooms.js';
 
 const PHONES = { 's24': [915, 412], 's24-alt': [832, 384], 's24-browser': [826, 324], 'small-android': [640, 360], 'small-safari': [667, 330], 'small-browser': [592, 280] };
 
@@ -78,31 +77,4 @@ test('fix 5: Odd one out\'s dots stand dotDrop px below the board\'s top, the ru
     assert.ok(O.dots.y - O.dots.r >= ODD_PHONE.dotDrop - ODD_PHONE.dotR - 1e-9, dev);
     assert.ok(O.rule.y - O.rule.size / 2 >= O.dots.y + O.dots.r + 4, `${dev}: the rule picture clear of the dots`);
   }
-});
-
-test('fix 7: on a short screen the dot-to-dot picture ends above the crayons; the tablet keeps its picture', () => {
-  for (const [dev, [w, h]] of Object.entries(PHONES)) {
-    const bh = tallBoardH(w, h);
-    const s = shortBoardFit(w, h, { w: 1280, h: bh }).s;
-    const fit = crayonLayout(s, 12, SHORT_SIZES.object, bh);
-    const top = useDrawer(fit) ? bh : fit.top;
-    for (const things of [['house'], ['car', 'building']]) {
-      const f = fitPicture(boxesFor(things), top, { scene: things.length > 1 });
-      const bottom = things.length > 1 ? 12 + (628 - 12) * f.k : Math.max(...f.boxes.map((b) => b.y + b.size));
-      assert.ok(bottom <= top - 6 + 1e-6, `${dev} ${things}: ${bottom} > ${top}`);
-      assert.ok(f.k > 0.5, `${dev}: the picture stays big (${f.k.toFixed(2)})`);
-    }
-  }
-  // Room enough: nothing moves.
-  assert.equal(fitPicture(BOXES.one, 640).k, 1);
-  assert.deepEqual(fitPicture(BOXES.one, 640).boxes, BOXES.one);
-});
-
-test('fix 9: the crayon drawer only where the crayons would need three rows (the smallest phone in a browser tab)', () => {
-  const drawerOn = Object.entries(PHONES).filter(([, [w, h]]) => {
-    const bh = tallBoardH(w, h);
-    return useDrawer(crayonLayout(shortBoardFit(w, h, { w: 1280, h: bh }).s, 12, SHORT_SIZES.object, bh));
-  }).map(([d]) => d);
-  assert.deepEqual(drawerOn, ['small-browser']);
-  assert.equal(useDrawer(crayonLayout(0.875)), false, 'the tablet: one row');
 });

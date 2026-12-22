@@ -22,6 +22,23 @@ export const BOARD_ART = {
       0.9696
     ]
   },
+  "paper": {
+    "file": "assets/art/boards/board-paper.webp",
+    "width": 1920,
+    "height": 1051,
+    "surface": [
+      0.1229,
+      0.1361,
+      0.7641,
+      0.7326
+    ],
+    "frame": [
+      0.0563,
+      0.0304,
+      0.9063,
+      0.9696
+    ]
+  },
   "takhti": {
     "file": "assets/art/boards/board-takhti.webp",
     "width": 1920,

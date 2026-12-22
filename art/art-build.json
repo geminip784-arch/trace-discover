@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 274,
-  "bytes": 6763758,
+  "count": 275,
+  "bytes": 6809464,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -60,8 +60,8 @@
     "bytes": 2667368
    },
    "board": {
-    "count": 2,
-    "bytes": 78108
+    "count": 3,
+    "bytes": 123814
    },
    "swatch": {
     "count": 6,
@@ -15853,6 +15853,62 @@
     "wall": "#e5d7c6"
    },
    "key": "dadaa1a00ad5052335ecdcca3c2b96974505950cd9024c64b870c696f550d8a4"
+  },
+  {
+   "name": "board-paper",
+   "file": "assets/art/boards/board-paper.webp",
+   "category": "board",
+   "source": "board-paper.png.jpg",
+   "sourceSha": "9f83b3bf2d44b9d020d5b2a6a5e53dfc7cc8d379eabda3be441268771580e976",
+   "fileSha": "5cc3b4c45c1c5cb92434ee0539e13d144bb3fa100dc4cfb75b2eb78abe36821c",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    0,
+    0,
+    5376,
+    2944
+   ],
+   "width": 1920,
+   "height": 1051,
+   "bytes": 45706,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the Drawing book: free drawing, dot to dot and its colouring"
+   ],
+   "board": {
+    "surface": [
+     0.1229,
+     0.1361,
+     0.7641,
+     0.7326
+    ],
+    "frame": [
+     0.0563,
+     0.0304,
+     0.9063,
+     0.9696
+    ],
+    "surfacePx": [
+     236,
+     143,
+     1467,
+     770
+    ],
+    "framePx": [
+     108,
+     32,
+     1740,
+     1019
+    ],
+    "wall": "#e5d7c6"
+   },
+   "key": "02ac7b5b6933a40ab8ec095cdd92fc53ed14c0013e247dfdb9b685fd85f8db37"
   },
   {
    "name": "board-takhti",
