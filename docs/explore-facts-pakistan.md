@@ -1,6 +1,6 @@
-# Little Lanterns: Explore facts, Pakistan (v4, Dec 22: Claude's check + ChatGPT's review merged)
+# Little Lanterns: Explore facts, Pakistan (v5, Dec 23: 4 landmarks per region)
 
-**What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap. 6 regions (Punjab and Islamabad together), 24 landmarks, 72 lines, plus Takht-i-Bahi (KPK), Taxila and Harappa (Punjab) once their tiles exist: 27 landmarks, 81 lines.
+**What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap. 6 regions (Punjab and Islamabad together), exactly 4 landmarks each: 24 landmarks, 72 lines.
 
 **The three taps**
 1. **Discover:** what is this place, and why is it special?
@@ -46,26 +46,12 @@
 | pk-khewra-2 | Millions of years ago, seawater dried up here and left its salt behind, which became pink and white salt rock. | en.wikipedia.org/wiki/Khewra_Salt_Mine (Ediacaran to early Cambrian evaporites); pubs.usgs.gov/of/1968/0153 ("Marine evaporites underlie wide sections of the Salt Range"); atlasobscura.com (red, pink and white salt bricks) |
 | pk-khewra-3 | Deep inside the mine, people built a little mosque out of salt bricks. | atlasobscura.com/places/khewra-salt-mines; dawn.com/news/1507289 |
 
-### Taxila (art pending: tile 1 in `landmarks-pk-punjab-2`; draft, awaiting ChatGPT review)
-| ID | Line | Source |
-|---|---|---|
-| pk-taxila-1 | Taxila is a very old city near Islamabad, where people came from far away to learn from famous teachers. | en.wikipedia.org/wiki/Taxila ("a great centre of learning with world-famous teachers"); worldhistory.org/taxila ("about 30 km north of … Islamabad") |
-| pk-taxila-2 | Long ago, Taxila was the capital of a kingdom called Gandhara. | en.wikipedia.org/wiki/Taxila ("The capital of the kingdom was in Taxila") |
-| pk-taxila-3 | Its ruins include old cities, a cave where very early people lived, monasteries, and a mosque. | whc.unesco.org/en/list/139 ("a Mesolithic cave and the archaeological remains of four early settlement sites, Buddhist monasteries, and a Muslim mosque and madrassa") |
-
-### Harappa (art pending: tile 2 in `landmarks-pk-punjab-2`; draft, awaiting ChatGPT review)
-| ID | Line | Source |
-|---|---|---|
-| pk-harappa-1 | Harappa, in Punjab, is where people first found the Indus Valley Civilization. | doam.gov.pk/public/sites/6579 ("the first site where the remains of … the Indus Valley Civilization were first discovered") |
-| pk-harappa-2 | Because it was found first, the whole civilization is sometimes called the Harappan Civilization. | en.wikipedia.org/wiki/Indus_Valley_Civilisation ("sometimes referred to as the Harappan, after its type site, Harappa") |
-| pk-harappa-3 | Harappa and Mohenjo-daro were the two great cities of this civilization. | courses.lumenlearning.com (world history: "the two great cities of the Indus Valley Civilization"); en.wikipedia.org/wiki/Harappa ("The two greatest cities, Mohenjo-daro and Harappa") |
-
 ## Sindh (`landmarks-pk-sindh`)
 
 ### Mohenjo-daro
 | ID | Line | Source |
 |---|---|---|
-| pk-mohenjo-1 | Mohenjo-daro was a city of the Indus Valley Civilization, one of the oldest in the world. | education.nationalgeographic.org/resource/life-ancient-cities ("one of the world's earliest urban civilizations") |
+| pk-mohenjo-1 | Mohenjo-daro and Harappa were the two great cities of the Indus Valley Civilization, one of the oldest in the world. | courses.lumenlearning.com ("Harappa and Mohenjo-daro were thought to be the two great cities of the Indus Valley Civilization"); en.wikipedia.org/wiki/Harappa ("The two greatest cities, Mohenjo-daro and Harappa"); education.nationalgeographic.org/resource/life-ancient-cities ("one of the world's earliest urban civilizations") |
 | pk-mohenjo-2 | It was built about 4,500 years ago, and it had a big pool called the Great Bath. | en.wikipedia.org/wiki/Mohenjo-daro (26th century BCE); harappa.com (Great Bath) |
 | pk-mohenjo-3 | Children played there too: toy carts with moving parts, board games and dice were found. | education.nationalgeographic.org/resource/life-ancient-cities ("oxcarts with moveable parts, board games, and six-sided dice") |
 
@@ -113,10 +99,10 @@
 | pk-tirich-2 | A team from Norway was the first to climb to its top, in 1950. | en.wikipedia.org/wiki/Tirich_Mir (21 July 1950) |
 | pk-tirich-3 | On clear days, people in Chitral can look up and see its snowy top. | en.wikipedia.org/wiki/Tirich_Mir ("can be easily seen from the main bazaar") |
 
-### Takht-i-Bahi, Mardan (art pending: new tile 3 in `landmarks-pk-kpk-2`)
+### Takht-i-Bahi, Mardan (art: tile 3 of `landmarks-pk-kpk-2`, replacing the polo ground; hidden until it exists)
 | ID | Line | Source |
 |---|---|---|
-| pk-takhtibahi-1 | Takht-i-Bahi is a very old monastery on top of a hill, where monks once lived and studied. | en.wikipedia.org/wiki/Takht-i-Bahi ("around 150 metres (500 ft) atop the small hill"; "a center for Buddhist learning") |
+| pk-takhtibahi-1 | Takht-i-Bahi is a very old monastery on a hilltop, from the land of Gandhara, where monks once lived and studied. | en.wikipedia.org/wiki/Takht-i-Bahi ("around 150 metres (500 ft) atop the small hill"; "among the most important relics of Buddhism in all of what was once Gandhara"; "a center for Buddhist learning") |
 | pk-takhtibahi-2 | It was built almost 2,000 years ago, from local stone held together with lime and mud. | en.wikipedia.org/wiki/Takht-i-Bahi ("founded in the 1st century CE"; "constructed from local stone and are mortared with lime and mud") |
 | pk-takhtibahi-3 | Each monk had a small room around a courtyard, and they all ate together in a dining hall. | en.wikipedia.org/wiki/Takht-i-Bahi ("individual cells arranged around a courtyard, assembly halls, and a dining area") |
 
@@ -180,13 +166,6 @@
 | pk-deosai-2 | It is a huge, mostly flat land, high up among the mountains, about 4,100 meters up. | en.wikipedia.org/wiki/Deosai_National_Park (average 4,114 m) |
 | pk-deosai-3 | It is a national park, where Himalayan brown bears are protected and live in the wild. | fwegb.gov.pk ("designated as a national park in 1993 … protection and conservation of the Himalayan Brown Bear") |
 
-### Shandur (tile cut from `landmarks-pk-kpk`, shown under Gilgit-Baltistan)
-| ID | Line | Source |
-|---|---|---|
-| pk-shandur-1 | High up in the mountains, Shandur has the highest polo ground in the world. | atlasobscura.com/places/shandur-polo-field (3,700 m) |
-| pk-shandur-2 | Polo is a game where riders on horses hit a ball with long sticks. | general definition (Shandur polo: riders, ball, mallets; see the tile) |
-| pk-shandur-3 | Every summer, teams from Chitral and Gilgit come here to play, and there is no umpire! | thenationalnews.com (annual festival, usually early July); smithsonianmag.com ("no referee") |
-
 ## Azad Jammu and Kashmir (`landmarks-pk-ajk`)
 
 ### Red Fort, Muzaffarabad
@@ -223,4 +202,19 @@
 - Kept against ChatGPT: Minar-e-Pakistan's stage marks Quaid-e-Azam's spot (Arab News says so directly); Neelum named for its river's color (two Dawn articles say so); Red Fort's name kept as "Rutta Qila means Red Fort", not "named for its color" (no source we checked gives the reason).
 - Not taken from ChatGPT: "ten petals" on Minar-e-Pakistan's base (not found in sources); "many houses in Arang Kel are wooden" (not found in sources).
 - Shandur: Usman's decision (Dec 22): shown under Gilgit-Baltistan (Wikipedia places the polo ground in Ghizer District). Its tile is still cut from the KPK image; KPK now has 3 landmarks, Gilgit-Baltistan 5.
-- Dec 23: Takht-i-Bahi chosen as KPK's 4th landmark (Usman: landmarks over animals; the markhor is kept as a later idea). Taxila and Harappa added to Punjab. All three hidden until their tiles exist. Left out: Takht-i-Bahi's name meaning (sources disagree), Taxila as 'the first university' (scholars disagree), Harappa as UNESCO (it is not on the list; Mohenjo-daro and Taxila are).
+- Dec 23 (v5): every region has exactly 4 landmarks (Usman: even counts, four is enough).
+  - Shandur removed (Gilgit-Baltistan already has 4; the polo ground's province is disputed). KPK's 4th: Takht-i-Bahi, Gandhara's landmark, in its heartland; it replaces the polo tile in the KPK image.
+  - Indus Valley: Harappa joins Mohenjo-daro's first line instead of getting its own tile.
+  - Gandhara: Takht-i-Bahi carries it; Taxila is not added (Punjab stays at 4).
+  - Left out: Takht-i-Bahi's name meaning (sources disagree), Taxila as 'the first university' (scholars disagree), Harappa as UNESCO (it is only on the tentative list).
+
+**Kept for later (not in the app):**
+### Shandur (dropped Dec 23)
+| ID | Line | Source |
+|---|---|---|
+| pk-shandur-1 | High up in the mountains, Shandur has the highest polo ground in the world. | atlasobscura.com/places/shandur-polo-field (3,700 m) |
+| pk-shandur-2 | Polo is a game where riders on horses hit a ball with long sticks. | general definition (Shandur polo: riders, ball, mallets; see the tile) |
+| pk-shandur-3 | Every summer, teams from Chitral and Gilgit come here to play, and there is no umpire! | thenationalnews.com (annual festival, usually early July); smithsonianmag.com ("no referee") |
+
+- Markhor (Chitral Gol): pk-markhor lines verified Dec 23, no art.
+- Taxila: verified draft lines Dec 23 (capital of Gandhara; centre of learning; UNESCO serial site), no art.
