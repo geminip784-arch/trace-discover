@@ -300,7 +300,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## Slice A2: the new clay art and the practice boards
 
-- **[soon, Slice 7]** There is no service worker yet, so nothing is cached for offline use. When Slice 7 adds it, cache every file in `assets/art/manifest.json` (the A2 backdrops, boards, swatches and story poses included) with the app, so the practice boards work in airplane mode.
+- ✅ (PR J) **[soon, Slice 7]** There is no service worker yet, so nothing is cached for offline use. When Slice 7 adds it, cache every file in `assets/art/manifest.json` (the A2 backdrops, boards, swatches and story poses included) with the app, so the practice boards work in airplane mode.
 - **[later]** The takhti is portrait, so on a landscape screen its writing surface is narrow and Urdu letters are about a third smaller than on the old white page. A landscape takhti picture from the artist would give them more room.
 - **[later]** Swapping in a landscape takhti needs no code change: the app reads the writing surface and frame only from the measurement `npm run art` makes (`data/boards.js`, the same numbers as `assets/art/manifest.json`; `tests/art-assets.test.js` and `tests/board.test.js` check this). Put the new picture in `art/incoming/`, point `board-takhti`'s `source` in `data/art-assets.js` at it, check its measuring hints there (`seed`, the colour tests, `frameSides` and the handle's `gap`, set for the portrait picture), run `npm run art`, and look at the box on `node tools/art-before-after.js boards`.
 - **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
@@ -406,3 +406,5 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - The 1024 x 530 browser-tab size is an estimate (as the smallest phone's is); a measurement on a real 7-inch tablet in Chrome would confirm it.
 - On the small tablet the Urdu board turns pages (32 places, then 10 letters). A second takhti page with letters at 88 px could instead be one page if the takhti's handle and rims were drawn thinner on a small screen.
 
+## From PR J (works with no internet)
+- Ask Chrome to keep the app's storage (`navigator.storage.persist()`), so a tablet that runs out of space never clears her progress, the voice clips or the offline copy by itself.

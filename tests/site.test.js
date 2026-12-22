@@ -13,7 +13,7 @@ buildSite(out);
 const has = (f) => fs.existsSync(path.join(out, f));
 
 test('the site holds the app and every file it loads', () => {
-  for (const f of ['index.html', '.nojekyll', 'src/screens.js', 'assets/art/manifest.json', 'assets/fonts/OFL.txt', 'manifest.webmanifest', 'assets/icons/icon-512.png']) assert.ok(has(f), f);
+  for (const f of ['index.html', 'sw.js', 'src/offline.js', 'src/screens.js', 'assets/art/manifest.json', 'assets/fonts/OFL.txt', 'manifest.webmanifest', 'assets/icons/icon-512.png']) assert.ok(has(f), f);
   const files = appFiles();
   assert.ok(files.length > 100);
   assert.deepEqual(files.filter((f) => !has(f)), []);
@@ -23,7 +23,7 @@ test('raw art, docs, tools, tests and dev pages are left out', () => {
   for (const f of ['art', 'docs', 'tools', 'tests', 'node_modules', 'package.json', 'CLAUDE.md', ...SITE.devPages, ...SITE.devModules]) {
     assert.ok(!has(f), `${f} would be published`);
   }
-  assert.deepEqual(fs.readdirSync(out).sort(), ['.nojekyll', 'assets', 'data', 'index.html', 'manifest.webmanifest', 'src']);
+  assert.deepEqual(fs.readdirSync(out).sort(), ['assets', 'data', 'index.html', 'manifest.webmanifest', 'src', 'sw.js']);
 });
 
 test('no dev module is loaded by the app', () => {

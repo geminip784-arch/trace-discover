@@ -10,6 +10,8 @@
   <meta name="apple-mobile-web-app-title" content="Little Lanterns">
   <meta name="format-detection" content="telephone=no">
   <!-- PR D: the web manifest and the app icon (built in code by tools/build-icons.js: Jugnu and the logo's lantern). -->
+  <!-- PR J: tools/build-site.js turns this into "yes" in the published site, the only one that registers sw.js (src/offline.js). -->
+  <meta name="shipped" content="no">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
@@ -1395,6 +1397,8 @@
   <!-- Slice 5Q: a grey line for the grown-up on an iPad or iPhone, the first time only (src/notes.js HOME_SCREEN_NOTE). -->
   <div id="homenote" hidden></div>
   <script type="module">
+    import { registerOffline } from './src/offline.js';
+    registerOffline(); // PR J: the app works with no internet after one start online
     for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
       document.addEventListener(type, (e) => {
         if (e.target.closest?.('textarea, input')) return; // the debug log box and the setup fields only

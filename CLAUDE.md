@@ -16,7 +16,7 @@ Full product spec: `docs/spec.md`. Scope and roadmap: `02-scope.md`. Build order
 - Keep one module per concern in `src/`. Pure-logic modules (no DOM, no storage, no audio) are marked *pure* and are tested in `tests/`.
 
 ## Ship list
-Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/pages.yml`: only `index.html`, `src/`, `data/` and `assets/`, without the dev pages and their modules (`SITE` in that file). A new dev page or dev-only module must be added there, and art no screen draws to `SITE.notShipped`; `tests/site.test.js` checks the site.
+Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/pages.yml`: only `index.html`, `manifest.webmanifest`, `sw.js`, `src/`, `data/` and `assets/`, without the dev pages and their modules (`SITE` in that file). A new dev page or dev-only module must be added there, and art no screen draws to `SITE.notShipped`; `tests/site.test.js` checks the site.
 
 ## Hard rules
 - Never hand-edit generated files. Change their source and rerun the tool:
@@ -24,6 +24,7 @@ Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/p
   - `assets/art/**.webp`, `assets/art/manifest.json`, `data/boards.js`, `art/art-build.json` — `npm run art`;
   - `assets/rooms/**.webp`, `data/rooms.js`, `art/rooms-build.json` — `npm run art:rooms`;
   - `assets/icons/` — `npm run icons`;
+  - `_site/`, with the file list and version in its `sw.js` — `npm run build-site` (the source is `sw.js`);
   - `data/twemoji.js` — `npm run twemoji`; `data/missing-cuts.js` — `npm run missing-cuts`.
 - Thresholds live in `DEFAULTS.stages`. Do not change them unless I ask.
 - `src/geometry.js` is written and tested: extend it, never rewrite it. Run `npm test` after any change to it.
