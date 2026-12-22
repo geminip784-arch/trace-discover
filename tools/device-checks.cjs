@@ -45,7 +45,8 @@
 // It plays a made-up child ("Mina").
 
 const { openFromHome, tapTarget, tapHome } = require('./room-path.cjs');
-const { chromium, webkit } = require('playwright');
+// Playwright is loaded only when the check runs, so tests can read DEVICES without it (CI has no Playwright).
+const playwright = () => require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -523,7 +524,7 @@ async function main() {
   for (const dev of devices) {
     const stand = dev.engine === 'webkit' && process.argv.includes('--webkit-in-chromium');
     const engine = stand ? 'chromium' : dev.engine;
-    if (!engines[engine]) engines[engine] = await (engine === 'webkit' ? webkit : chromium).launch();
+    if (!engines[engine]) engines[engine] = await playwright()[engine === 'webkit' ? 'webkit' : 'chromium'].launch();
     const browser = engines[engine];
     const dir = stand && argOut < 0 ? path.join(require('os').tmpdir(), 'device-checks-webkit-in-chromium', `${dev.id}-${dev.o}`) : path.join(OUT, `${dev.id}-${dev.o}`);
     fs.mkdirSync(dir, { recursive: true });
