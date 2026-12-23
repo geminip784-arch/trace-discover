@@ -38,7 +38,7 @@ export const PAKISTAN = {
       name: 'Sindh',
       landmarks: [
         landmark('pk-mohenjo', 'Mohenjo-daro',
-          'Mohenjo-daro and Harappa were the two great cities of the Indus Valley Civilization, one of the oldest in the world.',
+          'Mohenjo-daro and Harappa were two of the great cities of the Indus Valley Civilization, one of the oldest in the world.',
           'It was built about 4,500 years ago, and it had a big pool called the Great Bath.',
           'Children played there too: toy carts with moving parts, board games and dice were found.'),
         landmark('pk-mazar', 'Mazar-e-Quaid, Karachi',
