@@ -3,6 +3,7 @@
 //
 //   node tools/offline-checks.cjs            both sizes, then the update
 //   node tools/offline-checks.cjs --quick    the tablet only, then the update
+//   node tools/offline-checks.cjs --webkit   in Safari's engine (iPad and iPhone)
 //   node tools/offline-checks.cjs --part update   one part alone (update, broken or folder)
 //
 // It builds the site (tools/build-site.js) into a temporary folder, serves it,
@@ -23,7 +24,15 @@ const http = require('http');
 const os = require('os');
 const path = require('path');
 const { AsyncLocalStorage } = require('async_hooks');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+// --webkit: Safari's engine (iPad and iPhone) instead of Chrome's.
+const ENGINE = process.argv.includes('--webkit') ? 'webkit' : 'chromium';
+// Playwright's setOffline stops WebKit before its service worker can answer; there
+// the server alone goes away (`net.down`): it counts every try, and answers 503
+// where Chrome's is cut off. A cut connection crashed the Linux WebKit's network
+// process now and then (libsoup, soup_session_preconnect_async, which an iPad or
+// iPhone does not use); any try fails the check, whatever its answer.
+const goOffline = (ctx) => (ENGINE === 'webkit' ? null : ctx.setOffline(true));
 const { SCREENS, openGame } = require('./device-checks.cjs');
 const { openFromHome, tapHome, tapTarget } = require('./room-path.cjs');
 
@@ -45,7 +54,7 @@ function check(name, ok, detail = '') {
   lines.getStore().push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-// Serves net.dir. net.down: every connection is refused and counted. net.broken:
+// Serves net.dir. net.down: every try is refused and counted. net.broken:
 // a file that is cut off. Files may be kept 10 minutes, as GitHub Pages says.
 function serve(net) {
   return new Promise((resolve) => {
@@ -54,7 +63,7 @@ function serve(net) {
       if (net.down) {
         // The browser itself looks for a newer sw.js at every start: expected, and harmless offline.
         if (!file.endsWith('/sw.js')) net.tries.push(file);
-        req.socket.destroy();
+        if (ENGINE === 'webkit') { res.writeHead(503); res.end(); } else req.socket.destroy();
         return;
       }
       if (file.startsWith(FOLDER)) file = file.slice(FOLDER.length - 1);
@@ -72,7 +81,7 @@ function serve(net) {
 }
 
 async function newApp(browser, base, { w, h }) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: w < 1000 });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: ENGINE === 'chromium' && w < 1000 });
   const page = await ctx.newPage();
   await page.goto(`${base}data/credits.js`); // any page on the address, to fill localStorage
   await page.evaluate(([name]) => {
@@ -102,10 +111,11 @@ function watch(page) {
   let bad = [], served = 0;
   page.on('pageerror', (e) => bad.push(`page error: ${e.message}`));
   // A request the page itself dropped by moving on is not a failure.
-  page.on('requestfailed', (r) => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') bad.push(`failed: ${new URL(r.url()).pathname} ${r.failure()?.errorText}`); });
+  // The look for a newer sw.js fails offline, as expected (see the server above): WebKit reports it here.
+  page.on('requestfailed', (r) => { if (new URL(r.url()).pathname.endsWith('/sw.js')) return; if (r.failure()?.errorText !== 'net::ERR_ABORTED') bad.push(`failed: ${new URL(r.url()).pathname} ${r.failure()?.errorText}`); });
   page.on('response', (r) => {
     if (!r.url().startsWith('http')) return;
-    if (r.status() >= 400) bad.push(`${r.status()}: ${r.url()}`);
+    if (r.status() >= 400 && !new URL(r.url()).pathname.endsWith('/sw.js')) bad.push(`${r.status()}: ${r.url()}`);
     if (r.fromServiceWorker()) served++;
   });
   return { take: () => { const t = { bad, served }; bad = []; served = 0; return t; } };
@@ -175,7 +185,7 @@ async function offlineScreens(browser, base, net, size, screens, all) {
   await page.goto(`${base}index.html`);
   const active = await waitActive(page);
   check(`${size.id} ${size.w}x${size.h}: opened online once: the service worker is active, the open page left alone`, active && !(await controlled(page)));
-  await ctx.setOffline(true);
+  await goOffline(ctx);
   net.down = true; net.tries = [];
   w.take();
   await page.reload();
@@ -237,7 +247,7 @@ async function inFolder(browser, origin, net) {
   const { ctx, page } = await newApp(browser, origin, SIZES[0]);
   await page.goto(origin + FOLDER.slice(1));
   await waitActive(page);
-  await ctx.setOffline(true);
+  await goOffline(ctx);
   net.down = true; net.tries = [];
   await page.close();
   const again = await ctx.newPage();
@@ -328,7 +338,7 @@ async function update(browser, base, net, buildSite) {
   await new Promise((r) => setTimeout(r, 1500));
 
   // Closed, then opened again, with no internet: the new version is all there.
-  await ctx.setOffline(true);
+  await goOffline(ctx);
   net.down = true; net.tries = [];
   const again = await ctx.newPage();
   const w = watch(again);
@@ -352,7 +362,7 @@ async function main() {
   fs.rmSync(SHOTS, { recursive: true, force: true });
   const site = buildSite(path.join(TMP, 'site'));
   console.log(`Version ${versionOf(site)}, ${listOf(site).length} files`);
-  const browser = await chromium.launch();
+  const browser = await playwright[ENGINE].launch();
   const SHARES = 5; // each size's screens, dealt out over this many parts
   const parts = [
     (base, net) => update(browser, base, net, buildSite),

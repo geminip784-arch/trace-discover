@@ -1,6 +1,6 @@
 import { resample, pathLength } from './geometry.js';
 import { markCentre, markReach } from './variants.js';
-import { shortColumn, shortTap, SHORT_SIZES } from './rooms.js';
+import { shortColumn, shortCorner, shortTap, SHORT_SIZES } from './rooms.js';
 
 // Guide lines (SVG) and her ink (canvas). Everything is sized in line units:
 // 1 unit = sky line to grass line, worked out from the viewport height.
@@ -123,7 +123,7 @@ export const MUSIC_CORNER = { w: 124, h: 112 };
 // PR G: the buttons on a short screen are sized by its height (src/rooms.js
 // SHORT_SIZES), so the corner is too: the right-hand column's width, square.
 // musicBox(h): { w, h }, MUSIC_CORNER's size on a short screen `h` px tall.
-export const musicBox = (h) => (isShort(h) ? { w: shortColumn(h), h: shortColumn(h) } : MUSIC_CORNER);
+export const musicBox = (h) => (isShort(h) ? { w: shortColumn(h), h: shortCorner(h) } : MUSIC_CORNER);
 export const musicCorner = (w, h) => (isShort(h) ? { x0: w - musicBox(h).w, x1: w, y0: 0, y1: musicBox(h).h } : null);
 // PR G: where her room starts, right of the left-hand button column: BUTTONS_RIGHT,
 // or on a short screen the slim column (src/rooms.js shortColumn); and how much
