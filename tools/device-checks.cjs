@@ -73,10 +73,14 @@ const DEVICES = [
   { id: 'ipad-10', o: 'portrait', w: 820, h: 1180, engine: 'webkit' },
   { id: 'ipad-mini', o: 'landscape', w: 1133, h: 744, engine: 'webkit' },
   { id: 'ipad-mini', o: 'portrait', w: 744, h: 1133, engine: 'webkit' },
-  { id: 'large-phone', o: 'landscape', w: 932, h: 430, engine: 'webkit', note: 'iPhone Pro Max size, installed' },
-  { id: 'large-phone', o: 'landscape-safari', w: 932, h: 370, engine: 'webkit', note: 'Safari bars showing' },
+  { id: 'large-phone', o: 'landscape', w: 932, h: 430, cut: 59, engine: 'webkit', note: 'iPhone Pro Max size, installed' },
+  { id: 'large-phone', o: 'landscape-safari', w: 932, h: 370, cut: 59, engine: 'webkit', note: 'Safari bars showing' },
   { id: 'large-phone', o: 'landscape-android', w: 915, h: 412, engine: 'chromium', note: 'large Android phone' },
   { id: 'large-phone', o: 'portrait', w: 430, h: 932, engine: 'webkit' },
+  // A real iPhone in Safari with the address bar and the tab bar showing (a family
+  // photo, Dec 2026: the page is 523 of the screen's 739 px). `screenH`: the screen
+  // without the bars. Safari measures CSS vh on that taller screen, so openApp does too.
+  { id: 'iphone', o: 'landscape-safari-tabs', w: 852, h: 278, screenH: 393, cut: 59, engine: 'webkit', note: 'Safari, address bar and tab bar showing' },
   { id: 'small-phone', o: 'landscape', w: 667, h: 375, engine: 'webkit', note: 'iPhone SE size, installed' },
   { id: 'small-phone', o: 'landscape-safari', w: 667, h: 330, engine: 'webkit', note: 'Safari bars showing' },
   { id: 'small-phone', o: 'landscape-android', w: 640, h: 360, engine: 'chromium', note: 'small Android phone' },
@@ -115,8 +119,9 @@ const SCREENS = [
   { id: 'g-match-shapes', game: ['match', 'shapes'] },
   { id: 'g-count-1', game: ['count', 'count-1'] },
   { id: 'g-path-rooms', game: ['path', 'path-rooms'] },
-  { id: 'g-sort-colors', game: ['sort', 'sort-colors'] },
-  { id: 'g-sort-kinds', game: ['sort', 'sort-kinds'] },
+  // `seen`: without the first-time demo, whose moving thing passes over a basket.
+  { id: 'g-sort-colors', game: ['sort', 'sort-colors'], seen: true },
+  { id: 'g-sort-kinds', game: ['sort', 'sort-kinds'], seen: true },
   { id: 'g-odd-kinds', game: ['odd', 'odd-kinds'] },
   { id: 'g-missing-1', game: ['missing', 'missing-1'] },
   { id: 'g-missing-2', game: ['missing', 'missing-2'] },
@@ -257,6 +262,7 @@ function serve(root = ROOT) {
   });
 }
 
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
 const results = [];
 function check(name, ok, detail = '') {
   results.push({ name, ok, detail });
@@ -269,13 +275,24 @@ const today = () => {
 };
 
 async function openApp(browser, base, dev, url, name = NAME, extra = {}) {
-  const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dsf ?? 1, hasTouch: true, isMobile: dev.engine === 'chromium' && dev.w < 1000 });
+  const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dsf ?? 1, hasTouch: true, isMobile: dev.engine === 'chromium' && dev.w < 1000, ...(dev.cut ? { userAgent: IPHONE } : {}) });
   // The same "random" deal on every run (a fixed seed), so before and after
   // screenshots of a game can be compared picture for picture.
   await ctx.addInitScript(() => {
     let seed = 20261201;
     Math.random = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
   });
+  // Playwright's vh is always the visible height; Safari's is the height without its bars.
+  // `cut`: the camera cutout's width, which iOS reports at both sides (Playwright reports none).
+  if (dev.screenH || dev.cut) {
+    await ctx.route('**/index.html*', async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text())
+        .replace(/\b(\d+(?:\.\d+)?)vh\b/g, (_, n) => `${(n * (dev.screenH ?? dev.h)) / 100}px`)
+        .replace(/env\(safe-area-inset-(?:left|right)[^)]*\)/g, `${dev.cut ?? 0}px`);
+      await route.fulfill({ response: res, body });
+    });
+  }
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
@@ -471,6 +488,7 @@ function judge(tag, m, dev = {}) {
   for (const t of m.taps) {
     if (t.tapW < min - 0.5 || t.tapH < min - 0.5) fails.push(`${t.label} is ${Math.round(t.tapW)}x${Math.round(t.tapH)} (under ${min})`);
     if (cutOff(t, m)) fails.push(`${t.label} is cut off by the screen edge`);
+    if (dev.cut && (t.x < dev.cut || t.x + t.w > m.vw - dev.cut)) fails.push(`${t.label} is under the camera cutout`);
   }
   for (let i = 0; i < m.taps.length; i++) {
     for (let j = i + 1; j < m.taps.length; j++) {
@@ -553,28 +571,38 @@ async function main() {
       if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0]]);
       if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
       if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
-      const { ctx, page, errors } = await openApp(browser, base, dev, s.url ?? '', s.name, extra);
-      let ok = true;
-      // Upright, the turn picture covers everything: that picture is the screenshot.
-      const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
-      if (s.game && !upright) ok = await openGame(page, s.game);
-      if (s.book && !upright) ok = await openFromHome(page, s.book);
-      if (s.room && !upright) ok = await tapHome(page, s.room, 1200);
-      if (s.act && ok && !upright) ok = await s.act(page);
-      // ?debug=1's own panels (grown-up tools) are not part of the layout.
-      if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
-      await page.waitForTimeout(s.wait ?? 600);
-      await page.screenshot({ path: path.join(dir, `${s.id}.png`) });
-      const m = await measure(page);
-      const fails = [...(ok ? [] : ['could not open the screen']), ...judge(tag, m, dev), ...errors.map((e) => `page error: ${e}`)];
-      check(`${tag} ${s.id}`, fails.length === 0, fails.join('; '));
-      // PR I: Memory's level 3 card size on this screen (the first card's box, face up).
-      if (s.id === 'g-memory-3-up' && !upright) {
-        row.memory3 = await page.evaluate(() => { const c = document.querySelector('.mm-card .mm-face') ?? document.querySelector('.mm-card'); if (!c) return null; const r = c.getBoundingClientRect(); return `${Math.round(r.width)} x ${Math.round(r.height)}`; });
-        console.log(`     ${tag} Memory level 3 card: ${row.memory3} px`);
+      // A page that crashes or never opens fails on its own screen, and the check goes on.
+      let ctx = null;
+      let fails;
+      try {
+        const opened = await openApp(browser, base, dev, s.url ?? '', s.name, extra);
+        ctx = opened.ctx;
+        const { page, errors } = opened;
+        let ok = true;
+        // Upright, the turn picture covers everything: that picture is the screenshot.
+        const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
+        if (s.game && !upright) ok = await openGame(page, s.game);
+        if (s.book && !upright) ok = await openFromHome(page, s.book);
+        if (s.room && !upright) ok = await tapHome(page, s.room, 1200);
+        if (s.act && ok && !upright) ok = await s.act(page);
+        // ?debug=1's own panels (grown-up tools) are not part of the layout.
+        if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
+        await page.waitForTimeout(s.wait ?? 600);
+        await page.screenshot({ path: path.join(dir, `${s.id}.png`) });
+        const m = await measure(page);
+        fails = [...(ok ? [] : ['could not open the screen']), ...judge(tag, m, dev), ...errors.map((e) => `page error: ${e}`)];
+        check(`${tag} ${s.id}`, fails.length === 0, fails.join('; '));
+        // PR I: Memory's level 3 card size on this screen (the first card's box, face up).
+        if (s.id === 'g-memory-3-up' && !upright) {
+          row.memory3 = await page.evaluate(() => { const c = document.querySelector('.mm-card .mm-face') ?? document.querySelector('.mm-card'); if (!c) return null; const r = c.getBoundingClientRect(); return `${Math.round(r.width)} x ${Math.round(r.height)}`; });
+          console.log(`     ${tag} Memory level 3 card: ${row.memory3} px`);
+        }
+      } catch (e) {
+        fails = [`the page crashed or stopped answering: ${String(e.message || e).split('\n')[0]}`];
+        check(`${tag} ${s.id}`, false, fails[0]);
       }
       for (const f of fails) row.fails.push(`${s.id}: ${f}`);
-      await ctx.close();
+      await ctx?.close().catch(() => {});
     }
     summary.push(row);
   }

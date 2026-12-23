@@ -20,7 +20,7 @@
 // tests/home-layout.test.js checks every size the device check uses and a sweep of many more.
 
 import { isShort, musicBox } from './render.js';
-import { fitPicture, toScreen, decodeShape, TARGET, COLUMN, columnFor, minTarget, shortTap } from './rooms.js';
+import { fitPicture, toScreen, decodeShape, TARGET, COLUMN, columnFor, minTarget, shortTap, cutoutWidth } from './rooms.js';
 import { HOME_ART as SCENE } from '../data/rooms.js';
 
 export { TARGET, COLUMN };
@@ -63,7 +63,7 @@ export const LOGO = { max: 340, min: 150, y: 12 };
 // PR G: on a short screen both are the slim columns' buttons (src/rooms.js SHORT_SIZES).
 export function cornerButtons(w, h) {
   return isShort(h)
-    ? [{ x: 8, y: 8, w: shortTap(h), h: shortTap(h) }, { x: w - musicBox(h).w, y: 0, w: musicBox(h).w, h: musicBox(h).h }]
+    ? [{ x: 8 + cutoutWidth(), y: 8, w: shortTap(h), h: shortTap(h) }, { x: w - musicBox(h).w, y: 0, w: musicBox(h).w, h: musicBox(h).h }]
     : [{ x: 16, y: 16, w: 96, h: 96 }, { x: 16, y: h - 112, w: 96, h: 96 }];
 }
 

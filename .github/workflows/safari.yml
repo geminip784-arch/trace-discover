@@ -1,0 +1,57 @@
+# The app in WebKit, Safari's engine, on every pull request: each iPad and iPhone
+# size opens every screen (tools/device-checks.cjs), and the app is used with no
+# internet (tools/offline-checks.cjs). Close to Safari, not Safari itself: see
+# "Only a real iPad or iPhone shows" in docs/rules/tools-and-checks.md.
+name: Safari
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: safari-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PLAYWRIGHT_VERSION: 1.63.0
+jobs:
+  webkit:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    # Microsoft's own Playwright image: WebKit and all it needs are already in it, so no
+    # long download can stall. Its version and PLAYWRIGHT_VERSION go together.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: iPad, run: device-checks.cjs --only ipad-10-landscape }
+          - { name: iPad mini, run: device-checks.cjs --only ipad-mini-landscape }
+          - { name: large iPhone, run: device-checks.cjs --only large-phone-landscape }
+          - { name: large iPhone in Safari, run: device-checks.cjs --only large-phone-landscape-safari }
+          - { name: iPhone in Safari with tabs, run: device-checks.cjs --only iphone-landscape-safari-tabs }
+          - { name: small iPhone, run: device-checks.cjs --only small-phone-landscape }
+          - { name: small iPhone in Safari, run: device-checks.cjs --only small-phone-landscape-safari }
+          - { name: held upright, run: 'device-checks.cjs --only ipad-10-portrait,ipad-mini-portrait,large-phone-portrait,small-phone-portrait' }
+          - { name: no internet, run: offline-checks.cjs --quick --webkit, offline: true }
+    steps:
+      - uses: actions/checkout@v4
+      # Outside the repository: the app itself still has no such package.
+      - name: Install Playwright
+        timeout-minutes: 3
+        run: |
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/pw playwright@$PLAYWRIGHT_VERSION
+          echo "NODE_PATH=/tmp/pw/node_modules" >> "$GITHUB_ENV"
+      - name: Run the check
+        run: node tools/${{ matrix.run }} ${{ !matrix.offline && '--out shots' || '' }}
+      - name: Keep the screenshots of a failed check
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots ${{ matrix.name }}
+          path: |
+            shots
+            tools/shots
+          retention-days: 7
