@@ -5,6 +5,7 @@ import { addFind, cleanFinds, addNameCard, isNameCard, isPageSticker, addPageSti
 import { cleanReviews, cleanPracticeMore, recordPractice } from './review.js';
 import { finishedEarlier } from './progress.js';
 import { cleanRescues, addRescue } from './rescue.js';
+import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { countPlaysFrom, COUNT_GAMES } from './games.js';
 import {
   CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, isChildsKey,
@@ -896,4 +897,25 @@ export function readDrawBoxSeen(store = activeStore()) {
 }
 export function saveDrawBoxSeen(store = activeStore()) {
   try { store.setItem(DRAW_BOX_KEY, 'yes'); return true; } catch { return false; }
+}
+
+// ---------------------------------------------------------------------------
+// The jungle adventure (src/quest.js cleanQuest), per child: where she is in it,
+// so she can stop and carry on later, her friend, and her maze level.
+export const QUEST_KEY = 'td.quest';
+export function readQuest(store = activeStore()) {
+  try { return cleanQuest(JSON.parse(store.getItem(QUEST_KEY) ?? 'null')); } catch { return cleanQuest(null); }
+}
+export function saveQuest(quest, store = activeStore()) {
+  try { store.setItem(QUEST_KEY, JSON.stringify(cleanQuest(quest))); return true; } catch { return false; }
+}
+// The children page: the level one child starts from; her level now moves with her play.
+export const QUEST_START_KEY = 'td.questStart';
+export function readChildQuestStart(id, store = baseStore()) {
+  try { const n = Number(childStore(store, id).getItem(QUEST_START_KEY)); return QUEST_LEVELS.includes(n) ? n : 1; } catch { return 1; }
+}
+export function saveChildQuestStart(id, level, store = baseStore()) {
+  const mine = childStore(store, id);
+  try { mine.setItem(QUEST_START_KEY, String(level)); } catch { return false; }
+  return saveQuest(setLevel(readQuest(mine), level), mine);
 }

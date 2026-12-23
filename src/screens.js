@@ -59,6 +59,7 @@ import { drawPicker, drawLandmark } from './explore-view.js';
 
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
+  'quest-duck': '#2E7D32',
   numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
   'count-1': '#2E7D32', 'count-2': '#00695C',
   path: '#43A047', 'path-rooms': '#00897B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',

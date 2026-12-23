@@ -225,6 +225,12 @@ async function main() {
       await tapTarget(page, 'chest');
       for (const { kind } of CUBBIES) {
         await tapTarget(page, kind);
+        if (gamesOf(kind).length === 1) { // one set: the shelf opens it at once (the jungle adventure)
+          check(`${tag} games shelf: ${kind} opens its game`, (await screenOf(page)) === 'play' && !errors.length, `${errors}`);
+          await click(page, '#back');
+          await page.waitForTimeout(700);
+          continue;
+        }
         const n = await page.evaluate(() => document.querySelectorAll('.gm-tile').length);
         check(`${tag} games shelf: the ${kind} cubby opens its ${gamesOf(kind).length} sets`, (await screenOf(page)) === 'games' && n === gamesOf(kind).length && !errors.length, `${n} ${errors}`);
         await click(page, '#back');

@@ -55,6 +55,7 @@ test('every kind of game has its one short instruction line', () => {
     memory: 'Find two cards that are the same', // Slice 5N
     count: 'Count them, then tap the number', // Slice H2: its own kind
     ispy: 'Find what starts with the letter', // PR E (E5)
+    quest: 'Help Little Duck get home', // the jungle adventure
   });
   for (const k of GAME_KINDS) assert.equal(typeof gameNote(k), 'string', k);
   for (const id of GAMES) assert.ok(gameNote(kindOf(id)), id); // every set's tile has its kind's line

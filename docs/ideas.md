@@ -406,5 +406,13 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - The 1024 x 530 browser-tab size is an estimate (as the smallest phone's is); a measurement on a real 7-inch tablet in Chrome would confirm it.
 - On the small tablet the Urdu board turns pages (32 places, then 10 letters). A second takhti page with letters at 88 px could instead be one page if the takhti's handle and rims were drawn thinner on a small screen.
 
+## From the jungle adventure ("Find the lost duck")
+- A jungle painting, and a hero with a body (standing and walking), in place of the dark garden painting and the child's animal badge.
+- More adventures on the same steps: other friends, places and words, a football and a cricket one. With a second set, the shelf spot opens a menu by itself.
+- Finished practice could open the adventure. Voices could read its lines.
+- The maze sizes, hint times and level steps (`MAZE_LEVELS`, `MAZE` in `src/maze.js`, `src/quest.js`) are first guesses: set them after watching the children play.
+- Follow the path could be replaced by the maze if the children like it.
+- Found while building it, already on the live app: on the children page a child's picture covers their name (`.pic` of the rooms also catches `.kids .pic`). `.kids .pic { position: static; }` would fix it.
+
 ## From PR J (works with no internet)
 - Ask Chrome to keep the app's storage (`navigator.storage.persist()`), so a tablet that runs out of space never clears her progress, the voice clips or the offline copy by itself.

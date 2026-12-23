@@ -237,7 +237,7 @@ test('a character\'s tile color, for her letter in a find scene', () => {
 test('Slice 5D: games -> a game -> back to its sets; home goes to the shelf', () => {
   const games = openFromHome('games');
   assert.deepEqual(games, { screen: 'games' });
-  for (const game of GAMES) {
+  for (const game of GAMES.filter((g) => g !== 'quest-duck')) { // the adventure opens from the shelf at once: tests/quest.test.js
     const sets = navigate(games, { type: 'openKind', kind: kindOf(game) });
     const play = navigate(sets, { type: 'openGame', game });
     assert.deepEqual(play, { screen: 'play', game });

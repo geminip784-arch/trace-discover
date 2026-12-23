@@ -43,7 +43,7 @@ test('the menu: a row per kind of game, one tile per set, every id once', () => 
   // Each kind's sets are one row of 5 or fewer (Slice H2: Count has its own kind);
   // PR E (E5): I spy's seven places take two rows (src/games.js menuRows).
   assert.ok(GAME_ROWS.every((r) => r.games.length <= 5 || (r.kind === 'ispy' && r.games.length <= 10)), 'a row fits across the screen');
-  for (const id of GAMES.filter((g) => !g.startsWith('ispy-'))) assert.ok(isInlineSvg(MENU[id]), `${id} has its tile picture`);
+  for (const id of GAMES.filter((g) => !g.startsWith('ispy-') && g !== 'quest-duck')) assert.ok(isInlineSvg(MENU[id]), `${id} has its tile picture`);
   assert.equal(kindOf('shapes'), 'match');
   assert.equal(kindOf('path-rooms'), 'path');
   assert.equal(kindOf('chess'), null);

@@ -16,6 +16,8 @@ export const GAME_ROWS = [
   // PR E (E5): I spy, the find-the-things scenes as a game: one tile per place
   // (src/rooms.js GALLERY_PLACES order), the clay glasses on top of the shelf.
   { kind: 'ispy', games: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'] },
+  // The jungle adventure: one set, so its spot on the shelf opens it at once (src/quest.js).
+  { kind: 'quest', games: ['quest-duck'] },
 ];
 // The menu has two steps: the games shelf, a cubby per kind of game (GAME_KINDS,
 // src/rooms.js CUBBIES; Slice H2), then that kind's sets in one row of tiles.

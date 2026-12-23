@@ -40,7 +40,7 @@ test('PR H: the files no screen draws are kept in the repository and left out of
   assert.ok(left.length >= 50, `${left.length} files left out`);
   for (const f of left) assert.ok(!has(f), `${f} is published`);
   for (const f of left) assert.ok(!appFiles().includes(f), `${f} is loaded by the app`);
-  assert.ok(has('assets/art/jugnu/jugnu-wave.webp') && has('assets/art/story') === false && has('assets/fonts/noto-naskh-arabic-arabic-700-normal.woff2'));
+  assert.ok(has('assets/art/jugnu/jugnu-wave.webp') && has('assets/art/story/story-duck-1.webp') && !has('assets/art/story/story-lion-1.webp') && has('assets/fonts/noto-naskh-arabic-arabic-700-normal.woff2'));
 });
 
 test.after(() => fs.rmSync(out, { recursive: true, force: true }));

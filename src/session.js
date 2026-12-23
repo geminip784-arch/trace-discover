@@ -328,9 +328,12 @@ export const GAME_KINDS = {
   memory: ['memory-1', 'memory-2', 'memory-3'], // Slice 5N
   count: ['count-1', 'count-2'], // Slice 5N's count, then pick; its own cubby since Slice H2
   ispy: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'], // PR E (E5)
+  quest: ['quest-duck'], // the jungle adventure (src/quest.js)
 };
+// A kind with one set has no menu of its own: the shelf opens the set.
+const onlySet = (kind) => (GAME_KINDS[kind]?.length === 1 ? GAME_KINDS[kind][0] : null);
 const kindOfGame = (game) => Object.keys(GAME_KINDS).find((k) => GAME_KINDS[k].includes(game));
-const setsOf = (game) => ({ screen: 'games', kind: kindOfGame(game) });
+const setsOf = (game) => (onlySet(kindOfGame(game)) ? { screen: 'games' } : { screen: 'games', kind: kindOfGame(game) });
 // The Drawing book's pictures, per level (data/drawings.js has their dots).
 const SIX = ['house', 'sun', 'fish', 'car', 'cat', 'tree'];
 const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-sun', 'cat-house'] };
@@ -468,6 +471,7 @@ export function navigate(state, event) {
       return id ? { screen: 'write', char: id, book: bookOf(id), review: true, from: 'today' } : state;
     }
     case 'openKind':
+      if (screen === 'games' && !state.kind && Object.hasOwn(GAME_KINDS, event.kind ?? '') && onlySet(event.kind)) return { screen: 'play', game: onlySet(event.kind) };
       return screen === 'games' && !state.kind && Object.hasOwn(GAME_KINDS, event.kind ?? '') ? { screen: 'games', kind: event.kind } : state;
     case 'openGame':
       return screen === 'games' && (Object.hasOwn(GAME_KINDS, state.kind ?? '') && GAME_KINDS[state.kind].includes(event.game)) ? { screen: 'play', game: event.game } : state;

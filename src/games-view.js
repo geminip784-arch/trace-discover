@@ -6,7 +6,7 @@ import { kindStars, kindOf, COUNT_GAMES, ispyPlace } from './games.js';
 import { CUBBIES, SHELF_ART } from './rooms.js';
 import { drawPicture } from './room-view.js';
 import { REWARD_STAR } from './art.js';
-import { ISPY_SHELF_ART } from '../data/games.js';
+import { ISPY_SHELF_ART, QUEST_SHELF_ART } from '../data/games.js';
 import { readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds } from './storage.js';
 import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { setNote } from './notes.js';
@@ -22,6 +22,10 @@ import { playOdd } from './odd.js';
 import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
 import { playCount } from './count.js';
+import { playQuest } from './quest-game.js';
+
+// What stands on the shelf's top, for the kinds with no cubby in the painting (CUBBIES' `art`).
+const SHELF_TOP = { ispy: ISPY_SHELF_ART /* PR E (E5) */, quest: QUEST_SHELF_ART };
 
 // ---- the games shelf (Slice H2): the toy chest's first step, a cubby per kind of game ----
 // A cubby glows now and then and wears her stars for that kind; a tap opens its sets.
@@ -31,7 +35,7 @@ export function drawGamesShelf(view, { onTap }) {
     backdrop: SHELF_ART.backdrop, size: SHELF_ART.size, back: true,
     targets: CUBBIES.map((c) => {
       const n = kindStars(c.kind, stars);
-      const art = c.art ? ISPY_SHELF_ART : ''; // PR E (E5): I spy's spot on top of the shelf
+      const art = c.art ? SHELF_TOP[c.kind] : '';
       return { id: c.kind, kind: 'spot', box: c.box, html: art + (n ? `<span class="gm-stars">${REWARD_STAR.repeat(n)}</span>` : '') };
     }),
     onTap,
@@ -51,7 +55,7 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
   };
   const play = COUNT_GAMES.includes(id) ? playCount // Slice 5N: in Match, but its own screen
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
-      : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy }[kindOf(id)];
+      : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, quest: playQuest }[kindOf(id)];
   // onNote: Odd one out's line per row (Slice 5M); Dot Detective's reason, then its own line again (noteLine).
   const game = play(view, { game: id, onDone: finish, onNote, noteLine: setNote(id, kindOf(id)), note });
   setGame(game);

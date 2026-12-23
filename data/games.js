@@ -534,6 +534,14 @@ export const SORT_SETS = {
   ],
 };
 
+// The adventure's packing round (src/quest.js packBoard): two of these four kinds, a new pair each time.
+export const PACK_KINDS = [
+  { id: 'fruit', sample: 'apple', things: ['strawberry', 'banana', 'lemon', 'grapes', 'orange'] },
+  { id: 'toys', sample: 'teddy', things: ['ball', 'car', 'balloon', 'yoyo', 'kite'] },
+  { id: 'animals', sample: 'dog', things: ['bee', 'elephant', 'chick', 'frog', 'cow'] },
+  { id: 'clothes', sample: 'tshirt', things: ['cap', 'socks', 'hat', 'scarf', 'jeans'] },
+];
+
 // A basket (150 x 150, from the find scenes) with a white badge on its front
 // showing the sample.
 const sampleIn = (id, x, y, size) => sortThingArt(id).replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `);
@@ -1020,3 +1028,9 @@ export const ispyTile = (place) => svg('0 0 200 160', ispyFrame(place, 6, 6, 176
 export const ISPY_SHELF_ART = svg('0 0 300 220', '<ellipse cx="150" cy="204" rx="118" ry="8" fill="#5A3A1A" opacity=".24"/>'
   + ispyFrame('garden', 50, 42, 200, 160) + clayPic('objects/glasses', 100, 128, 160, 90));
 for (const place of ['kitchen', 'living', 'bedroom', 'study', 'garden', 'zoo', 'sea']) CLAY_MENU[`ispy-${place}`] = ispyTile(place);
+
+// The jungle adventure ("Find the lost duck", src/quest.js): Dragon, Little Duck
+// and Rabbit standing on the games shelf (src/rooms.js CUBBIES' box, 390 x 255).
+const questFriends = clayPic('story/story-dragon-1', 0, 6, 150, 175) + clayPic('story/story-rabbit-1', 176, 6, 124, 175) + clayPic('story/story-duck-2', 118, 86, 74, 98);
+export const QUEST_SHELF_ART = svg('0 0 300 196', `<ellipse cx="150" cy="182" rx="140" ry="9" fill="#5A3A1A" opacity=".24"/>${questFriends}`);
+CLAY_MENU['quest-duck'] = svg('0 0 300 196', questFriends);
