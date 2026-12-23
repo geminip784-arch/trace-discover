@@ -1,5 +1,6 @@
 // mark-checks.cjs — the small Urdu marks in a real browser (the family test, December 2026).
-// Run: node tools/mark-checks.cjs [out-folder]
+// Run: node tools/mark-checks.cjs [out-folder] [--webkit]
+//   --webkit: in Safari's engine, on iPad and iPhone sizes, past the camera cutout
 // On the tablet and on small phones, in the tracing rounds and on practice page 1:
 // after the letter's body the page comes near (src/mark-zoom.js); a straight line for
 // the ṭ keeps the letter open and asks for the loop; the ṭ in two strokes finishes
@@ -7,12 +8,20 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
+const playwright = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = process.argv[2] ?? path.join(ROOT, 'test-results', 'marks');
+const WEBKIT = process.argv.includes('--webkit');
+const OUT = process.argv.slice(2).find((a) => !a.startsWith('--')) ?? path.join(ROOT, 'test-results', 'marks');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const RUNS = [
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+const RUNS = WEBKIT ? [
+  { id: 'ur-rre', size: [1180, 820] },
+  { id: 'ur-rre', size: [852, 278], cut: 59 }, // an iPhone in Safari with its tab bar
+  { id: 'ur-tte', size: [667, 330] },
+  { id: 'ur-ddal', size: [932, 370], cut: 59 },
+  { id: 'ur-alif-madd', size: [852, 278], cut: 59 },
+] : [
   { id: 'ur-rre', size: [1280, 800] },
   { id: 'ur-rre', size: [852, 277] },
   { id: 'ur-tte', size: [592, 280] },
@@ -62,13 +71,20 @@ async function until(page, fn, ms = 15000) {
   return false;
 }
 
-async function run(browser, base, { id, size: [w, h] }, practice) {
+async function run(browser, base, { id, size: [w, h], cut = 0 }, practice) {
   const { teeParts, markSize, boxCentre } = await import('../src/mark-shape.js');
   const char = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'chars', `${id}.json`), 'utf8'));
   const body = char.strokes.filter((s) => s.kind !== 'mark').map((s) => s.points);
   const mark = char.strokes.find((s) => s.kind === 'mark').points;
   const name = `${id} ${w}x${h} ${practice ? 'practice' : 'rounds'}`;
-  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true });
+  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2, hasTouch: true, ...(cut ? { userAgent: IPHONE } : {}) });
+  // Playwright reports no camera cutout: the page is served with the phone's own width for it.
+  if (cut) {
+    await page.route((url) => url.pathname === '/', async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: (await res.text()).replace(/env\(safe-area-inset-(?:left|right)[^)]*\)/g, `${cut}px`) });
+    });
+  }
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const shot = (k) => page.screenshot({ path: path.join(OUT, `${name.replaceAll(' ', '-')}-${k}.png`) });
@@ -86,7 +102,7 @@ async function run(browser, base, { id, size: [w, h] }, practice) {
     const m = await toScreen(page, mark);
     check(big, `${name}: the page comes near, the mark is ${Math.round(markSize(m.pts))} px`);
     const hit = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return !!el?.closest('#area'); }, boxCentre(m.pts));
-    check(hit && m.pts.every(([x, y]) => x > 0 && x < w && y > 0 && y < h), `${name}: the whole mark is on the screen, under no button`);
+    check(hit && m.pts.every(([x, y]) => x > cut && x < w - cut && y > 0 && y < h), `${name}: the whole mark is on the screen, under no button`);
   };
   const far = () => until(page, async () => markSize((await toScreen(page, mark)).pts) < markStart * 1.05);
   const markStart = markSize((await toScreen(page, mark)).pts);
@@ -130,7 +146,7 @@ async function run(browser, base, { id, size: [w, h] }, practice) {
   fs.mkdirSync(OUT, { recursive: true });
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const browser = await chromium.launch();
+  const browser = await playwright[WEBKIT ? 'webkit' : 'chromium'].launch();
   const jobs = RUNS.flatMap((r) => [[r, false], [r, true]]);
   while (jobs.length) await Promise.all(jobs.splice(0, 3).map(([r, practice]) => run(browser, base, r, practice).catch((e) => check(false, `${r.id} ${r.size} ${practice}: ${e.message}`))));
   await browser.close();
