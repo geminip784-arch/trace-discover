@@ -23,9 +23,9 @@ const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'
 const BOAT = ['ur-be', 'ur-pe', 'ur-te', 'ur-tte', 'ur-se'];
 const middle = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
 // Her taps for a letter's own dots (and a tap for its mark, or the mark drawn).
-const ownTaps = (id, drawnMark = false) => detectiveChar(id).strokes.flatMap((s) => {
+const ownTaps = (id) => detectiveChar(id).strokes.flatMap((s) => {
   if (s.kind === 'dot') return [[s.points[0]]];
-  if (s.kind === 'mark') return [drawnMark ? s.points : [middle(s.points)]];
+  if (s.kind === 'mark') return [s.points];
   return [];
 });
 
@@ -144,16 +144,18 @@ test('finished plays are saved per level (td.detective, a personal key, so per c
 
 // ---- level 3: her own dots, judged as the copy round ----
 
-test('level 3: the letter\'s own dots pass, as taps (a tapped ṭ on ٹ and آ\'s madd too); ڈ and ڑ need their ṭ drawn', () => {
+test('level 3: the letter\'s own dots pass, as taps, and its ṭ or madd drawn; a tap or a straight line is not a mark', () => {
   for (const id of DETECTIVE_LETTERS) {
-    const tapForMark = !['ur-ddal', 'ur-rre'].includes(id);
-    const taps = ownTaps(id, !tapForMark);
+    const taps = ownTaps(id);
     const r = judgeDots(taps, id);
     assert.ok(r.ok, `${id}: ${r.reason}`);
     if (taps.length) assert.equal(dotsStatus(taps, id), 'judge-now', id);
   }
-  // On ڈ a single tap on top is the dot of ذ.
-  assert.equal(judgeDots(ownTaps('ur-ddal'), 'ur-ddal').reason, 'missing-mark');
+  for (const id of ['ur-tte', 'ur-ddal', 'ur-rre', 'ur-alif-madd']) {
+    const [x, y] = middle(ownTaps(id)[0]);
+    assert.equal(judgeDots([[[x, y]]], id).reason, 'missing-mark', `${id} tapped`);
+    assert.equal(judgeDots([[[x, y - 0.14], [x, y + 0.14]]], id).reason, 'missing-mark', `${id} with a straight line`);
+  }
 });
 
 test('level 3: the wrong number of dots, or the wrong side, fails with the copy round\'s kind line', () => {
@@ -168,7 +170,7 @@ test('level 3: the wrong number of dots, or the wrong side, fails with the copy 
   r = judgeDots([[[0.5, 0.2]]], 'ur-bari-he');
   assert.equal(copyNote({ ok: false, ...r }), 'Almost! It has no dots.');
   // Dots where ٹ's ṭ belongs: "It needs the little ṭ on top." (the 10C table).
-  const tte = judgeDots(ownTaps('ur-tte').concat(ownTaps('ur-te')), 'ur-tte');
+  const tte = judgeDots(ownTaps('ur-te'), 'ur-tte');
   assert.equal(copyNote({ ok: false, reason: tte.reason, missing: { part: tte.part } }), 'Almost! It needs the little ṭ on top.');
 });
 

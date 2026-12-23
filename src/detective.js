@@ -21,7 +21,7 @@ import { URDU_GLYPHS } from '../data/glyphs.js';
 import { URDU_OBJECTS } from '../data/finds.js';
 import { glyphCharacter } from './glyph-points.js';
 import {
-  URDU_FAMILIES, URDU_DOTS, familyOf, expectedMarks, readMarks, compareMarks, tapCanBeMark, extent, middleOf,
+  URDU_FAMILIES, URDU_DOTS, familyOf, expectedMarks, readMarks, compareMarks, extent, middleOf,
 } from './urdu-dots.js';
 import { gameLogEntry } from './games.js';
 import { levelLock, glowLevel } from './unlocks.js';
@@ -178,8 +178,7 @@ export function judgeDots(strokes, id) {
   const body = char.strokes.filter((s) => s.kind === 'line').map((s) => s.points);
   const sorted = sortTaps(strokes);
   const hers = readMarks(sorted.dots, sorted.marks, body);
-  const tapForMark = tapCanBeMark(char, familyOf(id).map((f) => CHARS[f]));
-  const problem = compareMarks(hers, expectedMarks(char), { tapForMark });
+  const problem = compareMarks(hers, expectedMarks(char));
   const count = sorted.dots.length + sorted.marks.length;
   if (!problem) return { ok: true, reason: null, count };
   // A mark on a letter with no mark and no dots (ر with a ṭ): "It has no dots" is the kindest true line here.

@@ -1,6 +1,7 @@
 // PR A ("P1"): the check of practice pages 2 and 3 (src/practice.js judgePage).
 // Every stroke must be covered on its own, every dot touched, and not too much
 // of her ink may be stray. Built from the characters' own points.
+import { markSize, boxCentre, teeParts } from '../src/mark-shape.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,6 +36,8 @@ function wobbly(c, seed = 7, reach = REACH) {
   return c.strokes.map((s) => {
     const p = s.points;
     if (s.kind === 'dot') return [[p[0][0] + (rnd() - 0.5) * reach, p[0][1] + (rnd() - 0.5) * reach]];
+    // A small mark is drawn with a wobble of its own size (src/mark-shape.js), as a finger does close up.
+    const by = s.kind === 'mark' ? markSize(p) * 0.3 : reach;
     let jx = 0;
     let jy = 0;
     const pts = [];
@@ -42,12 +45,12 @@ function wobbly(c, seed = 7, reach = REACH) {
       for (const t of [0, 0.5]) {
         jx = Math.max(-0.6, Math.min(0.6, jx + (rnd() - 0.5) * 0.5));
         jy = Math.max(-0.6, Math.min(0.6, jy + (rnd() - 0.5) * 0.5));
-        pts.push([p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t + jx * reach, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t + jy * reach]);
+        pts.push([p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t + jx * by, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * t + jy * by]);
       }
     }
     pts.push(p[p.length - 1]);
     if (p.length < 2) return pts;
-    return [over(p[0], p[1], reach * 0.4), ...pts, over(p[p.length - 1], p[p.length - 2], reach * 0.4)];
+    return [over(p[0], p[1], by * 0.4), ...pts, over(p[p.length - 1], p[p.length - 2], by * 0.4)];
   });
 }
 
@@ -203,4 +206,24 @@ test('after a passed page: the next page; after page 3, back to the board (no lo
   assert.equal(afterPass({ page: 1, done: true }), 'next');
   assert.equal(afterPass({ page: 2, done: true }), 'next');
   assert.equal(afterPass({ page: 3, done: true }), 'board');
+});
+
+test('pages 2 and 3: a tap or a straight line where the small mark goes leaves the mark missing; its own shape passes, in one stroke or two', () => {
+  for (const id of ['ur-tte', 'ur-ddal', 'ur-rre', 'ur-alif-madd']) {
+    const c = load(id);
+    const at = c.strokes.findIndex((s) => s.kind === 'mark');
+    const pts = c.strokes[at].points;
+    const [x, y] = boxCentre(pts);
+    const rest = c.strokes.filter((_, i) => i !== at).map((s) => s.points);
+    for (const wrong of [[[x, y]], [[x, y - 0.13], [x, y], [x + 0.02, y + 0.13]]]) {
+      const r = judge([...rest, wrong], c);
+      assert.deepEqual([r.ok, r.reason, r.missed], [false, 'missing', [at]], id);
+      assert.equal(guideParts([c])[at].mark.points, pts, 'its own shape glows');
+    }
+    assert.ok(judge([...rest, pts], c).ok, id);
+    if (id === 'ur-alif-madd') continue;
+    const { stick, loop } = teeParts(pts);
+    assert.ok(judge([...rest, stick, loop], c).ok, `${id}: stick, then loop`);
+    assert.ok(judge([[[x, y - 0.13], [x, y + 0.13]], ...rest, pts], c).ok, `${id}: a wrong try first`);
+  }
 });

@@ -101,9 +101,8 @@ test("her name's practice pages: page 1 traced in every plan (letters with fewer
   }
 });
 
-test('herStroke: a dot is a tap, a mark a tap at its middle (round 2: the little ṭ drawn)', () => {
+test('herStroke: a dot is a tap, a mark its own shape', () => {
   const tte = load('ur-tte');
   const mark = tte.strokes.find((s) => s.kind === 'mark');
-  assert.equal(herStroke(mark, 1).length, 1);
-  assert.ok(herStroke(mark, 2).length > 1);
+  assert.equal(herStroke(mark), mark.points); // drawn in its own shape, in every round
 });

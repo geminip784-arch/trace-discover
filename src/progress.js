@@ -2,7 +2,7 @@
 // Stroke and fail-streak logic for one character, and its practice rounds. Each function takes a
 // state and returns a new one; game.js wires it to the screen.
 
-import { startPlans, advancePlans, pickCandidate, planChar } from './variants.js';
+import { startPlans, advancePlans, pickCandidate, planChar, isMarkPart } from './variants.js';
 
 // Every number the game's pacing uses. Tune them by watching her.
 export const CONFIG = {
@@ -130,8 +130,9 @@ export function traceLift(trace, char, { points, candidates, startOk = true, sco
   const pick = pickCandidate(points, candidates, stage, score, cfg);
   let result = pick.result;
   // Too short to be a real try (a tap): logged, but never added to the fail streak.
-  const counted = result.reason !== 'too-short';
-  if (counted && !startOk) result = { ...result, ok: false, reason: 'wrong-start', startOk: false };
+  // One half of a little ṭ (Slice: mark shapes) is a good start, never a miss.
+  const counted = result.reason !== 'too-short' && !isMarkPart(result.reason);
+  if ((counted || isMarkPart(result.reason)) && !startOk) result = { ...result, ok: false, reason: 'wrong-start', startOk: false };
   let { following } = trace;
   let lift;
   if (result.ok) {

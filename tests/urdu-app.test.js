@@ -1,6 +1,6 @@
 // Slice 10D: the Urdu letters in the app. The tracing rounds (every stroke of
 // every plan through the same plan-following the game uses, dots in any
-// order, marks judged by their place), Jugnu's perch to the right of an Urdu
+// order, marks judged by their place and shape), Jugnu's perch to the right of an Urdu
 // start dot, the practice page's spaces right to left, and the card's markers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,8 +23,8 @@ const URDU_IDS = URDU.map((t) => t.id);
 const C = Object.fromEntries(URDU_IDS.map((id) => [id, load(id)]));
 
 // Her stroke for a plan stroke, as she traces it: a line along its points, a
-// dot as a tap, a mark as a tap at its middle (or `drawn`: its own shape).
-const herStroke = (s, drawn = false) => (s.kind === 'dot' ? [s.points[0]] : s.kind === 'mark' && !drawn ? [markCentre(s.points)] : s.points);
+// dot as a tap, a mark in its own shape.
+const herStroke = (s) => (s.kind === 'dot' ? [s.points[0]] : s.points);
 
 // Trace a list of her strokes through the plans, as game.js does: each must
 // pass against a candidate of a plan she still follows. Returns the plans left.
@@ -43,25 +43,22 @@ test('every Urdu letter is on the board and in the manifest, in qaida order', ()
   assert.equal(boardTileCount('urdu'), 41); // and the pencil tile, and (Slice 10F) the magnifying glass
 });
 
-// Slice 5P: from round 2 the little ṭ is drawn (its own shape), never a lone tap.
-const drawnFrom = (s, stage) => stage >= 2 && s.part === 'small ṭ';
-
-test('rounds 1 and 2: every letter traced in every plan, dots tapped and marks tapped (the ṭ drawn in round 2), completes the letter', () => {
+test('rounds 1 and 2: every letter traced in every plan, dots tapped and marks drawn, completes the letter', () => {
   for (const char of Object.values(C)) {
     for (let p = 0; p < planCount(char); p++) {
       for (const stage of [1, 2]) {
-        const r = trace(char, planStrokes(char, p).map((s) => herStroke(s, drawnFrom(s, stage))), stage);
+        const r = trace(char, planStrokes(char, p).map((s) => herStroke(s)), stage);
         assert.ok(r.ok, `${char.id} plan ${p + 1} stage ${stage}: ${r.reason}`);
       }
     }
   }
 });
 
-test('a mark drawn in its own shape counts too, and so does a mark a little off its place', () => {
+test('a mark drawn in its own shape counts, and so does one a little off its place', () => {
   for (const id of ['ur-tte', 'ur-ddal', 'ur-rre', 'ur-alif-madd']) {
     const char = C[id];
-    assert.ok(trace(char, char.strokes.map((s) => herStroke(s, true))).ok, `${id} drawn`);
-    const nudged = char.strokes.map((s) => (s.kind === 'mark' ? [[markCentre(s.points)[0] + 0.1, markCentre(s.points)[1] - 0.05]] : herStroke(s)));
+    assert.ok(trace(char, char.strokes.map((s) => herStroke(s))).ok, `${id} drawn`);
+    const nudged = char.strokes.map((s) => (s.kind === 'mark' ? s.points.map(([x, y]) => [x + 0.1, y - 0.05]) : herStroke(s)));
     assert.ok(trace(char, nudged).ok, `${id} a little off`);
   }
 });
@@ -75,21 +72,22 @@ test('dots side by side may be tapped in any order', () => {
   }
 });
 
-test('a mark is judged by its place: a tap far off, or a long stroke there, does not count ("Tap right on the mark.")', () => {
+test('a mark is judged by its place too: far off, or much too long, it does not count ("Draw it right on the mark.")', () => {
   const char = C['ur-tte'];
   const ref = markRef(char.strokes[1].points);
   assert.ok(isMarkRef(ref));
   assert.deepEqual(spotOf(ref), markCentre(char.strokes[1].points));
   const at = markCentre(char.strokes[1].points);
-  assert.equal(scoreMark([at], ref, 1).ok, true);
-  const far = scoreMark([[at[0] + markReach(1) + 0.05, at[1]]], ref, 1);
+  const moved = (dx, dy = 0) => char.strokes[1].points.map(([x, y]) => [x + dx, y + dy]);
+  assert.equal(scoreMark(moved(0), ref, 1).ok, true);
+  const far = scoreMark(moved(markReach(1) + 0.05), ref, 1);
   assert.deepEqual([far.ok, far.reason], [false, 'off-mark']);
-  assert.equal(traceNote('off-mark'), 'Tap right on the mark.');
+  assert.equal(traceNote('off-mark'), 'Draw it right on the mark.');
   const long = [[at[0] - 0.4, at[1]], [at[0] + 0.4, at[1]]];
   assert.equal(scoreMark(long, ref, 1).ok, false, 'longer than MARK.size');
   assert.ok(MARK.size >= 0.5);
-  // Through the rounds: after the body, a tap far from the mark does not complete ٹ.
-  const r = trace(char, [char.strokes[0].points, [[at[0], at[1] - 0.45]]]);
+  // Through the rounds: after the body, a ṭ far from its place does not complete ٹ.
+  const r = trace(char, [char.strokes[0].points, moved(0, -0.45)]);
   assert.deepEqual([r.ok, r.reason], [false, 'off-mark']);
 });
 

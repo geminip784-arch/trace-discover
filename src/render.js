@@ -446,13 +446,14 @@ export function drawStageTrack(svg, layout, char, offset, { stage, done, markers
     }
     if (stroke.kind === 'mark') {
       // Slice 10D: an Urdu mark (the little ṭ, the madd): its small shape, and a
-      // dashed ring round it where a tap or a small stroke counts (markReach). Gold once done.
+      // dashed ring round it where its middle may be (markReach). Gold once done.
+      // Close up (`near`, src/mark-zoom.js) there is no ring: the shape is what she draws.
       if (done[i]) {
         path(stroke.points, DONE_LOOK.color, DONE_LOOK.core);
         return;
       }
       const [cx, cy] = px(markCentre(stroke.points));
-      make('circle', {
+      if (!layout.near) make('circle', {
         cx, cy, r: markReach(stage) * unit, fill: TRACK_COLOR, 'fill-opacity': look.opacity * 0.35,
         stroke: TRACK_COLOR, 'stroke-opacity': look.opacity, 'stroke-width': MARK_RING.width * unit,
         'stroke-dasharray': `${MARK_RING.dash * unit} ${MARK_RING.dash * unit}`,

@@ -248,6 +248,8 @@
     #letter-card { position: absolute; box-sizing: border-box; border-radius: 22px; padding: 8px 8px 10px; pointer-events: none;
       background: var(--clay-disc); box-shadow: var(--clay-rim), 0 10px 14px -4px rgba(92, 60, 28, 0.4);
       display: flex; flex-direction: column; align-items: center; justify-content: space-around; }
+    #letter-card { transition: opacity 0.3s; }
+    #letter-card.away { opacity: 0; } /* page 1 close up on a small mark */
     #letter-card .lc-letter { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; color: #22306A; line-height: 1.2;
       font-size: calc(var(--card, 160px) * 0.42); }
     #letter-card .lc-pic { width: 82%; height: 46%; object-fit: contain; display: block; filter: drop-shadow(0 4px 4px rgba(60, 40, 20, 0.3)); }

@@ -33,8 +33,9 @@ import { BOARDS, pageOf, pageTiles } from './session.js';
 import { CHILD_SHAPES } from '../data/child-shapes.js';
 import { MARGIN } from '../data/glyphs.js';
 import {
-  isUrdu, sameBody, familyOf, sortSmall, readMarks, expectedMarks, compareMarks, marksToShow, memberMatching, marksSummary, middleOf, tapCanBeMark,
+  isUrdu, sameBody, familyOf, sortSmall, readMarks, expectedMarks, compareMarks, marksToShow, memberMatching, marksSummary, middleOf, extent,
 } from './urdu-dots.js';
+import { markShape } from './mark-shape.js';
 
 // Her letter's size, as a share of the model's height.
 export const COPY_SIZE = { min: 0.75, max: 1.25 };
@@ -1087,7 +1088,7 @@ function scoreUrdu(strokes, char, { stage, size, cfg, others, match, position })
   }
   // Her dots and marks: how many, and on top or not.
   const want = expectedMarks(char);
-  const problem = compareMarks(hers, want, { tapForMark: tapCanBeMark(char, familyOf(char.id).map(charOf).filter(Boolean)) });
+  const problem = compareMarks(hers, want);
   if (problem) {
     if (problem.reason === 'extra-mark') {
       // A mark on a letter with none (ر with a little ṭ): the letter it makes, if there is one.
@@ -1385,6 +1386,9 @@ function readings(n, pc, gap) {
 function urduAwaitsDots(used, char, gap, cfg) {
   const { lines, dots, middling } = sortSmall(used);
   const want = expectedMarks(char);
+  // One half of a little ṭ (its stick or its loop): the other half is still to come.
+  const last = used[used.length - 1];
+  const halfMark = want.marks.length > 0 && used.length > 1 && markShape([last], want.marks[0].part, extent(want.marks[0].points)).reason === 'part' ? 1 : 0;
   // Her middling strokes read as marks, or (Slice 5T: ظ's loop beside its tall
   // stem is small enough to be one) as part of the body.
   const whole = (body, small) => {
@@ -1400,7 +1404,7 @@ function urduAwaitsDots(used, char, gap, cfg) {
     }
     return best !== null && best.error < Infinity && best.done.every(Boolean);
   };
-  return whole(lines, dots.length + middling.length)
+  return whole(lines, dots.length + middling.length - halfMark)
     || (middling.length > 0 && whole(used.filter((pts) => lines.includes(pts) || middling.includes(pts)), dots.length));
 }
 

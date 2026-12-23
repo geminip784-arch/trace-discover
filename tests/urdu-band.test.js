@@ -177,10 +177,10 @@ test('marks: the madd on the top line and the little ṭ count on top; underneat
     const under = marks(id).map((pts) => pts.map(([x, y]) => [x, y + 1.2]));
     assert.equal(judge(id, [...body(id), ...under]).reason, 'missing-mark', `${id} mark underneath`);
   }
-  // A tap for the madd, on top, counts.
+  // A tap is not the madd (the family test, December 2026: a mark has its own shape).
   const m = marks('ur-alif-madd')[0];
   const mid = [m.reduce((a, p) => a + p[0], 0) / m.length, m.reduce((a, p) => a + p[1], 0) / m.length];
-  assert.ok(judge('ur-alif-madd', [...body('ur-alif-madd'), [mid]]).ok);
+  assert.equal(judge('ur-alif-madd', [...body('ur-alif-madd'), [mid]]).reason, 'missing-mark');
 });
 
 // ---- dots where the workbook puts them ----

@@ -173,7 +173,7 @@ test('E4: Jugnu is one size on every practice page, his whole picture in the bot
   }
   const s = read('src/practice-pages.js');
   assert.match(s, /jugnu\.resize\(jugnuUnit\(jugnuPx\(\)\)\);/);
-  assert.match(s, /boardRoom\(base\.w, base\.h\) \? PRACTICE_JUGNU\.px : SIZE \* layout\.unit/, 'a phone keeps the letters\' scale');
+  assert.match(s, /boardRoom\(base\.w, base\.h\) \? PRACTICE_JUGNU\.px : SIZE \* sizeUnit\(layout\)/, 'a phone keeps the letters\' scale');
 });
 
 test('E2/E5: a clay picture stays a picture of the same thing (clayArt still reads the objects)', () => {

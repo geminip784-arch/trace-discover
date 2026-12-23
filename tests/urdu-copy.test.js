@@ -9,7 +9,8 @@ import assert from 'node:assert/strict';
 import { URDU_GLYPHS } from '../data/glyphs.js';
 import { glyphCharacter } from '../src/glyph-points.js';
 import { usualPlans, scoreCopy, copyStatus, copyShow, copyLogEntry, usableStrokes, POSITION, compareIds } from '../src/copy.js';
-import { URDU_DOTS, URDU_FAMILIES, sortSmall, sideOf, expectedMarks, tapCanBeMark, familyOf } from '../src/urdu-dots.js';
+import { URDU_DOTS, URDU_FAMILIES, sortSmall, sideOf, expectedMarks, familyOf } from '../src/urdu-dots.js';
+import { teeParts } from '../src/mark-shape.js';
 import { copyNote } from '../src/notes.js';
 import { copyWaitFor, CONFIG } from '../src/progress.js';
 import { groupOf, dotRun, planCount, planStrokes } from '../src/variants.js';
@@ -209,17 +210,17 @@ test('a missing mark, or dots in its place, fails: "It needs the little ṭ on t
   }
 });
 
-test('a tapped ṭ or madd counts on ٹ and آ; on ڈ and ڑ a single dot on top is the dot of ذ and ز', () => {
-  const tapped = (id) => [...body(id), [middle(marks(id)[0])]];
-  for (const id of ['ur-tte', 'ur-alif-madd']) {
-    assert.ok(tapCanBeMark(C[id], familyOf(id).map((f) => C[f])), id);
-    const r = judge(id, tapped(id));
-    assert.ok(r.ok, id);
-    assert.equal(r.habits.usual, true, id);
-  }
-  for (const id of ['ur-ddal', 'ur-rre']) {
-    assert.equal(tapCanBeMark(C[id], familyOf(id).map((f) => C[f])), false, id);
-    assert.equal(lineOf(judge(id, tapped(id))), 'Almost! It needs the little ṭ on top.', id);
+test('a tap or a straight line is not the little ṭ or the madd; its own shape is, in one stroke or two', () => {
+  for (const id of WITH_MARK) {
+    const line = id === 'ur-alif-madd' ? 'Almost! It needs the madd on top.' : 'Almost! It needs the little ṭ on top.';
+    const [x, y] = middle(marks(id)[0]);
+    assert.equal(lineOf(judge(id, [...body(id), [[x, y]]])), line, `${id} tapped`);
+    assert.equal(lineOf(judge(id, [...body(id), [[x, y - 0.14], [x + 0.01, y], [x + 0.03, y + 0.14]]])), line, `${id} with a straight line`);
+    if (id === 'ur-alif-madd') continue;
+    const { stick, loop } = teeParts(marks(id)[0]);
+    assert.ok(judge(id, [...body(id), stick, loop]).ok, `${id} in two strokes`);
+    const wait = status(id, [...body(id), stick]);
+    assert.deepEqual([wait.action, wait.wait], ['judge-soon', 'dots'], `${id}: the stick waits for its loop`);
   }
 });
 
