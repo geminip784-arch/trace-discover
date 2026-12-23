@@ -28,3 +28,20 @@ test('heights use dvh, never vh: Safari measures vh without its bars, so buttons
   assert.match(css, /--btn: clamp\(56px, 18dvh, 88px\)/); // the same share as SHORT_SIZES in src/rooms.js
   assert.deepEqual(css.match(/\b[\d.]+vh\b/g) ?? [], []);
 });
+
+test('the iPhone camera cutout: the columns widen by it, corners grow no taller, and without one nothing moves', async () => {
+  const { setCutout, shortColumn } = await import('../src/rooms.js');
+  const { musicBox, leftRoom } = await import('../src/render.js');
+  const { phoneArea } = await import('../src/phone-layout.js');
+  const at = (h) => ({ col: shortColumn(h), music: musicBox(h), area: phoneArea(852, h) });
+  const before = at(278), tablet = leftRoom(626);
+  setCutout(59);
+  const cut = at(278);
+  assert.equal(cut.col, before.col + 59);
+  assert.deepEqual(cut.music, { w: before.music.w + 59, h: before.music.h });
+  assert.equal(cut.area.x, before.area.x + 59);
+  assert.equal(cut.area.x + cut.area.w, before.area.x + before.area.w - 59); // clear on both sides
+  assert.equal(leftRoom(626), tablet); // the Galaxy Tab
+  setCutout(0);
+  assert.deepEqual(at(278), before);
+});

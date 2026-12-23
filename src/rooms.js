@@ -25,7 +25,15 @@ const clampTo = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 export const shortButton = (h, z = SHORT_SIZES) => clampTo(z.button.vh * h, z.button.min, z.button.max);
 export const shortTap = (h, z = SHORT_SIZES) => Math.max(z.tap, shortButton(h, z));
 // A side column's width (the screen's edge to where her room starts) on a short screen.
-export const shortColumn = (h, z = SHORT_SIZES) => 2 * z.edge + shortTap(h, z);
+// On an iPhone held sideways the camera cutout is at one side, and iOS reports its
+// width for both: the columns stand past it (setCutout, called by src/cutout.js
+// only; 0 on every other screen, and the pictures still fill the whole width).
+let cutout = 0;
+export const setCutout = (px) => { cutout = Math.max(0, Math.round(px) || 0); };
+export const cutoutWidth = () => cutout;
+export const shortColumn = (h, z = SHORT_SIZES) => cutout + shortCorner(h, z);
+// The same corner's height: the cutout takes width only.
+export const shortCorner = (h, z = SHORT_SIZES) => 2 * z.edge + shortTap(h, z);
 // The smallest thing she taps on a screen `h` px tall: TARGET, or SHORT_SIZES.object on a short screen.
 export const minTarget = (h) => (isShort(h) ? SHORT_SIZES.object : TARGET);
 
@@ -136,7 +144,7 @@ export const columnFor = (h) => (isShort(h) ? shortColumn(h) : COLUMN);
 export function fitPicture(w, h, [W, H], boxes, { back = false } = {}) {
   const short = isShort(h);
   // PR G: on a short screen the corner buttons are the slim column's (SHORT_SIZES).
-  const top = short ? (back ? 2 * SHORT_SIZES.edge + 2 * shortTap(h) + SHORT_SIZES.gap : shortColumn(h)) : back ? BACK_CORNER.tall : CORNER;
+  const top = short ? (back ? 2 * SHORT_SIZES.edge + 2 * shortTap(h) + SHORT_SIZES.gap : shortCorner(h)) : back ? BACK_CORNER.tall : CORNER;
   const left = short ? [[0, top]] : [[0, top], [h - CORNER, h]];
   const right = short ? [[0, musicBox(h).h]] : [];
   const COL = columnFor(h);

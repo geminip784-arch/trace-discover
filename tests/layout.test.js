@@ -71,9 +71,9 @@ test('index.html: the short-screen rules use SHORT_SCREEN, and the buttons, musi
   const b = SHORT_SIZES.button;
   assert.match(g, new RegExp(`--btn: clamp\\(${b.min}px, ${Math.round(b.vh * 100)}dvh, ${b.max}px\\);`));
   assert.match(g, new RegExp(`--tap: clamp\\(${SHORT_SIZES.tap}px, ${Math.round(b.vh * 100)}dvh, ${b.max}px\\);`));
-  assert.match(g, new RegExp(`--col: calc\\(var\\(--tap\\) \\+ ${2 * SHORT_SIZES.edge}px\\);`));
+  assert.match(g, new RegExp(`--col: calc\\(var\\(--tap\\) \\+ ${2 * SHORT_SIZES.edge}px \\+ var\\(--cut, 0px\\)\\);`));
   assert.match(g, new RegExp(`--step: calc\\(var\\(--tap\\) \\+ ${SHORT_SIZES.gap}px\\);`));
-  assert.match(g, /#music \{ top: calc\(8px \+ var\(--in\)\); bottom: auto; left: auto; right: calc\(8px \+ var\(--in\)\); \}/);
+  assert.match(g, /#music \{ top: calc\(8px \+ var\(--in\)\); bottom: auto; left: auto; right: calc\(8px \+ var\(--cut, 0px\) \+ var\(--in\)\); \}/);
   assert.match(g, /\.btn::after \{ content: ''; position: absolute;[^}]*width: var\(--tap\); height: var\(--tap\);/);
   // shortTap is the larger of the drawn size and SHORT_SIZES.tap, as --tap is.
   for (const h of [280, 324, 360, 412, 520]) assert.equal(shortTap(h), Math.min(b.max, Math.max(SHORT_SIZES.tap, b.vh * h)));

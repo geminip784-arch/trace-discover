@@ -33,6 +33,8 @@
       font-style: normal;
       font-display: block;
     }
+    /* The width of an iPhone's camera cutout, for src/cutout.js to read (it scrolls nothing). */
+    html { scroll-padding-left: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
     html, body {
       margin: 0;
       width: 100%;
@@ -352,7 +354,7 @@
     .kid-tiles.going .kid-tile:not(.chosen) { opacity: 0; transform: scale(0.8); }
     .kid-tiles.going .kid-tile.chosen { transform: scale(1.08); box-shadow: 0 0 40px 10px #FFE066; opacity: 0; transition-delay: 0s, 0.25s, 0s; }
     .kid-tiles.wiggle .kid-tile { animation: wiggle 0.6s ease; }
-    .gear { position: absolute; left: 24px; bottom: 24px; width: 96px; height: 96px; border-radius: 50%; background: var(--clay-disc);
+    .gear { position: absolute; left: calc(24px + var(--cut, 0px)); bottom: 24px; width: 96px; height: 96px; border-radius: 50%; background: var(--clay-disc);
       box-shadow: var(--clay-rim), var(--clay-shadow); touch-action: none; z-index: 3; } /* PR C: the C1 clay button */
     .gear:active { transform: translateY(4px); box-shadow: var(--clay-rim), var(--clay-shadow-down); }
     .gear > svg:first-child { width: 60px; height: 60px; margin: 18px; display: block; pointer-events: none; }
@@ -1185,7 +1187,7 @@
     @media (max-height: 520px) {
       /* PR G: the buttons' places and sizes, the lights, the menus' and boards' sides
          are in the PR G block at the end (sized by the screen's height). */
-      .view-play .buddy.at-left { top: auto; bottom: 8px; left: 120px; width: 64px; }
+      .view-play .buddy.at-left { top: auto; bottom: 8px; left: calc(120px + var(--cut, 0px)); width: 64px; }
       /* Slice 5S: a game's board fills the phone's play area (src/phone-layout.js):
          the resting Jugnu would sit on it, so he waits off screen (show me still
          brings his own Jugnu), and the grown-up's line sits at the very top. */
@@ -1305,29 +1307,29 @@
       :root {
         --btn: clamp(56px, 18dvh, 88px);
         --tap: clamp(64px, 18dvh, 88px);
-        --col: calc(var(--tap) + 16px);
+        --col: calc(var(--tap) + 16px + var(--cut, 0px)); /* --cut: the iPhone's camera cutout (src/cutout.js) */
         --in: calc((var(--tap) - var(--btn)) / 2);
         --step: calc(var(--tap) + 6px);
         --slot: min(var(--step), calc((100dvh - 16px - var(--tap)) / 3)); /* four in the left column, closer on the shortest */
         --rl: clamp(22px, 9dvh, 44px);
       }
-      .btn { width: var(--btn); height: var(--btn); left: calc(8px + var(--in)); }
+      .btn { width: var(--btn); height: var(--btn); left: calc(8px + var(--cut, 0px) + var(--in)); }
       .btn::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tap); height: var(--tap); transform: translate(-50%, -50%); border-radius: 50%; }
       .btn svg { width: calc(var(--btn) * 0.625); height: calc(var(--btn) * 0.625); }
       #undo svg, #showme svg, #done svg, #erase svg, #switch.one svg { width: calc(var(--btn) * 0.75); height: calc(var(--btn) * 0.75); }
       #home, #switch { top: calc(8px + var(--in)); }
       #back { top: calc(8px + var(--slot) + var(--in)); }
-      #music { top: calc(8px + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); }
-      #undo, #showme { top: auto; bottom: calc(8px + var(--in)); left: calc(8px + var(--in)); }
-      body[data-game="detective-3"] #undo { top: calc(8px + var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); }
+      #music { top: calc(8px + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--cut, 0px) + var(--in)); }
+      #undo, #showme { top: auto; bottom: calc(8px + var(--in)); left: calc(8px + var(--cut, 0px) + var(--in)); }
+      body[data-game="detective-3"] #undo { top: calc(8px + var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--cut, 0px) + var(--in)); }
       /* The practice pages: undo and show me under back; the check (done) and the wipe in the right column, under music. */
       body[data-sheet] #undo { top: calc(8px + 2 * var(--slot) + var(--in)); bottom: auto; }
-      body[data-sheet] #showme { top: calc(8px + 3 * var(--slot) + var(--in)); bottom: auto; left: calc(8px + var(--in)); width: var(--btn); height: var(--btn); }
-      #done { top: calc(8px + var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); width: var(--btn); height: var(--btn); }
-      #erase { top: calc(8px + 2 * var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--in)); }
+      body[data-sheet] #showme { top: calc(8px + 3 * var(--slot) + var(--in)); bottom: auto; left: calc(8px + var(--cut, 0px) + var(--in)); width: var(--btn); height: var(--btn); }
+      #done { top: calc(8px + var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--cut, 0px) + var(--in)); width: var(--btn); height: var(--btn); }
+      #erase { top: calc(8px + 2 * var(--step) + var(--in)); bottom: auto; left: auto; right: calc(8px + var(--cut, 0px) + var(--in)); }
       /* The round lights and the practice stars: in the right column, under music (and the check and the wipe). */
       #rounds, #rounds.stars, body[data-sheet] #rounds {
-        top: calc(8px + var(--step)); right: 8px; width: var(--tap); gap: 6px;
+        top: calc(8px + var(--step)); right: calc(8px + var(--cut, 0px)); width: var(--tap); gap: 6px;
         flex-direction: column; flex-wrap: wrap; align-content: center; justify-content: flex-start;
         max-height: calc(100dvh - 16px - var(--step));
       }
@@ -1335,7 +1337,7 @@
       #rounds .rl, #rounds .rl.st { width: var(--rl); height: var(--rl); }
       #rounds .rl.st svg { width: 68%; height: 68%; }
       .page-star { right: calc(var(--col) + 8px); width: 64px; height: 64px; }
-      .next-tile { left: 8px; top: auto; bottom: 8px; width: var(--tap); height: var(--tap); border-width: 4px; border-radius: 20px; }
+      .next-tile { left: calc(8px + var(--cut, 0px)); top: auto; bottom: 8px; width: var(--tap); height: var(--tap); border-width: 4px; border-radius: 20px; }
       .next-tile svg { width: 78%; height: 78%; }
       /* PR K: Explore by country: between the slim columns; Jugnu makes room. */
       .view-world .buddy, .view-regions .buddy, .view-landmarks .buddy, .view-landmark .buddy { display: none; }
@@ -1371,21 +1373,21 @@
       /* I spy and the picture words: the line for the grown-up just above the bottom edge, under the tiles. */
       #note.low { bottom: 6px; }
       #note.game { font-size: 18px; padding: 2px 14px; }
-      .wt-jugnu { width: var(--tap); height: var(--tap); right: 8px; bottom: 8px; }
+      .wt-jugnu { width: var(--tap); height: var(--tap); right: calc(8px + var(--cut, 0px)); bottom: 8px; }
       /* PR H: on the paper and the dot-to-dot pictures Jugnu rests in the left column,
          under back, his glow (14 px) clear of it. */
       /* PR H: Memory's picture stands above its word (not under it) on a phone's small cards. */
       .mm-face { padding: calc(var(--ch, 480px) * 0.06) 10% calc(var(--ch, 480px) * 0.08 + 22px * 1.3 * var(--wf, 1) / var(--bs, 1) + 4px); }
       .mm-face:has(.mm-word.wrap) { padding-bottom: calc(var(--ch, 480px) * 0.06 + 22px * 2.3 * var(--wf, 1) / var(--bs, 1) + 4px); }
       /* PR I: the right column: music, then the crayon button, the eraser and clear (or the tick). */
-      .btn.dw-side { left: auto; right: calc(8px + var(--in)); }
+      .btn.dw-side { left: auto; right: calc(8px + var(--cut, 0px) + var(--in)); }
       .btn.dw-pick { top: calc(8px + var(--slot) + var(--in)); }
       .btn.dw-rub { top: calc(8px + 2 * var(--slot) + var(--in)); }
       .btn.dw-clear, .btn.dw-tick { top: calc(8px + 3 * var(--slot) + var(--in)); }
       .btn > svg.dw-ring { left: -6px; top: -6px; width: calc(100% + 12px); height: calc(100% + 12px); }
       .dw-box { border-radius: 20px; }
       .dw-crayon.on { border-radius: 14px; }
-      .view-paper .buddy.at-left, .view-dots .buddy.at-left { top: calc(8px + 2 * var(--slot) + 18px); left: calc(8px + var(--in)); width: var(--btn); }
+      .view-paper .buddy.at-left, .view-dots .buddy.at-left { top: calc(8px + 2 * var(--slot) + 18px); left: calc(8px + var(--cut, 0px) + var(--in)); width: var(--btn); }
     }
     /* PR G: a narrow short screen (a small phone, in a browser tab or not): the
        Drawing book's paper tile stands in the left column under back, and the
@@ -1393,7 +1395,7 @@
     @media (max-height: 520px) and (max-width: 700px) {
       .dw-menu { --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 40px) / 6), calc((100dvh - 36px) / 3)), 130px); }
       .dw-mark { display: none; }
-      .dw-free { position: fixed; left: 8px; top: calc(8px + 2 * var(--slot)); bottom: 8px; width: var(--tap); height: auto; padding: 4px; border-width: 4px; border-radius: 18px; }
+      .dw-free { position: fixed; left: calc(8px + var(--cut, 0px)); top: calc(8px + 2 * var(--slot)); bottom: 8px; width: var(--tap); height: auto; padding: 4px; border-width: 4px; border-radius: 18px; }
     }
     /* ---- PR I: the Drawing book's menu in clay. It sits on the clay play table, as the
        games do; the paper and every picture are on a clay card: the UI kit's plain card
@@ -1455,6 +1457,7 @@
   <!-- Slice 5Q: a grey line for the grown-up on an iPad or iPhone, the first time only (src/notes.js HOME_SCREEN_NOTE). -->
   <div id="homenote" hidden></div>
   <script type="module">
+    import './src/cutout.js'; // first: the iPhone's camera cutout, before any layout
     import { registerOffline } from './src/offline.js';
     registerOffline(); // PR J: the app works with no internet after one start online
     for (const type of ['contextmenu', 'selectstart', 'dragstart']) {

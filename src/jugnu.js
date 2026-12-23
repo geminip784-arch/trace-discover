@@ -5,6 +5,8 @@
 // pause() holds Jugnu still (her finger is down) and resume() carries on.
 // rewind() sends a stroke he is in the middle of demonstrating back to its start.
 
+import { cutoutWidth } from './rooms.js';
+
 // Where Jugnu perches, relative to a start dot, so the dot stays visible.
 export const PERCH = [-0.11, -0.13];
 // Slice 9A: the four lines fill more of the screen, so the sky line is close
@@ -65,12 +67,13 @@ export const REST_SHORT = { below: 112 + 96 + 7 + 8, shortScreen: 520, columnRig
 export const REST_TIGHT = { below: 16 + 96 + 7 + 8 };
 export function restingSpot(layout, offset, rest = REST, rtl = false) {
   const h = SIZE * layout.unit;
-  const x = Math.max(rest.x, ANCHOR[0] * h + rest.edge);
+  const cut = cutoutWidth(); // an iPhone's camera cutout (src/rooms.js): the column stands past it
+  const x = cut + Math.max(rest.x, ANCHOR[0] * h + rest.edge);
   const short = rest === REST && layout.areaHeight <= REST_SHORT.shortScreen;
   // A very short screen has no room for him between back and undo (bottom 8 px
   // up, 96 px tall): he rests just right of the button column there.
   const besideColumn = short && REST_SHORT.below + h > layout.areaHeight - (8 + 96 + 4);
-  const xs = besideColumn ? REST_SHORT.columnRight + ANCHOR[0] * h : x;
+  const xs = besideColumn ? cut + REST_SHORT.columnRight + ANCHOR[0] * h : x;
   // PR I: a screen just taller than SHORT_SCREEN (a small tablet in a browser tab,
   // 521-530 px) may have no room for him between undo and music (`above`): in a
   // round, back is hidden, so he rests between home and undo instead.
@@ -94,7 +97,7 @@ export const jugnuUnit = (px = PRACTICE_JUGNU.px) => px / SIZE;
 // `size`: his picture's side in px (PR E: PRACTICE_JUGNU.px); by default the letters' scale.
 export function practiceRest(layout, offset, rtl = false, size = SIZE * layout.unit) {
   const h = size;
-  const xs = layout.areaWidth - PRACTICE_REST.edge - (1 - ANCHOR[0]) * h;
+  const xs = layout.areaWidth - cutoutWidth() - PRACTICE_REST.edge - (1 - ANCHOR[0]) * h;
   const ys = layout.areaHeight - PRACTICE_REST.edge - (1 - ANCHOR[1]) * h;
   const tail = [(xs - layout.originX) / layout.unit - offset, (ys - layout.top) / layout.unit];
   return [tail[0] - (rtl ? -PERCH[0] : PERCH[0]), tail[1] - PERCH[1]];
