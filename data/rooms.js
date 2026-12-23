@@ -3,6 +3,7 @@
 // it (file, box [x, y, w, h] in picture px, shape: a grid of cell px cells,
 // src/rooms.js decodeBits), and the decor's tap boxes. HOME_ART: the home, one
 // painting (home-scene) and its five objects (learn, play, explore, deen, today), the same way.
+// WORLD_ART: the world map behind the Explore room's board and its seven continents.
 export const ROOMS_ART = {
  "learn": {
   "backdrop": "assets/art/backdrops/room-learn.webp",
@@ -231,13 +232,13 @@ export const ROOMS_ART = {
     "box": [
      118,
      449,
-     306,
+     307,
      419
     ],
     "shape": {
      "cols": 39,
      "rows": 53,
-     "bits": "AAPAAAAAD4AAAAA/gAAAAf8AAAAP//AAAD//8AAA///gAAP//8AAD///wAA////AAH///4AB////gAf///8AD////gAf///8AH////gA////8AH////gA/////8H/////+//////3/////+//////3/////+//////j/////8f/////j/////4f/////B/////wP////+A/////gD////4AP////AA////4AD////AAP///4AAf//+AAA///gAAAf+AAAAAPwAAAAB+AAAAAPwAAAAB+AAAAAPwAAAAB+AAAAAP/4AAP///AAD///4AAf///AAH///gAB///gAAIAQAAA"
+     "bits": "AAPAAAAAD4AAAAA/gAAAAf/+AAAP//+AAD///8AA////wAP////AD////8A/////wH/////B/////4f/////j/////8f/////3/////+//////3///////////////////////////////////////////////////z/////+f/////z/////8f/////h/////4P////+A/////gD////4AP////AA////4AD////AAP///4AAf//+AAA///gAAAf+AAAAAPwAAAAB+AAAAAPwAAAAB+AAAAAPwAAAAB+AAAAAP/4AAP///AAD///4AAf///AAH///gAB///gAAIAQAAA"
     }
    },
    {
@@ -449,6 +450,122 @@ export const HOME_ART = {
     "cols": 35,
     "rows": 64,
     "bits": "AAAB/AAAAH/gAAAf/gAAA//AAAB/+AAAD/8AHgH/8Af///8D////4P////wf////A////4B////wD////gH////AP///+Af///8A////4D////wP////g////+H////8P////4f////w/////h/////D////+H////8P////4f////w/////h/////D////+H////4P////wf////g/////B////+D////8H////4D////wH////gH////AH///+AD///4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAf/gAAA//AAAB/+AAAH/8AAAf/4AAA//wAAB//AAAB/+AAAB/gAAAB8AAAAA4AAAAAAAA"
+   }
+  }
+ ],
+ "decor": []
+};
+export const WORLD_ART = {
+ "backdrop": "assets/art/backdrops/world-table.webp",
+ "size": [
+  1920,
+  1051
+ ],
+ "cell": 8,
+ "objects": [
+  {
+   "id": "na",
+   "file": "assets/rooms/world/na.webp",
+   "box": [
+    327,
+    245,
+    547,
+    251
+   ],
+   "shape": {
+    "cols": 69,
+    "rows": 32,
+    "bits": "AAAAAAAf///4AAAAAAf////AAAAPAH////4AAAD//////8Af/////////gf/////////8D//////////j//////////8f////////wAH////////4AA///////+AAAAB//////wAAAAP/////+AAAAB//////wAAAAP/////8AAAAB/////4AAAAAP////gAAAAAB////4AAAAAAP///8AAAAAAA////gAAAAAAH///8AAAAAAA////gAAAAAAD///8AAAAAAAf///gAAAAAAB///8AAAAAAAD///gAAAAAAAf//8AAAAAAAA//AAAAAAAAAA/4AAAAAAAAAAfAAAAAAAAAAB4AAAAAAAAAAHAAAAAAA"
+   }
+  },
+  {
+   "id": "sa",
+   "file": "assets/rooms/world/sa.webp",
+   "box": [
+    525,
+    469,
+    210,
+    251
+   ],
+   "shape": {
+    "cols": 27,
+    "rows": 32,
+    "bits": "D/8AB//8AP//wB//+Af//wH///g////n/////////////f///7///+P///g///8D///gH//4A//+AH//AA//wAH/8AA//AAH/wAA/8AAH/gAA/wAAH+AAAfwAAD+AAAfwAAB+AAAHwAAAeAA"
+   }
+  },
+  {
+   "id": "eu",
+   "file": "assets/rooms/world/eu.webp",
+   "box": [
+    855,
+    269,
+    278,
+    124
+   ],
+   "shape": {
+    "cols": 35,
+    "rows": 16,
+    "bits": "AAAPgAAB///4AH///wA////gD////D////+H////8/////9/////7////8H////wP////g/////B///4AD//8AAGAH4AAA"
+   }
+  },
+  {
+   "id": "af",
+   "file": "assets/rooms/world/af.webp",
+   "box": [
+    815,
+    385,
+    308,
+    261
+   ],
+   "shape": {
+    "cols": 39,
+    "rows": 33,
+    "bits": "A/8AAAAP/4AAAD///8AA////gAP///+AD////4A/////AH////8A/////wH/////A/////////////f/////5//////H/////wAB///+AAP///wAB///+AAH///wAA///+AAD///wAAf///AAD///4AAf///AAD///wAAf//+AAD///wAAP//8AAB///AAAH/gAAAAf4AAAAD+AAAAAeAAA"
+   }
+  },
+  {
+   "id": "as",
+   "file": "assets/rooms/world/as.webp",
+   "box": [
+    1004,
+    258,
+    530,
+    291
+   ],
+   "shape": {
+    "cols": 67,
+    "rows": 37,
+    "bits": "AAAD/gAAAAAAAAf////4AAAAB///////wAAA////////wAA////////+AAf////////AAP///////+AAH///////8AAD///////+AAH////////AAH////////gAD///////+AAD////////AAH////////gP/////////wH/////////4D/////////8A/////////+AH////////8AB////////4AA////////8AAP///////+AAD////////AAB////////gAAP///////wAAD/gH////4AAA/AB////+AAAAAA/////gAAAAAP////wAAAAAD////4AAAAAAAH//4AAAAAAAB//8AAAAAAAAf/8AAAAAAAAH/+AAAAAAAAB//AAAAAAAAAP4AAAAAAAAAB8AAA"
+   }
+  },
+  {
+   "id": "oc",
+   "file": "assets/rooms/world/oc.webp",
+   "box": [
+    1398,
+    484,
+    266,
+    205
+   ],
+   "shape": {
+    "cols": 34,
+    "rows": 26,
+    "bits": "ADAAAAAOAAAAA+AAAAD4AAAAf+AAAB/+AAAH/4AAAf/4AAD//gAAf/+AAH//4AB///gAf//+AD///4AP///gA///+AD///4AP///gA///+AD///4DgAf/gPAAf//8AB///gAHAf4AAIB8AAAAHgA"
+   }
+  },
+  {
+   "id": "an",
+   "file": "assets/rooms/world/an.webp",
+   "box": [
+    448,
+    684,
+    1020,
+    132
+   ],
+   "shape": {
+    "cols": 128,
+    "rows": 17,
+    "bits": "AAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAD8AAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAMAAAAAAAD+AAAAAAAAAAAHAAAAAAAB/gH///8AAAAADwAAAAAB////////8AAAAB+AAAP///////////4AAH//wAAf////////////B////8AAf////////////3/////AA/////////////7/////wAf////////////A////////////////////wA///////////////////8AH///////////////////AB///////////////////gAA//////////////////AA"
    }
   }
  ],

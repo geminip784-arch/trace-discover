@@ -1,20 +1,33 @@
 // explore-view.js — Explore by country on screen (PR K; rules: src/explore.js).
-// Every screen stands in the Explore room, soft behind it.
+// Behind every screen, soft: the world map, close to her continent; for a surprise from
+// the globe, the Explore room. The map itself: src/world-view.js.
 //
-// drawPicker(view, state, onPick): the countries, a region's or a country's tiles, one
+// drawPicker(view, state, onPick): a continent's, a country's or a region's tiles, one
 //   even set of clay cards; onPick(el, id) when she taps one. The small names are for the parent.
-// drawLandmark(view, state, { tap, music }): the landmark big, with one clay "next"
+// drawLandmark(view, state, { tap, music, again }): the landmark big, with one clay "next"
 //   button: each tap gives the next line, 1, 2, 3, then 1 again; the first plays on
 //   arrival. A line with a voice file is played, its words small beside it; one
 //   without shows its words in a calm panel for the parent to read aloud.
 //   tap(): the button's sound; music(on): the tune rests while a voice speaks.
+//   again(el): a surprise from the globe has a small globe beside "next": another surprise.
 //   Returns { stop, pause, resume } for the shell.
 
-import { exploreTiles, landmarkOf, hasVoice, nextLine, tileFile, tileGrid } from './explore.js';
+import { continentOf, exploreTiles, landmarkOf, hasVoice, nextLine, tileFile, tileGrid } from './explore.js';
 import { createVoice } from './explore-voice.js';
 import { NEXT_ARROW } from './art.js';
+import { ROOMS_ART, WORLD_ART } from '../data/rooms.js';
 
-const ROOM = '<div class="ex-room" aria-hidden="true"></div>';
+// The picture behind (index.html .ex-room, .ex-map): the map is CLOSE times the screen's
+// height, moved so the middle of the continent is about the middle of the screen.
+const CLOSE = 2.3;
+function behind(state) {
+  const place = WORLD_ART.objects.find((o) => o.id === continentOf(state));
+  if (!place) return '<div class="ex-room" aria-hidden="true"></div>';
+  const at = (from, size, of) => Math.round(100 * Math.max(0, Math.min(1, ((CLOSE * (from + size / 2)) / of - 0.5) / (CLOSE - 1))));
+  const [x, y, w, h] = place.box;
+  return `<div class="ex-room ex-map" style="background-size:auto ${CLOSE * 100}%;background-position:${at(x, w, WORLD_ART.size[0])}% ${at(y, h, WORLD_ART.size[1])}%" aria-hidden="true"></div>`;
+}
+const GLOBE = ROOMS_ART.explore.objects.find((o) => o.id === 'globe').file;
 const JUGNU_IMG = '<img class="buddy at-left" src="assets/jugnu.svg" alt="" draggable="false">';
 
 function make(tag, className, parent) {
@@ -32,7 +45,7 @@ function picture(src, parent) {
 }
 
 export function drawPicker(view, state, onPick) {
-  view.innerHTML = `${ROOM}${JUGNU_IMG}<div class="ex-grid"></div>`;
+  view.innerHTML = `${behind(state)}${JUGNU_IMG}<div class="ex-grid"></div>`;
   const grid = view.querySelector('.ex-grid');
   const tiles = exploreTiles(state);
   for (const t of tiles) {
@@ -46,17 +59,17 @@ export function drawPicker(view, state, onPick) {
   }
   const fit = () => {
     const g = tileGrid(tiles.map((t) => t.name), view.clientWidth || innerWidth, view.clientHeight || innerHeight);
-    for (const [k, v] of Object.entries({ side: g.side, font: g.font, name: g.name, gap: g.gap })) grid.style.setProperty(`--${k}`, `${v}px`);
-    grid.style.setProperty('--cols', String(g.cols));
+    for (const [k, v] of Object.entries({ side: g.side, card: g.card, wide: g.cols * g.card + (g.cols - 1) * g.gap, font: g.font, name: g.name, gap: g.gap })) grid.style.setProperty(`--${k}`, `${v}px`);
   };
   const onResize = () => (view.isConnected ? fit() : removeEventListener('resize', onResize));
   addEventListener('resize', onResize);
   fit();
 }
 
-export function drawLandmark(view, { country, region, landmark: id }, { tap, music }) {
+export function drawLandmark(view, state, { tap, music, again }) {
+  const { country, region, landmark: id, surprise } = state;
   const landmark = landmarkOf(country, region, id);
-  view.innerHTML = `${ROOM}${JUGNU_IMG}<div class="ex-page"><div class="ex-big"></div><div class="ex-side"><div class="ex-panel"><p class="ex-title"></p><div class="ex-lines"></div></div><div class="ex-dots" aria-hidden="true"></div><button type="button" class="ex-next" aria-label="Next">${NEXT_ARROW}</button></div></div>`;
+  view.innerHTML = `${behind(state)}${JUGNU_IMG}<div class="ex-page"><div class="ex-big"></div><div class="ex-side"><div class="ex-panel"><p class="ex-title"></p><div class="ex-lines"></div></div><div class="ex-dots" aria-hidden="true"></div><div class="ex-buttons">${surprise ? `<button type="button" class="ex-again" aria-label="Another surprise"><img src="${GLOBE}" alt="" draggable="false"></button>` : ''}<button type="button" class="ex-next" aria-label="Next">${NEXT_ARROW}</button></div></div></div>`;
   picture(tileFile(landmark), view.querySelector('.ex-big'));
   view.querySelector('.ex-title').textContent = landmark.name;
   const panel = view.querySelector('.ex-panel');
@@ -83,6 +96,7 @@ export function drawLandmark(view, { country, region, landmark: id }, { tap, mus
     at = nextLine(at);
     show();
   });
+  view.querySelector('.ex-again')?.addEventListener('click', (e) => again(e.currentTarget));
   // Another app on top, or the screen off: silence.
   const onHide = () => { if (document.hidden) voice.stop(); };
   document.addEventListener('visibilitychange', onHide);

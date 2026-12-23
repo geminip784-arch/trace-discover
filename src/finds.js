@@ -122,7 +122,7 @@ export function preferPlace(list, place, count, rand = Math.random) {
 // { room, targets, items }: `targets` (3, or 2) pictures that start with her
 // letter and others up to 7 that do not, each on its own spot of the place, in
 // random order. item: { ...object, right, spot }. null when the letter has no scene.
-// place (Slice H2, a frame of her gallery): the scene's place, in place of roomFor's.
+// place (I spy): the scene's place, in place of roomFor's.
 export function letterScene(letter, rand = Math.random, objects = libraryFor(letter), place = null, size = SPOTS) {
   if (!hasLetterScene(letter, objects)) return null;
   const room = place && PLACES[place] ? place : roomFor(letter, rand, objects);
@@ -435,11 +435,11 @@ export function findLogEntry({ char, scene, step, word, count, ok, ms, now = new
 }
 
 // ---------------------------------------------------------------------------
-// Her gallery (Slice H2): seven frames in the Explore room, one per place.
+// I spy's places: seven, one a set (src/game-list.js; until Explore slice 1 they were her gallery too).
 
 // Find letters: capitals, lowercase and Urdu letters with a scene.
 const isFindLetter = (id) => (/^[A-Za-z]$/.test(id) || isUrduLetter(id)) && hasLetterScene(id);
-// The letter a frame's scene asks her to find: one of her starred letters with
+// The letter a place's scene asks her to find: one of her starred letters with
 // at least one picture that lives in `place` (a lowercase star counts as its
 // capital); with none, any letter (A to Z) that has one. null if no letter fits.
 export function galleryLetter(place, stars = [], rand = Math.random) {

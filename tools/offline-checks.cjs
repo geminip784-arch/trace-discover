@@ -156,8 +156,7 @@ const VISIT = [
   from('d-drawing-box', 'free drawing, crayon box open'),
   from('d-dots-picker', 'dot to dot: the menu'), from('d-dots-puzzle', 'dot to dot: a puzzle'), from('d-dots-coloring-box', 'dot to dot: colouring, crayon box open'),
   from('x-regions', 'Explore: the regions'), from('x-landmarks', 'Explore: a region\'s landmarks'), from('x-landmark', 'Explore: a landmark'),
-  from('1-gallery', 'Explore: the gallery'),
-  { id: 'e-scene', name: 'Explore: a find scene from the gallery', book: 'gallery', act: (page) => tapTarget(page, 'zoo', 2000) },
+  from('x-map', 'Explore: the world map'), from('x-surprise', 'Explore: a surprise from the globe'),
   { id: 'e-finds', name: 'Explore: her finds', book: 'finds' },
   { id: 'setup', name: 'the children page (?setup=1)', url: '?setup=1' },
 ];

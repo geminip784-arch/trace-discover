@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import {
-  encodeBits, decodeBits, maskToCells, ROOMS, ROOM_IDS, BOARD_OBJECTS, CUBBIES, SHELF_ART, FRAMES, GALLERY_ART, GALLERY_PLACES,
+  encodeBits, decodeBits, maskToCells, ROOMS, ROOM_IDS, BOARD_OBJECTS, CUBBIES, SHELF_ART, GALLERY_PLACES,
   fitPicture, toScreen, decodeShape, hitTest, tapPoint, COLUMN, CORNER, EDGE, TARGET, SHORT_SIZES, shortTap, shortColumn,
 } from '../src/rooms.js';
-import { ROOMS_ART, HOME_ART } from '../data/rooms.js';
+import { ROOMS_ART, HOME_ART, WORLD_ART } from '../data/rooms.js';
 import { PLACES } from '../data/finds.js';
 import { GAME_KINDS } from '../src/games.js';
 import { BOARDS } from '../src/session.js';
@@ -30,7 +30,7 @@ test('the shape bits survive the round trip, and a mask becomes its cells', () =
 
 test('every room\'s objects are cut out, their files are there, and each opens something real', () => {
   assert.deepEqual(Object.keys(ROOMS_ART), ROOM_IDS);
-  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'gallery', 'finds', 'world', 'soon']);
+  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'world', 'surprise', 'finds', 'soon']);
   for (const room of ROOM_IDS) {
     const art = ROOMS_ART[room];
     assert.deepEqual(art.objects.map((o) => o.id), Object.keys(ROOMS[room]), room);
@@ -46,21 +46,15 @@ test('every room\'s objects are cut out, their files are there, and each opens s
   }
   for (const [book, object] of Object.entries(BOARD_OBJECTS)) assert.equal(ROOMS.learn[object], book);
   for (const o of HOME_ART.objects) assert.ok(existsSync(new URL(o.file, ROOT)), o.file);
-  // Shipped small: every cut-out, the rooms' and home's, together well under half a megabyte.
-  const files = [...ROOM_IDS.flatMap((r) => ROOMS_ART[r].objects.map((o) => o.file)), ...HOME_ART.objects.map((o) => o.file)];
+  // Shipped small: every cut-out, the rooms', home's and the world map's, together well under half a megabyte.
+  const files = [...ROOM_IDS.flatMap((r) => ROOMS_ART[r].objects.map((o) => o.file)), ...[...HOME_ART.objects, ...WORLD_ART.objects].map((o) => o.file)];
   const total = files.reduce((a, f) => a + statSync(new URL(f, ROOT)).size, 0);
   assert.ok(total < 400_000, `${total} bytes`);
 });
 
-test('the games shelf has a cubby per kind; the gallery a frame per find place, inside its picture', () => {
+test('the games shelf has a cubby per kind, inside its picture; I spy\'s places are find places', () => {
   assert.deepEqual(CUBBIES.map((c) => c.kind).sort(), [...GAME_KINDS].sort());
-  assert.equal(FRAMES.length, GALLERY_PLACES.length);
   for (const p of GALLERY_PLACES) assert.ok(PLACES[p]?.backdrop, p);
-  for (const f of FRAMES) {
-    const [x, y, w, h] = f.box, [ix, iy, iw, ih] = f.inner;
-    assert.ok(ix >= x && iy >= y && ix + iw <= x + w && iy + ih <= y + h);
-    assert.ok(x + w <= GALLERY_ART.size[0] && y + h <= GALLERY_ART.size[1]);
-  }
   for (const c of CUBBIES) assert.ok(c.box[0] + c.box[2] <= SHELF_ART.size[0] && c.box[1] + c.box[3] <= SHELF_ART.size[1]);
 });
 
@@ -68,7 +62,7 @@ test('on every screen the picture keeps its shape, every target is on screen and
   const pictures = [
     ...ROOM_IDS.map((r) => [r, ROOMS_ART[r].size, ROOMS_ART[r].objects.map((o) => o.box)]),
     ['games shelf', SHELF_ART.size, CUBBIES.map((c) => c.box), true],
-    ['gallery', GALLERY_ART.size, FRAMES.map((f) => f.box), true],
+    ['world map', WORLD_ART.size, WORLD_ART.objects.map((o) => o.box), true],
   ];
   for (const [w, h] of SIZES) {
     // PR G: on a short screen the buttons are shortTap(h) px (index.html --tap), music in its corner box.
@@ -110,6 +104,12 @@ test('a tap on an object\'s own shape opens it, on every screen; a tap beside it
         const p = tapPoint(t, fit, art.cell);
         assert.equal(hitTest(targets, fit, p.x, p.y, { cell: art.cell }), t.id, `${w}x${h} ${r} ${t.id}`);
       }
+    }
+    const map = WORLD_ART.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
+    const fit = fitPicture(w, h, WORLD_ART.size, map.map((o) => o.box), { back: true });
+    for (const t of map) {
+      const p = tapPoint(t, fit, WORLD_ART.cell);
+      assert.equal(hitTest(map, fit, p.x, p.y, { cell: WORLD_ART.cell }), t.id, `${w}x${h} world ${t.id}`);
     }
   }
   // The blackboard's box corner at the top left is wall (its shape is rounded there):
@@ -167,4 +167,22 @@ test('no tap shape has a hole a tap could fall into', () => {
     const holes = [...on.keys()].filter((i) => !on[i] && !out[i]).length;
     assert.equal(holes, 0, `${r} ${o.id}`);
   }
+});
+
+test('the globe takes a tap on its whole sphere, the right side too', () => {
+  const art = ROOMS_ART.explore;
+  const targets = art.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
+  const fit = { s: 1, x: 0, y: 0 }; // picture px: the sphere is about (288, 610), 135 across from its middle
+  for (let deg = 0; deg < 360; deg += 15) {
+    for (const r of [0, 60, 125]) {
+      const x = 288 + r * Math.cos((deg * Math.PI) / 180), y = 610 + r * Math.sin((deg * Math.PI) / 180);
+      assert.equal(hitTest(targets, fit, x, y, { cell: art.cell, reach: 0 }), 'globe', `${deg} degrees, ${r} px from the middle`);
+    }
+  }
+});
+
+test('the world map: seven continents, each cut out of the shipped picture', () => {
+  assert.deepEqual(WORLD_ART.objects.map((o) => o.id).sort(), ['af', 'an', 'as', 'eu', 'na', 'oc', 'sa']);
+  assert.ok(existsSync(new URL(WORLD_ART.backdrop, ROOT)));
+  for (const o of WORLD_ART.objects) assert.ok(existsSync(new URL(o.file, ROOT)), o.file);
 });

@@ -195,7 +195,7 @@ test('home returns to the shelf from any screen; back leads to the room (Slice H
 test('music: the shelf tune, the board tune, silence at the door, a calm tune while she writes', () => {
   assert.equal(tuneFor('shelf'), 'shelf');
   assert.equal(tuneFor('room'), 'shelf'); // Slice H2: the rooms are part of home
-  assert.equal(tuneFor('gallery'), 'board');
+  assert.equal(tuneFor('world'), 'board');
   assert.equal(tuneFor('games'), 'board'); // Slice 5D: the games play the board tune
   assert.equal(tuneFor('board'), 'board');
   assert.equal(tuneFor('write'), 'write');

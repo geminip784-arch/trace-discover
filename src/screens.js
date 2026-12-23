@@ -27,7 +27,7 @@ import {
 } from './review.js';
 import { unlock, doorSound, popSound, chime, twinkleSound } from './audio.js';
 import { homeLayout, zoomInto as homeZoom, HOME_ART, SCENE_ART, OBJECT_IDS, avatarArt, usAvatars, ZOOM_MS, doorLayout, DOOR_ART } from './home-layout.js';
-import { hitTest, decodeShape, LEARN_LABELS, NAME_PLATE, namePlate, ROOMS, BOARD_OBJECTS, GALLERY_ART, FRAMES, GALLERY_PLACES } from './rooms.js';
+import { hitTest, decodeShape, LEARN_LABELS, NAME_PLATE, namePlate, ROOMS, BOARD_OBJECTS } from './rooms.js';
 import { ROOMS_ART } from '../data/rooms.js';
 import { BOARD_ART } from '../data/boards.js';
 import { letterBoard, pieceStyle, boardFor } from './board.js';
@@ -45,7 +45,7 @@ import { cornerButtons, viewClass } from './screen-parts.js';
 import { boardPageGrid, nextPageOf } from './phone-layout.js';
 import { boardPagesFor, fillBoardPage, tileCount } from './board-pages.js';
 import { startScene } from './scene.js';
-import { afterWriting, lastGroupKind, galleryLetter, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
+import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { gameTile, gameGlow, kindOf, gamesOf, menuRows } from './games.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
 import { MENU, CLAY_MENU } from '../data/games.js';
@@ -55,7 +55,7 @@ import { playPaper } from './paper.js';
 import { pictureId } from './drawing.js';
 import { drawDrawingMenu as drawMenu } from './drawing-menu.js';
 import { EXPLORE_SCREENS } from './explore.js';
-import { drawExplore } from './explore-screens.js';
+import { drawExplore, nextSurprise } from './explore-screens.js';
 
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
@@ -305,7 +305,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'children') drawChildren(view);
     else if (screen === 'shelf') drawHome(view);
     else if (screen === 'room') drawRoom(view);
-    else if (screen === 'gallery') drawGallery(view);
     else if (screen === 'board') drawBoard(view, extra.newStar, extra.practised);
     else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar ?? extra.practised);
     else if (screen === 'games') drawGames(view, extra.newGameStar);
@@ -317,7 +316,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'find') drawFind(view, extra.newStar);
     else if (screen === 'toys') drawToys(view);
     else if (EXPLORE_SCREENS.includes(screen)) {
-      game = drawExplore(view, state, { pick, tap: popSound, music: (on) => setTune(on ? tuneFor(state.screen) : null) });
+      game = drawExplore(view, state, {
+        pick, open: (event) => go(navigate(state, event)), tap: popSound, soon: comingSoon,
+        music: (on) => setTune(on ? tuneFor(state.screen) : null),
+      });
       if (game && upright) game.pause();
     }
   }
@@ -617,7 +619,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
         if (kind === 'decor') return sparkle(view, point);
         const el = pic.el(id);
         if (ROOMS[room][id] === 'soon') return comingSoon(view, pic.screenBox(id), el);
-        pick(el, { type: 'openObject', object: id, ready: nameReady, review: due.includes(NAME_ID) });
+        pick(el, { type: 'openObject', object: id, ready: nameReady, review: due.includes(NAME_ID), place: ROOMS[room][id] === 'surprise' ? nextSurprise() : null });
       },
     });
   }
@@ -704,29 +706,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     view.appendChild(s);
     twinkleSound();
     setTimeout(() => s.remove(), 900);
-  }
-
-  // ---- her gallery (Slice H2): the picture frame in the Explore room ----
-  // Seven frames, each showing one find place (drawn by code from the scene's
-  // own backdrop). A frame opens a find scene in that place, for one of her
-  // starred letters whose pictures live there (any letter that fits, before she has one).
-  function drawGallery(view) {
-    const pct = (v, of) => `${(100 * v) / of}%`;
-    drawPicture(view, {
-      backdrop: GALLERY_ART.backdrop, size: GALLERY_ART.size, back: true,
-      targets: FRAMES.map((f, i) => {
-        const [bx, by, bw, bh] = f.box;
-        const [ix, iy, iw, ih] = f.inner;
-        const style = `left:${pct(ix - bx, bw)};top:${pct(iy - by, bh)};width:${pct(iw, bw)};height:${pct(ih, bh)}`;
-        return { id: GALLERY_PLACES[i], kind: 'spot', box: f.box, html: `<div class="thumb" style="${style}">${FIND_PLACES[GALLERY_PLACES[i]].backdrop.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>` };
-      }),
-      onTap: (place) => {
-        const el = view.querySelector(`[data-target="${place}"]`);
-        const char = galleryLetter(place, readStars());
-        if (!char) return wiggle(el, 'wig');
-        pick(el, { type: 'openFrame', place, char });
-      },
-    });
   }
 
   // A locked book or a faint character: a little wiggle, nothing else.
@@ -1214,7 +1193,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       char: state.char,
       color: tileColorOf(state.char),
       lastKind: lastGroupKind(readFinds()),
-      place: state.place ?? null, // Slice H2: a frame in her gallery shows its own place
       onDone: () => {
         if (state === mine) go(navigate(state, { type: 'letterDone' }), { newStar });
       },

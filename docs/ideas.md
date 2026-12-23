@@ -316,8 +316,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** In the rooms there is no Jugnu until she taps something that is not built yet. A resting Jugnu in a corner of each room (like the boards' Jugnu) could come later if she misses him.
 - **[later]** A few cut-outs carry a sliver of floor at their foot (the prayer mat's sides, the shape sorter's base, the globe's stand). It does not show, because each cut-out lies on the same pixels of the room; it only shows on the checkerboard sheets.
 - **[later]** My Deen's arch and lantern stand at the picture's far edges, so on the tablet that room is about 6% smaller than the screen, with thin blurred strips at the top and bottom. A wider-cropped picture of the room would let it fill the screen.
-- **[later]** The storybook (stories), the globe (World) and the four My Deen objects bring "coming soon". When stories, World or My Deen are built, each needs only its line in `src/rooms.js` `ROOMS` and a route in `src/session.js` `openObject`.
-- **[later]** The gallery picks one of her starred letters whose pictures live in that place; before she has any, any letter that fits. A frame could show which letter it holds (a small clay tag) once she has many.
+- **[later]** The storybook (stories) and the four My Deen objects bring "coming soon". When stories or My Deen are built, each needs only its line in `src/rooms.js` `ROOMS` and a route in `src/session.js` `openObject`.
 
 ## PR B: the clay home painting, the front door, the Learn room
 
@@ -348,7 +347,6 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Page 2's check (`COVERAGE.share`, 0.7) was chosen by reasoning, not with her. If page 2 feels too easy or too hard on the tablet, tune that one number.
 - **[later]** Her name's review is free writing and always counts as clean, so her name moves along the 1, 3, 7, 21-day schedule without a check. If a parent wants it judged again, a gentle page-2 style coverage check could be used, never the old letter boxes.
 
-- **[later]** The Explore globe's cut-out misses the top right of the sphere (the cut-out model lost it). Its tap shape still covers the stand and most of the sphere; a hand box or `cut` fix in `data/room-art.js` and `npm run art:rooms` would restore it.
 
 ## PR A: practice page checks
 
@@ -375,7 +373,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - The week-train and clock-kit paintings are not used yet: no number scene is about the days of the week or the time, and `clock-kit` is still raw art (`NOT_YET` in `data/art-assets.js`, not run through `npm run art`). They fit later number games (the days of the week; what time is it), not today's counting scenes.
 - The number scenes now stand in the number path's meadow for every room the scene picks (the kitchen's cups, the bedroom's teddies...). The rules still pick a room for the things; a meadow per room, or room paintings for the number scenes, would tie the things to their place again.
 - I spy's shelf spot is a small framed painting and the clay glasses drawn in code on top of the games shelf, because the shelf painting has seven cubbies and all are taken. A repainted shelf with eight cubbies would make I spy a cubby like the others.
-- I spy plays a find scene for one of her starred letters whose things live in that place (any letter that fits, before she has one), as the gallery's frames do. Explore's frames still open the same scenes; a later PR (the Explore topics) decides what the frames do.
+- I spy plays a find scene for one of her starred letters whose things live in that place (any letter that fits, before she has one).
 - The shadows are now made from the clay pictures (plum-grey clay). Their outlines are the clay things' outlines, not the drawn shadows'; the drawn `shadowArt` stays for the rules and their tests. Two more look-alike groups were added by eye (lion with cat and dog; the cup with the jug and kettle).
 - The tracing rounds' Jugnu still flies at the letters' scale (only the practice pages' Jugnu has the fixed size asked for).
 
@@ -422,3 +420,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - On a phone some dot-to-dot dots stand only 18 px apart (level 3). Fewer dots, or one thing at a time, on a short screen would suit a finger better.
 - Practice pages 2 and 3, the copy round and Dot Detective judge the small mark's shape but do not come near for it (she may write the parts in any order there). If a phone proves too small for it, a lens over the mark could follow.
 - Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.
+
+## After Explore slice 1 (the world map and the surprise globe)
+- **[later]** An everyday shelf in the Explore room (weather, seasons, days; then day and night, animals, the body): it waits for its room picture. The board is for countries only.
+- **[later]** Nothing on the map answers in words or sounds of its own yet: an animal could make its sound once there are recordings.
+- **[later]** With about 15 countries on one continent, a very small phone's cards are still big enough to tap, but their pictures are small: pages of cards would be kinder.

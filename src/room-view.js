@@ -1,5 +1,5 @@
 // room-view.js — a clay picture screen (Slice H2): a room, the games shelf or
-// her gallery. The picture fills the screen without stretching (src/rooms.js
+// the world map. The picture fills the screen without stretching (src/rooms.js
 // fitPicture: cropped, or letterboxed over a blurred copy of itself, so the
 // strips have the room's own colours). The tappable objects are their cut-outs
 // (assets/rooms/<room>/<id>.webp), laid exactly over the same pixels of the
@@ -11,7 +11,7 @@
 // drawPicture(view, { backdrop, size, cell, targets, onTap, back, labels }) where
 //   targets: [{ id, kind, box: [x, y, w, h] picture px, shape?, file?, due?, html? }]
 //     kind 'object': a cut-out that glows now and then (and steadily when `due`)
-//     kind 'spot':   a place in the picture (a cubby, a frame): a soft light now and then; `html` drawn in it
+//     kind 'spot':   a place in the picture (a cubby): a soft light now and then; `html` drawn in it
 //     kind 'decor':  part of the picture only: taken as an ellipse, no light
 //   onTap(id, kind, { x, y }): a tap on a target (screen px).
 //   back: the back button shows too (src/rooms.js fitPicture keeps it clear).

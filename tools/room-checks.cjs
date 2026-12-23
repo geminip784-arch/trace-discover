@@ -12,8 +12,8 @@
 // must open the right screen, or bring Jugnu's "coming soon" and stay; from
 // that screen back returns to the room, and home always returns home. Every
 // piece of decor answers with a sparkle and goes nowhere. The games shelf's
-// cubbies open their kind; the gallery's frames open a find scene and back
-// returns to the gallery. A due letter makes the Learn place and its object
+// cubbies open their kind;
+// the frame opens the world map and the globe a surprise landmark. A due letter makes the Learn place and its object
 // glow, and nothing glows when nothing is due. Screenshots go to
 // docs/screenshots/rooms/ (for the pull request). Every check fails on a page error.
 
@@ -91,9 +91,9 @@ const EXPECT = {
   name: { screen: ['write', 'name'] },
   games: { screen: 'games', sel: '.pic [data-target="match"]' },
   drawing: { screen: 'drawing', sel: '.view-drawing' },
-  gallery: { screen: 'gallery', sel: '.pic [data-target="kitchen"] .thumb svg' },
   finds: { screen: 'toys', sel: '.finds' },
-  world: { screen: 'regions', sel: '.ex-tile' }, // PR K: one country, so straight to its regions
+  world: { screen: 'world', sel: '.pic [data-target="as"].due' }, // the world map, before Asia comes close by itself
+  surprise: { screen: 'landmark', sel: '.ex-again' }, // the globe
 };
 
 async function main() {
@@ -101,7 +101,7 @@ async function main() {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
   const browser = await chromium.launch();
-  const { ROOMS, ROOM_IDS, CUBBIES, GALLERY_PLACES } = await import('../src/rooms.js');
+  const { ROOMS, ROOM_IDS, CUBBIES } = await import('../src/rooms.js');
   const { ROOMS_ART } = await import('../data/rooms.js');
   const { gamesOf } = await import('../src/games.js');
 
@@ -160,7 +160,7 @@ async function main() {
         const screen = await screenOf(page);
         const there = e.sel ? await page.evaluate((sel) => !!document.querySelector(sel), e.sel) : true;
         check(`${tag} ${room}: ${object} opens ${go} (${screen})`, [e.screen].flat().includes(screen) && there && !errors.length, errors.join('; '));
-        if (size[0] === 1280 && size[1] === 800 && ['games', 'gallery'].includes(go)) await page.screenshot({ path: shotName(go === 'games' ? 'games-shelf' : 'gallery') });
+        if (size[0] === 1280 && size[1] === 800 && go === 'games') await page.screenshot({ path: shotName('games-shelf') });
         // Back returns to the room (her name's writing screen has home only).
         if (await visible(page, 'back')) {
           await click(page, '#back');
@@ -272,26 +272,7 @@ async function main() {
       await page.close();
     }
 
-    // 4. The gallery: every frame opens a find scene; back returns to the gallery, then to Explore.
-    {
-      const { page, errors } = await openHome(browser, base, size);
-      await openRoom(page, 'explore');
-      await tapTarget(page, 'frame');
-      for (const place of GALLERY_PLACES) {
-        await tapTarget(page, place, 1400);
-        const screen = await screenOf(page);
-        if (place === 'zoo' && tag === '1280x800') await page.screenshot({ path: shotName('gallery-zoo-scene') });
-        const back = await visible(page, 'back');
-        check(`${tag} gallery: the ${place} frame opens a find scene (${screen})`, screen === 'find' && !errors.length, errors.join('; '));
-        if (back) await click(page, '#back');
-        await page.waitForTimeout(700);
-        check(`${tag} gallery: back from the ${place} scene returns to the gallery`, (await screenOf(page)) === 'gallery');
-      }
-      await click(page, '#back');
-      await page.waitForTimeout(700);
-      check(`${tag} gallery: back returns to the Explore room`, (await screenOf(page)) === 'room' && (await roomOf(page)) === 'explore');
-      await page.close();
-    }
+    // 4. (Her gallery is gone: the frame is the world map, tools/explore-checks.cjs.)
 
     // 5. The due glow: ب due makes the Learn place, Today and the takhti glow; nothing due: nothing glows.
     {

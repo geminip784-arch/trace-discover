@@ -8,14 +8,17 @@
 //   art/rooms-build.json               the full record (method, sizes, areas)
 //   docs/screenshots/rooms/<room>-outlines.jpg and <room>-cutouts.jpg (the check images)
 // Uses sharp and the cut-out model (npm run art:setup), like `npm run art`.
+//   assets/rooms/world/<continent>.webp  the world map's seven continents
+//   npm run art:rooms -- --only explore,world   only those (learn, play, explore, deen, home,
+//                                     world); the others stay as they are in every file it writes
 //   npm run art:rooms -- --shapes     only rebuilds the tap shapes in data/rooms.js and
 //                                     the outline check images, from the shipped cut-outs (no cutting)
 
 import sharp from 'sharp';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ROOM_ART, ROOM_OUT, HOME_SCENE } from '../data/room-art.js';
+import { ROOM_ART, ROOM_OUT, HOME_SCENE, WORLD_MAP } from '../data/room-art.js';
 import { DIFF, toneFit, applyTone, boxBlur, shiftedDiff, softAlpha, objectMask, dilate, erode, boxPx, bounds, isGreen, closeShape } from './art/diffmask.js';
 import { loadModel, predictAlpha } from './art/model.js';
 import { maskToCells, decodeBits, encodeBits } from '../src/rooms.js';
@@ -128,6 +131,32 @@ const partsBox = (parts, w, h) => {
   return [Math.max(0, Math.min(...xs) - 4) / w, Math.max(0, Math.min(...ys) - 4) / h, Math.min(w, Math.max(...xs) + 4) / w, Math.min(h, Math.max(...ys) + 4) / h];
 };
 
+// Lays a picture into an object's cut-out (`inlay`): rounded, its edge soft, and darker
+// close to the top and left, where the rim it lies under throws its shadow.
+async function layInlay(rgba, [ox, oy, ow, oh], { file, box: [x, y, w, h], r }) {
+  const { data } = await sharp(path.join(IN, file)).resize(w, h, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const edge = await polyAlpha([{ rect: [2, 2, w - 2, h - 2], r }], w, h);
+  const soft = boxBlur1(edge, w, h, 2);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const px = i + x - ox, py = j + y - oy;
+    if (px < 0 || py < 0 || px >= ow || py >= oh) continue;
+    const near = Math.min(j / 26, i / 20, 1);
+    const shade = 0.72 + 0.28 * Math.sqrt(near);
+    const a = soft[j * w + i], q = (py * ow + px) * 4, p = (j * w + i) * 3;
+    for (let c = 0; c < 3; c++) rgba[q + c] = Math.round(rgba[q + c] * (1 - a) + data[p + c] * shade * a);
+  }
+}
+// A one-channel box blur, radius r.
+function boxBlur1(a, w, h, r) {
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let sum = 0;
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (x + dx >= 0 && y + dy >= 0 && x + dx < w && y + dy < h) sum += a[(y + dy) * w + x + dx];
+    out[y * w + x] = sum / (2 * r + 1) ** 2;
+  }
+  return out;
+}
+
 async function doRoom(id, spec, session, record, rooms) {
   const t0 = Date.now();
   const full = await rgbOf(path.join(IN, spec.full));
@@ -194,6 +223,10 @@ async function doRoom(id, spec, session, record, rooms) {
       const edge = dilate(clean, bw, bh, 2);
       for (let i = 0; i < bw * bh; i++) a[i] = clean[i] ? Math.max(a[i], 0.98) : edge[i] ? a[i] : 0;
     }
+    if (o.also) {
+      const all = await polyAlpha(o.also, w, h);
+      for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) a[y * bw + x] = Math.max(a[y * bw + x], all[(y + y0) * w + x + x0]);
+    }
     for (const c of o.cut ?? []) {
       const [cx0, cy0, cx1, cy1] = boxPx(c, w, h);
       for (let y = Math.max(cy0, y0); y < Math.min(cy1, y1); y++) for (let x = Math.max(cx0, x0); x < Math.min(cx1, x1); x++) a[(y - y0) * bw + x - x0] = 0;
@@ -212,6 +245,7 @@ async function doRoom(id, spec, session, record, rooms) {
       rgba[q + 3] = Math.round(v * 255);
       if (v >= 0.5) { mask[i] = 1; area++; }
     }
+    if (o.inlay) await layInlay(rgba, [x0 + cx, y0 + cy, cw, ch], o.inlay);
     const file = `${ROOM_OUT.dir}/${id}/${o.id}.webp`;
     const buf = await sharp(rgba, { raw: { width: cw, height: ch, channels: 4 } }).webp({ quality: ROOM_OUT.quality, alphaQuality: ROOM_OUT.alphaQuality, effort: 6 }).toBuffer();
     writeFileSync(path.join(ROOT, file), buf);
@@ -243,41 +277,46 @@ async function doRoom(id, spec, session, record, rooms) {
 }
 
 if (process.argv.includes('--shapes')) {
-  const { ROOMS_ART, HOME_ART } = await import('../data/rooms.js');
-  for (const [id, room] of [...Object.entries(ROOMS_ART), ['home', HOME_ART]]) {
+  const { ROOMS_ART, HOME_ART, WORLD_ART } = await import('../data/rooms.js');
+  for (const [id, room] of [...Object.entries(ROOMS_ART), ['home', HOME_ART], ['world', WORLD_ART]]) {
     const [w, h] = room.size;
     for (const o of room.objects) o.shape = tapShape(await shippedMask(o, w, h), w, o.box);
     await drawOutlines(id, room.backdrop, room.objects);
     console.log(`${id}: tap shapes and ${id}-outlines.jpg: ${room.objects.map((o) => o.id).join(', ')}`);
   }
-  writeRoomsData(ROOMS_ART, HOME_ART);
+  writeRoomsData(ROOMS_ART, HOME_ART, WORLD_ART);
   process.exit(0);
 }
 
-function writeRoomsData(rooms, home) {
+function writeRoomsData(rooms, home, world) {
   const text = `// data/rooms.js — written by \`npm run art:rooms\` (tools/art-rooms.js, Slices H2 and PR B). Do not edit by hand.
 // Each room: its picture (backdrop, size in px), the tappable objects cut out of
 // it (file, box [x, y, w, h] in picture px, shape: a grid of cell px cells,
 // src/rooms.js decodeBits), and the decor's tap boxes. HOME_ART: the home, one
 // painting (home-scene) and its five objects (learn, play, explore, deen, today), the same way.
+// WORLD_ART: the world map behind the Explore room's board and its seven continents.
 export const ROOMS_ART = ${JSON.stringify(rooms, null, 1)};
-export const HOME_ART = ${JSON.stringify(home.home, null, 1)};
+export const HOME_ART = ${JSON.stringify(home, null, 1)};
+export const WORLD_ART = ${JSON.stringify(world, null, 1)};
 `;
   writeFileSync(path.join(ROOT, 'data/rooms.js'), text);
 }
 
 const session = await loadModel();
 const record = { rooms: {}, objects: [] };
-const rooms = {};
-const home = {};
-for (const [id, spec] of Object.entries(ROOM_ART)) if (!only || only.includes(id)) await doRoom(id, spec, session, record, rooms);
-// PR B: the home's five objects, cut out of home-scene the same way.
-if (!only || only.includes('home')) await doRoom('home', HOME_SCENE, session, record, home);
+const made = {};
+const SCENES = { ...ROOM_ART, home: HOME_SCENE, world: WORLD_MAP };
+for (const [id, spec] of Object.entries(SCENES)) if (!only || only.includes(id)) await doRoom(id, spec, session, record, made);
 if (only) {
-  console.log('(--only: data/rooms.js not written)');
-} else {
-  record.totals = { bytes: record.objects.reduce((t, o) => t + o.bytes, 0) };
-  writeFileSync(path.join(ROOT, 'art/rooms-build.json'), `${JSON.stringify(record, null, 1)}\n`);
-  writeRoomsData(rooms, home);
-  console.log(`Wrote data/rooms.js; cut-outs: ${record.totals.bytes} bytes`);
+  // What was not made again stays as it was.
+  const before = await import('../data/rooms.js');
+  const old = JSON.parse(readFileSync(path.join(ROOT, 'art/rooms-build.json'), 'utf8'));
+  const kept = { ...before.ROOMS_ART, home: before.HOME_ART, world: before.WORLD_ART };
+  for (const id of Object.keys(SCENES)) made[id] ??= kept[id];
+  record.rooms = Object.fromEntries(Object.keys(SCENES).map((id) => [id, record.rooms[id] ?? old.rooms[id]]));
+  record.objects = Object.keys(SCENES).flatMap((id) => (only.includes(id) ? record : old).objects.filter((o) => o.room === id));
 }
+record.totals = { bytes: record.objects.reduce((t, o) => t + o.bytes, 0) };
+writeFileSync(path.join(ROOT, 'art/rooms-build.json'), `${JSON.stringify(record, null, 1)}\n`);
+writeRoomsData(Object.fromEntries(Object.keys(ROOM_ART).map((id) => [id, made[id]])), made.home, made.world);
+console.log(`Wrote data/rooms.js; cut-outs: ${record.totals.bytes} bytes`);

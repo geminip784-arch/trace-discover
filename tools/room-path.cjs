@@ -9,13 +9,14 @@ const WAY = {
   abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'],
   shapes: ['learn', 'shapes'], name: ['learn', 'desk'],
   games: ['play', 'chest'], drawing: ['play', 'easel'], stories: ['play', 'storybook'],
-  gallery: ['explore', 'frame'], world: ['explore', 'globe'], finds: ['explore', 'map'],
+  world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'],
 };
 const ZOOM_WAIT = 1100; // the home's zoom (ZOOM_MS) and the room's art
+const MAP_WAIT = 3200;  // the pick, the map alone, then the continent coming close (src/world-view.js)
 const PICK_WAIT = 900;  // a tapped object pops, then its screen opens
 
 // A point on target `id` of the picture screen showing now (a room object, a
-// cubby or a frame), in CSS px; null if it is not there.
+// cubby, a continent), in CSS px; null if it is not there.
 function targetPoint(page, id) {
   return page.evaluate(async (id) => {
     const el = document.querySelector(`.pic [data-target="${id}"]`);
@@ -26,8 +27,8 @@ function targetPoint(page, id) {
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
     const R = await import('/src/rooms.js');
-    const { ROOMS_ART } = await import('/data/rooms.js');
-    const room = Object.values(ROOMS_ART).find((a) => a.objects.some((o) => o.id === id && document.querySelector('.pic-bg').getAttribute('src') === a.backdrop));
+    const { ROOMS_ART, WORLD_ART } = await import('/data/rooms.js');
+    const room = [...Object.values(ROOMS_ART), WORLD_ART].find((a) => a.objects.some((o) => o.id === id && document.querySelector('.pic-bg').getAttribute('src') === a.backdrop));
     const o = room.objects.find((q) => q.id === id);
     const fit = { s: pic.width / room.size[0], x: pic.left, y: pic.top };
     return R.tapPoint({ ...o, shape: R.decodeShape(o.shape) }, fit, room.cell);
@@ -75,9 +76,10 @@ async function tapHome(page, id, wait = ZOOM_WAIT) {
 
 // From home: tap the place, then the object. `book` is a WAY key.
 async function openFromHome(page, book) {
-  const [place, object] = WAY[book];
+  const [place, object] = WAY[book === 'regions' ? 'world' : book];
   if (!(await tapHome(page, place))) return false;
-  return tapTarget(page, object);
+  // 'regions': through the world map, which opens its only lit continent by itself.
+  return tapTarget(page, object, book === 'regions' ? MAP_WAIT : PICK_WAIT);
 }
 
 module.exports = { WAY, targetPoint, tapTarget, homePoint, tapHome, openFromHome, ZOOM_WAIT, PICK_WAIT };

@@ -145,7 +145,7 @@ export const BACKDROPS = [
   { source: 'games-shelf.png.jpg', usedIn: ['games shelf (swap slice)'] },
   { source: 'play-table.jpg', usedIn: ['play table (swap slice)'] },
   // Dec 17 upload: the Explore room's World topic (not drawn yet: Explore topics come later).
-  { source: 'world-table.jpg', usedIn: ['Explore: the World topic\'s table (later)'] },
+  { source: 'world-table.jpg', usedIn: ['Explore: the world map'] },
   { source: 'week-train.jpg', usedIn: ['week train (swap slice)'] },
   { source: 'number-path.jpg', usedIn: ['number path (swap slice)'] },
   { source: 'gallery-frames.jpg', usedIn: ['her gallery (swap slice)'] },
@@ -231,6 +231,7 @@ export const LANDMARK_LOOK = { wall: '#F7EBD3', sky: 0.040 };
 
 // Raw files in art/incoming/ that this slice does not process, and why.
 export const NOT_YET = {
+  'board-world.jpg': 'the world map made for the Explore room\'s board, from world-table.jpg: read by npm run art:rooms only (data/room-art.js inlay)',
   'explore-base.png.jpg': 'a near copy of the empty den: inside-explore.jpg is used instead (the brief)',
   'grid-deen-objects.jpg': 'an object sheet: the room-objects slice',
   'grid-skies-5.jpg': 'an object sheet: the room-objects slice',

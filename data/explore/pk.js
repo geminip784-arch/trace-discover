@@ -10,6 +10,7 @@ const landmark = (id, name, ...texts) => ({ id, name, tile: id, lines: lines(id,
 export const PAKISTAN = {
   id: 'pk',
   name: 'Pakistan',
+  continent: 'as', // where it stands on the world map (data/rooms.js WORLD_ART)
   regions: [
     {
       id: 'punjab',

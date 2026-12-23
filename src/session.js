@@ -3,9 +3,9 @@
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
 import { isShort, musicBox } from './render.js';
-import { ROOMS, ROOM_IDS, GALLERY_PLACES } from './rooms.js';
+import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
-import { EXPLORE_SCREENS, exploreStart, exploreOpen, exploreBack } from './explore.js';
+import { EXPLORE_SCREENS, exploreStart, exploreOpen, exploreBack, surpriseScreen } from './explore.js';
 
 // ---------------------------------------------------------------------------
 // The boards
@@ -277,17 +277,15 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   drawing the Drawing book: its menu of free drawing and dot-to-dot pictures
 //   dots   one dot-to-dot picture: level 1, 2 or 3 and picture ('house', 'car-building', ...)
 //   paper  the free-drawing page
-//   world, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the country picker
-//          (skipped with one country), a country's regions, a region's landmarks, one landmark and its lines
+//   world, countries, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the world
+//          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
 //   write  the tracing game for char; book is the board she returns to (or null);
 //          review: true for a review (one copy-it round, src/review.js);
 //          from: 'today' when the Today button opened it (Slice H1): she goes back home after it
 //   find   the find or count scene after the last round of char (same book);
-//          from her gallery (Slice H2): place is the frame's place, from: 'gallery'
 //   name   her name's book (Slice 9C): one tile with her name. Writing her name
 //          is { screen: 'write', char: 'name', book: 'name' }
 //   toys   her shelf of finds, from the rolled map in the Explore room (Slice H2)
-//   gallery her gallery (Slice H2): seven frames, one find place each
 //   practice the practice page for char (Slice 5L), from a board in practice
 //          mode (practice: true on the board's state); book is that board
 
@@ -348,11 +346,13 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //   { type: 'openObject', object, go, ready, review } room -> what the tapped object opens (src/rooms.js ROOMS):
 //                                        abc/urdu/num -> board; shapes -> play Match's shapes set (from the room);
 //                                        name -> write her name (ready: true; review when due) or the name book;
-//                                        games -> games; drawing -> drawing; gallery -> gallery; finds -> toys;
+//                                        games -> games; drawing -> drawing; finds -> toys;
 //                                        soon -> no change (Jugnu's "coming soon")
-//                                        world -> Explore by country (PR K): its country picker, or the only country's regions
-//   { type: 'openPlace', id }            world -> regions -> landmarks -> landmark: the tapped tile's screen (src/explore.js)
-//   { type: 'openFrame', place, char }   gallery -> find: char's scene in that frame's place, from: 'gallery'
+//                                        world -> the world map (PR K, src/explore.js);
+//                                        surprise -> the landmark `place` ({ country, region, landmark })
+//   { type: 'openPlace', id }            world -> countries -> regions -> landmarks -> landmark: the tapped continent's or tile's
+//                                        screen (src/explore.js; a step with one choice is passed by)
+//   { type: 'openSurprise', place }      a surprise landmark -> another one (its small globe)
 //   { type: 'turnPage' }                 board -> the book's other page (ABC only)
 //   { type: 'openChar', id, manifest, review } board -> write (faint characters: no change);
 //                                        review: true when the tile is due for review
@@ -366,7 +366,6 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //   { type: 'openScene' }                write -> find (the same char and book)
 //   { type: 'letterDone' }               write or find -> its board, on the letter's page (or the shelf);
 //                                        her name -> the name book (from the desk: its finish screen); from Today -> the shelf (home);
-//                                        a gallery scene -> the gallery
 //   { type: 'openToday', due, manifest, nameOk } shelf -> write: the first of today's due
 //                                        letters (her name first) as a review, from: 'today';
 //                                        nothing due (or none that loads): no change
@@ -378,9 +377,10 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //   { type: 'pictureDone' }              dots -> drawing
 //   { type: 'back' }                     play -> games step 2 (from the Learn room: that room); games step 2 -> step 1;
 //                                        dots or paper -> drawing; a board or the name book -> Learn;
-//                                        games step 1 or drawing -> Play; toys or the gallery -> Explore;
-//                                        a gallery scene -> the gallery; a room -> the shelf;
-//                                        a landmark -> its region -> the regions -> the country picker or Explore;
+//                                        games step 1 or drawing -> Play; toys -> Explore;
+//                                        a room -> the shelf;
+//                                        a landmark -> its region -> the regions -> the countries -> the map, past the steps with
+//                                        one choice, then Explore; a surprise landmark -> Explore;
 //                                        practice -> its board, on the letter's page (practice mode off);
 //                                        her name's practice page -> the name book (practice mode off)
 //   { type: 'home' }                     any screen -> shelf
@@ -411,16 +411,15 @@ export function navigate(state, event) {
       }
       if (go === 'games') return { screen: 'games' };
       if (go === 'drawing') return { screen: 'drawing' };
-      if (go === 'gallery') return { screen: 'gallery' };
       if (go === 'finds') return { screen: 'toys' };
-      if (go === 'world') return exploreStart() ?? state; // PR K
+      if (go === 'world') return exploreStart() ?? state; // PR K: the world map
+      if (go === 'surprise') return surpriseScreen(event.place) ?? state; // the globe
       return state; // 'soon': Jugnu's "coming soon", no new screen
     }
     case 'openPlace':
       return exploreOpen(state, event.id) ?? state;
-    case 'openFrame':
-      return screen === 'gallery' && GALLERY_PLACES.includes(event.place) && bookOf(event.char)
-        ? { screen: 'find', char: event.char, book: bookOf(event.char), place: event.place, from: 'gallery' } : state;
+    case 'openSurprise':
+      return (screen === 'landmark' && state.surprise && surpriseScreen(event.place)) || state;
     case 'turnPage': {
       if (screen !== 'board') return state;
       const pages = pagesOf(state.book);
@@ -460,7 +459,6 @@ export function navigate(state, event) {
     case 'letterDone':
       if (screen !== 'write' && screen !== 'find') return state;
       if (state.from === 'today') return SHELF; // Slice H1: Today leads back home
-      if (state.from === 'gallery') return { screen: 'gallery' }; // Slice H2
       // Slice 5U: from the desk, her name's finish screen: the name book with
       // its pencil tile opening her name's practice page in one tap (once it has its star).
       if (state.book === NAME_BOOK) return state.from === 'room' ? { screen: NAME_BOOK, finish: true } : { screen: NAME_BOOK };
@@ -504,8 +502,7 @@ export function navigate(state, event) {
       if (screen === 'board' || screen === NAME_BOOK) return LEARN;
       if (screen === 'games' || screen === 'drawing') return { screen: 'room', room: 'play' };
       if (EXPLORE_SCREENS.includes(screen)) return exploreBack(state) ?? { screen: 'room', room: 'explore' }; // PR K
-      if (screen === 'toys' || screen === 'gallery') return { screen: 'room', room: 'explore' };
-      if (screen === 'find' && state.from === 'gallery') return { screen: 'gallery' };
+      if (screen === 'toys') return { screen: 'room', room: 'explore' };
       if (screen === 'room') return SHELF;
       return state;
     default:
@@ -528,7 +525,7 @@ export function todayLetter(due, manifest, nameOk) {
 // Which background tune plays on a screen: none at the door; a calm, quiet one while she writes.
 export function tuneFor(screen) {
   if (screen === 'shelf' || screen === 'toys' || screen === 'room') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', 'gallery', ...EXPLORE_SCREENS].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }
