@@ -51,7 +51,7 @@ const CSS = `
   .kids .who { flex: 1; min-width: 0; }
   .kids .who b { display: block; font-size: 24px; overflow: hidden; text-overflow: ellipsis; }
   .kids .who span { color: #b8bdd6; font-size: 17px; }
-  .kids .pic { width: 72px; height: 72px; flex: none; border-radius: 16px; padding: 6px; box-sizing: border-box; }
+  .kids .pic { position: static; width: 72px; height: 72px; flex: none; border-radius: 16px; padding: 6px; box-sizing: border-box; }
   .kids .pic svg { width: 100%; height: 100%; display: block; }
   /* Slice 5R: the "Unlock all levels" switch, under a child's row. */
   .kids .unlock { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding-left: 84px; }

@@ -2,6 +2,7 @@
 // Slice 8A part 2: the first run, the children's tiles at the door, the switch-child
 // button, the gear's lock and the children page's rules. Made-up names only.
 import { test, beforeEach } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { startScreen, navigate, tuneFor } from '../src/session.js';
 import {
@@ -184,4 +185,10 @@ test('the children page: add, rename and the name line, with made-up names', () 
   assert.deepEqual(readStars(), []);
   chooseChild('c2');
   assert.deepEqual(readStars(), ['O']);
+});
+
+test('the children page: a child\'s picture stands beside the name, not over it', () => {
+  // index.html's rooms lay `.pic` over everything (position: absolute); the children page takes it back.
+  const src = fs.readFileSync(new URL('../src/setup.js', import.meta.url), 'utf8');
+  assert.match(src, /\.kids \.pic \{ position: static;/);
 });
