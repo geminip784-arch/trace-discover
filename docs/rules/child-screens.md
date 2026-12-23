@@ -26,6 +26,6 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 
 ## Explore by country (PR K)
 - `docs/explore-facts-pakistan.md` is the only source of what she hears or sees in Explore: copy its lines word for word into `data/explore/pk.js`, never reword them; "Kept for later" is not in the app. A country is in `data/explore/countries.js` only once its facts are approved.
-- The globe opens the regions (a country picker first once there are two countries), then a region's 4 landmarks, then one landmark. The green button gives the next line, 1, 2, 3, then 1 again; the first comes on arrival. The names and the words are for the parent.
+- The globe opens the regions (a country picker first once there are two countries), then a region's 4 landmarks, then one landmark. The green button gives the next line, 1, 2, 3, then 1 again; the first comes on arrival. Three small clay dots under the panel show which one it is, that one green. The names and the words are for the parent.
 - Voices are recordings of a person: `assets/voice/explore/<line id>.mp3`, then `npm run explore-files`. The app asks only for files on that list. A line with a voice shows its words small; one without shows them larger, to read aloud.
 - A landmark with no picture is hidden; adding the picture shows it, with no code change.

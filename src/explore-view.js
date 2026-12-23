@@ -56,7 +56,7 @@ export function drawPicker(view, state, onPick) {
 
 export function drawLandmark(view, { country, region, landmark: id }, { tap, music }) {
   const landmark = landmarkOf(country, region, id);
-  view.innerHTML = `${ROOM}${JUGNU_IMG}<div class="ex-page"><div class="ex-big"></div><div class="ex-side"><div class="ex-panel"><p class="ex-title"></p><div class="ex-lines"></div></div><button type="button" class="ex-next" aria-label="Next">${NEXT_ARROW}</button></div></div>`;
+  view.innerHTML = `${ROOM}${JUGNU_IMG}<div class="ex-page"><div class="ex-big"></div><div class="ex-side"><div class="ex-panel"><p class="ex-title"></p><div class="ex-lines"></div></div><div class="ex-dots" aria-hidden="true"></div><button type="button" class="ex-next" aria-label="Next">${NEXT_ARROW}</button></div></div>`;
   picture(tileFile(landmark), view.querySelector('.ex-big'));
   view.querySelector('.ex-title').textContent = landmark.name;
   const panel = view.querySelector('.ex-panel');
@@ -67,11 +67,14 @@ export function drawLandmark(view, { country, region, landmark: id }, { tap, mus
     p.textContent = line.text;
     return p;
   });
+  // Three small clay dots under the panel: the green one is the line she is on.
+  const dots = landmark.lines.map(() => make('i', 'ex-dot', view.querySelector('.ex-dots')));
   const voice = createVoice({ onStart: () => music(false), onEnd: () => music(true) });
   let at = 0;
   function show() {
     const line = landmark.lines[at];
     words.forEach((p, i) => p.classList.toggle('on', i === at));
+    dots.forEach((d, i) => d.classList.toggle('on', i === at));
     panel.dataset.line = line.id;
     voice.play(line.id);
   }

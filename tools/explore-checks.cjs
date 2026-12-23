@@ -25,7 +25,8 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${!ok && detail ? `  (${detail})` : ''}`);
 }
 const screenOf = (page) => page.evaluate(() => document.body.dataset.screen);
-const lineOf = (page) => page.evaluate(() => document.querySelector('.ex-panel')?.dataset.line);
+// The line showing, and which dot is green (1 to 3): "pk-k2-1 dot 1".
+const lineOf = (page) => page.evaluate(() => `${document.querySelector('.ex-panel')?.dataset.line} dot ${[...document.querySelectorAll('.ex-dot')].map((d, i) => (d.classList.contains('on') ? i + 1 : '')).join('')}`);
 async function tapOn(page, sel, wait = 700) {
   const b = await page.locator(sel).boundingBox();
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
@@ -61,7 +62,7 @@ async function walk(browser, base, size) {
   await page.waitForTimeout(400);
   await shot(page, size, 'landmark');
   for (let i = 0; i < 3; i++) { await tapOn(page, '.ex-next', 150); seen.push(await lineOf(page)); }
-  check(`${tag} a landmark starts on line 1; next gives 2, 3, then 1`, seen.join() === [1, 2, 3, 1].map((n) => `pk-khyber-${n}`).join(), seen.join());
+  check(`${tag} a landmark starts on line 1; next gives 2, 3, then 1, and the green dot goes with it`, seen.join() === [1, 2, 3, 1].map((n) => `pk-khyber-${n} dot ${n}`).join(), seen.join());
   const back = [];
   for (let i = 0; i < 3; i++) { await page.evaluate(() => document.getElementById('back').click()); await page.waitForTimeout(400); back.push(await screenOf(page)); }
   check(`${tag} back: the region, the regions, the Explore room`, back.join() === 'landmarks,regions,room', back.join());
@@ -81,10 +82,10 @@ async function walk(browser, base, size) {
         for (const spoken of [false, true]) {
           const p = view.querySelector('.ex-panel');
           for (const q of p.querySelectorAll('.ex-line')) q.classList.toggle('spoken', spoken);
-          const a = p.getBoundingClientRect(), n = view.querySelector('.ex-next').getBoundingClientRect(), big = view.querySelector('.ex-big').getBoundingClientRect();
+          const a = p.getBoundingClientRect(), n = view.querySelector('.ex-next').getBoundingClientRect(), d = view.querySelector('.ex-dots').getBoundingClientRect(), big = view.querySelector('.ex-big').getBoundingClientRect();
           if (!spoken) tops.add(Math.round(n.top));
           if (p.dataset.line !== line.id || p.querySelector('.ex-line.on').textContent !== line.text) out.push(`${line.id}: another line shows`);
-          if (a.top < 4 || n.bottom > innerHeight - 4 || a.bottom > n.top || a.left < big.right || a.right > innerWidth || p.scrollWidth > p.clientWidth || p.scrollHeight > p.clientHeight) out.push(`${line.id}${spoken ? ' (spoken)' : ''}`);
+          if (a.top < 4 || d.top < a.bottom || d.bottom > n.top || n.bottom > innerHeight - 4 || a.left < big.right || a.right > innerWidth || p.scrollWidth > p.clientWidth || p.scrollHeight > p.clientHeight) out.push(`${line.id}${spoken ? ' (spoken)' : ''}`);
         }
         view.querySelector('.ex-next').click();
       }
