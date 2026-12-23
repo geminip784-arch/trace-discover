@@ -1014,6 +1014,8 @@
        picture has no edge on it; the clay rim lies over both. Sizes: src/explore.js tileGrid. ---- */
     .view-world, .view-regions, .view-landmarks, .view-landmark { background: #DCE8D8; touch-action: manipulation; }
     .ex-room { position: absolute; inset: -24px; background: url(assets/art/backdrops/room-explore.webp) center / cover; filter: blur(7px) saturate(0.9) brightness(1.03); pointer-events: none; }
+    /* Jugnu under the back button, never on it (as beside the Drawing book's paper). */
+    .view-world .at-left, .view-regions .at-left, .view-landmarks .at-left, .view-landmark .at-left { top: max(236px, calc(50% - 44px)); }
     .ex-grid { position: absolute; left: 136px; right: 20px; top: 0; bottom: 0; display: grid; gap: var(--gap);
       grid-template-columns: repeat(var(--cols), var(--side)); place-content: center; }
     .ex-tile, .ex-big { position: relative; padding: 0; border: 0; overflow: hidden; background: #F7EBD3; border-radius: 28px; box-shadow: var(--clay-shadow); }
