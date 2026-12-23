@@ -18,10 +18,19 @@ function keyframes(text) {
   return out;
 }
 
-test('no animation goes through "filter: none": it crashed the page in WebKit', () => {
+test('no filter animates or fades from none, written or left out: it crashed the page in WebKit', () => {
   const all = keyframes(css);
-  assert.ok(all['obj-light'].includes('drop-shadow')); // the twinkle on home's and the rooms' objects
-  for (const [name, body] of Object.entries(all)) assert.doesNotMatch(body, /filter:\s*none/, `@keyframes ${name}`);
+  const filters = Object.entries(all).filter(([, body]) => /filter:/.test(body));
+  assert.ok(filters.length >= 9);
+  for (const [name, body] of filters) {
+    assert.doesNotMatch(body, /filter:\s*none/, `@keyframes ${name}`);
+    const at = [...body.matchAll(/([\d.%,\s]+|from|to)\{([^}]*)\}/g)].filter((m) => /filter:/.test(m[2])).flatMap((m) => m[1].split(',').map((k) => k.trim()));
+    for (const end of ['0%', '100%']) assert.ok(at.includes(end), `@keyframes ${name} has no filter at ${end}`);
+  }
+  // A transition: the thing's own rule gives it a filter to start from.
+  const fades = [...css.matchAll(/([^{}]+)\{([^{}]*transition:[^;}]*\b(?:filter|all)\b[^}]*)\}/g)];
+  assert.ok(fades.length >= 2);
+  for (const [, sel, body] of fades) assert.match(body, /(?:^|[;\s])filter:\s*(?!none)/, sel.trim());
 });
 
 test('heights use dvh, never vh: Safari measures vh without its bars, so buttons were cut off', () => {
