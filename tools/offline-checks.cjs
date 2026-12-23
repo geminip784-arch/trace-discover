@@ -28,7 +28,10 @@ const playwright = require('playwright');
 // --webkit: Safari's engine (iPad and iPhone) instead of Chrome's.
 const ENGINE = process.argv.includes('--webkit') ? 'webkit' : 'chromium';
 // Playwright's setOffline stops WebKit before its service worker can answer; there
-// the server alone goes away (`net.down` refuses and counts every connection).
+// the server alone goes away (`net.down`): it counts every try, and answers 503
+// where Chrome's is cut off. A cut connection crashed the Linux WebKit's network
+// process now and then (libsoup, soup_session_preconnect_async, which an iPad or
+// iPhone does not use); any try fails the check, whatever its answer.
 const goOffline = (ctx) => (ENGINE === 'webkit' ? null : ctx.setOffline(true));
 const { SCREENS, openGame } = require('./device-checks.cjs');
 const { openFromHome, tapHome, tapTarget } = require('./room-path.cjs');
@@ -51,7 +54,7 @@ function check(name, ok, detail = '') {
   lines.getStore().push(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-// Serves net.dir. net.down: every connection is refused and counted. net.broken:
+// Serves net.dir. net.down: every try is refused and counted. net.broken:
 // a file that is cut off. Files may be kept 10 minutes, as GitHub Pages says.
 function serve(net) {
   return new Promise((resolve) => {
@@ -60,7 +63,7 @@ function serve(net) {
       if (net.down) {
         // The browser itself looks for a newer sw.js at every start: expected, and harmless offline.
         if (!file.endsWith('/sw.js')) net.tries.push(file);
-        req.socket.destroy();
+        if (ENGINE === 'webkit') { res.writeHead(503); res.end(); } else req.socket.destroy();
         return;
       }
       if (file.startsWith(FOLDER)) file = file.slice(FOLDER.length - 1);
@@ -112,7 +115,7 @@ function watch(page) {
   page.on('requestfailed', (r) => { if (new URL(r.url()).pathname.endsWith('/sw.js')) return; if (r.failure()?.errorText !== 'net::ERR_ABORTED') bad.push(`failed: ${new URL(r.url()).pathname} ${r.failure()?.errorText}`); });
   page.on('response', (r) => {
     if (!r.url().startsWith('http')) return;
-    if (r.status() >= 400) bad.push(`${r.status()}: ${r.url()}`);
+    if (r.status() >= 400 && !new URL(r.url()).pathname.endsWith('/sw.js')) bad.push(`${r.status()}: ${r.url()}`);
     if (r.fromServiceWorker()) served++;
   });
   return { take: () => { const t = { bad, served }; bad = []; served = 0; return t; } };

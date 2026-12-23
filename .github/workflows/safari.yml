@@ -18,6 +18,11 @@ jobs:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    # Microsoft's own Playwright image: WebKit and all it needs are already in it, so no
+    # long download can stall. Its version and PLAYWRIGHT_VERSION go together.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      options: --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -33,23 +38,20 @@ jobs:
           - { name: no internet, run: offline-checks.cjs --quick --webkit, offline: true }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
       # Outside the repository: the app itself still has no such package.
-      - name: Install Playwright and WebKit
+      - name: Install Playwright
+        timeout-minutes: 3
         run: |
-          npm install --prefix "$RUNNER_TEMP/pw" playwright@$PLAYWRIGHT_VERSION
-          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps webkit
-          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/pw playwright@$PLAYWRIGHT_VERSION
+          echo "NODE_PATH=/tmp/pw/node_modules" >> "$GITHUB_ENV"
       - name: Run the check
-        run: node tools/${{ matrix.run }} ${{ !matrix.offline && '--out "$RUNNER_TEMP/shots"' || '' }}
+        run: node tools/${{ matrix.run }} ${{ !matrix.offline && '--out shots' || '' }}
       - name: Keep the screenshots of a failed check
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: screenshots ${{ matrix.name }}
           path: |
-            ${{ runner.temp }}/shots
+            shots
             tools/shots
           retention-days: 7

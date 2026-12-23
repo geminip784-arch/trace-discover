@@ -34,8 +34,17 @@ function targetPoint(page, id) {
   }, id);
 }
 
+// A room can open a moment later than ZOOM_WAIT on a busy computer: look again for
+// up to LATE ms. A thing that never comes still fails.
+const LATE = 5000;
+async function untilThere(page, find) {
+  let p = await find();
+  for (let ms = 0; !p && ms < LATE; ms += 100) { await page.waitForTimeout(100); p = await find(); }
+  return p;
+}
+
 async function tapTarget(page, id, wait = PICK_WAIT) {
-  const p = await targetPoint(page, id);
+  const p = await untilThere(page, () => targetPoint(page, id));
   if (!p) return false;
   await page.mouse.click(p.x, p.y);
   await page.waitForTimeout(wait);
@@ -57,7 +66,7 @@ function homePoint(page, id) {
   }, id);
 }
 async function tapHome(page, id, wait = ZOOM_WAIT) {
-  const p = await homePoint(page, id);
+  const p = await untilThere(page, () => homePoint(page, id));
   if (!p) return false;
   await page.mouse.click(p.x, p.y);
   await page.waitForTimeout(wait);
