@@ -11,7 +11,7 @@ Goal: a version she plays daily for two weeks, so we learn whether she enjoys it
 | Numbers | 0 to 9 |
 | Urdu | The board, with the 39 letters in qaida order (faint until Slice 10) |
 | Tracing | Three practice rounds (dots, ghost, alone), the feedback rules in CLAUDE.md, never-stuck help, gold stars |
-| Find and count | A find scene after every letter but U and X (sound-first pictures in 7 places), a count scene after 1 to 9, her shelf of finds |
+| Find and count | A find scene after every letter but ث ح ذ ژ ض ظ ء (sound-first pictures in 7 places), a count scene after 1 to 9, her shelf of finds |
 | Games book | Match (5 sets), Follow the path (2 sets), Sort it (2), Odd one out (2) |
 | Drawing book | Free paper with an eraser; dot to dot in three levels, with coloring |
 | Parent tools | Name setup, stroke recorder, glyph review page, find pictures review sheet, attempt log |

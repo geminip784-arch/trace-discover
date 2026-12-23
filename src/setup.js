@@ -17,7 +17,7 @@ import {
   readChildUnlockAll, saveChildUnlockAll,
 } from './storage.js';
 import { rescueCountLine, rescueLine } from './rescue.js';
-import { speak, setProfile, unlock } from './audio.js';
+import { speak, setProfile, unlock, SPEECH_ON } from './audio.js';
 import { nameOf, spacedNameWidth, nameFits, NAME_ID } from './name.js';
 import { charFile } from './session.js';
 import { CREDITS } from '../data/credits.js';
@@ -206,7 +206,7 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
       <div class="row">
         <button type="submit" class="main">Save</button>
         <button type="button" class="cancel">Cancel</button>
-        <button type="button" class="test">Test voice</button>
+        ${SPEECH_ON ? '<button type="button" class="test">Test voice</button>' : ''}
       </div>`;
     const name = form.querySelector('#kid-name');
     const sayAs = form.querySelector('#kid-say');
@@ -241,7 +241,7 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
     // Cancel closes the form, except on the first run while there is no child yet.
     form.querySelector('.cancel').hidden = first && !readChildren().list.some((c) => c.name !== '');
     form.querySelector('.cancel').addEventListener('click', closeForm);
-    form.querySelector('.test').addEventListener('click', () => {
+    form.querySelector('.test')?.addEventListener('click', () => {
       unlock();
       setProfile({ name: name.value, sayAs: sayAs.value });
       speak('letterDone');

@@ -9,7 +9,14 @@ import { PICTURES, LEVEL_PICTURES, PAIRS } from '../data/drawings.js';
 import { levelLock, glowLevel } from './unlocks.js';
 
 export const LEVELS = [1, 2, 3];
-export const DOT_REACH_PX = 40;   // her finger this close to the next dot reaches it
+export const DOT_REACH_PX = 40;   // her finger this close to the next dot reaches it, at most
+// Where dots stand close together (a phone, or a small picture) the reach is this
+// share of the way to the nearer of a dot's two neighbours, so a dot is never
+// reached from the dot before it (the family test, December 2026: the lines cut
+// across the dots). Never under DOT_REACH_MIN px (or half the way, if
+// that is less), so a finger can still hit it.
+export const DOT_REACH_SHARE = 0.45;
+export const DOT_REACH_MIN = 12;
 export const UNLOCK_AFTER = 3;    // finished pictures of a level that open the next one
 export const LEVEL1_DOTS = [6, 8];
 export const MAX_DOTS = 10;
@@ -52,6 +59,19 @@ const EPS = 1e-9; // exactly 40 px counts, whatever the rounding
 
 // The reach in units, for a board drawn at s px per unit.
 export const reachUnits = (s, px = DOT_REACH_PX) => px / s;
+
+// The reach of dot `i` (units), for a board drawn at s px per unit.
+export function dotReach(dots, i, s) {
+  const n = dots.length;
+  const gap = Math.min(dist(dots[i], dots[(i + 1) % n]), dist(dots[i], dots[(i + n - 1) % n])) * s;
+  return reachUnits(s, Math.min(DOT_REACH_PX, Math.max(Math.min(DOT_REACH_MIN, gap / 2), gap * DOT_REACH_SHARE)));
+}
+// The points of her finger's way from a to b, `step` apart (b last), so a quick
+// line that passes over a dot between two touch points still reaches it.
+export function wayBetween(a, b, step) {
+  const n = Math.max(1, Math.ceil(dist(a, b) / step));
+  return Array.from({ length: n }, (_, k) => [a[0] + ((b[0] - a[0]) * (k + 1)) / n, a[1] + ((b[1] - a[1]) * (k + 1)) / n]);
+}
 
 // Drawing one closed shape of n dots. at: the dot she has reached last (0 is
 // dot 1, where she starts); segments: how many of its n lines are drawn.

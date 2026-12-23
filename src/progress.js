@@ -130,7 +130,7 @@ export function traceLift(trace, char, { points, candidates, startOk = true, sco
   const pick = pickCandidate(points, candidates, stage, score, cfg);
   let result = pick.result;
   // Too short to be a real try (a tap): logged, but never added to the fail streak.
-  // One half of a little ṭ (Slice: mark shapes) is a good start, never a miss.
+  // One half of a little ṭ (src/mark-shape.js) is a good start, never a miss.
   const counted = result.reason !== 'too-short' && !isMarkPart(result.reason);
   if ((counted || isMarkPart(result.reason)) && !startOk) result = { ...result, ok: false, reason: 'wrong-start', startOk: false };
   let { following } = trace;

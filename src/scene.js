@@ -18,28 +18,15 @@ import { pointAt } from './howto-view.js';
 import { chime, letterChime, popSound, countTone, goldTone } from './audio.js';
 import { isShort } from './render.js';
 import { fitLabel, WORD_MIN } from './word-fit.js';
+import { wordInto, cardInto, cardSize } from './word-card.js';
 
 const FOUND_MS = 1500;   // a found object glows and plays before it flies
 const FLY_MS = 700;      // into the card (Slice 5T; was the basket)
-const SHOW_MS = 2800;    // Slice 5T: the card shows the letter with all its pictures, big, then back to the board
+const SHOW_MS = 4200;    // the card shows her letter, its pictures and their words, big, then back to the board
 const MOVE_MS = 800;     // the chosen group moves to the middle
 const COUNTED_MS = 2600; // the word shows, then back to the board
 
 const JUGNU_IMG = '<img class="buddy at-left" src="assets/jugnu.svg" alt="" draggable="false">';
-
-// "egg" with its first letter in `color` (her letter's color), or plain.
-function wordHTML(word, color) {
-  const el = document.createElement('span');
-  if (color) {
-    const b = document.createElement('b');
-    b.style.color = color;
-    b.textContent = word.charAt(0);
-    el.append(b, word.slice(1));
-  } else {
-    el.textContent = word;
-  }
-  return el;
-}
 
 // PR D (D1): a picture word's picture: its clay object (assets/art/objects/),
 // or its drawing where there is no clay one yet (src/finds.js CLAY_MISSING).
@@ -66,11 +53,18 @@ const NUMBER_PAINTING = 'assets/art/backdrops/number-path.webp';
 // onto two lines inside its tile. Taller screens keep PR F's labels.
 export const WORD_FIT = { pad: 12, min: WORD_MIN };
 const WAIT_PICTURES_MS = 2500;
+// A label's word is kept apart from what it shows, so fitting it again (a tap, a
+// resize) never loses the word or the color of her letter in it.
+function setWord(it, letter, color) {
+  it.shows = { word: it.word, letter, color };
+  fitWord(it);
+}
 function fitWord(it) {
-  const label = it.label;
-  label.dataset.word ??= label.textContent;
+  const { label, shows } = it;
+  if (!shows) return;
   label.style.fontSize = '';
-  label.textContent = label.dataset.word;
+  const paint = (text) => wordInto(label, text, shows.letter, shows.color);
+  paint(shows.word);
   label.classList.remove('wrap');
   if (!isShort(window.innerHeight)) return;
   const max = it.el.clientWidth - WORD_FIT.pad;
@@ -84,14 +78,14 @@ function fitWord(it) {
   // The text's own width (its padding does not shrink with it).
   const lineNeed = (lines) => {
     const w = Math.max(...lines.map((t) => { label.textContent = t; return label.offsetWidth; }));
-    label.textContent = label.dataset.word;
+    paint(shows.word);
     return Math.max(1, w - frame);
   };
-  const fit = fitLabel({ need: need - frame, avail: max - frame, base, word: label.dataset.word, lineNeed, min: WORD_FIT.min / k });
+  const fit = fitLabel({ need: need - frame, avail: max - frame, base, word: shows.word, lineNeed, min: WORD_FIT.min / k });
   label.style.fontSize = `${Math.max(WORD_FIT.min / k, Math.floor(base * fit.scale * 10) / 10)}px`;
   if (fit.lines) {
     label.classList.add('wrap');
-    label.textContent = fit.lines.join('\n');
+    paint(fit.lines.join('\n'));
   }
 }
 export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null, words = false }) {
@@ -195,10 +189,10 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       // Slice 10E: an Urdu picture's word is right to left, in the Naskh font.
       label.className = `sc-word${o.letter?.startsWith('ur-') ? ' ur' : ''}`;
       if (o.letter?.startsWith('ur-')) label.dir = 'rtl';
-      if (words) { label.replaceChildren(wordHTML(o.word, null)); label.classList.add('show', 'stay'); }
+      if (words) label.classList.add('show', 'stay');
       el.appendChild(label);
       stage.appendChild(el);
-      const it = { ...o, el, label, found: false, wordTimer: null };
+      const it = { ...o, el, label, found: false, wordTimer: null, shows: words ? { word: o.word, letter: char, color: null } : null };
       onTap(el, () => tapObject(it));
       return it;
     });
@@ -208,6 +202,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       items.forEach(fitWord);
       card.style.setProperty('--tag', `${L.tag.h}px`);
       card.style.top = `${L.tag.y}px`;
+      fitCard();
     };
     placeTiles();
     // PR G: the pictures are loaded before the tiles show, so no tile is ever
@@ -224,8 +219,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       if (!it.right) {
         // Wiggle and say its own name (on screen) for a moment. No sound.
         replay(it.el, 'wig');
-        it.label.replaceChildren(wordHTML(it.word, null));
-        fitWord(it);
+        setWord(it, char, null);
         it.label.classList.add('show');
         if (it.wordTimer) cancel(it.wordTimer);
         if (!words) it.wordTimer = later(() => it.label.classList.remove('show'), WORD_MS);
@@ -235,8 +229,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       found += 1;
       saveFind({ o: it.id });
       if (it.wordTimer) cancel(it.wordTimer);
-      it.label.replaceChildren(wordHTML(it.word, color));
-      fitWord(it);
+      setWord(it, char, color);
       it.label.classList.add('show');
       it.el.classList.add('found', `rw-${it.reward}`);
       chime();
@@ -272,9 +265,21 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
     function finish() {
       view.classList.add('sc-done');
       letterChime();
-      // The card comes to the middle: her letter with all the pictures she found.
-      later(() => card.classList.add('show'), 300);
+      // The card comes to the middle: her letter with all the pictures she found,
+      // each word below its picture with her letter colored (src/word-card.js).
+      later(() => {
+        cardInto(card, { char, items: targets, color, picture });
+        fitCard();
+        card.classList.add('show');
+      }, 300);
       later(onDone, SHOW_MS);
+    }
+
+    function fitCard() {
+      if (!card.classList.contains('words')) return;
+      const [w, h] = [view.clientWidth || innerWidth, view.clientHeight || innerHeight];
+      card.style.setProperty('--wc', '100px');
+      card.style.setProperty('--wc', `${cardSize(w, h, card.offsetWidth / 100)}px`);
     }
 
     // PR F (F2): the demo (I spy's "?"): Jugnu flies onto one picture that starts
@@ -286,14 +291,12 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       if (!it || showing || found >= goal) return false;
       showing = true;
       replay(it.el, 'wig');
-      it.label.replaceChildren(wordHTML(it.word, color));
-      fitWord(it);
+      setWord(it, char, color);
       it.label.classList.add('show');
       pointAt(view, it.el, { ms: 1500, size: 130, over: true }).then(() => {
         showing = false;
         if (it.found) return;
-        it.label.replaceChildren(wordHTML(it.word, null));
-        fitWord(it);
+        setWord(it, char, null);
         if (!words) it.label.classList.remove('show');
       });
       return true;

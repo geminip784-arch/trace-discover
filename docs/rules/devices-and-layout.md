@@ -15,7 +15,7 @@ Read before you touch input, layout, sizes, `src/render.js`, `src/phone-layout.j
 - Urdu screens show only a writing band, as in her school workbook: a blue top line at 0.5 and a green bottom line at 1 (`URDU_LINES`, `linesFor(char)` in `src/render.js`). Bodies fill the band, tails drop below it, ا ل and ط's stem start on its top line, only the madd and the slants of ک گ go above. The units are the same, so the letters keep their size.
 - At render time, 1 unit = pixel distance from sky line to grass line.
 - One file per character: `data/chars/<id>.json`; lowercase letters are `lower-<id>.json` (so `a.json` and `A.json` never clash on Windows or Mac; use `charFile(id)` from `src/session.js`). Format: see `data/chars/L.example.json`.
-- `strokes` are in the order she must draw them. `kind` is `line` (a path), `dot` (a single target point, for Urdu nuqtas and the dot on i or j) or `mark` (a small Urdu mark, the little ṭ on ٹ ڈ ڑ or the madd on آ; its points show its shape, but it is judged only by its place, like a dot).
+- `strokes` are in the order she must draw them. `kind` is `line` (a path), `dot` (a single target point, for Urdu nuqtas and the dot on i or j) or `mark` (a small Urdu mark, the little ṭ on ٹ ڈ ڑ or the madd on آ; its points show its shape, judged by its place and by that shape, `src/mark-shape.js`).
 - Urdu strokes run right to left. The body comes first, then dots.
 - Character files are generated from `data/glyphs.js` by `npm run glyphs` (capitals, digits and lowercase); `recorder.html` makes hand-recorded overrides. Do not hand-edit their points.
 

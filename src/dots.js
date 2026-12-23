@@ -15,7 +15,7 @@
 // is in the paper's units. Each dot she reaches is a "draw" attempt-log entry.
 
 import {
-  findPicture, dotsFor, boxesFor, placeDots, reachUnits, startDots, nextDot, startsAtDot, stepDots,
+  findPicture, dotsFor, boxesFor, placeDots, reachUnits, dotReach, wayBetween, DOT_REACH_MIN, startDots, nextDot, startsAtDot, stepDots,
   startIdle, tickIdle, reachedIdle, drawLogEntry, fitPicture,
 } from './drawing.js';
 import { PICTURES } from '../data/drawings.js';
@@ -71,6 +71,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   let idle = startIdle();
   let helped = false;      // Jugnu flew to the next dot before she reached it
   let drawingLine = false; // her finger is drawing a line between dots
+  let finger = null; // where her finger was last (units), while she draws a line
   let flying = false;
   let phase = 'dots';      // 'dots' | 'filling' | 'coloring'
   let dotEls = [];
@@ -210,16 +211,23 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
       }
       if (phase !== 'dots' || !startsAtDot(u, dots, state, reachUnits(board.s))) return;
       drawingLine = true;
+      finger = u;
       lineInk.begin(dots[state.at], INK);
       lineInk.add([u]);
     },
     onMove: (points) => {
       if (phase === 'coloring') return colorInk.add(points.map(board.toUnits));
       if (!drawingLine) return;
+      const step = reachUnits(board.s, DOT_REACH_MIN / 2);
+      const way = [];
       for (const p of points) {
         const u = board.toUnits(p);
+        way.push(...wayBetween(finger, u, step));
+        finger = u;
+      }
+      for (const u of way) {
         lineInk.add([u]);
-        const r = stepDots(state, u, dots, reachUnits(board.s));
+        const r = stepDots(state, u, dots, dotReach(dots, nextDot(state), board.s));
         if (r.reached === null) continue;
         state = r.state;
         // The line she drew up to this dot stays; the next one starts here.

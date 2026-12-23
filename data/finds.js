@@ -247,6 +247,17 @@ for (const o of OBJECTS) {
   if (t) Object.assign(o, { emoji: t.emoji, art: emojiObjectArt(t.emoji, t.colors), reward: t.move });
 }
 
+// The family test (December 2026): X starts no word she can picture, so its word
+// holds it (fox), as ڑ ھ ی ے do in Urdu below. Not in OBJECTS: the games and the
+// other letters' scenes sort those pictures by their first letter. Its picture is
+// the clay fox of the front door (src/finds.js objectPicture).
+export const INSIDE_OBJECTS = [
+  {
+    id: 'fox', word: 'fox', letter: 'X', inside: true, places: ['garden'], animal: true, emoji: null, reward: 'hop',
+    art: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240" class="art" style="overflow:visible"><g class="anim"><image href="assets/art/avatars/avatar-fox.webp" x="10" y="40" width="180" height="180"/></g></svg>',
+  },
+];
+
 // Old saved ids of pictures that were renamed (Slice 5M: toys became teddy).
 export const RENAMED_FINDS = { toys: 'teddy' };
 
@@ -267,7 +278,9 @@ export const LOOKALIKES = [['apple', 'tomato'], ['mango', 'lemon']];
 // صوفہ and ن to ناک (her school workbook's words, and pictures she names at once),
 // and added the four `inside` words.
 // They stand only in Urdu scenes: English scenes and games never see the new ones.
-// The 8 letters with no word (ث ح ذ ژ ض ظ و ء) have no scene.
+// و got وین (a van, the library's picture) after the family test, December 2026.
+// The 7 letters with no word yet (ث ح ذ ژ ض ظ ء) have no scene: they are the only
+// exceptions, listed in tests/picture-pages.test.js.
 export const URDU_FINDS = [
   { letter: 'ur-alif-madd', word: 'آم', meaning: 'mango', from: 'mango' },
   { letter: 'ur-alif', word: 'انڈا', meaning: 'egg', from: 'egg' },
@@ -296,6 +309,7 @@ export const URDU_FINDS = [
   { letter: 'ur-lam', word: 'لیموں', meaning: 'lemon', from: 'lemon' },
   { letter: 'ur-meem', word: 'مچھلی', meaning: 'fish', from: 'fish' },
   { letter: 'ur-noon', id: 'nose', word: 'ناک', meaning: 'nose', places: ['bedroom', 'living'], emoji: '1f443-1f3fd', move: 'wobble' },
+  { letter: 'ur-wao', word: 'وین', meaning: 'van', from: 'van' },
   { letter: 'ur-chhoti-he', word: 'ہاتھی', meaning: 'elephant', from: 'elephant' },
   { letter: 'ur-do-chashmi-he', word: 'گھوڑا', meaning: 'horse', inside: true, from: 'horse' },
   { letter: 'ur-chhoti-ye', id: 'chair', word: 'کرسی', meaning: 'chair', inside: true, places: ['living', 'study'], emoji: '1fa91', move: 'wobble' },
@@ -338,6 +352,7 @@ export const URDU_LOOKALIKES = [
   ['moon', 'banana'],                // a yellow crescent
   ['lion', 'bear'],                  // a round furry face (outlines overlap 0.86)
   ['goat', 'cow'],                   // a white animal on four legs (outlines overlap 0.71)
+  ['car', 'van'],                    // a car is easily called a van, and the other way round
 ];
 
 // The four rooms. spots: where the 7 objects of a letter scene stand.
