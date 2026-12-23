@@ -78,7 +78,7 @@ test('on every screen the picture keeps its shape, every target is on screen and
     for (const [name, size, boxes, back] of pictures) {
       const fit = fitPicture(w, h, size, boxes, { back });
       // The back button (index.html #back: 96 px under home) on the screens that show it.
-      // Short screens: index.html --slot, min(--step, (100vh - 16px - --tap) / 3), under home.
+      // Short screens: index.html --slot, min(--step, (100dvh - 16px - --tap) / 3), under home.
       const backBox = isShort(h) ? { x: 8, y: 8 + Math.min(t + SHORT_SIZES.gap, (h - 16 - t) / 3), w: t, h: t } : { x: 0, y: 128, w: COLUMN, h: 96 };
       const all = back ? [...buttons, backBox] : buttons;
       for (const b of boxes) {

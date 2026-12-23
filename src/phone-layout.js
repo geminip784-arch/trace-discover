@@ -11,7 +11,7 @@
 // Nothing here is used on the tablet or an iPad: their layouts are unchanged.
 
 import { isShort, musicBox } from './render.js';
-import { SHORT_SIZES, shortColumn } from './rooms.js';
+import { SHORT_SIZES, shortColumn, cutoutWidth } from './rooms.js';
 import { MEMORY_CARD, memoryFaceWidth } from './memory-cards.js';
 
 export const TARGET = 88;
@@ -31,7 +31,7 @@ export const PHONE_AREA = { left: null, top: 36, right: 8, bottom: 4, pad: 4, ga
 export function phoneArea(w, h, a = PHONE_AREA) {
   if (!isShort(h)) return null;
   const left = a.left ?? shortColumn(h);
-  const W = w - left - a.right;
+  const W = w - left - a.right - cutoutWidth();
   const H = h - a.top - a.bottom;
   const m = musicBox(h);
   return {
