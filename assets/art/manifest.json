@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 7817256,
+ "totalBytes": 7817874,
  "assets": [
   {
    "name": "avatar-cat",
@@ -2175,10 +2175,10 @@
    "category": "story",
    "source": "story-dragon.jpg",
    "sourceSha": "2e978b1856d74b476362c7f07c93c76b2bb83e3110650754a73e8c099c5c0976",
-   "fileSha": "a4f5d3b2522fc76e1f5625c6b034cc0ec31902b4962a7a2cba32101ff98d1546",
-   "width": 302,
+   "fileSha": "7bb776aae3e88f974653fedfabe42f71a62bc33e7d638e14bd6a7ff84785a83f",
+   "width": 301,
    "height": 440,
-   "bytes": 22770
+   "bytes": 25286
   },
   {
    "name": "story-dragon-4",
@@ -2197,10 +2197,10 @@
    "category": "story",
    "source": "story-dragon.jpg",
    "sourceSha": "2e978b1856d74b476362c7f07c93c76b2bb83e3110650754a73e8c099c5c0976",
-   "fileSha": "24a45ffd3f317437cfb450db7086d68ced5fa8c0d1c14f012cce45255c54a10b",
+   "fileSha": "5d52a845990d45920204ce941ea0e07cd61ddc7d71db2091ba16bbfb4a7eda37",
    "width": 352,
    "height": 440,
-   "bytes": 24982
+   "bytes": 23084
   },
   {
    "name": "story-duck-1",

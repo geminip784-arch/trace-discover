@@ -285,6 +285,9 @@ export const OPTIONS = {
   cow: { faint: 0.03 },
   // Slice A2: the lion is honey on honey floors: a soft contact shadow keeps him standing on them.
   ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-lion-${n}`, { contactShadow: true }])),
+  // The dragon's cream wing and belly look like the paper: the cream inside him stays (no holes).
+  'story-dragon-3': { holes: 'keep', shadow: 'keep', faint: 0.02 },
+  'story-dragon-5': { holes: 'keep' },
 };
 
 // Slice A2: the dino's body green, RGB(109, 152, 97): the one setting for it.
