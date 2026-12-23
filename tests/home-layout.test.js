@@ -215,6 +215,6 @@ test('the switch-child button: the children\'s clay animals ("us") with two or m
   assert.match(screens, /usAvatars\(readChildren\(\)\.list\)/);
   assert.doesNotMatch(screens, /els\.switch\.innerHTML = me \? ANIMAL_ART/);
   // One child: the button still shows on the meadow, with the front door (never hidden for want of children).
-  assert.match(screens, /els\.switch\.hidden = screen !== 'shelf';/);
+  assert.match(screens, /els\.switch\.hidden = !shown\.switch;/); // src/screen-parts.js: home only (tests/screen-parts.test.js)
   assert.match(screens, /: ICONS\.door;/);
 });

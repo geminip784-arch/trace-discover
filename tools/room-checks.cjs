@@ -93,6 +93,7 @@ const EXPECT = {
   drawing: { screen: 'drawing', sel: '.view-drawing' },
   gallery: { screen: 'gallery', sel: '.pic [data-target="kitchen"] .thumb svg' },
   finds: { screen: 'toys', sel: '.finds' },
+  world: { screen: 'regions', sel: '.ex-tile' }, // PR K: one country, so straight to its regions
 };
 
 async function main() {

@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 275 files, 6.49 MB** (6649.9 KB).
+**Total: 299 files, 7.46 MB** (7634 KB).
 
 Over 200 KB: none.
 
@@ -22,6 +22,7 @@ Over 200 KB: none.
 | backdrop | 33 | 2604.9 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
+| landmark | 24 | 984.2 KB | 400 | 800 | 60 KB |
 
 ## Every asset
 
@@ -302,6 +303,30 @@ Over 200 KB: none.
 | swatch-yellow | swatch | 1.2 KB | 256x256 | 86 | clay-swatches.jpg |
 | swatch-red | swatch | 1.3 KB | 256x256 | 86 | clay-swatches.jpg |
 | swatch-green | swatch | 1.1 KB | 256x256 | 86 | clay-swatches.jpg |
+| pk-badshahi | landmark | 32.9 KB | 800x800 | 86 | landmarks-pk-punjab.jpg #1 |
+| pk-minar | landmark | 22.4 KB | 800x800 | 86 | landmarks-pk-punjab.jpg #2 |
+| pk-faisal | landmark | 26.9 KB | 800x800 | 86 | landmarks-pk-punjab.jpg #3 |
+| pk-khewra | landmark | 35.4 KB | 800x800 | 86 | landmarks-pk-punjab.jpg #4 |
+| pk-mohenjo | landmark | 49.1 KB | 800x800 | 86 | landmarks-pk-sindh.jpg #1 |
+| pk-mazar | landmark | 31.6 KB | 800x800 | 86 | landmarks-pk-sindh.jpg #2 |
+| pk-thatta | landmark | 49.5 KB | 800x800 | 86 | landmarks-pk-sindh.jpg #3 |
+| pk-ranikot | landmark | 44.3 KB | 800x800 | 86 | landmarks-pk-sindh.jpg #4 |
+| pk-khyber | landmark | 42.7 KB | 800x800 | 86 | landmarks-pk-kpk-2.jpg #1 |
+| pk-saiful | landmark | 31 KB | 800x800 | 86 | landmarks-pk-kpk-2.jpg #2 |
+| pk-takhtibahi | landmark | 56.2 KB | 800x800 | 86 | landmarks-pk-kpk-2.jpg #3 |
+| pk-tirich | landmark | 42.6 KB | 800x800 | 86 | landmarks-pk-kpk-2.jpg #4 |
+| pk-ziarat | landmark | 49.5 KB | 800x800 | 82 | landmarks-pk-balochistan.jpg #1 |
+| pk-bolan | landmark | 58.5 KB | 800x800 | 82 | landmarks-pk-balochistan.jpg #2 |
+| pk-princess | landmark | 32.4 KB | 800x800 | 86 | landmarks-pk-balochistan-2.jpg #1 |
+| pk-gwadar | landmark | 38.8 KB | 800x800 | 86 | landmarks-pk-balochistan-2.jpg #2 |
+| pk-k2 | landmark | 42.8 KB | 800x800 | 86 | landmarks-pk-gilgit-baltistan.jpg #1 |
+| pk-baltit | landmark | 51.4 KB | 800x800 | 86 | landmarks-pk-gilgit-baltistan.jpg #2 |
+| pk-attabad | landmark | 36.8 KB | 800x800 | 86 | landmarks-pk-gilgit-baltistan.jpg #3 |
+| pk-deosai | landmark | 35.3 KB | 800x800 | 86 | landmarks-pk-gilgit-baltistan.jpg #4 |
+| pk-redfort | landmark | 46.6 KB | 800x800 | 86 | landmarks-pk-ajk.jpg #1 |
+| pk-neelum | landmark | 48.4 KB | 800x800 | 86 | landmarks-pk-ajk.jpg #2 |
+| pk-arangkel | landmark | 42.1 KB | 800x800 | 86 | landmarks-pk-ajk.jpg #3 |
+| pk-mangla | landmark | 37.2 KB | 800x800 | 86 | landmarks-pk-ajk.jpg #4 |
 
 ## Raw files not processed yet (`NOT_YET` in `data/art-assets.js`)
 
@@ -327,28 +352,22 @@ Over 200 KB: none.
 - btn-drawing.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
 - btn-world.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
 - btn-mydeen.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
-- landmarks-pk-punjab.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-pk-sindh.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-pk-kpk.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-pk-balochistan.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-pk-balochistan-2.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-pk-gilgit-baltistan.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-pk-ajk.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-qatar-1.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-qatar-2.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-australia-1.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-australia-2.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-saudi.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-saudi-holy.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-turkiye.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-egypt.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-china.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-india.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-usa.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-brazil.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-peru.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-france.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-italy.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-mexico.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
-- landmarks-jordan.jpg: a landmark grid: cut into tiles when the Explore screens are built (after the freeze)
+- landmarks-pk-kpk.jpg: replaced by landmarks-pk-kpk-2.jpg (Shandur dropped)
+- landmarks-saudi-holy.jpg: no facts approved; waiting for the scholar
+- landmarks-qatar-1.jpg: waiting for approved facts
+- landmarks-qatar-2.jpg: waiting for approved facts
+- landmarks-australia-1.jpg: waiting for approved facts
+- landmarks-australia-2.jpg: waiting for approved facts
+- landmarks-saudi.jpg: waiting for approved facts
+- landmarks-turkiye.jpg: waiting for approved facts
+- landmarks-egypt.jpg: waiting for approved facts
+- landmarks-china.jpg: waiting for approved facts
+- landmarks-india.jpg: waiting for approved facts
+- landmarks-usa.jpg: waiting for approved facts
+- landmarks-brazil.jpg: waiting for approved facts
+- landmarks-peru.jpg: waiting for approved facts
+- landmarks-france.jpg: waiting for approved facts
+- landmarks-italy.jpg: waiting for approved facts
+- landmarks-mexico.jpg: waiting for approved facts
+- landmarks-jordan.jpg: waiting for approved facts
 - home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped

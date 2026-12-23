@@ -11,15 +11,17 @@
 // the sheet fails loudly and nothing of it is written.
 
 import { createHash } from 'node:crypto';
+import { writeExploreFiles } from './explore-files.js';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { artAssets, SHEETS, MODEL, CATEGORIES, VARIANT_TOLERANCE, BOARDS, WALL, LIFT, NOT_YET, FULL_SCREEN } from '../data/art-assets.js';
+import { artAssets, SHEETS, MODEL, CATEGORIES, VARIANT_TOLERANCE, BOARDS, WALL, LIFT, NOT_YET, FULL_SCREEN, LANDMARK_GRIDS, LANDMARK_LOOK } from '../data/art-assets.js';
 import { measureBoard, centreBox, liftTable, applyTable, meanLuma, liftFor, addContactShadow, medianColor, splitColumns } from './art/adjust.js';
 import { detectObjects, nameObjects, borderLab, GRID } from './art/grid.js';
 import { labPlanes, deltaE } from './art/color.js';
 import { sniffFormat, baseName, padBox, scaleBox, fitLong, QUALITY_STEPS } from './art/fit.js';
+import { findTiles, fitWall, squareOf, skyChroma, chromaGain, squareTile } from './art/landmarks.js';
 import { loadModel } from './art/model.js';
 import { cutOut } from './art/cutout.js';
 
@@ -48,6 +50,9 @@ const only = onlyArg ? new Set((onlyArg.includes('=') ? onlyArg.split('=')[1] : 
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 const CODE_SHA = sha(['art/grid.js', 'art/matte.js', 'art/color.js', 'art/fit.js', 'art/model.js', 'art/cutout.js', 'art/adjust.js']
   .map((f) => readFileSync(path.join(ROOT, 'tools', f))).join('\n'));
+// PR K: only the landmark tiles depend on their own code.
+const LANDMARK_SHA = sha(readFileSync(path.join(ROOT, 'tools/art/landmarks.js')));
+const LANDMARK_LONG = 1344; // a grid's tiles are looked for at this width
 const kb = (n) => Math.round(n / 102.4) / 10;
 
 // Encode at the best quality that fits the budget. Returns { buf, quality }.
@@ -108,6 +113,43 @@ async function main() {
         save(a, enc.buf);
         results.set(a.name, entry(a, { key, format, meta, width: a.px, height: a.px, bytes: enc.buf.length, quality: enc.quality, box: [x, y, w, h] }));
         console.log(`  ${a.name}: ${kb(enc.buf.length)} KB`);
+      }
+      continue;
+    }
+
+    // PR K: Explore's landmark tiles: each one whole, on a square of plain wall.
+    if (group[0].category === 'landmark') {
+      const names = LANDMARK_GRIDS.find((g) => g.source === source).names;
+      const small = await sharp(bytes).resize(LANDMARK_LONG).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      const grid = { data: small.data, width: small.info.width, height: small.info.height };
+      const boxes = findTiles(grid);
+      if (boxes.length !== names.length) { failures.push(`${source}: ${boxes.length} tiles found, ${names.length} listed`); continue; }
+      const wallAt = fitWall(grid, boxes);
+      const sky = skyChroma(grid, boxes);
+      const gain = chromaGain(sky, LANDMARK_LOOK.sky);
+      const up = meta.width / grid.width;
+      console.log(`${source}: ${boxes.length} tiles; sky ${sky?.toFixed(3)}, colours x ${gain.toFixed(2)}`);
+      for (const a of wanted) {
+        const key = keyOf(a, [LANDMARK_SHA, LANDMARK_LOOK, names]);
+        if (fresh(a, key)) { results.set(a.name, stamped(prevBy.get(a.name))); continue; }
+        const box = boxes[a.index].map((v) => v * up);
+        const sq = squareOf(box);
+        const k = a.px / sq.side; // grid px -> tile px
+        const left = Math.max(0, sq.x), top = Math.max(0, sq.y);
+        const cut = { left, top, width: Math.min(meta.width, sq.x + sq.side) - left, height: Math.min(meta.height, sq.y + sq.side) - top };
+        const win = await sharp(bytes).extract(cut).resize(Math.round(cut.width * k), Math.round(cut.height * k), { fit: 'fill', kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        const beside = [boxes[a.index - 1], boxes[a.index + 1]];
+        const data = squareTile({ data: win.data, width: win.info.width, height: win.info.height, x: Math.round((left - sq.x) * k), y: Math.round((top - sq.y) * k) }, a.px, {
+          at: (x, y) => wallAt((sq.x + x / k) / meta.width, (sq.y + y / k) / meta.height),
+          box: [(box[0] - sq.x) * k, (box[1] - sq.y) * k, box[2] * k, box[3] * k],
+          next: [beside[0] ? ((beside[0][0] + beside[0][2]) * up - sq.x) * k : null, beside[1] ? (beside[1][0] * up - sq.x) * k : null],
+          wall: LANDMARK_LOOK.wall, gain,
+        });
+        const enc = await encode(Buffer.from(data.buffer), { width: a.px, height: a.px, channels: 3 }, a.kb, { alpha: false });
+        if (!enc) { failures.push(`${a.name}: over its ${a.kb} KB budget even at the lowest quality`); continue; }
+        save(a, enc.buf);
+        results.set(a.name, entry(a, { key, format, meta, width: a.px, height: a.px, bytes: enc.buf.length, quality: enc.quality, box: box.map(Math.round), slot: a.index }));
+        console.log(`  ${a.name}: tile ${a.index + 1}, ${kb(enc.buf.length)} KB, quality ${enc.quality}`);
       }
       continue;
     }
@@ -261,6 +303,7 @@ async function main() {
   writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 1)}\n`);
   writeFileSync(REPORT, report(all, totalsAll));
   writeFileSync(BOARDS_JS, boardsModule(all));
+  writeExploreFiles(); // PR K: data/explore/files.js, the landmark pictures that are there
   console.log(`\n${all.length} assets, ${kb(totalsAll.bytes)} KB in all (${(totalsAll.bytes / 1048576).toFixed(2)} MB).`);
   if (failures.length) {
     console.error(`\n${failures.length} problem(s):\n- ${failures.join('\n- ')}`);

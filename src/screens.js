@@ -42,6 +42,7 @@ import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
 import { ICONS, ANIMAL_ART, GEAR, STAR, REWARD_STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
+import { cornerButtons, viewClass } from './screen-parts.js';
 import { boardPageGrid, nextPageOf } from './phone-layout.js';
 import { boardPagesFor, fillBoardPage, tileCount } from './board-pages.js';
 import { startScene } from './scene.js';
@@ -62,6 +63,8 @@ import { playDots } from './dots.js';
 import { playPaper } from './paper.js';
 import { pictureId } from './drawing.js';
 import { drawDrawingMenu as drawMenu } from './drawing-menu.js';
+import { EXPLORE_SCREENS } from './explore.js';
+import { drawPicker, drawLandmark } from './explore-view.js';
 
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
@@ -273,21 +276,21 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const { screen } = state;
     document.body.dataset.screen = screen;
     document.body.dataset.game = screen === 'play' ? state.game : ''; // Slice 10F: level 3's undo sits under show me
-    els.home.hidden = ['door', 'shelf', 'children'].includes(screen);
+    const shown = cornerButtons(state); // src/screen-parts.js
+    els.home.hidden = !shown.home;
     if (els.switch) {
       // Slice H1: on the meadow, always (a grown-up's way to the door and its gear).
       // Two or more children: their clay animals, small and overlapping ("us");
       // one child: a small code-drawn front door.
-      els.switch.hidden = screen !== 'shelf';
+      els.switch.hidden = !shown.switch;
       const us = usAvatars(readChildren().list);
       els.switch.classList.toggle('one', !us);
       els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : ICONS.door;
     }
-    // Back: one step up; from a room's screen, back to the room (Slice H2). In a room, home is the way out.
-    els.back.hidden = !(screen === 'find' && state.from === 'gallery') && !['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'toys', 'gallery'].includes(screen);
-    els.music.hidden = screen === 'door' || screen === 'children';
+    els.back.hidden = !shown.back;
+    els.music.hidden = !shown.music;
     if (els.showme) {
-      els.showme.hidden = screen !== 'play';
+      els.showme.hidden = !shown.showme;
       // PR F (F2): on every game screen it is the round "?" (how to play); on the practice pages, "show me".
       els.showme.innerHTML = screen === 'play' ? ICONS.help : ICONS.showMe;
       els.showme.setAttribute('aria-label', screen === 'play' ? 'How to play' : 'Show me');
@@ -304,7 +307,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
 
     els.shell.replaceChildren();
     const view = document.createElement('div');
-    view.className = `view view-${screen}${screen === 'play' ? ` view-play-${state.game}` : ''}${screen === 'room' ? ` view-room-${state.room}` : ''}`;
+    view.className = viewClass(state);
     els.shell.appendChild(view);
     if (screen === 'door') drawDoor(view);
     else if (screen === 'children') drawChildren(view);
@@ -321,6 +324,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'paper') drawPaper(view);
     else if (screen === 'find') drawFind(view, extra.newStar);
     else if (screen === 'toys') drawToys(view);
+    else if (EXPLORE_SCREENS.includes(screen)) drawExplore(view);
   }
 
   // ---- the front door (Slice 8A: one tile per child; the gear for a grown-up) ----
@@ -650,6 +654,13 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       out += `<text class="lbl-name" x="${p.text.x}" y="${p.text.y}" font-family="${FONT.latin}" font-weight="600" font-size="${p.size}" fill="${NAME_PLATE.color}" text-anchor="middle" dominant-baseline="central">${esc(word)}</text>`;
     }
     return out;
+  }
+
+  // ---- Explore by country (PR K: src/explore-view.js) ----
+  function drawExplore(view) {
+    if (state.screen !== 'landmark') return drawPicker(view, state, (el, id) => pick(el, { type: 'openPlace', id }));
+    game = drawLandmark(view, state, { tap: popSound, music: (on) => setTune(on ? tuneFor(state.screen) : null) });
+    if (upright) game.pause();
   }
 
   // A tap pops what she tapped, then opens what it holds.

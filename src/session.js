@@ -5,6 +5,7 @@
 import { isShort, musicBox } from './render.js';
 import { ROOMS, ROOM_IDS, GALLERY_PLACES } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
+import { EXPLORE_SCREENS, exploreStart, exploreOpen, exploreBack } from './explore.js';
 
 // ---------------------------------------------------------------------------
 // The boards
@@ -276,6 +277,8 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   drawing the Drawing book: its menu of free drawing and dot-to-dot pictures
 //   dots   one dot-to-dot picture: level 1, 2 or 3 and picture ('house', 'car-building', ...)
 //   paper  the free-drawing page
+//   world, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the country picker
+//          (skipped with one country), a country's regions, a region's landmarks, one landmark and its lines
 //   write  the tracing game for char; book is the board she returns to (or null);
 //          review: true for a review (one copy-it round, src/review.js);
 //          from: 'today' when the Today button opened it (Slice H1): she goes back home after it
@@ -344,6 +347,8 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //                                        name -> write her name (ready: true; review when due) or the name book;
 //                                        games -> games; drawing -> drawing; gallery -> gallery; finds -> toys;
 //                                        soon -> no change (Jugnu's "coming soon")
+//                                        world -> Explore by country (PR K): its country picker, or the only country's regions
+//   { type: 'openPlace', id }            world -> regions -> landmarks -> landmark: the tapped tile's screen (src/explore.js)
 //   { type: 'openFrame', place, char }   gallery -> find: char's scene in that frame's place, from: 'gallery'
 //   { type: 'turnPage' }                 board -> the book's other page (ABC only)
 //   { type: 'openChar', id, manifest, review } board -> write (faint characters: no change);
@@ -372,6 +377,7 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //                                        dots or paper -> drawing; a board or the name book -> Learn;
 //                                        games step 1 or drawing -> Play; toys or the gallery -> Explore;
 //                                        a gallery scene -> the gallery; a room -> the shelf;
+//                                        a landmark -> its region -> the regions -> the country picker or Explore;
 //                                        practice -> its board, on the letter's page (practice mode off);
 //                                        her name's practice page -> the name book (practice mode off)
 //   { type: 'home' }                     any screen -> shelf
@@ -404,8 +410,11 @@ export function navigate(state, event) {
       if (go === 'drawing') return { screen: 'drawing' };
       if (go === 'gallery') return { screen: 'gallery' };
       if (go === 'finds') return { screen: 'toys' };
+      if (go === 'world') return exploreStart() ?? state; // PR K
       return state; // 'soon': Jugnu's "coming soon", no new screen
     }
+    case 'openPlace':
+      return exploreOpen(state, event.id) ?? state;
     case 'openFrame':
       return screen === 'gallery' && GALLERY_PLACES.includes(event.place) && bookOf(event.char)
         ? { screen: 'find', char: event.char, book: bookOf(event.char), place: event.place, from: 'gallery' } : state;
@@ -490,6 +499,7 @@ export function navigate(state, event) {
       // Slice H2: back always leads to the room the screen was opened from.
       if (screen === 'board' || screen === NAME_BOOK) return LEARN;
       if (screen === 'games' || screen === 'drawing') return { screen: 'room', room: 'play' };
+      if (EXPLORE_SCREENS.includes(screen)) return exploreBack(state) ?? { screen: 'room', room: 'explore' }; // PR K
       if (screen === 'toys' || screen === 'gallery') return { screen: 'room', room: 'explore' };
       if (screen === 'find' && state.from === 'gallery') return { screen: 'gallery' };
       if (screen === 'room') return SHELF;
@@ -514,7 +524,7 @@ export function todayLetter(due, manifest, nameOk) {
 // Which background tune plays on a screen: none at the door; a calm, quiet one while she writes.
 export function tuneFor(screen) {
   if (screen === 'shelf' || screen === 'toys' || screen === 'room') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', 'gallery'].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', 'gallery', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }

@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 6809464,
+ "totalBytes": 7817256,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3090,6 +3090,270 @@
    "width": 256,
    "height": 256,
    "bytes": 1082
+  },
+  {
+   "name": "pk-badshahi",
+   "file": "assets/art/landmarks/pk-badshahi.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-punjab.jpg",
+   "sourceSha": "907fdba4476d01a97c8103b4d9fdb40ce158614b1ce3a018c296b77ebe896c92",
+   "fileSha": "2980c1851a158b06a4d8de4e285429531ddb47e2b2f848c42fe7d90048f67e71",
+   "width": 800,
+   "height": 800,
+   "bytes": 33660
+  },
+  {
+   "name": "pk-minar",
+   "file": "assets/art/landmarks/pk-minar.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-punjab.jpg",
+   "sourceSha": "907fdba4476d01a97c8103b4d9fdb40ce158614b1ce3a018c296b77ebe896c92",
+   "fileSha": "0695d8a6c44fba8413201f3f413382330a1b66b6961fcfecfa50d3c1a53bcb7e",
+   "width": 800,
+   "height": 800,
+   "bytes": 22928
+  },
+  {
+   "name": "pk-faisal",
+   "file": "assets/art/landmarks/pk-faisal.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-punjab.jpg",
+   "sourceSha": "907fdba4476d01a97c8103b4d9fdb40ce158614b1ce3a018c296b77ebe896c92",
+   "fileSha": "831939538f9a027066ad98f8a1313239f9c35c9d490c6a5e5cb126060873a562",
+   "width": 800,
+   "height": 800,
+   "bytes": 27556
+  },
+  {
+   "name": "pk-khewra",
+   "file": "assets/art/landmarks/pk-khewra.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-punjab.jpg",
+   "sourceSha": "907fdba4476d01a97c8103b4d9fdb40ce158614b1ce3a018c296b77ebe896c92",
+   "fileSha": "5c36641365c8682ba9d87f2c3aded936fe07c4d1367805d3d1b8f8d414fb208f",
+   "width": 800,
+   "height": 800,
+   "bytes": 36208
+  },
+  {
+   "name": "pk-mohenjo",
+   "file": "assets/art/landmarks/pk-mohenjo.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-sindh.jpg",
+   "sourceSha": "e0a584909373324040a5ad465daa9550f39d51c4d3dace7263523cd0ec477adb",
+   "fileSha": "a2f9a97fd7f0a8b1b610f5e1ec87814aa4638462a4e58de5452940a50c6d257d",
+   "width": 800,
+   "height": 800,
+   "bytes": 50292
+  },
+  {
+   "name": "pk-mazar",
+   "file": "assets/art/landmarks/pk-mazar.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-sindh.jpg",
+   "sourceSha": "e0a584909373324040a5ad465daa9550f39d51c4d3dace7263523cd0ec477adb",
+   "fileSha": "d48abe61eff93a971bc5012cdecb64e1cc1500d0681b37fa35597aaa9ed2d7ff",
+   "width": 800,
+   "height": 800,
+   "bytes": 32324
+  },
+  {
+   "name": "pk-thatta",
+   "file": "assets/art/landmarks/pk-thatta.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-sindh.jpg",
+   "sourceSha": "e0a584909373324040a5ad465daa9550f39d51c4d3dace7263523cd0ec477adb",
+   "fileSha": "76bb7cb63aa3c78ab5364bdf4a9b564a0a08372ac8585d27e39a9e2bbab21bba",
+   "width": 800,
+   "height": 800,
+   "bytes": 50696
+  },
+  {
+   "name": "pk-ranikot",
+   "file": "assets/art/landmarks/pk-ranikot.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-sindh.jpg",
+   "sourceSha": "e0a584909373324040a5ad465daa9550f39d51c4d3dace7263523cd0ec477adb",
+   "fileSha": "554d83cb002c70c03f4aef76660a830b6298031a83590df7839d1c6ca8c20c4a",
+   "width": 800,
+   "height": 800,
+   "bytes": 45342
+  },
+  {
+   "name": "pk-khyber",
+   "file": "assets/art/landmarks/pk-khyber.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-kpk-2.jpg",
+   "sourceSha": "5da9c5f257f150ea7df4f88d29a0c0741ee94266707fdbcd88941515cb5aaceb",
+   "fileSha": "a14969710b2b81c692fcc813e398f56fa398f3365acce1904c6a3dab6ba9e0f1",
+   "width": 800,
+   "height": 800,
+   "bytes": 43680
+  },
+  {
+   "name": "pk-saiful",
+   "file": "assets/art/landmarks/pk-saiful.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-kpk-2.jpg",
+   "sourceSha": "5da9c5f257f150ea7df4f88d29a0c0741ee94266707fdbcd88941515cb5aaceb",
+   "fileSha": "1b3c2c2eb5cbaf9db6fff662fe32824e43b69d695a45a8ce3d041570f3c5d0f9",
+   "width": 800,
+   "height": 800,
+   "bytes": 31696
+  },
+  {
+   "name": "pk-takhtibahi",
+   "file": "assets/art/landmarks/pk-takhtibahi.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-kpk-2.jpg",
+   "sourceSha": "5da9c5f257f150ea7df4f88d29a0c0741ee94266707fdbcd88941515cb5aaceb",
+   "fileSha": "705497e66b89ebbe82a149002b0716ff7a622d500306a9026e715e1254c531cc",
+   "width": 800,
+   "height": 800,
+   "bytes": 57594
+  },
+  {
+   "name": "pk-tirich",
+   "file": "assets/art/landmarks/pk-tirich.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-kpk-2.jpg",
+   "sourceSha": "5da9c5f257f150ea7df4f88d29a0c0741ee94266707fdbcd88941515cb5aaceb",
+   "fileSha": "5753937e6d7cf5d42ad5d6d2d29decfc32802e94c76f836715dbdb61bf298865",
+   "width": 800,
+   "height": 800,
+   "bytes": 43626
+  },
+  {
+   "name": "pk-ziarat",
+   "file": "assets/art/landmarks/pk-ziarat.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-balochistan.jpg",
+   "sourceSha": "ebb625d866768985de7103ee1e108b24be0235966f50f67c5557eb51e6573621",
+   "fileSha": "5f55a1f5f0aa7ed6464f22ee97502f9e1a4eb474dc0507f7228b1352c12dcce2",
+   "width": 800,
+   "height": 800,
+   "bytes": 50638
+  },
+  {
+   "name": "pk-bolan",
+   "file": "assets/art/landmarks/pk-bolan.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-balochistan.jpg",
+   "sourceSha": "ebb625d866768985de7103ee1e108b24be0235966f50f67c5557eb51e6573621",
+   "fileSha": "432942a536b23550e417292c0b76704dbd11e6b5355b6ab6a2024541facedfa3",
+   "width": 800,
+   "height": 800,
+   "bytes": 59934
+  },
+  {
+   "name": "pk-princess",
+   "file": "assets/art/landmarks/pk-princess.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-balochistan-2.jpg",
+   "sourceSha": "964c99099abf7df6639cc45257827b629d7269dfcd55bd592c5b1523940f7a3c",
+   "fileSha": "362e70ec801ca0600b8d6adaf85b951bc40af535bc54d7cefd64839a4c4810f5",
+   "width": 800,
+   "height": 800,
+   "bytes": 33184
+  },
+  {
+   "name": "pk-gwadar",
+   "file": "assets/art/landmarks/pk-gwadar.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-balochistan-2.jpg",
+   "sourceSha": "964c99099abf7df6639cc45257827b629d7269dfcd55bd592c5b1523940f7a3c",
+   "fileSha": "7bc268d64063b22e0afba5cfd906e72cab9d711f48280c0a2c69e37c4c792d51",
+   "width": 800,
+   "height": 800,
+   "bytes": 39742
+  },
+  {
+   "name": "pk-k2",
+   "file": "assets/art/landmarks/pk-k2.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-gilgit-baltistan.jpg",
+   "sourceSha": "661801047a7206b3ddf71c85234fe08a0d1f31c3161d94eb32d3a54925d7d015",
+   "fileSha": "223f3446beea8f9120ae09239a62e99a747c75fae0f5a03f3d8a5b24ca2b47de",
+   "width": 800,
+   "height": 800,
+   "bytes": 43786
+  },
+  {
+   "name": "pk-baltit",
+   "file": "assets/art/landmarks/pk-baltit.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-gilgit-baltistan.jpg",
+   "sourceSha": "661801047a7206b3ddf71c85234fe08a0d1f31c3161d94eb32d3a54925d7d015",
+   "fileSha": "ac0d8abba9d95ef505150ff47e24772ed9565680b368c857c6873ab3c4c64780",
+   "width": 800,
+   "height": 800,
+   "bytes": 52678
+  },
+  {
+   "name": "pk-attabad",
+   "file": "assets/art/landmarks/pk-attabad.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-gilgit-baltistan.jpg",
+   "sourceSha": "661801047a7206b3ddf71c85234fe08a0d1f31c3161d94eb32d3a54925d7d015",
+   "fileSha": "5563601ea79d15fda6ac07810828e3fa205c666856baf7b860bed8303c76346f",
+   "width": 800,
+   "height": 800,
+   "bytes": 37636
+  },
+  {
+   "name": "pk-deosai",
+   "file": "assets/art/landmarks/pk-deosai.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-gilgit-baltistan.jpg",
+   "sourceSha": "661801047a7206b3ddf71c85234fe08a0d1f31c3161d94eb32d3a54925d7d015",
+   "fileSha": "2f5c2abff9dc5ab2443356deaf58f7dbd4d4646d6e83a68a3852d8b4cea9ad16",
+   "width": 800,
+   "height": 800,
+   "bytes": 36104
+  },
+  {
+   "name": "pk-redfort",
+   "file": "assets/art/landmarks/pk-redfort.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-ajk.jpg",
+   "sourceSha": "6d56899b3a89128cad2e63926ae9579b3644506487cddacbf657c6b6d208a0f4",
+   "fileSha": "04c97a28cd82ba1fbcd00cd9fce572e03ede5dea15cabb64919afec42813a112",
+   "width": 800,
+   "height": 800,
+   "bytes": 47756
+  },
+  {
+   "name": "pk-neelum",
+   "file": "assets/art/landmarks/pk-neelum.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-ajk.jpg",
+   "sourceSha": "6d56899b3a89128cad2e63926ae9579b3644506487cddacbf657c6b6d208a0f4",
+   "fileSha": "97fecb625757a300a4978bcbbf97a8b052db0f7726a2dba27d0333a67beaa2b0",
+   "width": 800,
+   "height": 800,
+   "bytes": 49524
+  },
+  {
+   "name": "pk-arangkel",
+   "file": "assets/art/landmarks/pk-arangkel.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-ajk.jpg",
+   "sourceSha": "6d56899b3a89128cad2e63926ae9579b3644506487cddacbf657c6b6d208a0f4",
+   "fileSha": "b14e54a002ad55aeb427ed6adcdb1cd5cca8bb2132139a60211b24aeb6264c34",
+   "width": 800,
+   "height": 800,
+   "bytes": 43138
+  },
+  {
+   "name": "pk-mangla",
+   "file": "assets/art/landmarks/pk-mangla.webp",
+   "category": "landmark",
+   "source": "landmarks-pk-ajk.jpg",
+   "sourceSha": "6d56899b3a89128cad2e63926ae9579b3644506487cddacbf657c6b6d208a0f4",
+   "fileSha": "54b2f54cc31142d7c69bb27fb5e6c1f79c29733f82a4a8ce78c8cb30fc1ddc1e",
+   "width": 800,
+   "height": 800,
+   "bytes": 38070
   }
  ]
 }

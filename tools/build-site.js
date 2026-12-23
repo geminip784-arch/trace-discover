@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeExploreFiles } from './explore-files.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -120,6 +121,7 @@ export function buildSite(out = path.join(ROOT, '_site'), root = ROOT) {
   for (const d of SITE.dirs) {
     cpSync(path.join(root, d), path.join(out, d), { recursive: true, filter: (src) => !skip.has(src) && !notShipped(path.relative(root, src).split(path.sep).join('/')) });
   }
+  writeExploreFiles(out, root); // PR K: the voice files and landmark pictures that are there now
   const missing = appFiles(root).filter((f) => !existsSync(path.join(out, f)));
   if (missing.length) throw new Error(`The site would miss files the app loads:\n- ${missing.join('\n- ')}`);
   // PR J: this copy is the shipped one: it registers the service worker (src/offline.js).
