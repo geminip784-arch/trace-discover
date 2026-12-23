@@ -6,7 +6,7 @@ Claude Code adds ideas here instead of building them mid-slice. Each idea is tag
 - **[5I]** Stage 2 "path narrows a little after each success" (spec v2, Tracing engine). Slice 4A keeps the fixed `DEFAULTS.stages` widths.
 - **[6]** Browser speech needs one touch on the page before Chrome lets it talk, so the very first "Start here!" after a reload may be silent. Recorded clips have the same rule for audio. The front door tap already covers it on the first visit of the day; check later visits.
 - **[6]** Slice 5A hides the ear button: with speech switched off (`SPEECH_ON = false` in `src/audio.js`) there is no prompt to replay. Bring it back with the recorded prompts.
-- **[6]** The setup page's "Test voice" button is silent while speech is off.
+- ✅ **[6]** The setup page's "Test voice" button is silent while speech is off. Hidden while it is (the family test, December 2026).
 - ✅ **[10A]** Urdu tiles used the tablet's own Urdu font. Since Slice 10A, Noto Naskh Arabic (Regular and Bold) is in `assets/fonts/`, with its licence.
 - **[later]** (moved from Slice 10: the Urdu letters are generated from `data/glyphs.js`, so this is needed only for a hand-made override) `recorder.html` cannot record Urdu yet. It needs the ASCII ids from `src/session.js` (`ur-alif-madd`, `ur-be`, ...), the right-to-left direction, and a `"letter"` field in the file it exports. Then add each new id to `data/chars/index.json`.
 - ✅ **[5G]** Slice 5B's practice rounds replaced `CONFIG.lastStage`, `lettersPerStage`, `maxAssistedInRow`, `dropStage` and `completeLetter` in `src/progress.js`. Removed in 5G.
@@ -91,7 +91,7 @@ counting thing), fairy (Jugnu is the only character).
 
 - ✅ **[5G]** The room backdrops no longer paint any find-object shape: window suns became clouds, the living room's framed star a small landscape, the bedroom's wallpaper stars dots, the study's chalk circle a triangle. A test guards it.
 - ✅ **[5H]** The lunchbox's printed star is now two stripes.
-- **[later]** X has no find pictures: no common word for a 4-year-old starts with its sound. A scene with the letter at the end (box, fox) would need its own rule.
+- ✅ (the family test: fox) **[later]** X has no find pictures: no common word for a 4-year-old starts with its sound. A scene with the letter at the end (box, fox) would need its own rule.
 - **[later]** U has only umbrella. A second sound-first U picture (up, under) is hard to draw as one object.
 - **[later]** The zoo is only chosen on a tie (no letter has two of its pictures there). A second zoo animal for a letter would give the zoo its own scenes.
 - **[5H]** The zip picture is a close-up of a zip (blue fabric, metal teeth, a pull tab). If she does not recognise it on the tablet, give it `finds: false` and Z skips its scene like U and X.
@@ -408,3 +408,9 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## From PR J (works with no internet)
 - Ask Chrome to keep the app's storage (`navigator.storage.persist()`), so a tablet that runs out of space never clears her progress, the voice clips or the offline copy by itself.
+
+## From the family test fixes
+- Words for ث ح ذ ژ ض ظ (and ء) wait for approval; a word added to `data/finds.js` then leaves the list in `tests/picture-pages.test.js`.
+- On a phone some dot-to-dot dots stand only 18 px apart (level 3). Fewer dots, or one thing at a time, on a short screen would suit a finger better.
+- Practice pages 2 and 3, the copy round and Dot Detective judge the small mark's shape but do not come near for it (she may write the parts in any order there). If a phone proves too small for it, a lens over the mark could follow.
+- Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.

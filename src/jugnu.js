@@ -66,7 +66,7 @@ export const REST = { x: 64, below: 240 + 96 + 7 + 8, above: 16 + 96 + 8, edge: 
 export const REST_SHORT = { below: 112 + 96 + 7 + 8, shortScreen: 520, columnRight: 16 + 96 + 8 };
 export const REST_TIGHT = { below: 16 + 96 + 7 + 8 };
 export function restingSpot(layout, offset, rest = REST, rtl = false) {
-  const h = SIZE * layout.unit;
+  const h = SIZE * (layout.near ?? layout.unit); // near: the page is close up on a small mark (src/mark-zoom.js)
   const cut = cutoutWidth(); // an iPhone's camera cutout (src/rooms.js): the column stands past it
   const x = cut + Math.max(rest.x, ANCHOR[0] * h + rest.edge);
   const short = rest === REST && layout.areaHeight <= REST_SHORT.shortScreen;
@@ -200,7 +200,11 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
 
   // Slice 5T: where his usual perch would put his picture off the top of the
   // screen, he perches below the dot instead.
+  // Close up on a small mark (src/mark-zoom.js): beside a start dot of that mark
+  // he perches `by` (line units), off its shape. null: as always.
+  let beside = null; // { points, by }
   const perchOf = (dot) => {
+    if (beside?.points.includes(dot)) return [dot[0] + beside.by[0], dot[1] + beside.by[1]];
     const usual = perchFor(dot, rtl, avoid);
     const top = toPx([usual[0], jugnuBox(usual).y0])[1];
     return top < PERCH_SCREEN_TOP ? perchFor(dot, rtl, avoid, true) : usual;
@@ -211,6 +215,7 @@ export function createJugnu(img, toPx, { rtl = false, avoid = [] } = {}) {
       unit = newUnit;
       place();
     },
+    closeUp(b) { beside = b; },
     // Jump straight there, no animation.
     restAt(dot) {
       this.stop();

@@ -27,6 +27,8 @@
 
 import { LINES, URDU_LINES, TAIL_LINE } from './render.js';
 import { CONFIG } from './progress.js';
+import { MARK } from './variants.js';
+import { boxCentre, markSize, markShapeOf } from './mark-shape.js';
 
 export const PAGES = 3;
 
@@ -140,7 +142,10 @@ export const guideCovered = (strokes, guide, reach, cfg = COVERAGE) => coverage(
 //   - every dot or small mark (the dots of پ ت ب ی, the dot on i and j, the
 //     little ṭ, the madd): touched by her ink, by ink nearer to it than to any
 //     line of the letter (her bowl passing by is not a dot) and no nearer to
-//     another dot (one tap between three dots is one dot, not three);
+//     another dot (one tap between three dots is one dot, not three). A small
+//     mark must also have its own shape (src/mark-shape.js, the family test of
+//     December 2026): her small strokes there (their middle within `markReach`
+//     line units more than the finger's reach), together or the last of them;
 //   - not too much stray ink: at least `near` of her ink (sampled every `step`)
 //     within `nearReach` reaches of the letter, and her ink no longer than
 //     `maxInk` times the letter's. A scribble over the board fails.
@@ -153,7 +158,7 @@ export const guideCovered = (strokes, guide, reach, cfg = COVERAGE) => coverage(
 //   missesForDemo  misses on one page before Jugnu flies the missed stroke.
 //   fadeMs   her ink fades out this fast after a miss; glowMs: the missed part glows this long.
 //   partyMs  the celebration after page 3's star, before the board.
-export const CHECK = { share: 0.7, near: 0.75, nearReach: 1.5, maxInk: 3.5, step: 0.05, apart: 0.5, margin: 0.1, ownReach: 0.8, idleMs: 3500, passMs: 1200, missesForDemo: 2, fadeMs: 700, glowMs: 1800, partyMs: 2400 };
+export const CHECK = { share: 0.7, near: 0.75, nearReach: 1.5, maxInk: 3.5, step: 0.05, apart: 0.5, margin: 0.1, ownReach: 0.8, markReach: 0.15, idleMs: 3500, passMs: 1200, missesForDemo: 2, fadeMs: 700, glowMs: 1800, partyMs: 2400 };
 
 const pathLength = (pts) => pts.reduce((a, p, i) => (i ? a + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]) : 0), 0);
 const toPath = (p, pts) => (pts.length === 1
@@ -161,11 +166,12 @@ const toPath = (p, pts) => (pts.length === 1
   : pts.reduce((m, q, i) => (i ? Math.min(m, toSegment(p, pts[i - 1], q)) : m), Infinity));
 
 // The parts of a page's letters, in the order she draws them: { letter, stroke,
-// kind: 'line' | 'dot', path (the stroke's points; a dot: its middle), samples }.
+// kind: 'line' | 'dot', path (the stroke's points; a dot: its middle), samples,
+// mark: { part, points } for a small mark }.
 export function guideParts(chars, step = CHECK.step) {
   return chars.flatMap((c, letter) => c.strokes.map((s, stroke) => (s.kind === 'line'
     ? { letter, stroke, kind: 'line', path: s.points, samples: samplePath(s.points, step) }
-    : { letter, stroke, kind: 'dot', path: [middle(s.points)], samples: [middle(s.points)] })));
+    : { letter, stroke, kind: 'dot', path: [middle(s.points)], samples: [middle(s.points)], ...(s.kind === 'mark' ? { mark: { part: s.part, points: s.points } } : {}) })));
 }
 
 // Her stroke without its finger tremor: a point is kept once it is `step` from the last one kept.
@@ -177,6 +183,12 @@ function coarse(s, step) {
 
 // Her ink sampled every `step` (a tap is one point).
 const inkSamples = (strokes, step) => strokes.filter((s) => s.length > 0).flatMap((s) => samplePath(s, step));
+
+// Whether her small strokes at a mark's place draw that mark.
+function markDrawn(ink, part, reach, cfg) {
+  const there = ink.filter((s) => markSize(s) <= MARK.size && toPath(boxCentre(s), part.path) <= reach + cfg.markReach);
+  return markShapeOf(there, part.mark.part, markSize(part.mark.points)).ok;
+}
 
 // The check: { ok, reason: null | 'empty' | 'missing' | 'stray', missed: the
 // parts (indices into guideParts) not there yet, in drawing order, shares: each
@@ -194,7 +206,7 @@ export function judgePage(strokes, chars, reach, cfg = CHECK) {
         const d = toPath(q, part.path);
         return d <= reach && lineParts.every((l) => toPath(q, l.path) > d) && dotParts.every((o) => o === part || toPath(q, o.path) + reach * cfg.margin >= d);
       });
-      return touched ? 1 : 0;
+      return touched && (!part.mark || markDrawn(ink, part, reach, cfg)) ? 1 : 0;
     }
     // Its own points (away from where it meets another stroke), and her ink
     // that is its own (clearly nearer to it than to any other stroke).
@@ -307,7 +319,8 @@ export function practiceLogEntry({ char, page, sheet, strokes = 0, covered = nul
 // covered by her ink, at least CHECK.near of her ink near it, and no more than
 // CHECK.maxInk times its length. The 45 px leeway of her name's small letters
 // (withMinLeeway) let a scribble along a stroke pass the shape score alone;
-// this never does. Dots and small marks are judged by their place, as before.
+// this never does. Dots are judged by their place, small marks by their place and
+// shape (src/variants.js scoreMark).
 // `reach`: coverageReach(unit), the pages' finger reach.
 export function strokeChecked(result, child, ref, reach, cfg = CHECK) {
   if (!result.ok || ref?.mark === true || !Array.isArray(ref) || ref.length < 2) return result;

@@ -39,7 +39,7 @@ function randomTries(char, rnd) {
   return (k, t) => {
     const plan = plans[Math.floor(rnd() * plans.length)];
     const next = t.progress.current < plan.length ? plan[Math.min(t.progress.current, plan.length - 1)] : plan[plan.length - 1];
-    const good = herStroke(next, t.progress.stage);
+    const good = herStroke(next);
     const r = rnd();
     if (r < 0.35) return good;
     if (r < 0.5) return shake(good.length > 1 ? good : [good[0], good[0]], 0.02 + rnd() * 0.12);

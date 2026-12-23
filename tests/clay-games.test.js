@@ -11,7 +11,7 @@ import {
   clayPath, clayArt, clayObject, clayGroup, clayBasketArt, CLAY_OBJECTS, CLAY_NOT_FOR_COLOR,
   COLORS, SORT_SETS, ODD_THINGS, ANIMALS, HOMES, FURNITURE, LETTER_WORDS, MENU,
 } from '../data/games.js';
-import { THINGS, OBJECTS, URDU_OBJECTS } from '../data/finds.js';
+import { THINGS, OBJECTS, INSIDE_OBJECTS, URDU_OBJECTS } from '../data/finds.js';
 import { MEMORY_PICTURES } from '../src/games.js';
 import { REWARD_STAR } from '../src/art.js';
 
@@ -46,7 +46,7 @@ test('picture words: a letter scene holds six things, and each shows its clay ob
     const scene = letterScene(id, Math.random, undefined, undefined, TILE_FINDS);
     assert.equal(scene.items.length, TILE_FINDS, id);
   }
-  for (const o of [...OBJECTS, ...URDU_OBJECTS]) {
+  for (const o of [...OBJECTS, ...INSIDE_OBJECTS, ...URDU_OBJECTS]) {
     assert.equal(exists(objectPicture(o.id)), hasClay(o.id), `${o.id}: ${hasClay(o.id) ? 'clay picture missing' : 'listed as missing but made'}`);
   }
   for (const id of CLAY_MISSING) assert.ok(!exists(objectPicture(id)), `${id}: listed as missing but made`);

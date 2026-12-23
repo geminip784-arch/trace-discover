@@ -24,8 +24,8 @@ function seeded(seed) {
 }
 const SEEDS = Array.from({ length: 300 }, (_, i) => i + 1);
 const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
-const NO_SCENE = ['X'];                          // fewer than 2 find pictures (U has 2 since Slice 5J part 2)
-const LETTERS = ALPHABET.filter((L) => !NO_SCENE.includes(L));
+const INSIDE = ['X'];                            // no word of its own in the library: one that holds it (fox)
+const LETTERS = ALPHABET.filter((L) => !INSIDE.includes(L));
 const NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 // Her tablet: Chrome with its bar, the installed app (full screen), half a split screen.
 const SCREENS = [[1280, 626], [1280, 800], [640, 626]];
@@ -41,7 +41,7 @@ const WORDS = {
   M: ['moon', 'mango', 'milk'], N: ['nest', 'nut', 'net'], O: ['octopus', 'orange', 'olive'],
   P: ['pencil', 'pear', 'parrot'], Q: ['queen', 'quilt'], R: ['rabbit', 'ring', 'rainbow'],
   S: ['sun', 'sock', 'star'], T: ['tiger', 'tomato', 'teddy'], U: ['umbrella', 'umpire'], V: ['van', 'vase', 'violin'],
-  W: ['watch', 'whale', 'worm'], X: [], Y: ['yo-yo', 'yak', 'yogurt'], Z: ['zebra', 'zip'],
+  W: ['watch', 'whale', 'worm'], X: ['fox'], Y: ['yo-yo', 'yak', 'yogurt'], Z: ['zebra', 'zip'],
 };
 
 // The approved object-to-place table.
@@ -68,7 +68,7 @@ const ANIMALS = ['ant', 'alligator', 'cat', 'dog', 'duck', 'fish', 'goat', 'hors
 const RETIRED = ['ice-cream', 'eraser'];
 const inFinds = OBJECTS.filter(inScenes);
 
-test('the find words are exactly the sound-first list; X has none', () => {
+test('the find words are exactly the sound-first list; X has one that holds it (fox)', () => {
   for (const L of ALPHABET) {
     assert.deepEqual(objectsFor(L).map((o) => o.word).sort(), [...WORDS[L]].sort(), L);
   }
@@ -207,22 +207,23 @@ test('the spots of a place never overlap much (at most 60 square units)', () => 
 
 // ---- letters: find 3 (or 2) ----
 
-test('every letter except X has a scene; X goes straight to the star', () => {
-  for (const L of LETTERS) {
+test('every letter has a scene, X with its one word, fox', () => {
+  for (const L of ALPHABET) {
     assert.ok(hasLetterScene(L), L);
     assert.equal(afterWriting(L), 'openScene', L);
   }
-  for (const L of NO_SCENE) {
-    assert.equal(hasLetterScene(L), false, L);
-    assert.equal(letterScene(L), null, L);
-    assert.equal(afterWriting(L), 'letterDone', L);
+  for (let k = 1; k <= 60; k++) {
+    const s = letterScene('X', seeded(k));
+    assert.deepEqual(s.items.filter((i) => i.right).map((i) => i.id), ['fox']);
+    assert.ok(s.items.every((i) => i.right || !i.word.includes('x')), 'no lunchbox beside the fox');
+    assert.ok(!letterScene('F', seeded(k)).items.some((i) => i.id === 'fox'), 'fox stays out of F');
   }
   // Digits 1 to 9 count; 0 has no scene.
   assert.equal(afterWriting('4'), 'openScene');
   assert.equal(afterWriting('0'), 'letterDone');
   // letterDone from the writing screen goes back to her board, where the new star shows.
-  const write = { screen: 'write', char: 'X', book: 'abc' };
-  assert.deepEqual(navigate(write, { type: afterWriting('X') }), { screen: 'board', book: 'abc' });
+  const write = { screen: 'write', char: '0', book: 'abc' };
+  assert.deepEqual(navigate(write, { type: afterWriting('0') }), { screen: 'board', book: 'abc' });
 });
 
 test('a letter needs 2 pictures for a scene: 3 targets where 3 or more exist, 2 where only 2', () => {
@@ -462,5 +463,5 @@ test('a lowercase letter opens its capital\'s scene: same pictures, same places'
     const seed = () => { let v = 7; return () => { v = (v * 16807) % 2147483647; return v / 2147483647; }; };
     assert.deepEqual(letterScene(ch, seed()), letterScene(L, seed()), ch);
   }
-  assert.equal(afterWriting('x'), 'letterDone'); // X has no pictures, so x has no scene either
+  assert.equal(afterWriting('x'), 'openScene'); // fox
 });

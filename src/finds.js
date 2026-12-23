@@ -4,7 +4,7 @@
 // collection list and the attempt-log entry. scene.js draws and plays them.
 // Every random choice takes `rand` (Math.random by default) so tests can repeat it.
 
-import { OBJECTS, ROOMS, PLACES, THINGS, LOOKALIKES, RENAMED_FINDS, URDU_OBJECTS, URDU_RETIRED, URDU_LOOKALIKES, SAME_SOUND, URDU_FINDS } from '../data/finds.js';
+import { OBJECTS, ROOMS, PLACES, THINGS, LOOKALIKES, RENAMED_FINDS, INSIDE_OBJECTS, URDU_OBJECTS, URDU_RETIRED, URDU_LOOKALIKES, SAME_SOUND, URDU_FINDS } from '../data/finds.js';
 import { URDU } from './session.js';
 import { isShort } from './render.js';
 import { shortColumn } from './rooms.js';
@@ -45,14 +45,16 @@ export const sceneLetter = (letter) => (/^[a-z]$/.test(letter) ? letter.toUpperC
 // other 6 come only from that list (their Urdu words are known), never a
 // letter that shares her letter's sound (SAME_SOUND), never two look-alikes (URDU_LOOKALIKES).
 export const isUrduLetter = (letter) => typeof letter === 'string' && letter.startsWith('ur-');
-export const libraryFor = (letter) => (isUrduLetter(letter) ? URDU_OBJECTS : OBJECTS);
+// X (the family test, December 2026): the library and its one word that holds it (fox).
+export const libraryFor = (letter) => (isUrduLetter(letter) ? URDU_OBJECTS
+  : INSIDE_OBJECTS.some((o) => o.letter === sceneLetter(letter)) ? [...OBJECTS, ...INSIDE_OBJECTS] : OBJECTS);
 export const lookalikeGroupsFor = (letter) => (isUrduLetter(letter) ? URDU_LOOKALIKES : LOOKALIKES);
 export const URDU_MIN_FINDS = 1;
 // Letters that sound like `letter` (itself included).
 export const soundsLike = (letter) => SAME_SOUND.find((g) => g.includes(letter)) ?? [letter];
 // Every picture a find can be (the shelf keeps both): the library, then the Urdu pictures it does not hold
 // (Slice 10E part 2: the retired ones too, so a find she made keeps its place).
-export const ALL_PICTURES = [...OBJECTS, ...[...URDU_OBJECTS, ...URDU_RETIRED].filter((u) => !OBJECTS.some((o) => o.id === u.id))];
+export const ALL_PICTURES = [...OBJECTS, ...INSIDE_OBJECTS, ...[...URDU_OBJECTS, ...URDU_RETIRED].filter((u) => !OBJECTS.some((o) => o.id === u.id))];
 
 // Slice 10E part 2: an Urdu letter as she sees it (ur-rre: ڑ).
 export const urduGlyph = (letter) => URDU.find((t) => t.id === letter)?.glyph ?? null;
@@ -60,7 +62,7 @@ export const urduGlyph = (letter) => URDU.find((t) => t.id === letter)?.glyph ??
 // starts with her letter (گاڑی in گائے's scene), or, for a letter whose word
 // holds it inside (ڑ ھ ی ے), holds it anywhere (ہاتھی in گھوڑا's scene).
 export function alsoAnswers(letter, o) {
-  if (!isUrduLetter(letter)) return false;
+  if (!isUrduLetter(letter)) return INSIDE_OBJECTS.some((i) => i.letter === sceneLetter(letter)) && o.word.includes(letter.toLowerCase()); // lunchbox, in X's scene
   const g = urduGlyph(letter);
   if (!g || typeof o.word !== 'string') return false;
   const inside = URDU_OBJECTS.some((u) => u.letter === letter && u.inside);
@@ -73,8 +75,9 @@ export const objectsFor = (letter, objects = libraryFor(letter)) => objects.filt
 // How many right objects her letter's scene has: 3, or 2 when only 2 exist (Urdu: 1).
 export const targetsFor = (letter, objects = libraryFor(letter)) => Math.min(FINDS, objectsFor(letter, objects).length);
 
-// A letter has a scene when the library holds at least 2 of its pictures (Urdu: 1).
-export const hasLetterScene = (letter, objects = libraryFor(letter)) => objectsFor(letter, objects).length >= (isUrduLetter(letter) ? URDU_MIN_FINDS : MIN_FINDS);
+// A letter has a scene when the library holds at least 2 of its pictures (Urdu, and
+// a letter whose word only holds it, X: 1).
+export const hasLetterScene = (letter, objects = libraryFor(letter)) => objectsFor(letter, objects).length >= (isUrduLetter(letter) || objectsFor(letter, objects).some((o) => o.inside) ? URDU_MIN_FINDS : MIN_FINDS);
 
 // How many of her letter's pictures each place holds.
 export function roomCounts(letter, objects = libraryFor(letter)) {
@@ -180,7 +183,7 @@ export const frameCell = (i) => ({ frame: Math.floor(i / 10), row: Math.floor((i
 
 // What comes after she finishes writing a character: its find or count scene
 // ('openScene'), or, when it has none (a letter with fewer than 2 find
-// pictures, such as U and X, or 0), straight back to its board and its star ('letterDone').
+// pictures, such as ث, or 0), straight back to its board and its star ('letterDone').
 // The values are session.js navigate() event types.
 export const afterWriting = (id, objects = libraryFor(id)) => // Urdu: its own pictures (Slice 10E)
   (hasLetterScene(id, objects) || hasNumberScene(id) ? 'openScene' : 'letterDone');
@@ -456,7 +459,8 @@ export function cardPicture(letterId, glyph, finds = URDU_FINDS) {
   if (!f || !glyph || !f.word.startsWith(glyph)) return null;
   return f.from ?? f.id;
 }
-export const objectPicture = (id) => `assets/art/objects/${id}.webp`;
+const PICTURE_ELSEWHERE = { fox: 'assets/art/avatars/avatar-fox.webp' };
+export const objectPicture = (id) => PICTURE_ELSEWHERE[id] ?? `assets/art/objects/${id}.webp`;
 
 // ---------------------------------------------------------------------------
 // PR D (D1): the picture words on six cream clay tiles (mock-up panel 5A): two

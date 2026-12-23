@@ -2,6 +2,7 @@
 // The pure parts of audio.js: filling in lines, the spoken name, the voice choice.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { LINES, fillLine, spokenName, pickLine, chooseVoice, SPEECH_ON } from '../src/audio.js';
 
 test('every line in the table, with a name', () => {
@@ -56,4 +57,8 @@ test('chooseVoice: Australian English first, on-device first, then any English, 
 
 test('speech is switched off in Slice 5A (the code stays in place)', () => {
   assert.equal(SPEECH_ON, false);
+  // The family test (December 2026): "Test voice" did nothing, so it is hidden while speech is off.
+  const setup = readFileSync(new URL('../src/setup.js', import.meta.url), 'utf8');
+  assert.match(setup, /\$\{SPEECH_ON \? '<button type="button" class="test">Test voice<\/button>' : ''\}/);
+  assert.match(setup, /querySelector\('\.test'\)\?\.addEventListener/);
 });

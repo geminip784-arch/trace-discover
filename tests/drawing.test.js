@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PICTURES, LEVEL_PICTURES, PAIRS, CRAYONS, pictureSVG, previewSVG, crayonSVG } from '../data/drawings.js';
 import {
-  LEVELS, DOT_REACH_PX, levelPictures, findPicture, pictureId, dotsFor, boxesFor, placeDots, reachUnits,
+  LEVELS, DOT_REACH_PX, DOT_REACH_SHARE, DOT_REACH_MIN, dotReach, wayBetween, levelPictures, findPicture, pictureId, dotsFor, boxesFor, placeDots, reachUnits,
   startDots, nextDot, startsAtDot, stepDots, HINT_FIRST_MS, HINT_EVERY_MS, HINT_MAX, hintAt, startIdle, tickIdle,
   reachedIdle, levelOpen, UNLOCK_AFTER, rainbowColor, drawLogEntry, LEVEL1_DOTS, MAX_DOTS,
 } from '../src/drawing.js';
@@ -107,6 +107,52 @@ test('reaching a dot: within 40 px of the next dot, and no farther', () => {
     assert.equal(stepDots(state, at(40), square, reach).reached, 1, `40 px at ${w}x${h}`);
     assert.equal(stepDots(state, at(41), square, reach).reached, null, `41 px at ${w}x${h}`);
   }
+});
+
+// The family test (December 2026): on phones the lines cut across the dots.
+const PHONES = [[932, 430], [852, 393], [852, 277], [740, 360], [667, 330], [592, 280]];
+test('on every screen, phones too, her line reaches a dot only when her finger is nearer to it than to any dot before it', () => {
+  for (const [w, h] of [...SCREENS, ...PHONES]) {
+    const { s } = boardFit(w, h);
+    for (const level of LEVELS) {
+      for (const p of levelPictures(level)) {
+        p.things.forEach((t, k) => {
+          const dots = placeDots(dotsFor(t, level), boxesFor(p.things)[k]);
+          let state = startDots(dots.length);
+          let from = dots[0];
+          for (let i = 1; i <= dots.length; i++) {
+            const to = dots[i % dots.length];
+            let reachedAt = null;
+            for (const u of wayBetween(from, to, 3 / s)) {
+              const r = stepDots(state, u, dots, dotReach(dots, nextDot(state), s));
+              if (r.reached === null) continue;
+              state = r.state;
+              reachedAt = u;
+              break;
+            }
+            const what = `L${level} ${t} dot ${i + 1} at ${w}x${h}`;
+            assert.ok(reachedAt, `${what}: reached`);
+            const d = (q) => Math.hypot(q[0] - reachedAt[0], q[1] - reachedAt[1]);
+            assert.ok(d(to) <= d(dots[i - 1]) + 1e-6, `${what}: not from the dot before it`);
+            from = to;
+          }
+          assert.equal(state.done, true);
+        });
+      }
+    }
+  }
+});
+
+test('far apart dots keep the 40 px reach; close ones get a smaller one, never under 12 px or half the way', () => {
+  assert.equal(dotReach(square, 1, 1), DOT_REACH_PX);
+  assert.ok(Math.abs(dotReach(square, 1, 0.2) - (60 * DOT_REACH_SHARE) / 0.2) < 1e-9); // 60 px apart: 27 px
+  assert.equal(dotReach(square, 1, 0.085) * 0.085, DOT_REACH_MIN); // 25.5 px apart
+  assert.equal(dotReach(square, 1, 0.05) * 0.05, 7.5); // 15 px apart
+});
+
+test('a quick line passes every point between two touches', () => {
+  assert.deepEqual(wayBetween([0, 0], [10, 0], 5), [[5, 0], [10, 0]]);
+  assert.deepEqual(wayBetween([0, 0], [1, 0], 5), [[1, 0]]);
 });
 
 test('a line starts only at the dot she has reached', () => {

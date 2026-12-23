@@ -36,7 +36,7 @@ test('scene.js: the card, the shadows, each find flying into its own shadow, and
   assert.match(src, /big\.textContent = glyphOf\(char\);/);
   assert.match(src, /<div class="sc-shadow">\$\{picture\(o\)\}<\/div>/); // PR D: its clay picture (or its drawing)
   assert.match(src, /const slot = slotOf\.get\(it\.id\);/);
-  assert.match(src, /later\(\(\) => card\.classList\.add\('show'\), 300\);/);
+  assert.match(src, /cardInto\(card, \{ char, items: targets, color, picture \}\);\s*fitCard\(\);\s*card\.classList\.add\('show'\);/);
   assert.doesNotMatch(src, /BASKET|sc-basket|flyToBasket/, 'the basket is gone');
   const html = read('index.html');
   assert.match(html, /\.sc-shadow \{ filter: brightness\(0\); opacity: 0\.16; \}/, 'shadows are grey, never a colour hint');

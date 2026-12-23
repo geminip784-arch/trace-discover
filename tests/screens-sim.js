@@ -12,7 +12,7 @@
 // tests/flow.test.js checks that the screens really call these steps.
 
 import { readFileSync } from 'node:fs';
-import { planCandidates, planCount, planStrokes, startsOk, scoreMark, markCentre } from '../src/variants.js';
+import { planCandidates, planCount, planStrokes, startsOk, scoreMark } from '../src/variants.js';
 import {
   startTrace, traceLift, shownTraceChar, finishRound, startRounds, stageForRound, roundCount, ROUNDS,
   startNameRound, finishNameLetter,
@@ -34,11 +34,9 @@ export const SCREENS = [[1280, 626], [1280, 800]];
 export const TRACE_STAGE = 1; // the practice pages' page 1
 
 // Her stroke for one stroke of a plan, as she traces it well: a line along its
-// track, a dot as a tap, a mark as a tap at its middle (from round 2 the little
-// ṭ is drawn in its own shape, Slice 5P).
-export function herStroke(s, stage = 1) {
+// track, a dot as a tap, a small mark in its own shape (src/mark-shape.js).
+export function herStroke(s) {
   if (s.kind === 'dot') return [s.points[0]];
-  if (s.kind === 'mark') return stage >= 2 && s.part === 'small ṭ' ? s.points : [markCentre(s.points)];
   return s.points;
 }
 
@@ -87,7 +85,7 @@ export function singleRounds(char, tries, opts = {}) {
   let rp = startRounds(null);
   const rounds = roundCount(ROUNDS);
   let guardRounds = 0;
-  while (guardRounds++ < 10) {
+  while (guardRounds++ < 30) {
     const trace = startTrace(char, stageForRound(rp.round, rounds));
     r.setAbout({ char: char.id, plan: trace.following[0].plan });
     const t = traceLetter(char, trace, tries(rp.round), opts);

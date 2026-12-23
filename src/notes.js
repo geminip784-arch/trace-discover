@@ -14,10 +14,14 @@ export const TRACE_NOTES = {
   reversed: 'That counts! Here is the usual way.',
   // Slice 9A: a tap that missed the dot of i or j.
   'off-target': 'Tap right on the dot.',
-  // Slice 10D: a tap or small stroke that missed an Urdu mark (the little ṭ, the madd).
-  'off-mark': 'Tap right on the mark.',
-  // Slice 5P: from round 2 the little ṭ is drawn, not tapped.
+  // Slice 10D: an Urdu mark (the little ṭ, the madd) drawn away from its place.
+  'off-mark': 'Draw it right on the mark.',
+  // Slice 5P: a mark is drawn, not tapped; the family test (December 2026): in its own shape.
   'mark-tap': 'Draw the little mark.',
+  'mark-shape': 'Almost! Draw the little mark like Jugnu.',
+  // One half of the little ṭ: her ink stays and the other half glows.
+  'mark-loop': 'Good! Now the little loop.',
+  'mark-stick': 'Good! Now the little stick.',
 };
 
 export const traceNote = (reason) => TRACE_NOTES[reason] ?? null;
@@ -27,6 +31,7 @@ export const traceNote = (reason) => TRACE_NOTES[reason] ?? null;
 export const PAGE_NOTES = {
   missing: 'Almost! Add the glowing part.',
   'missing-dot': 'Almost! Add the glowing dot.',
+  'missing-mark': 'Almost! Draw the glowing mark.',
   stray: 'Almost! Write it on the letter.',
   empty: null,
 };

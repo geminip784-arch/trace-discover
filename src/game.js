@@ -71,14 +71,16 @@
 import {
   drawLines, linesFor, penOf, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, drawModelCard, CARD, drawCopyHelper, markPath, INK,
-  setLook, TAIL_LINE, URDU_EXTENT,
+  setLook, TAIL_LINE, URDU_EXTENT, leftRoom, rightRoom,
 } from './render.js';
 import { boardFor, pageOnBoard, boardRoom, cardOnBoard, writingRoom } from './board.js';
+import { createMarkZoom, zoomFor, zoomPart, zoomLayout, zoomBoard, zoomEdges, besideMark } from './mark-zoom.js';
+import { teeParts } from './mark-shape.js';
 import { mountBoard, placeNote } from './board-view.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withPen } from './geometry.js';
 import {
-  variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk, markRings,
+  variantLabel, planCandidates, startPlans, planStrokes, planChar, scoreMark, trackRef, startsOk, markRings, isMarkRef, isMarkPart, withParts,
 } from './variants.js';
 import {
   CONFIG, ROUNDS, COPY_STAGE, initialState, roundCount, stageForRound,
@@ -105,6 +107,8 @@ const GUIDE_WIDTH = 0.045; // Slice 5T: where a part she left out goes on her le
 const TRAIL_WIDTH = 0.16;
 // Width of a guide line's gold glow when her lowercase letter is not where it belongs (Slice 9A), in line units.
 const LINE_GLOW_WIDTH = 0.03;
+// Width of the glow on the half of a little ṭ still to come, in line units of her pen.
+const HALF_GLOW_WIDTH = 0.05;
 // Width of the whole-letter glow at the end, in line units (its halo is 1.6 times this).
 // Like every drawn width, it never comes from the scoring tolerance.
 const LETTER_GLOW_WIDTH = 0.12;
@@ -209,6 +213,11 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   let overHers = null; // after a third miss: the letter Jugnu traced in gold over hers (letter units)
   // Rounds 1 and 2: strokes she traced the other way this round (reference paths, the usual way).
   let reversedStrokes = [];
+  // The first half of a little ṭ (its stick or its loop), waiting for the other: { id, points }.
+  let half = null;
+  // A small Urdu mark is drawn close up (src/mark-zoom.js): `near`, the mark the page is on (or going to or from).
+  let near = null;
+  const zoom = createMarkZoom(() => { if (alive) applyLayout(); });
   // Slice 5O: her strokes she may take back (src/undo.js), last on top.
   let undoList = EMPTY_UNDO;
   const isCopy = () => review;
@@ -357,12 +366,29 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     const placed = pageOnBoard(kind, w, h, raw, { letters: letterBox, ys: lineYs, ...writingRoom(h), room });
     placeNote(els.note, placed.board, h, placed.layout.top);
     ({ layout, offset, card } = cardOnBoard(placed.layout, placed.offset));
-    boardView.place(placed.board, !!room);
+    let { board } = placed;
+    const pen = penOf(layout);
+    const full = near && zoom.amount() > 0 ? zoomFor(near, layout, offset, w, h, zoomEdges(w, h, leftRoom(h), rightRoom(h))) : null;
+    if (full) {
+      const z = zoomPart(full, zoom.amount());
+      layout = zoomLayout(layout, pen, z, w, h);
+      board = zoomBoard(board, z);
+    }
+    jugnu.closeUp(full ? besideMark(near, layout, pen) : null);
+    boardView.place(board, !!room);
     cfg = withPen(DEFAULTS, layout.unit, penOf(layout));
+    // For the browser checks (tools/mark-checks.cjs): where the page is now. Never read by the app.
+    els.area.tracePage = { layout, offset };
     redraw();
     ink.resize(layout, offset);
     fx.resize(layout, offset);
     jugnu.resize(penOf(layout));
+  }
+
+  // The page comes near for a small mark, and goes back after it. Resolves when it is there.
+  function lookClose(on) {
+    if (on) near = ref();
+    return zoom.to(on);
   }
 
   // Slice 5T: the picture word beside the letter (Slice 10E part 2) is gone:
@@ -377,9 +403,16 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     redraw();
     updateDebug();
     if (progress.done.every((d) => !d)) speak('start');
-    if (progress.stage === 1) jugnu.demo(markPath(ref()), CONFIG.demoMs, CONFIG.hopMs);
-    else if (progress.stage === 2) jugnu.hopTo(startDot(), CONFIG.hopMs);
-    else jugnu.hopTo(home(), CONFIG.hopMs);
+    const lead = () => {
+      if (progress.stage === 1) jugnu.demo(markPath(ref()), CONFIG.demoMs, CONFIG.hopMs);
+      else if (progress.stage === 2) jugnu.hopTo(startDot(), CONFIG.hopMs);
+      else jugnu.hopTo(home(), CONFIG.hopMs);
+    };
+    // All she has left is a mark: the page comes near first, then Jugnu shows it.
+    const close = planCandidates(char, following).every((v) => isMarkRef(v.points));
+    if (!close && zoom.amount() === 0) return lead();
+    const target = ref();
+    lookClose(close).then(() => { if (alive && phase === 'trace' && !attempt && ref() === target) lead(); });
   }
 
   // What happens after a stroke that did not count. The reward waits; she tries again.
@@ -661,9 +694,16 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   async function endRound() {
     phase = 'held';
     undoList = EMPTY_UNDO;
+    half = null;
     const r = finishRound(rp, { assisted: progress.assisted }, rounds);
     rescue.arm('round-end', () => nextRound(r));
     redraw();
+    if (zoom.amount() > 0) {
+      await wait(CONFIG.sparkleMs); // her mark is done: seen close up, then the whole letter again
+      if (!alive) return;
+      await lookClose(false);
+      if (!alive) return;
+    }
     // Direction coaches, never blocks: each stroke she traced the other way,
     // Jugnu now flies the usual way once.
     if (reversedStrokes.length > 0) {
@@ -719,6 +759,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     following = startPlans(char);
     reversedStrokes = [];
     undoList = EMPTY_UNDO;
+    half = null;
     applyLayout();
     toTrace();
     beginStroke();
@@ -774,7 +815,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     const states = attempt.trackers.map((t) => t.update(q));
     const on = states.filter((s) => s.onPath);
     if (on.length > 0 && on.every((s) => s.wrongWay)) attempt.wrongWay = true;
-    return { dim: !attempt.startOk || on.length === 0, glow: !attempt.wrongWay };
+    // A mark is judged by its shape when she lifts: her ink is never dimmed on the way.
+    return { dim: !attempt.startOk || (on.length === 0 && !attempt.mark), glow: !attempt.wrongWay };
   }
 
   // A touch in area px -> letter units: q for scoring, u for her ink.
@@ -805,6 +847,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     cancelLater();
     fx.clear();
     ink.settle();
+    zoom.settle(); // the page is where it is going before her ink starts
     if (progress.stage === 3) jugnu.stop(); // stays out of the way, right where it is
     else jugnu.restAt(startDot());
     const { u, q } = toChar(p);
@@ -820,6 +863,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // along its shape (variants.js trackRef, startsOk: the same on every tracing screen).
     attempt = {
       candidates,
+      mark: candidates.every((v) => isMarkRef(v.points)),
       // Each track both ways: going the other way along it counts too (Slice 5J part 2), so the glow stays.
       trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), progress.stage, cfg), createLiveTracker([...trackRef(v)].reverse(), progress.stage, cfg)]),
       // Touch-down check: too far from every start dot she may use (or the far end of its stroke) and this stroke will not count.
@@ -841,7 +885,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // A dot (i, j) is scored as a tap at its place (scoreMark, Slice 9A).
     // Slice 5P: the same step as every tracing screen (progress.js traceLift).
     const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
-    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: a.points, candidates: a.candidates, startOk: a.startOk, score: (c, r, st) => strokeChecked(scoreMark(c, r, st, cfg), c, r, coverageReach(layout.unit)), cfg }); // PR F (F1)
+    const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: half ? withParts([half.points, a.points]) : a.points, candidates: a.candidates, startOk: a.startOk, score: (c, r, st) => strokeChecked(scoreMark(c, r, st, cfg), c, r, coverageReach(layout.unit)), cfg }); // PR F (F1)
     const { pick, result, counted, lift } = t;
     following = t.trace.following;
     if (counted && result.reason === 'wrong-start') sitting.wrongStarts += 1;
@@ -861,11 +905,25 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       updateDebug();
     }
 
+    if (isMarkPart(result.reason)) {
+      // One half of the little ṭ: her ink stays, and the other half glows.
+      if (half) ink.fade(half.id, CONFIG.fadeMs);
+      half = { id, points: a.points };
+      undoList = pushUndo(undoList.filter((e) => e.kind !== 'half'), { kind: 'half', id, snap });
+      const other = teeParts(pick.variant.points)[result.reason === 'mark-loop' ? 'loop' : 'stick'];
+      showNote(traceNote(result.reason));
+      if (progress.stage !== 3) jugnu.hopTo(other[0], CONFIG.hopMs);
+      fx.partGlow(other.map(toPx), HALF_GLOW_WIDTH * penOf(layout), CONFIG.copyReasonMs);
+      return;
+    }
+    const first = half;
+    half = null;
+    undoList = undoList.filter((e) => e.kind !== 'half');
     if (result.ok) {
       chime();
       fx.sparkle(markPath(pick.variant.points).map(toPx), CONFIG.sparkleMs);
       if (lift.letterDone) return guard('round-end', endRound, () => nextRound(finishRound(rp, { assisted: progress.assisted }, rounds)));
-      undoList = pushUndo(undoList, { kind: 'trace', id, snap, char: char.id });
+      undoList = pushUndo(undoList, { kind: 'trace', id, with: first?.id ?? null, snap, char: char.id });
       goodStrokes += 1;
       if (goodStrokes % CONFIG.goodEvery === 0) speak('good');
       redraw();
@@ -873,6 +931,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       return;
     }
     ink.fade(id, CONFIG.fadeMs);
+    if (first) ink.fade(first.id, CONFIG.fadeMs);
     if (lift.assist) return assist(current, lift.letterDone);
     react(result.reason, lift.demo, pick.variant.points);
   }
@@ -904,6 +963,8 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       if (action === 'hint') later(() => hintCopy(markPath(planStrokes(char, plan)[next].points)), CONFIG.copyHintMs);
       return true;
     }
+    half = null;
+    if (entry.with) ink.remove(entry.with);
     ({ progress, following, goodStrokes } = entry.snap);
     reversedStrokes = entry.snap.reversedStrokes;
     logAttempt(undoLogEntry({ char: char.id, mode: 'trace', stroke: undoList.length, extra }));
@@ -1007,11 +1068,13 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
       listening.abort();
       cancelLater();
       hush();
+      zoom.stop();
       jugnu.stop();
       fx.clear();
       ink.clear();
       clearTimeout(noteTimer);
       if (els.note) { els.note.classList.remove('on'); els.note.hidden = true; }
+      delete els.area.tracePage;
       els.lines.replaceChildren();
       els.jugnu.hidden = true;
       if (els.rounds) {

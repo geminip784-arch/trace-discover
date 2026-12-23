@@ -127,11 +127,11 @@ function geometry(page, spec) {
   }, spec);
 }
 
-// Her try on one stroke: a line along it, a dot or mark as a tap (round 2: the ṭ drawn).
-const tryOf = (s, round = 1) => (s.kind === 'dot' || (s.kind === 'mark' && !(round >= 2 && s.part === 'small ṭ')) ? [s.centre] : s.pts);
+// Her try on one stroke: a line along it, a dot as a tap, a small mark drawn in its shape.
+const tryOf = (s) => (s.kind === 'dot' ? [s.centre] : s.pts);
 
 async function traceAll(page, strokes, round = 1, gap = 900) {
-  for (const s of strokes) { await draw(page, tryOf(s, round)); await page.waitForTimeout(gap); }
+  for (const s of strokes) { await draw(page, tryOf(s)); await page.waitForTimeout(gap); }
 }
 
 async function main() {

@@ -16,6 +16,8 @@
 // near it (within URDU_DOTS.near, left and right). Where the dots are along the
 // body, how far apart, and how three dots are arranged are never judged.
 
+import { markShapeOf } from './mark-shape.js';
+
 // Line units. Tune with her real `copy` log entries, never by guesswork.
 export const URDU_DOTS = {
   dotSize: 0.18,  // a stroke no wider or taller than this is a dot
@@ -23,6 +25,9 @@ export const URDU_DOTS = {
   markShare: 0.75, // ... and no bigger than this share of her biggest stroke (Slice 10D: a wide madd)
   near: 0.15,     // her body this close (left and right) to a dot decides its side
 };
+
+// A small stroke no larger than this (line units) is a tap, never part of a drawn mark.
+const TAP = 0.05;
 
 export const isUrdu = (char) => char?.script === 'urdu';
 
@@ -83,11 +88,11 @@ export function sideOf([x, y], body, cfg = URDU_DOTS) {
   return y < Math.min(...near.map((p) => p[1])) ? 'top' : 'under';
 }
 
-// Her dots and marks, read against her own body: { dots: [{ at, side }], marks: [{ at, side }] }.
+// Her dots and marks, read against her own body: { dots: [{ pts, at, side }], marks: [{ pts, at, side }] }.
 export function readMarks(dots, marks, body, cfg = URDU_DOTS) {
   const read = (pts) => {
     const at = middleOf(pts);
-    return { at, side: sideOf(at, body, cfg) };
+    return { pts, at, side: sideOf(at, body, cfg) };
   };
   return { dots: dots.map(read), marks: marks.map(read) };
 }
@@ -109,25 +114,29 @@ export function expectedMarks(char, cfg = URDU_DOTS) {
 }
 
 // Her dots and marks against the letter's. null when they match, else the
-// first thing to put right. `tapForMark`: a single dot on top may stand for the
-// letter's mark (a tapped ṭ or madd), where no letter of its family has one dot
-// on top (ٹ and آ; on ڈ and ڑ it is the dot of ذ and ز).
-//   { reason: 'missing-mark', part }    the ṭ or the madd is not on top
+// first thing to put right. The letter's mark must have its own shape
+// (src/mark-shape.js): a tap or a straight line is not a ṭ, nor a tap a madd.
+// Her small strokes on top are read together (a ṭ in two strokes: its small
+// loop may be dot-sized), or the last of them. A mark turned
+// round counts here, as a whole letter turned round does in the copy round.
+//   { reason: 'missing-mark', part }    the ṭ or the madd is not on top, or not its shape
 //   { reason: 'extra-mark' }            a mark on a letter with no mark and no dots
 //   { reason: 'dot-count', need }       the wrong number of dots (a mark where dots belong counts as none)
 //   { reason: 'dot-side', side, need }  the right number, but not all on the letter's side
-export function compareMarks(hers, want, { tapForMark = false } = {}) {
-  if (tapForMark && want.marks.length > 0 && want.dots.length === 0 && hers.marks.length === 0
-    && hers.dots.length === 1 && hers.dots[0].side === 'top') {
-    hers = { dots: [], marks: hers.dots };
+export function compareMarks(hers, want) {
+  let { dots } = hers;
+  if (want.marks.length > 0) {
+    const { part, points } = want.marks[0];
+    const onTop = [...dots, ...hers.marks].filter((m) => m.side === 'top' && extent(m.pts) > TAP);
+    const drawn = (flip) => markShapeOf(onTop.map((m) => (flip ? m.pts.map(([x, y]) => [-x, y]) : m.pts)), part, extent(points)).ok;
+    if (!drawn(false) && !drawn(true)) return { reason: 'missing-mark', part };
+    dots = dots.filter((d) => !onTop.includes(d)); // a ṭ's own small loop is not a dot
   }
-  const myMarksTop = hers.marks.filter((m) => m.side === 'top');
-  if (want.marks.length > 0 && myMarksTop.length === 0) return { reason: 'missing-mark', part: want.marks[0].part };
   if (want.marks.length === 0 && hers.marks.length > 0 && want.dots.length === 0) return { reason: 'extra-mark' };
   const need = want.dots.length;
-  if (hers.dots.length !== need) return { reason: 'dot-count', need };
+  if (dots.length !== need) return { reason: 'dot-count', need };
   const side = want.dots[0]?.side;
-  if (need > 0 && hers.dots.some((d) => d.side !== side)) return { reason: 'dot-side', side, need };
+  if (need > 0 && dots.some((d) => d.side !== side)) return { reason: 'dot-side', side, need };
   return null;
 }
 
@@ -147,17 +156,6 @@ export function marksToShow(problem, want) {
 // that family), or null: names the letter she wrote ("That looks like ز").
 export function memberMatching(hers, members) {
   return members.find((c) => compareMarks(hers, expectedMarks(c)) === null && (expectedMarks(c).marks.length > 0) === (hers.marks.length > 0)) ?? null;
-}
-
-// Whether a single tapped dot on top may stand for this letter's mark: no
-// other letter of its family is its body with one dot on top.
-export function tapCanBeMark(char, members) {
-  const want = expectedMarks(char);
-  if (want.marks.length === 0 || want.dots.length > 0) return false;
-  return !members.some((c) => c.id !== char.id && (() => {
-    const w = expectedMarks(c);
-    return w.marks.length === 0 && w.dots.length === 1 && w.dots[0].side === 'top';
-  })());
 }
 
 // For the log: how many dots and marks, and on which side.

@@ -1,7 +1,7 @@
 // Slice 10E: Urdu picture words and find scenes. One picture per letter for
-// the 31 letters with an approved word (Slice 10E part 2's table); she finds it
+// the 32 letters with an approved word (Slice 10E part 2's table); she finds it
 // among 7 Urdu pictures, never with a letter that shares its sound, a picture
-// whose word also holds her letter, or two look-alikes. The other 8 letters go
+// whose word also holds her letter, or two look-alikes. The other 7 letters go
 // straight back to the board.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ import { seeded } from './crude-letters.js';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const GLYPH = Object.fromEntries(URDU.map((t) => [t.id, t.glyph]));
-const NO_WORD = ['ur-se', 'ur-bari-he', 'ur-zal', 'ur-zhe', 'ur-zuad', 'ur-zoe', 'ur-wao', 'ur-hamza'];
+const NO_WORD = ['ur-se', 'ur-bari-he', 'ur-zal', 'ur-zhe', 'ur-zuad', 'ur-zoe', 'ur-hamza'];
 const INSIDE = ['ur-rre', 'ur-do-chashmi-he', 'ur-chhoti-ye', 'ur-bari-ye'];
 const WITH_WORD = URDU.map((t) => t.id).filter((id) => !NO_WORD.includes(id));
 const byId = (id) => URDU_OBJECTS.find((o) => o.id === id);
@@ -31,17 +31,17 @@ const WORDS = {
   'ur-rre': ['گاڑی', 'car'], 'ur-ze': ['زرافہ', 'giraffe'], 'ur-seen': ['سورج', 'sun'], 'ur-sheen': ['شیر', 'lion'],
   'ur-suad': ['صوفہ', 'sofa'], 'ur-toe': ['طوطا', 'parrot'], 'ur-ain': ['عینک', 'glasses'], 'ur-ghain': ['غبارہ', 'balloon'],
   'ur-fe': ['فٹ بال', 'football'], 'ur-qaf': ['قینچی', 'scissors'], 'ur-kaf': ['کیلا', 'banana'], 'ur-gaf': ['گائے', 'cow'],
-  'ur-lam': ['لیموں', 'lemon'], 'ur-meem': ['مچھلی', 'fish'], 'ur-noon': ['ناک', 'nose'], 'ur-chhoti-he': ['ہاتھی', 'elephant'],
+  'ur-lam': ['لیموں', 'lemon'], 'ur-meem': ['مچھلی', 'fish'], 'ur-noon': ['ناک', 'nose'], 'ur-wao': ['وین', 'van'], 'ur-chhoti-he': ['ہاتھی', 'elephant'],
   'ur-do-chashmi-he': ['گھوڑا', 'horse'], 'ur-chhoti-ye': ['کرسی', 'chair'], 'ur-bari-ye': ['چائے', 'tea'],
 };
 
 // ---- the words ----
 
-test('the 31 approved words, one per letter, in qaida order; the other 8 letters have none', () => {
+test('the 32 approved words, one per letter, in qaida order; the other 7 letters have none', () => {
   assert.deepEqual(URDU_OBJECTS.map((o) => o.letter), WITH_WORD);
   for (const o of URDU_OBJECTS) assert.deepEqual([o.word, o.meaning], WORDS[o.letter], o.letter);
-  assert.equal(WITH_WORD.length, 31);
-  assert.equal(NO_WORD.length, 8);
+  assert.equal(WITH_WORD.length, 32);
+  assert.equal(NO_WORD.length, 7);
   assert.deepEqual(URDU_OBJECTS.filter((o) => o.inside).map((o) => o.letter), INSIDE);
   for (const id of NO_WORD) assert.deepEqual(objectsFor(id), [], id);
 });
@@ -55,7 +55,7 @@ test('each word starts with its letter (ڑ ھ ی ے: holds it inside), written w
 });
 
 test('every picture has its art: the library\'s own, a Twemoji, or our sofa', () => {
-  const reused = ['mango', 'egg', 'goat', 'kite', 'tomato', 'jug', 'moon', 'rabbit', 'sun', 'lion', 'parrot', 'ball', 'banana', 'lemon', 'fish', 'elephant', 'horse'];
+  const reused = ['mango', 'egg', 'goat', 'kite', 'tomato', 'jug', 'moon', 'rabbit', 'sun', 'lion', 'parrot', 'ball', 'banana', 'lemon', 'fish', 'elephant', 'horse', 'van'];
   for (const f of URDU_FINDS.filter((x) => x.from)) assert.equal(byId(f.from).art, OBJECTS.find((o) => o.id === f.from).art, f.from);
   assert.deepEqual(URDU_FINDS.filter((x) => x.from).map((x) => x.from).sort(), [...reused].sort());
   const twemoji = { butterfly: '1f98b', door: '1f6aa', dhol: '1fa98', bear: '1f43b', car: '1f697', giraffe: '1f992', glasses: '1f453', balloon: '1f388', scissors: '2702', cow: '1f404', nose: '1f443-1f3fd', chair: '1fa91', tea: '2615' };
@@ -111,7 +111,6 @@ test('a letter with a word opens its scene after the star; a letter without one 
   }
   // English is as before.
   assert.equal(afterWriting('B'), 'openScene');
-  assert.equal(afterWriting('X'), 'letterDone');
   assert.ok(isUrduLetter('ur-be') && !isUrduLetter('B'));
 });
 
@@ -185,7 +184,7 @@ const FAMILIES = {
   mango: 'yellow', egg: 'brown', goat: 'orange', kite: 'blue', butterfly: 'blue', tomato: 'red', jug: 'orange', moon: 'yellow',
   rabbit: 'pink', door: 'brown', dhol: 'red', bear: 'brown', car: 'red', giraffe: 'yellow', sun: 'orange', lion: 'red',
   sofa: null, parrot: 'green', glasses: 'blue', balloon: 'red', ball: null, scissors: 'red', banana: 'yellow', cow: null,
-  lemon: 'yellow', fish: 'blue', nose: 'brown', elephant: null, horse: 'brown', chair: 'brown', tea: 'brown',
+  lemon: 'yellow', fish: 'blue', nose: 'brown', elephant: null, horse: 'brown', van: 'blue', chair: 'brown', tea: 'brown',
 };
 
 test('the color check: each Urdu picture\'s main color family is the one reviewed on the sheet', () => {
@@ -200,6 +199,7 @@ test('the look-alike groups from the color and outline checks: pairs that could 
     ['moon', 'banana'],
     ['lion', 'bear'],
     ['goat', 'cow'],
+    ['car', 'van'],
   ]);
   for (const g of URDU_LOOKALIKES) for (const id of g) assert.ok(byId(id), id);
   // Most share a main color; lion and bear, goat and cow share an outline.
@@ -218,7 +218,7 @@ test('an Urdu find stays on her shelf of finds, with its picture', () => {
   assert.deepEqual(cleanFinds([{ o: 'pomegranate' }, { o: 'cap' }, { o: 'soap' }]), [{ o: 'pomegranate' }, { o: 'cap' }, { o: 'soap' }]);
   for (const id of ['pomegranate', 'cap', 'soap']) assert.ok(findArt({ o: id })?.includes('<svg'), id);
   assert.ok(URDU_RETIRED.every((r) => r.finds === false && r.letter === null));
-  assert.equal(ALL_PICTURES.length, OBJECTS.length + 14 + 3);
+  assert.equal(ALL_PICTURES.length, OBJECTS.length + 1 + 14 + 3);
 });
 
 test('the word under a picture is right to left, in Noto Naskh Arabic, for an Urdu picture', () => {

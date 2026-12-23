@@ -4,6 +4,7 @@
 // A joined reference is those strokes' points one after the other.
 
 import { DEFAULTS, dist, scoreStroke, scoreDot, resample, meanPairDistance, pathLength } from './geometry.js';
+import { boxCentre, markShapeOf } from './mark-shape.js';
 
 // Line units. The end of stroke k must be this close to the start of stroke k+1.
 export const JOIN_GAP = 0.12;
@@ -57,26 +58,34 @@ export function scoreEitherWay(child, ref, stage = 1, cfg = DEFAULTS) {
 export const DOT_MAX = 0.2; // line units: longer than this is a line, not a dot
 
 // ---- Urdu marks (Slice 10D: the little ṭ on ٹ ڈ ڑ, the madd on آ) ----
-// A mark is shown in its shape, but judged by its place: a tap or any small
-// stroke (no wider or taller than MARK.size) whose middle lands within the
-// stage's dotRadius plus MARK.reach of the mark's middle counts. Anything else
-// is 'off-mark'. A mark's reference points carry a hidden `mark` tag
-// (markRef), so every scorer that is handed only points can tell.
-export const MARK = { size: 0.55, reach: 0.08, drawn: 0.1 }; // line units
-// Slice 5P: the little ṭ (ٹ ڈ ڑ) is a mark she draws. In round 1 any tap or
-// small stroke in its ring counts, as for every mark; from round 2 (stage 2) a
-// single tap no longer does: her mark must be a small drawn stroke, at least
-// MARK.drawn long ('mark-tap' otherwise, which counts as a miss, so Jugnu still
-// helps after 3). The madd and the dots stay taps. Keyed by the stroke's part.
-export const DRAWN_MARKS = ['small ṭ'];
+// A mark is judged by its place, with the finger's leeway (its middle within
+// markReach of the mark's middle, no wider or taller than MARK.size), and by
+// its own shape at its own size (src/mark-shape.js): a straight line or a tap
+// is not a ṭ, in round 1 either. Before, any small stroke in the ring counted.
+// Reasons: 'off-mark' (not in its place), 'mark-tap' (a tap, or a drawing too
+// small to be one), 'mark-shape' (in its place, but not its shape), and for one
+// half of a ṭ, 'mark-loop' or 'mark-stick' (the half still to come): never a
+// miss; her ink stays and her next stroke joins it (withParts, src/progress.js).
+// A mark's reference points carry its part as a hidden `mark` tag (markRef), so
+// every scorer that is handed only points can tell.
+// start: her start may be this much further out than the ring, as the ṭ's stick
+// starts near its edge and a child's ṭ is often drawn larger. half: the same for
+// the middle of one half of a ṭ.
+export const MARK = { size: 0.55, reach: 0.08, start: 0.25, half: 0.1 }; // line units
 export function markRef(points, part = null) {
   const ref = [...points];
   Object.defineProperty(ref, 'mark', { value: true });
-  if (DRAWN_MARKS.includes(part)) Object.defineProperty(ref, 'drawn', { value: true });
+  Object.defineProperty(ref, 'part', { value: part });
   return ref;
 }
+// Her last strokes on one mark as one try: the points of the last one, carrying them all.
+export function withParts(strokes) {
+  const out = [...strokes[strokes.length - 1]];
+  if (strokes.length > 1) Object.defineProperty(out, 'parts', { value: strokes });
+  return out;
+}
+export const isMarkPart = (reason) => reason === 'mark-loop' || reason === 'mark-stick';
 export const isMarkRef = (ref) => ref?.mark === true;
-export const isDrawnMark = (ref) => ref?.drawn === true;
 export const markCentre = (pts) => [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
 // The point a dot or a mark is judged at (and her start is checked against), or null for a line.
 export const spotOf = (ref) => (isMarkRef(ref) ? markCentre(ref) : ref.length === 1 ? ref[0] : null);
@@ -92,16 +101,22 @@ const extentOf = (pts) => {
   return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
 };
 
+const MARK_REASONS = { tap: 'mark-tap', shape: 'mark-shape' };
+function scoreDrawnMark(child, ref, stage, cfg) {
+  const strokes = child.parts ?? [child];
+  const all = strokes.flat();
+  const error = child.length ? dist(boxCentre(all), boxCentre(ref)) : Infinity;
+  const r = child.length ? markShapeOf(strokes, ref.part, extentOf(ref)) : null;
+  // One half of a ṭ has its own middle, a little to one side of the whole mark's.
+  const reach = markReach(stage, cfg) + (r?.reason === 'part' ? MARK.half : 0);
+  const placed = r !== null && error <= reach && extentOf(all) <= MARK.size;
+  const ok = placed && r.ok;
+  const reason = ok ? null : !placed ? 'off-mark' : r.reason === 'part' ? `mark-${r.need}` : MARK_REASONS[r.reason];
+  return { ok, reason, startOk: placed, directionOk: true, shapeOk: ok, error, reversed: false };
+}
+
 export function scoreMark(child, ref, stage = 1, cfg = DEFAULTS, score = scoreEitherWay) {
-  if (isMarkRef(ref)) {
-    const error = child.length ? dist(markCentre(child), markCentre(ref)) : Infinity;
-    const ok = child.length > 0 && error <= markReach(stage, cfg) && extentOf(child) <= MARK.size;
-    // Slice 5P: from round 2, the little ṭ must be drawn, not tapped (in its ring all the same).
-    if (ok && stage >= 2 && isDrawnMark(ref) && pathLength(child) < MARK.drawn) {
-      return { ok: false, reason: 'mark-tap', startOk: true, directionOk: true, shapeOk: false, error, reversed: false };
-    }
-    return { ok, reason: ok ? null : 'off-mark', startOk: ok, directionOk: true, shapeOk: ok, error, reversed: false };
-  }
+  if (isMarkRef(ref)) return scoreDrawnMark(child, ref, stage, cfg);
   if (ref.length !== 1) return score(child, ref, stage, cfg);
   const d = scoreDot(child, ref[0], stage, cfg);
   const ok = d.ok && pathLength(child) <= DOT_MAX;
@@ -211,13 +226,13 @@ export function planChar(char, p = 0) {
 
 // ---- Where her touch-down may start (Slice 5P: one rule for every tracing screen) ----
 // A dot or a mark is judged at one point (spotOf): her ink is tracked and her
-// start checked against that point, within its reach (a mark: markReach; a dot
+// start checked against that point, within its reach (a mark: markReach and MARK.start; a dot
 // or a line: the stage's startRadius). A line: either end of its track (going
 // the other way along it counts too, Slice 5J part 2). Before Slice 5P only the
 // single-letter rounds did this; the practice and name screens checked a mark's
 // two ends, so a tap right on its glowing dot read as a wrong start.
 export const trackRef = (v) => (spotOf(v.points) ? [spotOf(v.points)] : v.points);
-export const startReach = (v, stage = 1, cfg = DEFAULTS) => (isMarkRef(v.points) ? markReach(stage, cfg) : cfg.stages[stage].startRadius);
+export const startReach = (v, stage = 1, cfg = DEFAULTS) => (isMarkRef(v.points) ? markReach(stage, cfg) + MARK.start : cfg.stages[stage].startRadius);
 export function startsOk(q, candidates, stage = 1, cfg = DEFAULTS) {
   return candidates.some((v) => {
     const ref = trackRef(v);

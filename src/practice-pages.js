@@ -35,15 +35,17 @@
 import {
   drawLines, linesFor, drawStageTrack, createInk, createFx, letterToPx, pxToLetter, writingLayout,
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
-  setLook, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT, AHEAD_FADE, leftRoom,
+  setLook, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT, AHEAD_FADE, leftRoom, rightRoom, penOf,
 } from './render.js';
 import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, boardRoom, writingRoom } from './board.js';
 import { mountBoard, placeNote } from './board-view.js';
+import { createMarkZoom, zoomFor, zoomPart, zoomLayout, zoomBoard, zoomEdges, besideMark, sizeUnit } from './mark-zoom.js';
+import { teeParts } from './mark-shape.js';
 import { cardPicture, objectPicture } from './finds.js';
 import { glyphOf } from './session.js';
 import { trackSinglePointer } from './input.js';
 import { DEFAULTS, createLiveTracker, withMinLeeway } from './geometry.js';
-import { variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk, markRings } from './variants.js';
+import { variantLabel, planCandidates, startPlans, planStrokes, scoreMark, trackRef, startsOk, markRings, isMarkRef, isMarkPart, withParts } from './variants.js';
 import { CONFIG, initialState, strokeLogEntry, startNameRound, finishNameLetter, traceLift, shownTraceChar } from './progress.js';
 import { createRescue } from './rescue.js';
 import { traceNote, pageNote } from './notes.js';
@@ -61,6 +63,7 @@ import { NAME_ID, spaceLetters, placeLetters, nameLayout, nameCopyLayout, nameRo
 import { NEXT_PAGE, STAR, ICONS } from './art.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry, eraseUndo, eraseLogEntry } from './undo.js';
 
+const HALF_GLOW_WIDTH = 0.05; // the half of a little ṭ still to come (as game.js)
 const TRAIL_WIDTH = 0.16;          // Jugnu's glowing trail when he shows the letter, line units
 const LETTER_GLOW_WIDTH = 0.12;    // a letter's glow when page 1 has it traced, line units
 const LETTER_GLOW_MS = 900;
@@ -166,6 +169,9 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   const freshLetter = () => ({ ...initialState(cur().strokes.length), stage: TRACE_STAGE });
   let progress = freshLetter();
   let following = startPlans(cur());
+  let half = null;            // the first half of a little ṭ, waiting for the other (as game.js)
+  let near = null;            // the small mark page 1 is close up on (src/mark-zoom.js)
+  const zoom = createMarkZoom(() => { if (alive) applyLayout(); });
   const planNow = () => planStrokes(cur(), following[0].plan);
   let trace = { misses: 0, wrongStarts: 0, reversed: 0 };
   let reversedStrokes = [];
@@ -187,9 +193,9 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   const startDot = () => ref()[0];
   // PR E (E4): one fixed size where the board stands in the room (the tablet); a
   // phone keeps him at the letters' scale, so he never covers its buttons.
-  const jugnuPx = () => (base && boardRoom(base.w, base.h) ? PRACTICE_JUGNU.px : SIZE * layout.unit);
+  const jugnuPx = () => (base && boardRoom(base.w, base.h) ? PRACTICE_JUGNU.px : SIZE * sizeUnit(layout));
   const home = () => practiceRest(layout, offset, rtl, jugnuPx());
-  const bandWidth = () => trackLook(TRACE_STAGE).band * layout.unit;
+  const bandWidth = () => trackLook(TRACE_STAGE).band * sizeUnit(layout);
   const allDone = (c) => c.strokes.map(() => true);
 
   // ---- delayed steps (as game.js) ----
@@ -328,8 +334,16 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     layout = fitPage(base.layout, base.w, base.h, w, h);
     offset = base.offset;
     const b = fitBoard(base.board, base.w, base.h, w, h);
-    placeBoardArt(b);
+    placeNote(els.note, b, h, layout.top);
+    const full = near && zoom.amount() > 0 ? zoomFor(near, layout, offset, w, h, zoomEdges(w, h, leftRoom(h), rightRoom(h))) : null;
+    if (full) {
+      const z = zoomPart(full, zoom.amount());
+      layout = zoomLayout(layout, penOf(layout), z, w, h);
+      boardView.place(zoomBoard(b, z), !!boardRoom(base.w, base.h));
+    } else boardView.place(b, !!boardRoom(base.w, base.h));
     placeCard(b, w);
+    card?.classList.toggle('away', !!full);
+    jugnu.closeUp(full ? besideMark(near, layout, penOf(layout)) : null);
     // For the browser checks (tools/practice-checks.cjs): where the page is now. Never read by the app.
     els.area.practicePage = { layout, offset, letters: placed };
     cfg = withMinLeeway(DEFAULTS, layout.unit);
@@ -338,12 +352,6 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     under.resize(layout, offset);
     jugnu.resize(jugnuUnit(jugnuPx())); // PR E (E4): one fixed size on every board (the tablet)
     if (star) placeStar();
-  }
-
-  // The board's picture under the page (moved and scaled with it, never stretched).
-  function placeBoardArt(b) {
-    boardView.place(b, !!boardRoom(base.w, base.h));
-    placeNote(els.note, b, els.area.clientHeight || window.innerHeight, layout.top);
   }
 
   // The takhti page's letter card, left of the takhti (src/board.js letterCardBox).
@@ -362,7 +370,13 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     rescue.disarm(); // the next start dot is showing
     redraw();
     if (np.letter === 0 && progress.done.every((d) => !d)) speak('start');
-    jugnu.demo(markPath(ref()), CONFIG.demoMs, CONFIG.hopMs);
+    const lead = () => jugnu.demo(markPath(ref()), CONFIG.demoMs, CONFIG.hopMs);
+    // All that is left of the letter is a mark: the page comes near first (as game.js).
+    const close = planCandidates(cur(), following).every((v) => isMarkRef(v.points));
+    if (!close && zoom.amount() === 0) return void lead();
+    const target = ref();
+    if (close) near = target;
+    zoom.to(close).then(() => { if (alive && phase === 'trace' && !attempt && ref() === target) lead(); });
   }
 
   function react(reason, demo, tried) {
@@ -370,7 +384,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     if (reason === 'wrong-start') {
       const starts = new Map();
       for (const v of planCandidates(cur(), following)) starts.set(v.points[0].join(','), v.points[0]);
-      for (const p of starts.values()) under.pulse(toPx(p), START_DOT_RADIUS * layout.unit, CONFIG.pulseMs);
+      for (const p of starts.values()) under.pulse(toPx(p), START_DOT_RADIUS * sizeUnit(layout), CONFIG.pulseMs);
     }
     if (demo) {
       // After 2 misses on a stroke: Jugnu shows that stroke (the one she is on) again.
@@ -398,6 +412,12 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
       following = startPlans(cur());
     }
     redraw();
+    if (zoom.amount() > 0) {
+      await wait(CONFIG.sparkleMs); // her mark is done: seen close up, then the whole letter again
+      if (!alive) return;
+      await zoom.to(false);
+      if (!alive) return;
+    }
     letterChime();
     under.letterGlow(placed[i].strokes.map((s) => markPath(s.points).map(toPx)), LETTER_GLOW_WIDTH * layout.unit, LETTER_GLOW_MS);
     await wait(CONFIG.sparkleMs);
@@ -524,15 +544,18 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     const parts = guideParts(placed);
     const part = r.reason === 'missing' ? parts[r.missed[0]] : null;
     speak('tryAgain');
-    showNote(pageNote(part?.kind === 'dot' ? 'missing-dot' : r.reason));
+    showNote(pageNote(part?.mark ? 'missing-mark' : part?.kind === 'dot' ? 'missing-dot' : r.reason));
     for (const s of mine) ink.fade(s.id, CHECK.fadeMs);
     mine = [];
     undoList = EMPTY_UNDO;
     const glow = (pts) => under.partGlow(markPath(pts).map(toPx), LETTER_GLOW_WIDTH * layout.unit, CHECK.glowMs);
     const pulseDot = (p) => under.pulse(toPx(p), START_DOT_RADIUS * layout.unit, CHECK.glowMs);
-    if (part?.kind === 'dot') pulseDot(part.path[0]);
+    // A small mark glows in its own shape, with a thin line, so its loop can be seen.
+    const glowMark = (m) => under.partGlow(markPath(m.points).map(toPx), HALF_GLOW_WIDTH * layout.unit, CHECK.glowMs);
+    if (part?.mark) glowMark(part.mark);
+    else if (part?.kind === 'dot') pulseDot(part.path[0]);
     else if (part) glow(part.path);
-    else for (const p of parts) (p.kind === 'dot' ? pulseDot(p.path[0]) : glow(p.path)); // stray ink: the whole letter glows
+    else for (const p of parts) (p.mark ? glowMark(p.mark) : p.kind === 'dot' ? pulseDot(p.path[0]) : glow(p.path)); // stray ink: the whole letter glows
     if (!part || misses < CHECK.missesForDemo) {
       jugnu.hopTo(part ? part.path[0] : home(), CONFIG.hopMs);
       return;
@@ -540,7 +563,8 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     // Jugnu flies the missed part once (a dot: he hops onto it).
     phase = 'held';
     const show = demos.begin();
-    if (part.kind === 'line') await jugnu.demo(markPath(part.path), CONFIG.demoMs, CONFIG.hopMs);
+    if (part.mark) await jugnu.demo(markPath(part.mark.points), CONFIG.demoMs, CONFIG.hopMs);
+    else if (part.kind === 'line') await jugnu.demo(markPath(part.path), CONFIG.demoMs, CONFIG.hopMs);
     else await jugnu.hopTo(part.path[0], CONFIG.hopMs);
     demos.end(show);
     if (!alive) return;
@@ -579,6 +603,8 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   // The next page, by itself after a passed page's star.
   function advance() {
     if (phase !== 'done' || !alive) return;
+    half = null;
+    near = null;
     state = nextPage(state);
     mine = [];
     misses = 0;
@@ -623,7 +649,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     const show = demos.begin();
     const trails = [];
     for (const path of paths) {
-      const trail = under.trail(path.map(toPx), TRAIL_WIDTH * layout.unit);
+      const trail = under.trail(path.map(toPx), TRAIL_WIDTH * sizeUnit(layout));
       trails.push(trail);
       const flown = await jugnu.demo(path, ms, CONFIG.hopMs, (f) => trail.set(f));
       if (!alive) return true;
@@ -644,7 +670,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     const states = attempt.trackers.map((t) => t.update(q));
     const on = states.filter((s) => s.onPath);
     if (on.length > 0 && on.every((s) => s.wrongWay)) attempt.wrongWay = true;
-    return { dim: !attempt.startOk || on.length === 0, glow: !attempt.wrongWay };
+    return { dim: !attempt.startOk || (on.length === 0 && !attempt.mark), glow: !attempt.wrongWay };
   }
 
   const toPage = (p) => {
@@ -669,6 +695,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
 
   function startStroke(p) {
     hush();
+    zoom.settle(); // the page is where it is going before her ink starts
     const { u, q } = toPage(p);
     if (state.page > 1) {
       // On her own: no track to follow, so her ink is always full.
@@ -684,6 +711,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     const candidates = planCandidates(cur(), following);
     attempt = {
       candidates,
+      mark: candidates.every((v) => isMarkRef(v.points)),
       trackers: candidates.flatMap((v) => [createLiveTracker(trackRef(v), TRACE_STAGE, cfg), createLiveTracker([...trackRef(v)].reverse(), TRACE_STAGE, cfg)]),
       startOk: startsOk(q, candidates, TRACE_STAGE, cfg),
       wrongWay: false,
@@ -710,7 +738,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     // without Jugnu drawing a stroke for her (PAGE_ONE_RULES).
     const letter = cur();
     const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes, trace: { ...trace } };
-    const t = traceLift(traceNow(), letter, { points: a.points, candidates: a.candidates, startOk: a.startOk, score, cfg, rules: PAGE_ONE_RULES });
+    const t = traceLift(traceNow(), letter, { points: half ? withParts([half.points, a.points]) : a.points, candidates: a.candidates, startOk: a.startOk, score, cfg, rules: PAGE_ONE_RULES });
     const { pick, result, counted, lift } = t;
     following = t.trace.following;
     if (counted && result.reason === 'wrong-start') trace.wrongStarts += 1;
@@ -722,6 +750,17 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     }
     logAttempt({ ...strokeLogEntry({ char: letter.id, stage: TRACE_STAGE, pick, result, variant, counted, assisted: false }), in: 'practice', of: id, letter: np.letter, page: setNo });
     progress = lift.state;
+    half = null;
+    if (isMarkPart(result.reason)) {
+      // One half of the little ṭ: the other half glows, and her next stroke joins this one.
+      half = { id: inkId, points: a.points };
+      undoList = pushUndo(undoList, { kind: 'miss', id: inkId, snap });
+      const other = teeParts(pick.variant.points)[result.reason === 'mark-loop' ? 'loop' : 'stick'];
+      showNote(traceNote(result.reason));
+      jugnu.hopTo(other[0], CONFIG.hopMs);
+      under.partGlow(other.map(toPx), HALF_GLOW_WIDTH * sizeUnit(layout), CONFIG.copyReasonMs);
+      return;
+    }
     if (result.ok) {
       chime();
       under.sparkle(markPath(pick.variant.points).map(toPx), CONFIG.sparkleMs);
@@ -759,6 +798,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     }
     cancelLater();
     showNote(null);
+    half = null;
     ({ progress, following, goodStrokes, trace } = entry.snap);
     reversedStrokes = entry.snap.reversedStrokes;
     logAttempt(undoLogEntry({ char: cur().id, mode: 'trace', stroke: undoList.length, extra: { ...extra, letter: np.letter } }));
@@ -788,6 +828,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     }
     cancelLater();
     showNote(null);
+    half = null;
     if (snap) {
       ({ progress, following, goodStrokes, trace } = snap);
       reversedStrokes = snap.reversedStrokes;
@@ -909,6 +950,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   }
 
   function cleanUp() {
+    zoom.stop();
     rescue.stop();
     stopTracking();
     listening.abort();

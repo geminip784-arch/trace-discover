@@ -226,9 +226,10 @@ test("U's scene opens in the living room, where the umbrella and the umpire both
   for (const seed of SEEDS) assert.equal(letterScene('U', seeded(seed)).room, 'living', `seed ${seed}`);
 });
 
-test('X still skips its scene', () => {
-  assert.equal(hasLetterScene('X'), false);
-  assert.equal(afterWriting('X'), 'letterDone');
+test('X opens its scene with one picture, the fox (the family test, December 2026)', () => {
+  assert.equal(hasLetterScene('X'), true);
+  assert.equal(targetsFor('X'), 1);
+  assert.equal(afterWriting('X'), 'openScene');
 });
 
 test('the queen and the umpire are dolls drawn alike: one look-alike group, never in the same shadow set', () => {

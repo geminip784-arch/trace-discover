@@ -294,10 +294,13 @@ test('the size lines, and a usual pass says nothing', () => {
 });
 
 test('the tracing rounds: a short line for a wrong start, a wrong direction, off the track and a stroke traced the other way', () => {
-  assert.deepEqual(Object.keys(TRACE_NOTES).sort(), ['mark-tap', 'off-mark', 'off-path', 'off-target', 'reversed', 'wrong-direction', 'wrong-start']);
-  assert.equal(traceNote('mark-tap'), 'Draw the little mark.'); // Slice 5P: round 2's little ṭ is drawn
+  assert.deepEqual(Object.keys(TRACE_NOTES).sort(), ['mark-loop', 'mark-shape', 'mark-stick', 'mark-tap', 'off-mark', 'off-path', 'off-target', 'reversed', 'wrong-direction', 'wrong-start']);
+  assert.equal(traceNote('mark-tap'), 'Draw the little mark.'); // Slice 5P: a mark is drawn
   assert.equal(traceNote('off-target'), 'Tap right on the dot.'); // Slice 9A: a tap that missed the dot of i or j
-  assert.equal(traceNote('off-mark'), 'Tap right on the mark.'); // Slice 10D: a tap that missed an Urdu mark
+  assert.equal(traceNote('off-mark'), 'Draw it right on the mark.'); // Slice 10D: a mark away from its place
+  assert.equal(traceNote('mark-shape'), 'Almost! Draw the little mark like Jugnu.'); // the family test: a straight line is not a ṭ
+  assert.equal(traceNote('mark-loop'), 'Good! Now the little loop.');
+  assert.equal(traceNote('mark-stick'), 'Good! Now the little stick.');
   assert.equal(traceNote('reversed'), 'That counts! Here is the usual way.');
   assert.equal(traceNote('wrong-start'), 'Start at the glowing dot.');
   assert.equal(traceNote('wrong-direction'), 'Go the other way. Watch Jugnu.');

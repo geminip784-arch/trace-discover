@@ -250,6 +250,8 @@
     #letter-card { position: absolute; box-sizing: border-box; border-radius: 22px; padding: 8px 8px 10px; pointer-events: none;
       background: var(--clay-disc); box-shadow: var(--clay-rim), 0 10px 14px -4px rgba(92, 60, 28, 0.4);
       display: flex; flex-direction: column; align-items: center; justify-content: space-around; }
+    #letter-card { transition: opacity 0.3s; }
+    #letter-card.away { opacity: 0; } /* page 1 close up on a small mark */
     #letter-card .lc-letter { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; color: #22306A; line-height: 1.2;
       font-size: calc(var(--card, 160px) * 0.42); }
     #letter-card .lc-pic { width: 82%; height: 46%; object-fit: contain; display: block; filter: drop-shadow(0 4px 4px rgba(60, 40, 20, 0.3)); }
@@ -720,7 +722,24 @@
     .sc-tiles .sc-slot { width: calc(var(--tag, 96px) * 0.62); height: calc(var(--tag, 96px) * 0.62); }
     .sc-tiles .sc-shadow { filter: brightness(0); opacity: 0.22; }
     .sc-tiles.sc-done .sc-card { box-shadow: inset 0 -7px 10px rgba(20, 70, 25, 0.4), 0 0 0 5px rgba(255, 212, 59, 0.8), 0 0 28px #FFD43B; }
-    .sc-tiles .sc-card.show { top: 50% !important; transform: translate(-50%, -50%) scale(1.6); }
+    /* The card in the middle (src/word-card.js): her letter, each picture with its word
+       below on a cream clay plate, her letter in it colored. --wc: its height, px. */
+    .sc-tiles .sc-card.show { top: 50% !important; transform: translate(-50%, -50%); }
+    .sc-tiles .sc-card.words { --wc: 300px; height: auto; max-height: none; padding: calc(var(--wc) * 0.06) calc(var(--wc) * 0.08) calc(var(--wc) * 0.08); gap: calc(var(--wc) * 0.05);
+      border-radius: calc(var(--wc) * 0.1); transition: none; animation: card-pop 0.6s cubic-bezier(.3,1.3,.5,1); }
+    @keyframes card-pop { from { transform: translate(-50%, -50%) scale(0.4); opacity: 0; } }
+    .sc-tiles .sc-card.words .sc-letter { font-size: calc(var(--wc) * 0.5); padding: 0 calc(var(--wc) * 0.03); }
+    .sc-tiles .sc-card.words .sc-slot { width: calc(var(--wc) * 0.42); height: calc(var(--wc) * 0.42); }
+    .sc-card.words .sc-cell { display: flex; flex-direction: column; align-items: center; gap: calc(var(--wc) * 0.04); }
+    .sc-tiles .sc-card.words.one { flex-direction: column; gap: calc(var(--wc) * 0.03); }
+    .sc-card.words .wc-top { display: flex; align-items: center; justify-content: center; gap: calc(var(--wc) * 0.08); }
+    .sc-tiles .sc-card.words.one .sc-letter { font-size: calc(var(--wc) * 0.4); }
+    .sc-tiles .sc-card.words.one.ur .sc-letter { font-size: calc(var(--wc) * 0.3); line-height: 1.5; }
+    .sc-card.words .wc-word { background: #FFF8EA; color: #6E4119; border-radius: calc(var(--wc) * 0.08); padding: 0 calc(var(--wc) * 0.06) calc(var(--wc) * 0.01); white-space: nowrap;
+      font-family: Fredoka, system-ui, sans-serif; font-weight: 600; font-size: calc(var(--wc) * 0.11); line-height: 1.4; box-shadow: var(--clay-rim), 0 5px 8px -3px rgba(20, 50, 20, 0.45); }
+    .sc-card.words.one .wc-word { font-size: calc(var(--wc) * 0.2); min-width: 60%; text-align: center; box-sizing: border-box; }
+    .sc-card.words .wc-word.ur { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; direction: rtl; line-height: 1.75; }
+    .sc-word b, .wc-word b { font-weight: inherit; }
     .sc-done .buddy { animation-name: bob, glow; animation-duration: 2.6s, 1.4s; animation-iteration-count: infinite; }
     .view-find .buddy { z-index: 7; }
     .sc-veil { position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, 0.55); pointer-events: none; animation: view-in 0.6s ease-out both; }
