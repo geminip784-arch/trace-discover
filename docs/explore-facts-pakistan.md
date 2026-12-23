@@ -51,7 +51,7 @@
 ### Mohenjo-daro
 | ID | Line | Source |
 |---|---|---|
-| pk-mohenjo-1 | Mohenjo-daro and Harappa were the two great cities of the Indus Valley Civilization, one of the oldest in the world. | courses.lumenlearning.com ("Harappa and Mohenjo-daro were thought to be the two great cities of the Indus Valley Civilization"); en.wikipedia.org/wiki/Harappa ("The two greatest cities, Mohenjo-daro and Harappa"); education.nationalgeographic.org/resource/life-ancient-cities ("one of the world's earliest urban civilizations") |
+| pk-mohenjo-1 | Mohenjo-daro and Harappa were two of the great cities of the Indus Valley Civilization, one of the oldest in the world. | courses.lumenlearning.com/suny-worldhistory/chapter/cities-of-the-indus-valley-civilization ("Two of the major cities of the Indus Valley Civilization during the Bronze Age"); en.wikipedia.org/wiki/Indus_Valley_Civilisation ("five major urban centres": Mohenjo-daro, Harappa, Ganeriwala, Dholavira, Rakhigarhi); education.nationalgeographic.org/resource/life-ancient-cities ("one of the earliest urban civilizations") |
 | pk-mohenjo-2 | It was built about 4,500 years ago, and it had a big pool called the Great Bath. | en.wikipedia.org/wiki/Mohenjo-daro (26th century BCE); harappa.com (Great Bath) |
 | pk-mohenjo-3 | Children played there too: toy carts with moving parts, board games and dice were found. | education.nationalgeographic.org/resource/life-ancient-cities ("oxcarts with moveable parts, board games, and six-sided dice") |
 
@@ -206,6 +206,7 @@
   - Shandur removed (Gilgit-Baltistan already has 4; the polo ground's province is disputed). KPK's 4th: Takht-i-Bahi, Gandhara's landmark, in its heartland; it replaces the polo tile in the KPK image.
   - Indus Valley: Harappa joins Mohenjo-daro's first line instead of getting its own tile.
   - Gandhara: Takht-i-Bahi carries it; Taxila is not added (Punjab stays at 4).
+  - Mohenjo-daro's first line now says "two of the great cities", not "the two great cities": the Indus Valley had five major cities.
   - Left out: Takht-i-Bahi's name meaning (sources disagree), Taxila as 'the first university' (scholars disagree), Harappa as UNESCO (it is only on the tentative list).
 
 **Kept for later (not in the app):**
