@@ -55,7 +55,7 @@ import { playPaper } from './paper.js';
 import { pictureId } from './drawing.js';
 import { drawDrawingMenu as drawMenu } from './drawing-menu.js';
 import { EXPLORE_SCREENS } from './explore.js';
-import { drawPicker, drawLandmark } from './explore-view.js';
+import { drawExplore } from './explore-screens.js';
 
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
@@ -316,7 +316,10 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'paper') drawPaper(view);
     else if (screen === 'find') drawFind(view, extra.newStar);
     else if (screen === 'toys') drawToys(view);
-    else if (EXPLORE_SCREENS.includes(screen)) drawExplore(view);
+    else if (EXPLORE_SCREENS.includes(screen)) {
+      game = drawExplore(view, state, { pick, tap: popSound, music: (on) => setTune(on ? tuneFor(state.screen) : null) });
+      if (game && upright) game.pause();
+    }
   }
 
   // ---- the front door (Slice 8A: one tile per child; the gear for a grown-up) ----
@@ -646,13 +649,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       out += `<text class="lbl-name" x="${p.text.x}" y="${p.text.y}" font-family="${FONT.latin}" font-weight="600" font-size="${p.size}" fill="${NAME_PLATE.color}" text-anchor="middle" dominant-baseline="central">${esc(word)}</text>`;
     }
     return out;
-  }
-
-  // ---- Explore by country (PR K: src/explore-view.js) ----
-  function drawExplore(view) {
-    if (state.screen !== 'landmark') return drawPicker(view, state, (el, id) => pick(el, { type: 'openPlace', id }));
-    game = drawLandmark(view, state, { tap: popSound, music: (on) => setTune(on ? tuneFor(state.screen) : null) });
-    if (upright) game.pause();
   }
 
   // A tap pops what she tapped, then opens what it holds.
