@@ -14,11 +14,10 @@ import {
 } from './session.js';
 import {
   readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
-  readGameStars, saveGameStar, readDrawStars, saveDrawStar, readMissingRounds, readMemoryBoards, readDetectivePlays,
+  readGameStars, readDrawStars, saveDrawStar, readMissingRounds, readMemoryBoards, readDetectivePlays,
   readCountPlays, readUnlockAll,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
   finishOldPractices, readChildren, chooseChild, currentChild, readWelcomed,
-  readHowto, saveHowto,
 } from './storage.js';
 import { needsSetup, tileFontSize, childById, LOCK_MS } from './children.js';
 import { drawChildrenPage } from './setup.js';
@@ -28,16 +27,16 @@ import {
 } from './review.js';
 import { unlock, doorSound, popSound, chime, twinkleSound } from './audio.js';
 import { homeLayout, zoomInto as homeZoom, HOME_ART, SCENE_ART, OBJECT_IDS, avatarArt, usAvatars, ZOOM_MS, doorLayout, DOOR_ART } from './home-layout.js';
-import { hitTest, decodeShape, LEARN_LABELS, NAME_PLATE, namePlate, ROOMS, BOARD_OBJECTS, SHELF_ART, CUBBIES, GALLERY_ART, FRAMES, GALLERY_PLACES } from './rooms.js';
+import { hitTest, decodeShape, LEARN_LABELS, NAME_PLATE, namePlate, ROOMS, BOARD_OBJECTS, GALLERY_ART, FRAMES, GALLERY_PLACES } from './rooms.js';
 import { ROOMS_ART } from '../data/rooms.js';
 import { BOARD_ART } from '../data/boards.js';
 import { letterBoard, pieceStyle, boardFor } from './board.js';
 import { PLACES as FIND_PLACES } from '../data/finds.js';
 import { drawPicture } from './room-view.js';
+import { drawGamesShelf, playGame } from './games-view.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
-import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
 import { ICONS, ANIMAL_ART, GEAR, STAR, REWARD_STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
@@ -47,18 +46,10 @@ import { boardPageGrid, nextPageOf } from './phone-layout.js';
 import { boardPagesFor, fillBoardPage, tileCount } from './board-pages.js';
 import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, galleryLetter, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
-import { kindStars, gameTile, gameGlow, kindOf, gamesOf, COUNT_GAMES, ispyPlace, menuRows } from './games.js';
+import { gameTile, gameGlow, kindOf, gamesOf, menuRows } from './games.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
-import { MENU, CLAY_MENU, ISPY_SHELF_ART } from '../data/games.js';
-import { playMatch } from './match.js';
-import { playPath } from './path.js';
-import { playSort } from './sort.js';
-import { playOdd } from './odd.js';
-import { playMissing } from './missing.js';
-import { playMemory } from './memory.js';
-import { playCount } from './count.js';
-import { playDetective } from './detective-game.js';
-import { isDetective, detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
+import { MENU, CLAY_MENU } from '../data/games.js';
+import { detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
 import { playDots } from './dots.js';
 import { playPaper } from './paper.js';
 import { pictureId } from './drawing.js';
@@ -718,21 +709,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     setTimeout(() => s.remove(), 900);
   }
 
-  // ---- the games shelf (Slice H2): the toy chest's first step, a cubby per kind of game ----
-  // A cubby glows now and then and wears her stars for that kind; a tap opens its sets.
-  function drawGamesShelf(view) {
-    const stars = readGameStars();
-    drawPicture(view, {
-      backdrop: SHELF_ART.backdrop, size: SHELF_ART.size, back: true,
-      targets: CUBBIES.map((c) => {
-        const n = kindStars(c.kind, stars);
-        const art = c.art ? ISPY_SHELF_ART : ''; // PR E (E5): I spy's spot on top of the shelf
-        return { id: c.kind, kind: 'spot', box: c.box, html: art + (n ? `<span class="gm-stars">${REWARD_STAR.repeat(n)}</span>` : '') };
-      }),
-      onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }),
-    });
-  }
-
   // ---- her gallery (Slice H2): the picture frame in the Explore room ----
   // Seven frames, each showing one find place (drawn by code from the scene's
   // own backdrop). A frame opens a find scene in that place, for one of her
@@ -1083,7 +1059,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   // glows. The parent's "Unlock all levels" switch opens them all. Back goes up one step.
   function drawGames(view, newGameStar) {
     const { kind } = state;
-    if (!kind) return drawGamesShelf(view);
+    if (!kind) return drawGamesShelf(view, { onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }) }); // src/games-view.js
     view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}<div class="gm-menu"></div>`;
     const menu = view.querySelector('.gm-menu');
     const stars = readGameStars();
@@ -1219,57 +1195,18 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (upright) game.pause();
   }
 
-  // One game. Finishing it once earns its tile's star; back to the menu.
+  // One game (src/games-view.js). Finishing it once earns its tile's star; back to the menu.
   function drawPlay(view) {
     const mine = state;
-    const id = state.game;
-    const onDone = () => {
-      if (state !== mine) return;
-      const fresh = !readGameStars().includes(id);
-      saveGameStar(id);
-      go(navigate(state, { type: 'gameDone' }), { newGameStar: fresh ? id : null });
-    };
-    const play = COUNT_GAMES.includes(id) ? playCount // Slice 5N: in Match, but its own screen
-      : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
-        : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy }[kindOf(id)];
-    // onNote: Odd one out's line per row (Slice 5M); Dot Detective's reason, then its own line again (noteLine).
-    game = play(view, { game: id, onDone, onNote: showGameNote, noteLine: setNote(id, kindOf(id)) });
-    if (upright) game.pause();
-    // PR F (F2): the first time she opens this kind of game, Jugnu shows how to
-    // play once (the "?" button shows it again), under the game's line.
-    const kind = howtoKind(id);
-    const seen = readHowto();
-    if (firstTime(seen, kind)) {
-      const started = game;
-      const tryDemo = (left) => {
-        if (state !== mine || game !== started) return;
-        const again = () => { if (left > 0) setTimeout(() => tryDemo(left - 1), HOWTO_DELAY_MS); };
-        if (upright) return again();
-        // A game that is busy (a board still coming in) says no: try again a little later.
-        Promise.resolve(game.showMe?.()).then((shown) => (shown === false ? again() : saveHowto(markSeen(readHowto(), kind))));
-      };
-      setTimeout(() => tryDemo(8), HOWTO_DELAY_MS);
-    }
-  }
-
-  // ---- I spy (PR E, E5): the find-the-things scene of one place, as a game ----
-  // The same play as the find scene (a letter's things among six, her finds
-  // kept), for one of her starred letters whose things live in that place (any
-  // letter that fits, before she has one: src/finds.js galleryLetter), with the
-  // place's own painting soft behind the tiles. Done: the set's star, back to its menu.
-  function playIspy(view, { game: id, onDone }) {
-    const place = ispyPlace(id);
-    const char = galleryLetter(place, readStars());
-    const scene = char && startScene(view, {
-      char, place, onDone,
-      color: tileColorOf(char),
-      lastKind: lastGroupKind(readFinds()),
-      backdrop: `assets/art/scenes/scene-${place}.webp`,
-      words: true, // PR F (F2): every picture's word under it
+    playGame(view, {
+      id: state.game,
+      note: els.note,
+      onNote: showGameNote,
+      here: () => state === mine,
+      isUpright: () => upright,
+      setGame: (g) => { game = g; },
+      onDone: (fresh) => go(navigate(state, { type: 'gameDone' }), { newGameStar: fresh ? mine.game : null }),
     });
-    if (!scene) { setTimeout(onDone, 0); return { stop() {}, pause() {}, resume() {} }; }
-    els.note?.classList.add('low');
-    return { ...scene, stop() { els.note?.classList.remove('low'); scene.stop(); } };
   }
 
   // ---- the find or count scene, after the last round ----
