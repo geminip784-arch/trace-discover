@@ -50,7 +50,7 @@ test('every game screen runs the demo on the first open and has the "?" button t
   assert.match(shell, /firstTime\(seen, kind\)/);
   assert.match(shell, /saveHowto\(markSeen\(readHowto\(\), kind\)\)/);
   assert.match(shell, /els\.showme\.innerHTML = screen === 'play' \? ICONS\.help : ICONS\.showMe/);
-  assert.match(shell, /els\.showme\.hidden = screen !== 'play'/);
+  assert.match(shell, /els\.showme\.hidden = !shown\.showme/); // src/screen-parts.js: game screens only
   assert.ok(ICONS.help.includes('<path') && !ICONS.help.includes('<text'), 'the "?" is drawn, not typed');
   // The button is one place on every game screen (index.html #showme).
   assert.match(html, /<button id="showme" class="btn"/);

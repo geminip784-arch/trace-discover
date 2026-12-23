@@ -42,6 +42,7 @@ import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
 import { ICONS, ANIMAL_ART, GEAR, STAR, REWARD_STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
+import { cornerButtons, viewClass } from './screen-parts.js';
 import { boardPageGrid, nextPageOf } from './phone-layout.js';
 import { boardPagesFor, fillBoardPage, tileCount } from './board-pages.js';
 import { startScene } from './scene.js';
@@ -273,21 +274,21 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const { screen } = state;
     document.body.dataset.screen = screen;
     document.body.dataset.game = screen === 'play' ? state.game : ''; // Slice 10F: level 3's undo sits under show me
-    els.home.hidden = ['door', 'shelf', 'children'].includes(screen);
+    const shown = cornerButtons(state); // src/screen-parts.js
+    els.home.hidden = !shown.home;
     if (els.switch) {
       // Slice H1: on the meadow, always (a grown-up's way to the door and its gear).
       // Two or more children: their clay animals, small and overlapping ("us");
       // one child: a small code-drawn front door.
-      els.switch.hidden = screen !== 'shelf';
+      els.switch.hidden = !shown.switch;
       const us = usAvatars(readChildren().list);
       els.switch.classList.toggle('one', !us);
       els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : ICONS.door;
     }
-    // Back: one step up; from a room's screen, back to the room (Slice H2). In a room, home is the way out.
-    els.back.hidden = !(screen === 'find' && state.from === 'gallery') && !['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'toys', 'gallery'].includes(screen);
-    els.music.hidden = screen === 'door' || screen === 'children';
+    els.back.hidden = !shown.back;
+    els.music.hidden = !shown.music;
     if (els.showme) {
-      els.showme.hidden = screen !== 'play';
+      els.showme.hidden = !shown.showme;
       // PR F (F2): on every game screen it is the round "?" (how to play); on the practice pages, "show me".
       els.showme.innerHTML = screen === 'play' ? ICONS.help : ICONS.showMe;
       els.showme.setAttribute('aria-label', screen === 'play' ? 'How to play' : 'Show me');
@@ -304,7 +305,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
 
     els.shell.replaceChildren();
     const view = document.createElement('div');
-    view.className = `view view-${screen}${screen === 'play' ? ` view-play-${state.game}` : ''}${screen === 'room' ? ` view-room-${state.room}` : ''}`;
+    view.className = viewClass(state);
     els.shell.appendChild(view);
     if (screen === 'door') drawDoor(view);
     else if (screen === 'children') drawChildren(view);

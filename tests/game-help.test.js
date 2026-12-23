@@ -182,7 +182,7 @@ test('the show me button: picture only, in the left column, at least 88 px, on g
   assert.ok(/<button id="showme" class="btn" type="button" aria-label="Show me" hidden><\/button>/.test(html));
   assert.ok(/\.btn \{[^}]*width: 96px;[^}]*height: 96px;/s.test(html));
   const screens = readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8');
-  assert.ok(screens.includes("els.showme.hidden = screen !== 'play'"));
+  assert.ok(screens.includes('els.showme.hidden = !shown.showme;')); // src/screen-parts.js (tests/screen-parts.test.js)
 });
 
 // ---- 3. a slower Odd one out demonstration ----
