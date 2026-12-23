@@ -70,13 +70,14 @@ export function maskToCells(mask, picW, [bx, by, bw, bh], cell, share = 0.25) {
 //   abc, urdu, num   that letter board          shapes   Match's shapes set
 //   name             her name                   games    the games shelf
 //   drawing          the drawing book           gallery  her gallery of places
-//   finds            her collection of finds    soon     not built yet: Jugnu's "coming soon"
+//   finds            her collection of finds    world    Explore by country (PR K, src/explore.js)
+//   soon             not built yet: Jugnu's "coming soon"
 // The order is the order she meets them (and the browser checks tap them).
 export const ROOM_IDS = ['learn', 'play', 'explore', 'deen'];
 export const ROOMS = {
   learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name' },
   play: { chest: 'games', easel: 'drawing', storybook: 'soon' },
-  explore: { frame: 'gallery', globe: 'soon', map: 'finds' },
+  explore: { frame: 'gallery', globe: 'world', map: 'finds' },
   deen: { arch: 'soon', mat: 'soon', rehal: 'soon', lantern: 'soon' },
 };
 // The letter boards behind the Learn room's objects: their due letters make

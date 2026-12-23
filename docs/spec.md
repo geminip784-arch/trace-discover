@@ -66,7 +66,7 @@ In a room the objects are the buttons. Each is cut out of the room picture itsel
 | Play | storybook | coming soon |
 | Play | slide, swing, two balls | decor |
 | Explore | picture frame | her gallery (below) |
-| Explore | globe | coming soon |
+| Explore | globe | Explore by country (PR K): the regions of Pakistan, a region's 4 landmarks, a landmark and its 3 lines, one per tap |
 | Explore | rolled map | her collection of finds |
 | Explore | window, rug | decor |
 | My Deen | arch, prayer mat, rehal, lantern | coming soon |

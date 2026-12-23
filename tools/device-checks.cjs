@@ -142,6 +142,10 @@ const SCREENS = [
   { id: 'd-drawing-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return page.evaluate(() => !document.querySelector('.dw-box').hidden); } },
   // PR I: the colouring step with its crayon box open (a tap on the crayon button).
   { id: 'd-dots-coloring-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return (await joinDots(page)) && openBox(page); } },
+  // PR K: Explore by country: the regions, a region's landmarks (Sindh's names are the longest), a landmark.
+  { id: 'x-regions', book: 'world' },
+  { id: 'x-landmarks', book: 'world', act: (page) => tapWait(page, '.ex-tile[data-id="sindh"]', 1200) },
+  { id: 'x-landmark', book: 'world', act: async (page) => (await tapWait(page, '.ex-tile[data-id="sindh"]', 1200)) && tapWait(page, '.ex-tile[data-id="pk-thatta"]', 1200) },
   // PR H: Memory's level 3 with every card face up: every word inside its clay card.
   { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
@@ -345,6 +349,8 @@ function measure(page) {
     for (const el of document.querySelectorAll('.view-paper .dw-board, .view-dots .dw-board, .view-paper .buddy, .view-dots .buddy')) {
       if (vis(el)) keep.push({ label: el.classList.contains('buddy') ? 'Jugnu' : 'the paper', ...box(el) });
     }
+    // PR K: Explore's landmark, its words and the resting Jugnu.
+    for (const el of document.querySelectorAll('.ex-big, .ex-panel, .view-regions .buddy, .view-landmarks .buddy, .view-landmark .buddy')) if (vis(el)) keep.push({ label: label(el), ...box(el) });
     // The letter: the bounding box of the track drawn in #lines (paths, not the lines themselves).
     let letter = null;
     let unit = null;
@@ -405,6 +411,13 @@ function measure(page) {
       const pic = card.querySelector('.wt-pic > img, .wt-pic > svg, :scope > img, :scope > svg');
       words.push({ label: `word "${el.textContent.trim().replace(/\s+/g, ' ')}"`, word: box(el), card: box(card), pic: pic && vis(pic) ? box(pic) : null, px: px(el) });
     }
+    // PR K: Explore's names, inside their clay cards.
+    for (const el of document.querySelectorAll('.ex-name')) {
+      if (!vis(el)) continue;
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      words.push({ label: `name "${el.textContent}"`, word: box(r), card: box(el.parentElement), pic: null, px: px(el) });
+    }
     for (const el of document.querySelectorAll('.has-word')) {
       if (!vis(el)) continue;
       const a = getComputedStyle(el, '::after');
@@ -428,7 +441,7 @@ function measure(page) {
     let homeRow = null;
     if (document.querySelector('.view-shelf .hp-obj')) homeRow = (await import('/src/home-layout.js')).homeLayout(innerWidth, innerHeight).mode === 'row';
     // PR G: the boards and the drawing paper, which must not be cut off either.
-    const boards = [...document.querySelectorAll('.board, .gm-board')].filter(vis).map((el) => ({ label: label(el), ...box(el) }));
+    const boards = [...document.querySelectorAll('.board, .gm-board, .ex-big, .ex-panel')].filter(vis).map((el) => ({ label: label(el), ...box(el) }));
     // PR H: a letter board's page dots, with the next-page tile they sit in.
     const pagePips = [...document.querySelectorAll('.page-pips')].filter(vis).map((el) => ({ label: 'the page dots', ...box(el), tile: box(el.closest('.tile') ?? el.parentElement) }));
     // PR H: Odd one out's progress dots.

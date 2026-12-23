@@ -34,6 +34,9 @@ export const ICONS = {
   cloth: icon(`<path d="M12 22 q10 -8 20 0 t20 0 V46 q-10 8 -20 0 t-20 0 Z" fill="#F6E7C8" stroke="${HONEY}" stroke-width="3.5" stroke-linejoin="round"/><path d="M18 30 q7 -5 14 0 t14 0 M18 38 q7 -5 14 0 t14 0" fill="none" stroke="${HONEY}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>`),
 };
 
+// PR K: Explore's "next" button: a cream arrow on green clay.
+export const NEXT_ARROW = icon('<path d="M12 32 H48 M34 16 L50 32 L34 48" fill="none" stroke="#FFF6E0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>');
+
 // A gold star for a completed character (viewBox 0 0 40 40).
 // PR D: the clay reward star (assets/art/ui, from the UI kit) for the games' stars.
 export const REWARD_STAR = '<img class="reward-star" src="assets/art/ui/reward-star.webp" alt="" draggable="false">';

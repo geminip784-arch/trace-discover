@@ -30,7 +30,7 @@ test('the shape bits survive the round trip, and a mask becomes its cells', () =
 
 test('every room\'s objects are cut out, their files are there, and each opens something real', () => {
   assert.deepEqual(Object.keys(ROOMS_ART), ROOM_IDS);
-  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'gallery', 'finds', 'soon']);
+  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'gallery', 'finds', 'world', 'soon']);
   for (const room of ROOM_IDS) {
     const art = ROOMS_ART[room];
     assert.deepEqual(art.objects.map((o) => o.id), Object.keys(ROOMS[room]), room);

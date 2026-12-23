@@ -25,6 +25,7 @@ Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/p
   - `assets/rooms/**.webp`, `data/rooms.js`, `art/rooms-build.json` — `npm run art:rooms`;
   - `assets/icons/` — `npm run icons`;
   - `_site/`, with the file list and version in its `sw.js` — `npm run build-site` (the source is `sw.js`);
+  - `data/explore/files.js` — `npm run explore-files` (after adding a voice file);
   - `data/twemoji.js` — `npm run twemoji`; `data/missing-cuts.js` — `npm run missing-cuts`.
 - Thresholds live in `DEFAULTS.stages`. Do not change them unless I ask.
 - `src/geometry.js` is written and tested: extend it, never rewrite it. Run `npm test` after any change to it.

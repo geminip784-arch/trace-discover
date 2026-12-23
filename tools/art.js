@@ -11,6 +11,7 @@
 // the sheet fails loudly and nothing of it is written.
 
 import { createHash } from 'node:crypto';
+import { writeExploreFiles } from './explore-files.js';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -302,6 +303,7 @@ async function main() {
   writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 1)}\n`);
   writeFileSync(REPORT, report(all, totalsAll));
   writeFileSync(BOARDS_JS, boardsModule(all));
+  writeExploreFiles(); // PR K: data/explore/files.js, the landmark pictures that are there
   console.log(`\n${all.length} assets, ${kb(totalsAll.bytes)} KB in all (${(totalsAll.bytes / 1048576).toFixed(2)} MB).`);
   if (failures.length) {
     console.error(`\n${failures.length} problem(s):\n- ${failures.join('\n- ')}`);

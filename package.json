@@ -12,6 +12,7 @@
     "art:setup": "node tools/art-setup.js",
     "build-site": "node tools/build-site.js",
     "art:rooms": "node tools/art-rooms.js",
+    "explore-files": "node tools/explore-files.js",
     "icons": "node tools/build-icons.js"
   },
   "devDependencies": {
