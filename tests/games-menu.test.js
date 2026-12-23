@@ -124,7 +124,7 @@ test('Missing piece levels 2 to 4 stay locked until earned; every other set but 
 test('the tile rule in index.html matches menuTileSize', async () => {
   const { readFile } = await import('node:fs/promises');
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes('--t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100vh - 120px - (var(--rows, 1) - 1) * 28px) / var(--rows, 1)));'));
+  assert.ok(html.includes('--t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100dvh - 120px - (var(--rows, 1) - 1) * 28px) / var(--rows, 1)));'));
   assert.equal(MENU_TILE.left + MENU_TILE.right, 160);
   assert.match(html, /\.view-games, \.view-play \{ touch-action: none; \}/);
   assert.match(html, /\.gm-tile \{[^}]*touch-action: none;/);

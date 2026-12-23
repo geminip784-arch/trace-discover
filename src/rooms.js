@@ -10,7 +10,7 @@ export const TARGET = 88; // a child's tap target, CSS px (CLAUDE.md)
 // PR G: on a short screen (a phone held sideways, render.js SHORT_SCREEN) an
 // 88 px button takes a quarter of the height. There:
 //  - a round button is drawn `button` px: clamp(min, vh x the height, max), as
-//    index.html's clamp(56px, 18vh, 88px), and takes taps on at least `tap` px
+//    index.html's clamp(56px, 18dvh, 88px), and takes taps on at least `tap` px
 //    (its ::after ring, when it is drawn smaller);
 //  - home's objects, the rooms' objects and everything else she taps (tiles,
 //    cards, pieces, crayons) are at least `object` px each way;

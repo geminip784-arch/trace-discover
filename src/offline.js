@@ -14,7 +14,10 @@ export function registerOffline() {
   if (!('serviceWorker' in navigator) || !mayRegister({ shipped, protocol: location.protocol, hostname: location.hostname })) return;
   // After the first screen's own files, so the big download never slows it down.
   // A failure is silent: the app goes on online, and the next start tries again.
-  const go = () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
+  // Already installed: look for a new version now. Chrome does so by itself on every
+  // start; WebKit (Safari) did not until the start after. It still waits its turn (sw.js).
+  const go = () => navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' })
+    .then((reg) => (reg.active && !reg.installing && !reg.waiting ? reg.update() : null)).catch(() => {});
   if (document.readyState === 'complete') go();
   else addEventListener('load', go, { once: true });
 }

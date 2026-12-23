@@ -9,7 +9,7 @@
 //     board stay on the screen, right of the button column, clear of the round
 //     lights and, on a short screen, clear of the music corner; no letter is
 //     smaller than MIN_UNIT; every button is at least 88 px (PR G: on a short
-//     screen it is drawn clamp(56px, 18vh, 88px) and takes taps on 64 px or
+//     screen it is drawn clamp(56px, 18dvh, 88px) and takes taps on 64 px or
 //     more, src/rooms.js SHORT_SIZES); the buttons never overlap each other.
 //   - index.html's short-screen rules agree with SHORT_SCREEN and SHORT_SIZES.
 import { test } from 'node:test';
@@ -69,8 +69,8 @@ test('index.html: the short-screen rules use SHORT_SCREEN, and the buttons, musi
   // PR G: the buttons' block, sized by the height (src/rooms.js SHORT_SIZES).
   const g = HTML.slice(HTML.indexOf('/* ---- PR G: a short screen'));
   const b = SHORT_SIZES.button;
-  assert.match(g, new RegExp(`--btn: clamp\\(${b.min}px, ${Math.round(b.vh * 100)}vh, ${b.max}px\\);`));
-  assert.match(g, new RegExp(`--tap: clamp\\(${SHORT_SIZES.tap}px, ${Math.round(b.vh * 100)}vh, ${b.max}px\\);`));
+  assert.match(g, new RegExp(`--btn: clamp\\(${b.min}px, ${Math.round(b.vh * 100)}dvh, ${b.max}px\\);`));
+  assert.match(g, new RegExp(`--tap: clamp\\(${SHORT_SIZES.tap}px, ${Math.round(b.vh * 100)}dvh, ${b.max}px\\);`));
   assert.match(g, new RegExp(`--col: calc\\(var\\(--tap\\) \\+ ${2 * SHORT_SIZES.edge}px\\);`));
   assert.match(g, new RegExp(`--step: calc\\(var\\(--tap\\) \\+ ${SHORT_SIZES.gap}px\\);`));
   assert.match(g, /#music \{ top: calc\(8px \+ var\(--in\)\); bottom: auto; left: auto; right: calc\(8px \+ var\(--in\)\); \}/);

@@ -428,7 +428,9 @@
     /* An object's cut-out lies exactly on the picture; now and then its light comes round. */
     .pic .obj { animation: obj-light 9s ease-in-out var(--d, 0s) infinite; }
     @keyframes obj-light {
-      0%, 78%, 100% { filter: none; }
+      /* Never none here: WebKit (Safari's engine) crashed on an animation from
+         none to a filter. This is the same picture: no light at all. */
+      0%, 78%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(255, 232, 150, 0)); }
       86% { filter: brightness(1.07) drop-shadow(0 0 10px rgba(255, 232, 150, 0.85)); }
     }
     .pic .obj.picked { animation: obj-pick 0.22s ease-out; }
@@ -821,7 +823,7 @@
        draw-a-line sets, then Count's two levels; the tiles stay as big as with five. */
     .gm-tile {
       /* src/games.js menuTileSize: min(200, (width - 160 - (n - 1) x 28) / n, height - 120) */
-      --t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100vh - 120px - (var(--rows, 1) - 1) * 28px) / var(--rows, 1)));
+      --t: min(200px, calc((100vw - 160px - (var(--n) - 1) * 28px) / var(--n)), calc((100dvh - 120px - (var(--rows, 1) - 1) * 28px) / var(--rows, 1)));
       position: relative; flex: none; box-sizing: border-box; width: var(--t); height: var(--t); padding: 16px;
       display: flex; align-items: center; justify-content: center;
       background: #fff; border: 8px solid var(--c); border-radius: 32px;
@@ -1027,7 +1029,7 @@
     .ex-name { flex: 1; display: flex; align-items: center; justify-content: center; margin-top: -4px; padding: 0 8px 8px; box-sizing: border-box;
       font: 600 var(--font)/1.15 Fredoka, system-ui, sans-serif; color: #4A3726; text-align: center; text-wrap: balance; }
     .ex-page { position: absolute; left: 136px; right: 24px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 32px; }
-    .ex-big { flex: none; width: min(calc(100vh - 48px), calc((100vw - 192px) * 0.62)); border-radius: 44px; }
+    .ex-big { flex: none; width: min(calc(100dvh - 48px), calc((100vw - 192px) * 0.62)); border-radius: 44px; }
     .ex-side { flex: 0 1 380px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 28px; }
     /* The line's words, for the parent: small beside a voice, larger to read aloud without one. */
     .ex-panel { box-sizing: border-box; width: 100%; padding: 18px 22px; border-radius: 26px; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow);
@@ -1058,7 +1060,7 @@
     .dw-frame { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 10px 10px rgba(70, 45, 20, 0.32)); }
     .dw-piece { position: absolute; display: block; background-repeat: no-repeat; }
     .dw-menu {
-      --t: min(calc((100vw - 136px - 24px - 240px - 60px - 5 * 14px) / 6), calc((100vh - 60px) / 3 - 18px), 150px);
+      --t: min(calc((100vw - 136px - 24px - 240px - 60px - 5 * 14px) / 6), calc((100dvh - 60px) / 3 - 18px), 150px);
       position: absolute; left: 136px; right: 24px; top: 0; bottom: 0;
       display: flex; align-items: center; justify-content: center; gap: 28px;
     }
@@ -1146,7 +1148,7 @@
       background: #CFE9FB;
       touch-action: none;
     }
-    #turn svg { width: min(92vw, 150vh); height: auto; display: block; overflow: visible; }
+    #turn svg { width: min(92vw, 150dvh); height: auto; display: block; overflow: visible; }
     #turn .turn-tab { transform-box: view-box; transform-origin: 300px 205px; animation: turn-tab 3.2s ease-in-out infinite; }
     @keyframes turn-tab {
       0%, 18% { transform: rotate(0); opacity: 1; }
@@ -1293,7 +1295,7 @@
        SHORT_SCREEN in src/render.js), installed or in a browser tab. 96 px
        buttons took a quarter of the height there, so the buttons are sized by
        the screen's height (src/rooms.js SHORT_SIZES; tests/layout.test.js keeps
-       the numbers equal): drawn clamp(56px, 18vh, 88px), and a tap counts on at
+       the numbers equal): drawn clamp(56px, 18dvh, 88px), and a tap counts on at
        least 64 px (the ::after ring round a smaller button). They stand in slim
        columns, 8 px from the edges and 6 px apart: home, back, undo and show me
        on the left; music top right, and on the practice pages the check and the
@@ -1301,13 +1303,13 @@
        (--col: shortColumn in src/rooms.js). Nothing here touches a taller screen. ---- */
     @media (max-height: 520px) {
       :root {
-        --btn: clamp(56px, 18vh, 88px);
-        --tap: clamp(64px, 18vh, 88px);
+        --btn: clamp(56px, 18dvh, 88px);
+        --tap: clamp(64px, 18dvh, 88px);
         --col: calc(var(--tap) + 16px);
         --in: calc((var(--tap) - var(--btn)) / 2);
         --step: calc(var(--tap) + 6px);
-        --slot: min(var(--step), calc((100vh - 16px - var(--tap)) / 3)); /* four in the left column, closer on the shortest */
-        --rl: clamp(22px, 9vh, 44px);
+        --slot: min(var(--step), calc((100dvh - 16px - var(--tap)) / 3)); /* four in the left column, closer on the shortest */
+        --rl: clamp(22px, 9dvh, 44px);
       }
       .btn { width: var(--btn); height: var(--btn); left: calc(8px + var(--in)); }
       .btn::after { content: ''; position: absolute; left: 50%; top: 50%; width: var(--tap); height: var(--tap); transform: translate(-50%, -50%); border-radius: 50%; }
@@ -1327,9 +1329,9 @@
       #rounds, #rounds.stars, body[data-sheet] #rounds {
         top: calc(8px + var(--step)); right: 8px; width: var(--tap); gap: 6px;
         flex-direction: column; flex-wrap: wrap; align-content: center; justify-content: flex-start;
-        max-height: calc(100vh - 16px - var(--step));
+        max-height: calc(100dvh - 16px - var(--step));
       }
-      body[data-sheet] #rounds { top: calc(8px + 3 * var(--step)); max-height: calc(100vh - 16px - 3 * var(--step)); }
+      body[data-sheet] #rounds { top: calc(8px + 3 * var(--step)); max-height: calc(100dvh - 16px - 3 * var(--step)); }
       #rounds .rl, #rounds .rl.st { width: var(--rl); height: var(--rl); }
       #rounds .rl.st svg { width: 68%; height: 68%; }
       .page-star { right: calc(var(--col) + 8px); width: 64px; height: 64px; }
@@ -1341,7 +1343,7 @@
       .ex-tile { border-radius: 18px; }
       .ex-name { padding: 0 6px 5px; }
       .ex-page { gap: 12px; }
-      .ex-big { width: min(calc(100vh - 16px), calc((100vw - 2 * var(--col)) * 0.5)); border-radius: 26px; }
+      .ex-big { width: min(calc(100dvh - 16px), calc((100vw - 2 * var(--col)) * 0.5)); border-radius: 26px; }
       .ex-side { flex: 1 1 0; max-width: 300px; gap: 10px; }
       .ex-panel { padding: 8px 12px; border-radius: 18px; }
       .ex-title { font-size: 14px; margin-bottom: 3px !important; line-height: 1.2; }
@@ -1352,12 +1354,12 @@
       .ex-next { width: max(var(--tap), 72px); height: max(var(--tap), 72px); }
       /* The game menus, the letter boards: between the columns. */
       .gm-menu { left: var(--col); right: var(--col); }
-      .gm-menu .gm-tile { --t: clamp(64px, min(calc((100vh - 36px) / 3), calc((100vw - 2 * var(--col) - 20px) / 3)), 140px); }
+      .gm-menu .gm-tile { --t: clamp(64px, min(calc((100dvh - 36px) / 3), calc((100vw - 2 * var(--col) - 20px) / 3)), 140px); }
       .board { right: var(--col); }
       .board.phone-board { left: var(--col); right: var(--col); }
       /* The Drawing book's menu: the paper tile, then the three levels' rows, as big as fits. */
       .dw-menu {
-        --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 84px) / 7.25), calc((100vh - 36px) / 3)), 130px);
+        --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 84px) / 7.25), calc((100dvh - 36px) / 3)), 130px);
         left: var(--col); right: var(--col); gap: 10px;
       }
       .dw-free { width: calc(var(--t) * 1.25); height: calc(var(--t) * 2 + 10px); padding: 8px; border-width: 6px; border-radius: 24px; }
@@ -1389,7 +1391,7 @@
        Drawing book's paper tile stands in the left column under back, and the
        level marks give their room to the pictures. */
     @media (max-height: 520px) and (max-width: 700px) {
-      .dw-menu { --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 40px) / 6), calc((100vh - 36px) / 3)), 130px); }
+      .dw-menu { --t: clamp(64px, min(calc((100vw - 2 * var(--col) - 40px) / 6), calc((100dvh - 36px) / 3)), 130px); }
       .dw-mark { display: none; }
       .dw-free { position: fixed; left: 8px; top: calc(8px + 2 * var(--slot)); bottom: 8px; width: var(--tap); height: auto; padding: 4px; border-width: 4px; border-radius: 18px; }
     }
@@ -1413,7 +1415,7 @@
     /* A small tablet (1024 x 600, 1024 x 530: narrower than any iPad): the paper card
        narrows as on a phone, so every picture's card stays 88 px or more. */
     @media (min-height: 521px) and (max-width: 1099px) {
-      .dw-menu { --t: min(calc((100vw - 136px - 24px - 28px - 40px - 5 * 14px - 20px) / 7.25), calc((100vh - 60px) / 3 - 18px), 150px); }
+      .dw-menu { --t: min(calc((100vw - 136px - 24px - 28px - 40px - 5 * 14px - 20px) / 7.25), calc((100dvh - 60px) / 3 - 18px), 150px); }
       .dw-free { width: calc(var(--t) * 1.25); height: calc(var(--t) * 2 + 10px); --ch: calc(var(--t) * 2 + 10px); padding: calc(var(--t) * 0.16); }
     }
     @media (max-height: 520px) {
