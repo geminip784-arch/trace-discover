@@ -151,6 +151,10 @@ const SCREENS = [
   { id: 'x-regions', book: 'world' },
   { id: 'x-landmarks', book: 'world', act: (page) => tapWait(page, '.ex-tile[data-id="sindh"]', 1200) },
   { id: 'x-landmark', book: 'world', act: async (page) => (await tapWait(page, '.ex-tile[data-id="sindh"]', 1200)) && tapWait(page, '.ex-tile[data-id="pk-thatta"]', 1200) },
+  // The jungle adventure: its picker, its hardest maze and the tortoise's question (all its steps: tools/quest-shots.cjs).
+  { id: 'q-friend', book: 'games', act: (page) => tapTarget(page, 'quest', 4000) },
+  { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => tapTarget(page, 'quest', 5000) },
+  { id: 'q-cheer', book: 'games', quest: { step: 'cheer', friend: 'dragon', helped: true }, act: (page) => tapTarget(page, 'quest', 3000) },
   // PR H: Memory's level 3 with every card face up: every word inside its clay card.
   { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
@@ -565,6 +569,7 @@ async function main() {
       const extra = {};
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
       if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0]]);
+      if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
       if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
       // A page that crashes or never opens fails on its own screen, and the check goes on.
       let ctx = null;

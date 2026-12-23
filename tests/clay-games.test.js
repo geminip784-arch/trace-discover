@@ -123,7 +123,7 @@ test('the Memory menu tiles show the clay cards; the stars are the clay reward s
   }
   assert.match(REWARD_STAR, /assets\/art\/ui\/reward-star\.webp/);
   const screens = read('src/screens.js');
-  assert.match(screens, /gm-stars">\$\{REWARD_STAR\.repeat\(n\)\}/, 'the games shelf');
+  assert.match(read('src/games-view.js'), /gm-stars">\$\{REWARD_STAR\.repeat\(n\)\}/, 'the games shelf');
   assert.equal((screens.match(/innerHTML = REWARD_STAR;/g) ?? []).length, 2, 'the games menus and Dot Detective');
   assert.match(read('src/match.js'), /innerHTML = REWARD_STAR;/, 'the sparkle on a pair');
 });

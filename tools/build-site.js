@@ -21,6 +21,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statS
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeExploreFiles } from './explore-files.js';
+import { POSES } from '../src/quest-art.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -36,7 +37,9 @@ export const SITE = {
   // screens still to come, or set aside): kept in the repository, not published.
   // A path ending in '/' or '-' leaves out everything that starts with it.
   notShipped: {
-    'assets/art/story/': 'the animal stories: the storybook is not built yet ("soon", src/rooms.js)',
+    // The jungle adventure draws some poses (src/quest-art.js POSES); the rest wait for the storybook.
+    ...Object.fromEntries(['dino', 'dragon', 'duck', 'elephant', 'lion', 'rabbit', 'tortoise'].flatMap((who) => [1, 2, 3, 4, 5]
+      .filter((n) => !POSES[who]?.includes(n)).map((n) => [`assets/art/story/story-${who}-${n}.webp`, 'the animal stories: the storybook is not built yet ("soon", src/rooms.js)']))),
     'assets/art/backdrops/story-': "the prophets' stories' paintings: no story screen yet",
     'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore (Slice H2)',
     'assets/art/backdrops/inside-play.webp': 'the old Play room: the rooms use room-play (Slice H2)',

@@ -1448,6 +1448,61 @@
     @media (max-height: 520px) and (max-width: 700px) {
       .dw-free { --ch: var(--tap); padding: 8px; }
     }
+
+    /* ---- The jungle adventure, "Find the lost duck" (src/quest-game.js, src/maze-view.js).
+       The garden painting stands in for the jungle: dark green over it at night. ---- */
+    .qs-back { position: absolute; inset: 0; background: url(assets/art/scenes/scene-garden.webp) center / cover; pointer-events: none; }
+    .qs-back.night::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 32, 44, 0.88), rgba(14, 48, 36, 0.8)); }
+    .qs-board > div, .qs-board > canvas, .qs-over > div { position: absolute; }
+    .qs-board img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none; }
+    .qm-floor { z-index: 1; border-radius: 26px; background: #D8B985 url(assets/art/swatches/swatch-honey.webp) center / 420px; background-blend-mode: soft-light; }
+    .qm-thing { z-index: 3; pointer-events: none; }
+    .qm-thing img, .qm-friend img, .qs-figure img { filter: drop-shadow(0 4px 3px rgba(40, 30, 15, 0.35)); }
+    .qm-hero { z-index: 4; }
+    .qm-stuck img { transform: rotate(180deg); }
+    .qm-duck.flip img { transform: scaleX(-1); }
+    .qm-letter { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow);
+      font: 700 calc(var(--u) * 0.62)/1 'Baloo 2', Fredoka, sans-serif; color: #1D4F8F; transition: opacity 0.4s, transform 0.4s; }
+    .qm-letter.got { opacity: 0; transform: scale(1.7); }
+    .qm-dark { z-index: 5; pointer-events: none; }
+    .qm-over { z-index: 6; }
+    .qm-hop { fill: none; stroke: #FFD43B; stroke-linecap: round; animation: qm-hop 0.9s ease-in-out infinite; }
+    @keyframes qm-hop { 50% { opacity: 0.45; } }
+    .qm-card { z-index: 6; box-sizing: border-box; padding: calc(var(--u) * 0.05); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 24px; pointer-events: none;
+      background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); }
+    .qm-card img { flex: 1; min-height: 0; }
+    .qm-card b { display: flex; gap: 3%; font: 700 calc(var(--u) * 0.26)/1 'Baloo 2', Fredoka, sans-serif; }
+    .qm-card i { font-style: normal; color: #1D4F8F; opacity: 0.28; transition: opacity 0.3s; }
+    .qm-card i.on { opacity: 1; }
+    .qm-card.pop { animation: pick 0.3s ease-out; }
+    .qm-friend { z-index: 6; }
+    .qm-friend.ready img { filter: drop-shadow(0 0 10px rgba(255, 212, 59, 0.85)); }
+    .qm-friend.armed { animation: bob 0.6s ease-in-out infinite; }
+    .qm-jugnu { z-index: 7; }
+    .happy { animation: qs-happy 0.65s ease-in-out infinite; }
+    @keyframes qs-happy { 50% { translate: 0 -9%; } }
+    .qs-tile { z-index: 3; border-radius: 34px; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); cursor: pointer; touch-action: none; }
+    .qs-tile > svg, .qs-tile > img { position: absolute; left: 9%; top: 6%; width: 82%; height: 74%; pointer-events: none; }
+    .qs-tile.last { box-shadow: var(--clay-rim), 0 0 0 6px rgba(255, 212, 59, 0.75), var(--clay-shadow); }
+    .qs-tile.picked { animation: pick 0.26s ease-out; }
+    .qs-tile.has-word::after { top: auto; bottom: 4%; margin-top: 0; }
+    .qs-power { position: absolute; right: 4%; top: 4%; width: 27%; height: 27%; pointer-events: none; }
+    .qs-power.qs-me { right: auto; left: 5%; } /* her badge, clear of Tortoise's face */
+    .qs-power svg { width: 100%; height: 100%; display: block; }
+    .qs-figure { z-index: 3; animation: qs-happy 1.5s ease-in-out var(--d, 0s) infinite; }
+    .qs-figure.sad { animation: none; }
+    .qs-pond { z-index: 1; opacity: 0.95; pointer-events: none; }
+    .qs-go { z-index: 4; border-radius: 50%; cursor: pointer; touch-action: none; background: #3C9A44 url(assets/art/swatches/swatch-green.webp) center / 260%;
+      box-shadow: inset 0 -8px 12px rgba(20, 70, 25, 0.35), inset 0 6px 9px rgba(255, 255, 255, 0.35), var(--clay-shadow), 0 0 24px 4px rgba(255, 224, 102, 0.55); }
+    .qs-go svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+    .qs-go:active { transform: translateY(4px); }
+    .qs-over { z-index: 8; border-radius: 34px; background: rgba(10, 34, 34, 0.82); }
+    .qs-tortoise { z-index: 3; touch-action: none; }
+    .qs-tortoise img { transform: rotate(var(--r, 0deg)); transition: transform 0.38s ease-in-out; filter: drop-shadow(0 6px 5px rgba(20, 30, 15, 0.35)); }
+    .qs-tortoise.rock { cursor: pointer; animation: qs-rock 1.6s ease-in-out infinite; }
+    @keyframes qs-rock { 0%, 60%, 100% { rotate: 0deg; } 70% { rotate: 7deg; } 85% { rotate: -7deg; } }
+    /* Its spot on the games shelf stands on the shelf's top, like I spy's. */
+    .view-play-quest-duck { background: #24453A; }
   </style>
 </head>
 <body>

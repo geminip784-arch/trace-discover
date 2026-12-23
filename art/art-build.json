@@ -9,7 +9,7 @@
  "pipeline": 2,
  "totals": {
   "count": 299,
-  "bytes": 7817256,
+  "bytes": 7817874,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -45,7 +45,7 @@
    },
    "story": {
     "count": 35,
-    "bytes": 740926
+    "bytes": 741544
    },
    "logo": {
     "count": 1,
@@ -13359,6 +13359,8 @@
    "file": "assets/art/story/story-dragon-3.webp",
    "category": "story",
    "source": "story-dragon.jpg",
+   "sourceSha": "2e978b1856d74b476362c7f07c93c76b2bb83e3110650754a73e8c099c5c0976",
+   "fileSha": "7bb776aae3e88f974653fedfabe42f71a62bc33e7d638e14bd6a7ff84785a83f",
    "sourceFormat": "jpeg",
    "sourceSize": [
     5376,
@@ -13368,7 +13370,7 @@
     2377,
     918,
     782,
-    1140
+    1142
    ],
    "cell": [
     2242,
@@ -13377,25 +13379,23 @@
     2946
    ],
    "slot": 2,
-   "width": 302,
+   "width": 301,
    "height": 440,
-   "bytes": 22770,
+   "bytes": 25286,
    "budgetKB": 25,
-   "quality": 82,
+   "quality": 86,
    "css": 220,
    "usedIn": [],
    "matte": {
     "neighbourParts": 0,
-    "specks": 8,
-    "shadowCleared": 1113,
-    "gapsCleared": 744,
-    "gapsFilled": 563,
+    "specks": 3,
+    "shadowCleared": 0,
+    "gapsCleared": 44,
+    "gapsFilled": 242,
     "trappedCleared": 0,
-    "softEdge": 2342
+    "softEdge": 3240
    },
-   "key": "aef5f1a019bcd2ca9f711015bdfaa374a44918031dd11a2e4b63503c2b4191fd",
-   "sourceSha": "2e978b1856d74b476362c7f07c93c76b2bb83e3110650754a73e8c099c5c0976",
-   "fileSha": "a4f5d3b2522fc76e1f5625c6b034cc0ec31902b4962a7a2cba32101ff98d1546"
+   "key": "81980cef0ef55f12e6cfabc6385acbf31d6fa892a21575bb050aaa86a1fb5239"
   },
   {
    "name": "story-dragon-4",
@@ -13445,6 +13445,8 @@
    "file": "assets/art/story/story-dragon-5.webp",
    "category": "story",
    "source": "story-dragon.jpg",
+   "sourceSha": "2e978b1856d74b476362c7f07c93c76b2bb83e3110650754a73e8c099c5c0976",
+   "fileSha": "5d52a845990d45920204ce941ea0e07cd61ddc7d71db2091ba16bbfb4a7eda37",
    "sourceFormat": "jpeg",
    "sourceSize": [
     5376,
@@ -13465,7 +13467,7 @@
    "slot": 4,
    "width": 352,
    "height": 440,
-   "bytes": 24982,
+   "bytes": 23084,
    "budgetKB": 25,
    "quality": 82,
    "css": 220,
@@ -13476,12 +13478,10 @@
     "shadowCleared": 741,
     "gapsCleared": 401,
     "gapsFilled": 0,
-    "trappedCleared": 1866,
+    "trappedCleared": 0,
     "softEdge": 1614
    },
-   "key": "d17ced56a00f5de45495d7db30ca59d22ea842fb3f50d360ac677d3059fe8483",
-   "sourceSha": "2e978b1856d74b476362c7f07c93c76b2bb83e3110650754a73e8c099c5c0976",
-   "fileSha": "24a45ffd3f317437cfb450db7086d68ced5fa8c0d1c14f012cce45255c54a10b"
+   "key": "f510bf99108976c61d8204548f4f4ceb1a2cfcbddf58e8af4a83ece7527774cc"
   },
   {
    "name": "story-duck-1",

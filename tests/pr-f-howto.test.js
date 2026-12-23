@@ -47,8 +47,9 @@ test('the demo plays by itself only the first time a kind is opened', () => {
 
 test('every game screen runs the demo on the first open and has the "?" button that shows it again', () => {
   const shell = read('src/screens.js');
-  assert.match(shell, /firstTime\(seen, kind\)/);
-  assert.match(shell, /saveHowto\(markSeen\(readHowto\(\), kind\)\)/);
+  const games = read('src/games-view.js');
+  assert.match(games, /firstTime\(seen, kind\)/);
+  assert.match(games, /saveHowto\(markSeen\(readHowto\(\), kind\)\)/);
   assert.match(shell, /els\.showme\.innerHTML = screen === 'play' \? ICONS\.help : ICONS\.showMe/);
   assert.match(shell, /els\.showme\.hidden = !shown\.showme/); // src/screen-parts.js: game screens only
   assert.ok(ICONS.help.includes('<path') && !ICONS.help.includes('<text'), 'the "?" is drawn, not typed');
@@ -91,7 +92,7 @@ test('every game puts the words under its pictures', () => {
   assert.match(read('src/memory.js'), /mm-word/);
   assert.match(read('src/missing.js'), /svg-word/);
   assert.match(read('src/detective-game.js'), /dataset\.word = pictureOf\(id\)\.word/);
-  assert.match(read('src/screens.js'), /words: true, \/\/ PR F \(F2\)/); // I spy
+  assert.match(read('src/games-view.js'), /words: true, \/\/ PR F \(F2\)/); // I spy
 });
 
 test('all game text is at least 22 px on screen, whatever the board\'s scale', () => {

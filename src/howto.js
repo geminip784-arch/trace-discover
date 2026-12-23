@@ -23,6 +23,7 @@ export const HOWTO = {
   memory: 'Jugnu turns two cards that are the same, then turns them back',
   count: 'Jugnu points at each thing as it is counted, then at the number',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
+  quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
 };
 export const HOWTO_KINDS = Object.keys(HOWTO);
@@ -51,6 +52,7 @@ export const GAME_WORDS = {
   web: 'web', bed: 'bed', stove: 'stove', bathtub: 'bathtub', sofa: 'sofa', bedroom: 'bedroom', kitchen: 'kitchen',
   bathroom: 'bathroom', tree: 'tree', carrot: 'carrot', plum: 'plum', aubergine: 'aubergine', pig: 'pig',
   clock: 'clock', cookie: 'cookie', button: 'button', block: 'block', window: 'window', dice: 'dice', roof: 'roof',
+  'quest-help': 'help', 'quest-walk': 'walk on',
   slice: 'slice', tent: 'tent', door: 'door', phone: 'phone', fridge: 'fridge',
   // The baskets of Sort it, by what they take.
   fruit: 'fruit', toys: 'toys',

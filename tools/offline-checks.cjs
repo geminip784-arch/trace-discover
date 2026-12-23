@@ -152,6 +152,7 @@ const VISIT = [
   from('9-copy-review', 'review (copy it)'),
   from('1-games-shelf', 'the games shelf'),
   ...SCREENS.filter((s) => s.game && !s.act).map((s) => from(s.id, `game: ${s.game.join(' / ')}`)),
+  from('q-friend', 'the jungle adventure: her friend'), from('q-maze', 'the jungle adventure: a maze'), from('q-cheer', 'the jungle adventure: the end'),
   from('d-drawing-box', 'free drawing, crayon box open'),
   from('d-dots-picker', 'dot to dot: the menu'), from('d-dots-puzzle', 'dot to dot: a puzzle'), from('d-dots-coloring-box', 'dot to dot: colouring, crayon box open'),
   from('x-regions', 'Explore: the regions'), from('x-landmarks', 'Explore: a region\'s landmarks'), from('x-landmark', 'Explore: a landmark'),
@@ -166,7 +167,8 @@ async function visit(page, base, s) {
     localStorage.setItem('td.child.c1.stars', JSON.stringify(['A', '3', 'ur-be', 'name']));
     localStorage.removeItem('td.child.c1.drawBox');
     if (s.seen) localStorage.setItem('td.child.c1.howto', JSON.stringify([s.game[0]])); else localStorage.removeItem('td.child.c1.howto');
-  }, { seen: s.seen, game: s.game });
+    if (s.quest) localStorage.setItem('td.child.c1.quest', JSON.stringify(s.quest)); else localStorage.removeItem('td.child.c1.quest');
+  }, { seen: s.seen, game: s.game, quest: s.quest });
   await page.goto(`${base}index.html${s.url ?? ''}`);
   await page.waitForTimeout(1500);
   let ok = true;

@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 299 files, 7.46 MB** (7634 KB).
+**Total: 299 files, 7.46 MB** (7634.6 KB).
 
 Over 200 KB: none.
 
@@ -16,7 +16,7 @@ Over 200 KB: none.
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
 | kit | 3 | 41.2 KB | 240 | 480 | 30 KB |
-| story | 35 | 723.6 KB | 220 | 440 | 25 KB |
+| story | 35 | 724.2 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
 | backdrop | 33 | 2604.9 KB | 1280 | 1920 | 150 KB |
@@ -225,9 +225,9 @@ Over 200 KB: none.
 | story-dino-5 | story | 17.7 KB | 315x440 | 86 | story-dino.jpg #5 |
 | story-dragon-1 | story | 22.6 KB | 369x440 | 82 | story-dragon.jpg #1 |
 | story-dragon-2 | story | 22.1 KB | 377x440 | 82 | story-dragon.jpg #2 |
-| story-dragon-3 | story | 22.2 KB | 302x440 | 82 | story-dragon.jpg #3 |
+| story-dragon-3 | story | 24.7 KB | 301x440 | 86 | story-dragon.jpg #3 |
 | story-dragon-4 | story | 23.5 KB | 440x438 | 82 | story-dragon.jpg #4 |
-| story-dragon-5 | story | 24.4 KB | 352x440 | 82 | story-dragon.jpg #5 |
+| story-dragon-5 | story | 22.5 KB | 352x440 | 82 | story-dragon.jpg #5 |
 | story-duck-1 | story | 20.2 KB | 294x440 | 86 | story-duck.jpg #1 |
 | story-duck-2 | story | 18.9 KB | 260x440 | 86 | story-duck.jpg #2 |
 | story-duck-3 | story | 17.6 KB | 235x440 | 86 | story-duck.jpg #3 |

@@ -14,7 +14,7 @@
 
 import {
   openProfiles, readChildren, addChildProfile, updateChildProfile, removeChildProfile, saveWelcomed, readRescues,
-  readChildUnlockAll, saveChildUnlockAll,
+  readChildUnlockAll, saveChildUnlockAll, readChildQuestStart, saveChildQuestStart,
 } from './storage.js';
 import { rescueCountLine, rescueLine } from './rescue.js';
 import { speak, setProfile, unlock, SPEECH_ON } from './audio.js';
@@ -25,6 +25,10 @@ import {
   ANIMALS, CHILD_COLORS, MAX_CHILDREN, checkName, childById, freshLook, needsSetup, childNameNote,
 } from './children.js';
 import { ANIMAL_ART } from './art.js';
+
+import { QUEST_LEVELS } from './quest.js';
+
+const QUEST_LEVEL_NAMES = ['Easy', 'Medium', 'Hard'];
 
 const CSS = `
   .kids { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
@@ -57,6 +61,12 @@ const CSS = `
     border-radius: 50%; background: #fff; transition: left 0.15s; }
   .kids .unlock button[role=switch][aria-checked=true] { background: #FFD43B; }
   .kids .unlock button[role=switch][aria-checked=true]::after { left: 36px; }
+  .kids .start { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; padding-left: 84px; }
+  .kids .start small { display: block; color: #b8bdd6; font-size: 15px; }
+  .kids .start > span { flex: 1 1 280px; }
+  .kids .start [role=group] { display: flex; gap: 8px; }
+  .kids .start button { min-height: 48px; padding: 0 16px; }
+  .kids .start button[aria-pressed=true] { background: #FFD43B; color: #1B1F3B; }
   .kids .unlock label { margin: 0; cursor: pointer; }
   .kids .unlock small { display: block; color: #b8bdd6; font-size: 15px; }
   .kids .confirm { margin-top: 12px; padding: 12px; border-radius: 8px; background: #3a2f5c; }
@@ -154,7 +164,13 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
     </div>
     <div class="unlock"><button type="button" role="switch" id="unlock-${c.id}" aria-checked="${readChildUnlockAll(c.id)}"></button>
       <label for="unlock-${c.id}">Unlock all levels<small>For an older child: every game level is open, for this child only.</small></label></div>
+    <div class="start"><span id="start-${c.id}">Adventure maze level<small>Where the jungle adventure starts for this child. It then gets harder or easier by itself.</small></span>
+      <div role="group" aria-labelledby="start-${c.id}">${QUEST_LEVELS.map((n) => `<button type="button" data-level="${n}" aria-pressed="${readChildQuestStart(c.id) === n}">${QUEST_LEVEL_NAMES[n - 1]}</button>`).join('')}</div></div>
     <div class="confirm" hidden></div>`;
+    for (const b of li.querySelectorAll('[data-level]')) b.addEventListener('click', () => {
+      if (!saveChildQuestStart(c.id, Number(b.dataset.level))) return;
+      for (const o of li.querySelectorAll('[data-level]')) o.setAttribute('aria-pressed', String(o === b));
+    });
     const sw = li.querySelector('[role=switch]');
     sw.addEventListener('click', () => {
       const on = sw.getAttribute('aria-checked') !== 'true';

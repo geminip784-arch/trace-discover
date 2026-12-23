@@ -332,6 +332,6 @@ test('every function in storage.js uses the active store (no direct localStorage
   // localStorage or test mode's store); every other function on the playing child's copy.
   const device = src.match(/store = baseStore\(\)/g).length;
   // Slice 5R: readChildUnlockAll and saveChildUnlockAll name their child themselves (the children page).
-  assert.equal(device, 8, 'addChildProfile, updateChildProfile, removeChildProfile, migrateProfiles, openProfiles, chooseChild, readChildUnlockAll, saveChildUnlockAll');
+  assert.equal(device, 10, 'addChildProfile, updateChildProfile, removeChildProfile, migrateProfiles, openProfiles, chooseChild, readChildUnlockAll, saveChildUnlockAll, readChildQuestStart, saveChildQuestStart');
   assert.equal(src.match(/store = activeStore\(\)/g).length + device, src.match(/store = /g).length);
 });
