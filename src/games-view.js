@@ -1,13 +1,17 @@
-// games-view.js — the games shelf and one game's screen (moved out of src/screens.js).
-// screens.js decides where she is; this file draws the two screens and starts the
-// right game.
+// games-view.js — the games shelf, a kind's sets and one game's screen (moved out of
+// src/screens.js). screens.js decides where she is; this file draws the three
+// screens and starts the right game.
 
-import { kindStars, kindOf, COUNT_GAMES, ispyPlace } from './games.js';
+import { gamesOf, kindOf, COUNT_GAMES, ispyPlace } from './game-list.js';
+import { kindStars, gameTile, gameGlow, menuRows } from './game-menu.js';
 import { CUBBIES, SHELF_ART } from './rooms.js';
 import { drawPicture } from './room-view.js';
-import { REWARD_STAR } from './art.js';
-import { ISPY_SHELF_ART, QUEST_SHELF_ART } from '../data/games.js';
-import { readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds } from './storage.js';
+import { REWARD_STAR, pipsArt } from './art.js';
+import { ISPY_SHELF_ART, QUEST_SHELF_ART, MENU, CLAY_MENU } from '../data/games.js';
+import {
+  readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds,
+  readMissingRounds, readMemoryBoards, readCountPlays, readUnlockAll,
+} from './storage.js';
 import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { setNote } from './notes.js';
 import { startScene } from './scene.js';
@@ -15,7 +19,7 @@ import { galleryLetter, lastGroupKind } from './finds.js';
 import { tileColorOf } from './session.js';
 import { isDetective } from './detective.js';
 import { playDetective } from './detective-game.js';
-import { playMatch } from './match.js';
+import { playMatch, JUGNU_IMG } from './match.js';
 import { playPath } from './path.js';
 import { playSort } from './sort.js';
 import { playOdd } from './odd.js';
@@ -23,6 +27,20 @@ import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
 import { playCount } from './count.js';
 import { playQuest } from './quest-game.js';
+
+// The games menu's tiles: each game's frame color.
+const GAME_COLORS = {
+  'quest-duck': '#2E7D32',
+  numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
+  'count-1': '#2E7D32', 'count-2': '#00695C',
+  path: '#43A047', 'path-rooms': '#00897B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
+  'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1',
+  'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
+  'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
+  // PR E (E5): I spy's places.
+  'ispy-kitchen': '#E8590C', 'ispy-living': '#6D4C41', 'ispy-bedroom': '#7B1FA2', 'ispy-study': '#3949AB',
+  'ispy-garden': '#43A047', 'ispy-zoo': '#F9A825', 'ispy-sea': '#1E88E5',
+};
 
 // What stands on the shelf's top, for the kinds with no cubby in the painting (CUBBIES' `art`).
 const SHELF_TOP = { ispy: ISPY_SHELF_ART /* PR E (E5) */, quest: QUEST_SHELF_ART };
@@ -40,6 +58,61 @@ export function drawGamesShelf(view, { onTap }) {
     }),
     onTap,
   });
+}
+
+// ---- a kind's sets (Slices 5D, 5F and 5H; the two-step menu) ----
+// One tile per set, with a gold star on each she has finished. Missing piece
+// has a tile per level: a level opens after 3 finished rounds of the one
+// before; Memory (Slice 5N) too, after 2 finished boards, and Count's level 2
+// after 2 finished plays (Slice 5R). A locked tile is faint and wears progress
+// pips (Slice 5R): tapped, its pips hop and the open level before it glows. The
+// parent's "Unlock all levels" switch opens them all.
+// onPick(tile, game): an open tile was tapped; onLocked(tile, glowTile): a locked one.
+export function drawKindMenu(view, { kind, newGameStar, onPick, onLocked }) {
+  view.innerHTML = `${JUGNU_IMG}<div class="gm-menu"></div>`;
+  const menu = view.querySelector('.gm-menu');
+  const stars = readGameStars();
+  const rounds = readMissingRounds();
+  const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
+  const levelOpts = { counts: readCountPlays(), all: readUnlockAll() }; // Slice 5R
+  const ids = gamesOf(kind);
+  // PR E (E5): more than five sets take two rows (src/game-menu.js menuRows): a break after the first row.
+  const { rows, perRow } = menuRows(innerWidth, innerHeight, ids.length);
+  menu.style.setProperty('--n', perRow);
+  menu.style.setProperty('--rows', rows);
+  ids.forEach((id, i) => {
+    if (rows > 1 && i === perRow) menu.insertAdjacentHTML('beforeend', '<div class="gm-break"></div>');
+    addSet(gameTile(id, stars, rounds, boards, levelOpts), () => gameGlow(id, rounds, boards, levelOpts));
+  });
+
+  function tile(color, art, label) {
+    const el = document.createElement('div');
+    el.className = 'gm-tile';
+    el.style.setProperty('--c', color);
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', label);
+    el.innerHTML = art;
+    menu.appendChild(el);
+    return el;
+  }
+  function addSet({ id, locked, star, pips }, glow) {
+    const el = tile(GAME_COLORS[id], CLAY_MENU[id] ?? MENU[id], id); // PR E (E2): the tile's clay picture
+    el.dataset.game = id;
+    if (locked) {
+      el.classList.add('locked');
+      el.insertAdjacentHTML('beforeend', pipsArt(pips));
+    }
+    if (star) {
+      const s = document.createElement('span');
+      s.className = `star${id === newGameStar ? ' new' : ''}`;
+      s.innerHTML = REWARD_STAR;
+      el.appendChild(s);
+    }
+    el.addEventListener('click', () => {
+      if (locked) return onLocked(el, menu.querySelector(`[data-game="${glow()}"]`));
+      onPick(el, id);
+    });
+  }
 }
 
 // One game. id: its set. note: the grown-up's line (#note); onNote(text): writes it.

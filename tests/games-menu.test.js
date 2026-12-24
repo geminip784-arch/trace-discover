@@ -4,8 +4,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { navigate, GAME_KINDS as NAV_KINDS } from '../src/session.js';
 import {
-  GAME_ROWS, GAME_KINDS, GAMES, gamesOf, kindOf, kindStars, gameTile, menuTileSize, menuRows, MENU_TILE, MISSING,
+  GAME_ROWS, GAME_KINDS, GAMES, gamesOf, kindOf, MISSING,
 } from '../src/games.js';
+import { kindStars, gameTile, menuTileSize, menuRows, MENU_TILE } from '../src/game-menu.js';
 import { MENU, CLAY_MENU } from '../data/games.js';
 import { openFromHome } from './rooms-nav.js';
 import { CUBBIES } from '../src/rooms.js';

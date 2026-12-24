@@ -9,8 +9,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { levelLock, pipStates, glowLevel } from '../src/unlocks.js';
 import {
-  MEMORY, MISSING, COUNT, MEMORY_GAMES, gamesOf, gameTile, gameGlow, countLevelOpen, countPlaysFrom, gameLogEntry,
+  MEMORY, MISSING, COUNT, MEMORY_GAMES, gamesOf, countLevelOpen, countPlaysFrom, gameLogEntry,
 } from '../src/games.js';
+import { gameTile, gameGlow } from '../src/game-menu.js';
 import { DETECTIVE, detectiveLock, detectiveGlow } from '../src/detective.js';
 import { UNLOCK_AFTER, levelLockOf, levelGlow } from '../src/drawing.js';
 import {
@@ -144,11 +145,11 @@ test('a locked tap glows the nearest open level before it, in every game', () =>
 });
 
 test('the screens: every leveled menu draws pips and answers a locked tap; never a dead tap', () => {
-  // PR I: the Drawing book's menu moved to src/drawing-menu.js; the counts are over both files.
-  const src = read('src/screens.js') + read('src/drawing-menu.js');
+  // PR I: the Drawing book's menu is in src/drawing-menu.js, the games menu in src/games-view.js; the counts are over all three files.
+  const src = read('src/screens.js') + read('src/drawing-menu.js') + read('src/games-view.js');
   assert.match(src, /function lockedTap\(el, glowEls\)/);
   assert.equal((src.match(/pipsArt\(/g) ?? []).length, 3, 'the games menu, Dot Detective and the Drawing book');
-  assert.equal((src.match(/lockedTap\(el,/g) ?? []).length, 4, 'the helper and its three callers');
+  assert.equal((src.match(/(?:lockedTap|onLocked)\(el,/g) ?? []).length, 5, 'the helper, its three callers and the games menu that asks for it');
   assert.equal((src.match(/readUnlockAll\(\)/g) ?? []).length, 3, 'each menu reads the switch');
   assert.match(read('src/drawing-menu.js'), /if \(!open\) return busy\(\) \|\| lockedTap\(el,/, 'the Drawing book answers a locked tap');
   assert.doesNotMatch(src, /if \(locked\) return busy \|\| wiggle|if \(!open\) return wiggle/, 'no locked tile only wiggles any more');

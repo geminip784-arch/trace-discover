@@ -8,8 +8,9 @@ import { readFileSync } from 'node:fs';
 import {
   COUNT, COUNT_GAMES, MATCH_GAMES, countLevel, countArt, countFit, countBoxes, countBoardBoxes, hitCount,
   countChoices, countRound, countKey, countPlay, countTiles, hitCountTile, startPick, pickNumber, showMeCount,
-  gamesOf, kindOf, gameTile, boardFit, BOARD, gameLogEntry,
+  gamesOf, kindOf, boardFit, BOARD, gameLogEntry,
 } from '../src/games.js';
+import { gameTile } from '../src/game-menu.js';
 import { startCount, tapCount, startCountOn, tapTens } from '../src/finds.js';
 import { THINGS } from '../data/finds.js';
 import { MENU } from '../data/games.js';

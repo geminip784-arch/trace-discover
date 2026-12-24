@@ -14,8 +14,7 @@ import {
 } from './session.js';
 import {
   readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
-  readGameStars, readDrawStars, saveDrawStar, readMissingRounds, readMemoryBoards, readDetectivePlays,
-  readCountPlays, readUnlockAll,
+  readGameStars, readDrawStars, saveDrawStar, readDetectivePlays, readUnlockAll,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
   finishOldPractices, readChildren, chooseChild, currentChild, readWelcomed,
 } from './storage.js';
@@ -33,7 +32,7 @@ import { BOARD_ART } from '../data/boards.js';
 import { letterBoard, pieceStyle, boardFor } from './board.js';
 import { PLACES as FIND_PLACES } from '../data/finds.js';
 import { drawPicture } from './room-view.js';
-import { drawGamesShelf, playGame } from './games-view.js';
+import { drawGamesShelf, drawKindMenu, playGame } from './games-view.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
@@ -46,9 +45,8 @@ import { boardPageGrid, nextPageOf } from './phone-layout.js';
 import { boardPagesFor, fillBoardPage, tileCount } from './board-pages.js';
 import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
-import { gameTile, gameGlow, kindOf, gamesOf, menuRows } from './games.js';
+import { kindOf } from './game-list.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
-import { MENU, CLAY_MENU } from '../data/games.js';
 import { detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
 import { playDots } from './dots.js';
 import { playPaper } from './paper.js';
@@ -56,20 +54,6 @@ import { pictureId } from './drawing.js';
 import { drawDrawingMenu as drawMenu } from './drawing-menu.js';
 import { EXPLORE_SCREENS } from './explore.js';
 import { drawExplore, nextSurprise } from './explore-screens.js';
-
-// The games menu's tiles: each game's frame color.
-const GAME_COLORS = {
-  'quest-duck': '#2E7D32',
-  numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
-  'count-1': '#2E7D32', 'count-2': '#00695C',
-  path: '#43A047', 'path-rooms': '#00897B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
-  'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1',
-  'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
-  'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
-  // PR E (E5): I spy's places.
-  'ispy-kitchen': '#E8590C', 'ispy-living': '#6D4C41', 'ispy-bedroom': '#7B1FA2', 'ispy-study': '#3949AB',
-  'ispy-garden': '#43A047', 'ispy-zoo': '#F9A825', 'ispy-sea': '#1E88E5',
-};
 
 const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
 const DOOR_ZOOM_MS = 700;  // then a gentle zoom into the doorway, then home
@@ -1025,61 +1009,12 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   // ---- the games book (Slices 5D, 5F and 5H; the two-step menu) ----
-  // Step 1: the games shelf, a cubby per kind of game (drawGamesShelf, Slice H2),
-  // with a tiny gold star for each of its sets she has finished. Step 2: that kind's
-  // sets, one tile each, with a gold star on each she has finished. Missing
-  // piece has a tile per level: a level opens after 3 finished rounds of the
-  // one before; Memory (Slice 5N) too, after 2 finished boards, and Count's
-  // level 2 after 2 finished plays (Slice 5R). A locked tile is faint and wears
-  // progress pips (Slice 5R): tapped, its pips hop and the open level before it
-  // glows. The parent's "Unlock all levels" switch opens them all. Back goes up one step.
+  // Step 1: the games shelf; step 2: a kind's sets, one tile each (src/games-view.js
+  // draws both). Back goes up one step.
   function drawGames(view, newGameStar) {
     const { kind } = state;
-    if (!kind) return drawGamesShelf(view, { onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }) }); // src/games-view.js
-    view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}<div class="gm-menu"></div>`;
-    const menu = view.querySelector('.gm-menu');
-    const stars = readGameStars();
-    const rounds = readMissingRounds();
-    const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
-    const levelOpts = { counts: readCountPlays(), all: readUnlockAll() }; // Slice 5R
-    const ids = gamesOf(kind);
-    // PR E (E5): more than five sets take two rows (src/games.js menuRows): a break after the first row.
-    const { rows, perRow } = menuRows(innerWidth, innerHeight, ids.length);
-    menu.style.setProperty('--n', perRow);
-    menu.style.setProperty('--rows', rows);
-    ids.forEach((id, i) => {
-      if (rows > 1 && i === perRow) menu.insertAdjacentHTML('beforeend', '<div class="gm-break"></div>');
-      addSet(gameTile(id, stars, rounds, boards, levelOpts), () => gameGlow(id, rounds, boards, levelOpts));
-    });
-
-    function tile(color, art, label) {
-      const el = document.createElement('div');
-      el.className = 'gm-tile';
-      el.style.setProperty('--c', color);
-      el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', label);
-      el.innerHTML = art;
-      menu.appendChild(el);
-      return el;
-    }
-    function addSet({ id, locked, star, pips }, glow) {
-      const el = tile(GAME_COLORS[id], CLAY_MENU[id] ?? MENU[id], id); // PR E (E2): the tile's clay picture
-      el.dataset.game = id;
-      if (locked) {
-        el.classList.add('locked');
-        el.insertAdjacentHTML('beforeend', pipsArt(pips));
-      }
-      if (star) {
-        const s = document.createElement('span');
-        s.className = `star${id === newGameStar ? ' new' : ''}`;
-        s.innerHTML = REWARD_STAR;
-        el.appendChild(s);
-      }
-      el.addEventListener('click', () => {
-        if (locked) return busy || lockedTap(el, menu.querySelector(`[data-game="${glow()}"]`));
-        pick(el, { type: 'openGame', game: id });
-      });
-    }
+    if (!kind) return drawGamesShelf(view, { onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }) });
+    drawKindMenu(view, { kind, newGameStar, onPick: (el, game) => pick(el, { type: 'openGame', game }), onLocked: (el, glowEl) => busy || lockedTap(el, glowEl) });
   }
 
   // ---- Dot Detective's levels (Slice 10F) ----
