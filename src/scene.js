@@ -90,7 +90,7 @@ function fitWord(it) {
 }
 export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null, words = false }) {
   const isNumber = /^\d+$/.test(char); // 1 to 9, and 10 to 20 (Slice 9B part 3)
-  // PR D (D1): a letter's picture words are six clay tiles (TILE_FINDS); place: from her gallery (Slice H2).
+  // PR D (D1): a letter's picture words are six clay tiles (TILE_FINDS); place: I spy's (src/games-view.js).
   const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand, undefined, place, TILE_FINDS);
   if (!scene) return null;
 

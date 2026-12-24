@@ -330,6 +330,7 @@ Over 200 KB: none.
 
 ## Raw files not processed yet (`NOT_YET` in `data/art-assets.js`)
 
+- board-world.jpg: the world map made for the Explore room's board, from world-table.jpg: read by npm run art:rooms only (data/room-art.js inlay)
 - explore-base.png.jpg: a near copy of the empty den: inside-explore.jpg is used instead (the brief)
 - grid-deen-objects.jpg: an object sheet: the room-objects slice
 - grid-skies-5.jpg: an object sheet: the room-objects slice

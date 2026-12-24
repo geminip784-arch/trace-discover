@@ -77,15 +77,15 @@ export function maskToCells(mask, picW, [bx, by, bw, bh], cell, share = 0.25) {
 // Each object: `go`, what a tap opens (session.js navigate's openObject):
 //   abc, urdu, num   that letter board          shapes   Match's shapes set
 //   name             her name                   games    the games shelf
-//   drawing          the drawing book           gallery  her gallery of places
-//   finds            her collection of finds    world    Explore by country (PR K, src/explore.js)
+//   drawing          the drawing book           world    the world map of Explore (src/explore.js)
+//   finds            her collection of finds    surprise a landmark the globe picks (src/explore.js)
 //   soon             not built yet: Jugnu's "coming soon"
 // The order is the order she meets them (and the browser checks tap them).
 export const ROOM_IDS = ['learn', 'play', 'explore', 'deen'];
 export const ROOMS = {
   learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name' },
   play: { chest: 'games', easel: 'drawing', storybook: 'soon' },
-  explore: { frame: 'gallery', globe: 'world', map: 'finds' },
+  explore: { frame: 'world', globe: 'surprise', map: 'finds' },
   deen: { arch: 'soon', mat: 'soon', rehal: 'soon', lantern: 'soon' },
 };
 // The letter boards behind the Learn room's objects: their due letters make
@@ -111,21 +111,8 @@ export const CUBBIES = [
   { kind: 'quest', box: px(268, 92, 528, 262), art: true },
 ];
 
-// Her gallery (assets/art/backdrops/gallery-frames.webp, 1920 x 1051): seven
-// frames, each showing one find place (src/finds.js GALLERY_PLACES, same
-// order), drawn by code inside the frame's inner box. Boxes in picture px.
-// The places in the frames, in frame order (top row, then bottom): src/finds.js PLACES ids.
+// The find places (src/finds.js PLACES ids), in the order I spy shows them (src/game-list.js).
 export const GALLERY_PLACES = ['kitchen', 'living', 'bedroom', 'study', 'garden', 'zoo', 'sea'];
-export const GALLERY_ART = { backdrop: 'assets/art/backdrops/gallery-frames.webp', size: [1920, 1051] };
-export const FRAMES = [
-  { box: px(48, 92, 318, 290), inner: px(70, 110, 296, 272) },
-  { box: px(354, 92, 620, 290), inner: px(375, 110, 600, 272) },
-  { box: px(660, 92, 925, 290), inner: px(680, 110, 905, 272) },
-  { box: px(962, 92, 1230, 290), inner: px(985, 110, 1210, 272) },
-  { box: px(200, 336, 470, 532), inner: px(220, 357, 450, 513) },
-  { box: px(507, 336, 773, 532), inner: px(525, 357, 755, 513) },
-  { box: px(810, 336, 1080, 532), inner: px(830, 357, 1060, 513) },
-];
 
 // ---- where the picture sits ----
 // The room fills the screen (scaled to cover it, never stretched: cropped
@@ -135,7 +122,7 @@ export const FRAMES = [
 // scaled down just enough, and the strips left over show a blurred copy of the
 // room (its own colours). boxes: the targets' boxes [x, y, w, h] in picture px.
 // back: the screen shows the back button too, under home (the games shelf, the
-// gallery), so the top-left corner kept clear reaches below it.
+// world map), so the top-left corner kept clear reaches below it.
 // Returns { s, x, y }: the picture's scale and its top-left on screen.
 export const COLUMN = 124;     // the button column (as home-layout.js): a target beside a corner button starts right of it
 export const CORNER = 120;     // a corner button's height, with room (16 + 96 + 8)

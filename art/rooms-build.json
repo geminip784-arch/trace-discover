@@ -49,7 +49,7 @@
      -4.8
     ]
    ],
-   "ms": 6004
+   "ms": 8609
   },
   "deen": {
    "tone": [
@@ -84,6 +84,23 @@
     ]
    ],
    "ms": 9951
+  },
+  "world": {
+   "tone": [
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     0
+    ]
+   ],
+   "ms": 4141
   }
  },
  "objects": [
@@ -211,7 +228,7 @@
     534
    ],
    "area": 414786,
-   "bytes": 8352
+   "bytes": 25128
   },
   {
    "room": "explore",
@@ -221,11 +238,11 @@
    "box": [
     118,
     449,
-    306,
+    307,
     419
    ],
-   "area": 63494,
-   "bytes": 9890
+   "area": 80781,
+   "bytes": 8654
   },
   {
    "room": "explore",
@@ -366,9 +383,107 @@
    ],
    "area": 80000,
    "bytes": 16496
+  },
+  {
+   "room": "world",
+   "id": "na",
+   "via": "poly",
+   "file": "assets/rooms/world/na.webp",
+   "box": [
+    327,
+    245,
+    547,
+    251
+   ],
+   "area": 56900,
+   "bytes": 9072
+  },
+  {
+   "room": "world",
+   "id": "sa",
+   "via": "poly",
+   "file": "assets/rooms/world/sa.webp",
+   "box": [
+    525,
+    469,
+    210,
+    251
+   ],
+   "area": 30195,
+   "bytes": 3916
+  },
+  {
+   "room": "world",
+   "id": "eu",
+   "via": "poly",
+   "file": "assets/rooms/world/eu.webp",
+   "box": [
+    855,
+    269,
+    278,
+    124
+   ],
+   "area": 22048,
+   "bytes": 4370
+  },
+  {
+   "room": "world",
+   "id": "af",
+   "via": "poly",
+   "file": "assets/rooms/world/af.webp",
+   "box": [
+    815,
+    385,
+    308,
+    261
+   ],
+   "area": 45735,
+   "bytes": 5544
+  },
+  {
+   "room": "world",
+   "id": "as",
+   "via": "poly",
+   "file": "assets/rooms/world/as.webp",
+   "box": [
+    1004,
+    258,
+    530,
+    291
+   ],
+   "area": 82436,
+   "bytes": 11308
+  },
+  {
+   "room": "world",
+   "id": "oc",
+   "via": "poly",
+   "file": "assets/rooms/world/oc.webp",
+   "box": [
+    1398,
+    484,
+    266,
+    205
+   ],
+   "area": 21606,
+   "bytes": 3804
+  },
+  {
+   "room": "world",
+   "id": "an",
+   "via": "poly",
+   "file": "assets/rooms/world/an.webp",
+   "box": [
+    448,
+    684,
+    1020,
+    132
+   ],
+   "area": 69630,
+   "bytes": 6402
   }
  ],
  "totals": {
-  "bytes": 256964
+  "bytes": 316920
  }
 }

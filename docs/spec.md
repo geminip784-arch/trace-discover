@@ -65,18 +65,18 @@ In a room the objects are the buttons. Each is cut out of the room picture itsel
 | Play | easel | the Drawing book |
 | Play | storybook | coming soon |
 | Play | slide, swing, two balls | decor |
-| Explore | picture frame | her gallery (below) |
-| Explore | globe | Explore by country (PR K): the regions of Pakistan, a region's 4 landmarks, a landmark and its 3 lines, one per tap |
+| Explore | picture frame | the world map (below) |
+| Explore | globe | a surprise landmark; a small globe beside the "next" button gives another |
 | Explore | rolled map | her collection of finds |
 | Explore | window, rug | decor |
 | My Deen | arch, prayer mat, rehal, lantern | coming soon |
 | My Deen | the bushes | decor |
 
 - **Coming soon.** Jugnu flies in beside the object in his thinking pose, with his glow and a soft chime; the object glows; a small grey line at the top says "Coming soon" for a grown-up (`SOON_NOTE`). After 3 seconds he flies off. Nothing else changes.
-- **Her gallery.** Seven frames on a wall, each showing one find place, drawn from the scene's own backdrop: kitchen, living room, bedroom, study, garden, zoo, sea. A frame opens a find scene in that place for one of her starred letters whose pictures live there (before she has one, any letter that fits; `galleryLetter` in `src/finds.js`). After the scene, or with back, she is in the gallery again.
+- **The world map.** The clay map on the board fills the screen: seven continents, each with an animal. A continent with a country to see glows; the others are quiet, and a tap on one brings Jugnu's "coming soon". A lit one comes close and opens its countries, then a country's regions, a region's 4 landmarks, and a landmark with its 3 lines, one per tap. A step with only one choice is passed by: with Pakistan alone, the map shows itself, comes close to Asia and opens Pakistan's regions. The seven find places that used to hang here are in I spy.
 - **Due glow.** A letter due today gives the Learn place a slow, soft gold glow (never a flash), and the same on its object in the Learn room (the parrot for her name). It stops once the letter is done. Today glows the same way while something is due.
 
-The home button (top of the left column) is on every room and screen and always returns home. The back button goes one step up and, from a screen a room opened, back to that room. In the rooms, the games shelf, the gallery and her finds the buttons are cream clay. The music button turns the music on or off.
+The home button (top of the left column) is on every room and screen and always returns home. The back button goes one step up and, from a screen a room opened, back to that room. In the rooms, the games shelf, the world map and her finds the buttons are cream clay. The music button turns the music on or off.
 
 ### Her name's book (Slice 9C)
 
@@ -371,7 +371,7 @@ A play never repeats a set (or board, or row) from the play before it of the sam
 
 ### Music
 
-Gentle background music is generated in the browser (Web Audio, no files). There are three tunes: one for home, the rooms and her finds, one for boards, games, the gallery and drawing, and a slow, soft one at a third of the volume while she writes. There is no music at the door. Music is off until it is turned on, and the choice is remembered.
+Gentle background music is generated in the browser (Web Audio, no files). There are three tunes: one for home, the rooms and her finds, one for boards, games, Explore and drawing, and a slow, soft one at a third of the volume while she writes. There is no music at the door. Music is off until it is turned on, and the choice is remembered.
 
 ### Parent tools (built so far)
 

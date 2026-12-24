@@ -99,13 +99,12 @@ const DEVICES = [
 const SCREENS = [
   { id: '0-door', url: '?door=1' }, // PR B: the clay front door, its tiles on the path
   { id: '1-home', url: '' },
-  // Slice H2: the four rooms, the games shelf and her gallery.
+  // Slice H2: the four rooms and the games shelf.
   { id: '1-room-learn', room: 'learn' },
   { id: '1-room-play', room: 'play' },
   { id: '1-room-explore', room: 'explore' },
   { id: '1-room-deen', room: 'deen' },
   { id: '1-games-shelf', book: 'games' },
-  { id: '1-gallery', book: 'gallery' },
   { id: '2-english-letter', url: '?char=A', wait: 3500 },
   { id: '3-urdu-letter', url: '?char=ur-be', wait: 3500 },
   { id: '4-name', url: '?char=name', wait: 3500 },
@@ -147,10 +146,12 @@ const SCREENS = [
   { id: 'd-drawing-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return page.evaluate(() => !document.querySelector('.dw-box').hidden); } },
   // PR I: the colouring step with its crayon box open (a tap on the crayon button).
   { id: 'd-dots-coloring-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return (await joinDots(page)) && openBox(page); } },
-  // PR K: Explore by country: the regions, a region's landmarks (Sindh's names are the longest), a landmark.
-  { id: 'x-regions', book: 'world' },
-  { id: 'x-landmarks', book: 'world', act: (page) => tapWait(page, '.ex-tile[data-id="sindh"]', 1200) },
-  { id: 'x-landmark', book: 'world', act: async (page) => (await tapWait(page, '.ex-tile[data-id="sindh"]', 1200)) && tapWait(page, '.ex-tile[data-id="pk-thatta"]', 1200) },
+  // Explore: the world map (still, before Asia comes close by itself), the globe's surprise; PR K: the regions, a region's landmarks (Sindh's names are the longest), a landmark.
+  { id: 'x-map', book: 'world', wait: 100 },
+  { id: 'x-surprise', book: 'surprise' },
+  { id: 'x-regions', book: 'regions' },
+  { id: 'x-landmarks', book: 'regions', act: (page) => tapWait(page, '.ex-tile[data-id="sindh"]', 1200) },
+  { id: 'x-landmark', book: 'regions', act: async (page) => (await tapWait(page, '.ex-tile[data-id="sindh"]', 1200)) && tapWait(page, '.ex-tile[data-id="pk-thatta"]', 1200) },
   // The jungle adventure: its picker, its hardest maze and the tortoise's question (all its steps: tools/quest-shots.cjs).
   { id: 'q-friend', book: 'games', act: (page) => tapTarget(page, 'quest', 4000) },
   { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => tapTarget(page, 'quest', 5000) },

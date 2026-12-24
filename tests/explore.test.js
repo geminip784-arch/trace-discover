@@ -12,6 +12,7 @@ import { PAKISTAN } from '../data/explore/pk.js';
 import { VOICE_FILES, TILE_FILES } from '../data/explore/files.js';
 import {
   visibleCountries, exploreStart, exploreOpen, exploreBack, exploreTiles, nextLine, hasVoice, voiceFile, tileFile, tileGrid, landmarkOf,
+  litContinents, surprisePlace, surpriseScreen, continentOf,
 } from '../src/explore.js';
 import { exploreFiles, filesModule } from '../tools/explore-files.js';
 import { navigate, tuneFor } from '../src/session.js';
@@ -19,6 +20,7 @@ import { cornerButtons } from '../src/screen-parts.js';
 import { leftRoom, rightRoom, isShort } from '../src/render.js';
 import { minTarget } from '../src/rooms.js';
 import { openFromHome } from './rooms-nav.js';
+import { WORLD_ART } from '../data/rooms.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -68,33 +70,100 @@ test('the list: a recording is on it by its line\'s id; one with another name is
   assert.deepEqual([hasVoice('pk-k2-2', new Set(files.voice)), hasVoice('pk-k2-1', new Set(files.voice))], [true, false]);
 });
 
-test('from the globe: with one country straight to its regions, a region, a landmark, and back the same way', () => {
-  const regions = openFromHome('world');
-  assert.deepEqual(regions, { screen: 'regions', country: 'pk' });
+const back = (state) => navigate(state, { type: 'back' });
+const ROOM = { screen: 'room', room: 'explore' };
+
+test('from the board: the map, then Pakistan\'s regions, a region, a landmark, and back the same way, past the map', () => {
+  const map = openFromHome('world');
+  assert.deepEqual(map, { screen: 'world' });
+  assert.deepEqual(litContinents(), ['as']);
+  assert.equal(navigate(map, { type: 'openPlace', id: 'af' }), map, 'a quiet continent');
+  const regions = navigate(map, { type: 'openPlace', id: 'as' });
+  assert.deepEqual(regions, { screen: 'regions', country: 'pk' }, 'one country: no country picker');
   const region = navigate(regions, { type: 'openPlace', id: 'kpk' });
   assert.deepEqual(region, { screen: 'landmarks', country: 'pk', region: 'kpk' });
   const page = navigate(region, { type: 'openPlace', id: 'pk-tirich' });
   assert.deepEqual(page, { screen: 'landmark', country: 'pk', region: 'kpk', landmark: 'pk-tirich' });
-  assert.deepEqual(navigate(page, { type: 'back' }), region);
-  assert.deepEqual(navigate(region, { type: 'back' }), regions);
-  assert.deepEqual(navigate(regions, { type: 'back' }), { screen: 'room', room: 'explore' });
+  assert.deepEqual(back(page), region);
+  assert.deepEqual(back(region), regions);
+  assert.deepEqual(back(regions), ROOM, 'the map would only send her in again');
+  assert.deepEqual(back(map), ROOM);
   assert.deepEqual(navigate(page, { type: 'home' }), { screen: 'shelf' });
   assert.equal(navigate(region, { type: 'openPlace', id: 'pk-k2' }), region, 'a landmark of another region');
   assert.equal(navigate({ screen: 'shelf' }, { type: 'openPlace', id: 'kpk' }).screen, 'shelf');
-  for (const s of [regions, region, page]) {
+  for (const s of [map, regions, region, page]) {
     assert.deepEqual(cornerButtons(s), { home: true, back: true, music: true, switch: false, showme: false });
     assert.equal(tuneFor(s.screen), 'board');
   }
 });
 
-test('with two countries: the country picker first, each showing one of its landmarks', () => {
-  const two = visibleCountries([PAKISTAN, { ...PAKISTAN, id: 'xx', name: 'Second' }]);
-  assert.deepEqual(exploreStart(two), { screen: 'world' });
-  assert.deepEqual(exploreTiles({ screen: 'world' }, two).map((t) => [t.id, t.name, t.file]), [
-    ['pk', 'Pakistan', 'assets/art/landmarks/pk-badshahi.webp'], ['xx', 'Second', 'assets/art/landmarks/pk-badshahi.webp']]);
-  assert.deepEqual(exploreOpen({ screen: 'world' }, 'xx', two), { screen: 'regions', country: 'xx' });
-  assert.deepEqual(exploreBack({ screen: 'regions', country: 'xx' }, two), { screen: 'world' });
-  assert.equal(exploreBack({ screen: 'world' }, two), null);
+test('from the globe: a surprise landmark, another one from its small globe, and back to the room', () => {
+  const place = { country: 'pk', region: 'sindh', landmark: 'pk-mohenjo' };
+  const page = openFromHome('surprise', { place });
+  assert.deepEqual(page, { screen: 'landmark', ...place, surprise: true });
+  const next = navigate(page, { type: 'openSurprise', place: { country: 'pk', region: 'kpk', landmark: 'pk-khyber' } });
+  assert.equal(next.landmark, 'pk-khyber');
+  assert.equal(next.surprise, true);
+  assert.deepEqual(back(next), ROOM);
+  assert.deepEqual(openFromHome('surprise', { place: { ...place, landmark: 'pk-k2' } }), ROOM, 'no such landmark in Sindh');
+  assert.deepEqual(openFromHome('surprise'), ROOM);
+  const plain = { screen: 'landmark', ...place };
+  assert.equal(navigate(plain, { type: 'openSurprise', place }), plain, 'only from a surprise');
+  assert.equal(surpriseScreen(null), null);
+});
+
+test('the globe shows every landmark once before any comes again, and never the one she is on', () => {
+  const seen = new Set();
+  for (let i = 0; i < landmarks.length; i++) {
+    const p = surprisePlace(seen, null, () => 0.999999);
+    assert.ok(landmarkOf(p.country, p.region, p.landmark));
+    assert.ok(!seen.has(p.landmark), p.landmark);
+    seen.add(p.landmark);
+  }
+  assert.equal(seen.size, landmarks.length);
+  for (let r = 0; r <= 1; r += 0.01) assert.notEqual(surprisePlace(seen, 'pk-khyber', () => r).landmark, 'pk-khyber');
+  assert.equal(surprisePlace(seen, null, Math.random, []), null);
+});
+
+// Made-up countries, each with Pakistan's pictures: `n` regions.
+const madeUp = (id, continent, n = 6) => ({ ...PAKISTAN, id, continent, name: `Country ${id}`, regions: PAKISTAN.regions.slice(0, n) });
+
+test('two countries on a continent: the country picker; a country with one region goes straight to its landmarks', () => {
+  const two = visibleCountries([PAKISTAN, madeUp('xx', 'as', 1)]);
+  const countries = exploreOpen({ screen: 'world' }, 'as', two);
+  assert.deepEqual(countries, { screen: 'countries', continent: 'as' });
+  assert.deepEqual(exploreTiles(countries, two).map((t) => [t.id, t.name, t.file]), [
+    ['pk', 'Pakistan', 'assets/art/landmarks/pk-badshahi.webp'], ['xx', 'Country xx', 'assets/art/landmarks/pk-badshahi.webp']]);
+  assert.deepEqual(exploreOpen(countries, 'pk', two), { screen: 'regions', country: 'pk' });
+  const small = exploreOpen(countries, 'xx', two);
+  assert.deepEqual(small, { screen: 'landmarks', country: 'xx', region: 'punjab' });
+  assert.deepEqual(exploreBack(small, two), countries);
+  assert.deepEqual(exploreBack({ screen: 'regions', country: 'pk' }, two), countries);
+  assert.equal(exploreBack(countries, two), null, 'one lit continent: past the map');
+});
+
+test('fifteen countries on five continents: every one is reached from the map, and back leads out by the same steps', () => {
+  const ids = ['as', 'eu', 'af', 'sa', 'oc'];
+  const many = visibleCountries(Array.from({ length: 15 }, (_, i) => madeUp(`c${i}`, i < 9 ? 'as' : ids[1 + (i % 4)], 1 + (i % 3))));
+  assert.deepEqual(litContinents(many).sort(), [...ids].sort());
+  assert.equal(exploreOpen({ screen: 'world' }, 'na', many), null);
+  for (const c of many) {
+    const trail = [{ screen: 'world' }];
+    const step = (id) => { const s = exploreOpen(trail.at(-1), id, many); assert.ok(s, `${c.id}: ${id}`); trail.push(s); };
+    step(c.continent);
+    if (trail.at(-1).screen === 'countries') { assert.ok(exploreTiles(trail.at(-1), many).length > 1); step(c.id); }
+    if (trail.at(-1).screen === 'regions') step(c.regions[0].id);
+    step(c.regions[0].landmarks[0].id);
+    assert.deepEqual([trail.at(-1).screen, trail.at(-1).country], ['landmark', c.id]);
+    for (let i = trail.length - 1; i > 0; i--) assert.deepEqual(exploreBack(trail[i], many), trail[i - 1], c.id);
+    assert.equal(exploreBack(trail[0], many), null);
+    for (const s of trail.slice(1)) assert.equal(continentOf(s, many), c.continent);
+  }
+});
+
+test('every country stands on a continent of the map', () => {
+  for (const c of COUNTRIES) assert.ok(WORLD_ART.objects.some((o) => o.id === c.continent), c.id);
+  assert.equal(continentOf({ screen: 'landmark', country: 'pk', surprise: true }), null, 'a surprise has the room behind it');
 });
 
 test('a region shows its first landmark; a landmark without a picture is hidden, not broken', () => {
@@ -112,9 +181,10 @@ test('each tap gives the next line: 1, 2, 3, then 1 again', () => {
   assert.deepEqual([0, 1, 2].map((i) => nextLine(i)), [1, 2, 0]);
 });
 
+const SIZES = [[1280, 800], [1280, 626], [1180, 820], [1133, 744], [1024, 600], [1024, 530], [932, 430], [915, 412], [826, 324], [667, 330], [640, 360], [592, 280]];
+
 test('the tiles: 3 x 2 regions; landmarks 2 x 2, or one row on a phone; all fit, all big enough to tap', () => {
-  const sizes = [[1280, 800], [1280, 626], [1180, 820], [1133, 744], [1024, 600], [1024, 530], [932, 430], [915, 412], [826, 324], [667, 330], [640, 360], [592, 280]];
-  for (const [w, h] of sizes) {
+  for (const [w, h] of SIZES) {
     for (const names of [PAKISTAN.regions.map((r) => r.name), ...PAKISTAN.regions.map((r) => r.landmarks.map((l) => l.name))]) {
       const g = tileGrid(names, w, h);
       const tag = `${w}x${h} ${names[0]}`;
@@ -127,6 +197,19 @@ test('the tiles: 3 x 2 regions; landmarks 2 x 2, or one row on a phone; all fit,
   }
 });
 
+test('fifteen countries on one continent: every card is still big enough to tap, on every screen', () => {
+  const names = ['Pakistan', 'Saudi Arabia', 'Türkiye', 'Qatar', 'Japan', 'China', 'Indonesia', 'United Arab Emirates', 'Malaysia', 'Uzbekistan', 'India', 'Iran', 'Jordan', 'Nepal', 'Sri Lanka'];
+  for (const [w, h] of SIZES) for (let n = 1; n <= names.length; n++) {
+    const g = tileGrid(names.slice(0, n), w, h);
+    const tag = `${w}x${h}, ${n}`;
+    assert.ok(g.cols * g.rows >= n, tag);
+    assert.ok(g.card >= minTarget(h) && g.side + g.name >= minTarget(h), `${tag}: ${g.card} x ${g.side + g.name}`);
+    assert.ok(g.side <= g.card, tag);
+    assert.ok(g.cols * g.card + (g.cols - 1) * g.gap <= w - leftRoom(h) - rightRoom(h), `${tag}: too wide`);
+    assert.ok(g.rows * (g.side + g.name) + (g.rows - 1) * g.gap <= h, `${tag}: too tall`);
+  }
+});
+
 test('Explore speaks only with recorded files: no speech synthesis', () => {
-  for (const f of ['src/explore.js', 'src/explore-view.js', 'src/explore-voice.js']) assert.doesNotMatch(read(f), /speechSynthesis|SpeechSynthesisUtterance|sayText|speak\(/, f);
+  for (const f of ['src/explore.js', 'src/explore-view.js', 'src/explore-screens.js', 'src/world-view.js', 'src/explore-voice.js']) assert.doesNotMatch(read(f), /speechSynthesis|SpeechSynthesisUtterance|sayText|speak\(/, f);
 });

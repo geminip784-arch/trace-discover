@@ -16,6 +16,12 @@
 // Decor is already in the empty layer: it gets only a tap area, an ellipse
 // `box`, and is never cut out (a tap gives a sound and a sparkle; it never moves).
 
+// `also`: parts (as `poly`'s, below) added by hand to what the difference found, where
+// the object is the same colour as the wall behind it. `inlay`: a picture laid into the
+// object's cut-out: { file (art/incoming), box: [x, y, w, h] px of the 1920-wide picture, r }.
+
+import { WORLD_SHAPES } from './world-shapes.js';
+
 export const ROOM_ART = {
   learn: {
     // PR B: the new room-learn.jpg (the parrot gone; a child's desk with a blank
@@ -67,8 +73,12 @@ export const ROOM_ART = {
   explore: {
     full: 'room-explore.png.jpg', empty: 'inside-explore.jpg', backdrop: 'assets/art/backdrops/room-explore.webp',
     objects: [
-      { id: 'frame', box: [0.29, 0.09, 0.71, 0.6], via: 'diff', open: 6 },
-      { id: 'globe', box: [0.06, 0.42, 0.23, 0.83], via: 'diff' },
+      // The board shows the clay world map (board-world.jpg: world-table.jpg's sea and land,
+      // its sea carried on to the board's edges), under the rim's own soft shadow.
+      { id: 'frame', box: [0.29, 0.09, 0.71, 0.6], via: 'diff', open: 6, inlay: { file: 'board-world.jpg', box: [622, 150, 686, 417], r: 22 } },
+      // The sphere's right side is as green and blue as the wall, and the stand's leg as brown as
+      // the skirting board: both are added by hand.
+      { id: 'globe', box: [0.06, 0.42, 0.23, 0.83], via: 'diff', also: [{ rect: [152, 474, 425, 747], r: 137 }, { poly: [[283, 755], [320, 755], [322, 832], [280, 832]] }] },
       // The rolled map is painted in both pictures: the model finds it in its box.
       { id: 'map', box: [0.795, 0.48, 0.895, 0.8], via: 'model' },
     ],
@@ -113,5 +123,15 @@ export const HOME_SCENE = {
     { id: 'deen', box: [0.735, 0.19, 0.9, 0.475], via: 'both', near: 10 },
     { id: 'today', box: [0.805, 0.435, 0.965, 0.925], via: 'both', near: 10, holes: true },
   ],
+  decor: [],
+};
+
+// The world map behind the Explore room's board: one painting, its seven continents
+// cut out along their traced outlines (data/world-shapes.js), so each can glow and take
+// a tap by its own shape. Nothing is painted in, so `full` and `empty` are the same
+// picture. `npm run art:rooms` writes WORLD_ART in data/rooms.js.
+export const WORLD_MAP = {
+  full: 'world-table.jpg', empty: 'world-table.jpg', backdrop: 'assets/art/backdrops/world-table.webp',
+  objects: Object.entries(WORLD_SHAPES).map(([id, outlines]) => ({ id, via: 'poly', parts: outlines.map((poly) => ({ poly })) })),
   decor: [],
 };

@@ -32,7 +32,7 @@ export const SITE = {
   dirs: ['src', 'data', 'assets'],
   // Dev pages (never published) and the modules only they load.
   devPages: ['recorder.html', 'glyphs.html', 'finds.html', 'voice.html', 'viewport.html', 'art-review.html'],
-  devModules: ['src/recorder.js', 'src/glyphs-page.js', 'src/finds-page.js', 'src/voice-page.js', 'src/art-review-page.js', 'data/art-assets.js', 'data/room-art.js'],
+  devModules: ['src/recorder.js', 'src/glyphs-page.js', 'src/finds-page.js', 'src/voice-page.js', 'src/art-review-page.js', 'data/art-assets.js', 'data/room-art.js', 'data/world-shapes.js'],
   // PR H: files in assets/ that no screen draws (made ahead by `npm run art`, for
   // screens still to come, or set aside): kept in the repository, not published.
   // A path ending in '/' or '-' leaves out everything that starts with it.
@@ -45,7 +45,7 @@ export const SITE = {
     'assets/art/backdrops/inside-play.webp': 'the old Play room: the rooms use room-play (Slice H2)',
     'assets/art/backdrops/mydeen-base.webp': 'the old My Deen room: the rooms use room-mydeen (Slice H2)',
     'assets/art/backdrops/week-train.webp': 'the week train: not built yet',
-    'assets/art/backdrops/world-table.webp': 'the World table: not built yet (Explore, after the freeze)',
+    'assets/art/backdrops/gallery-frames.webp': 'the old gallery behind the Explore room\'s frame: it is the world map now',
     ...Object.fromEntries(['back', 'body', 'front', 'point', 'side', 'sleep', 'wing-left', 'wing-right']
       .map((n) => [`assets/art/jugnu/jugnu-${n}.webp`, "a Jugnu pose or rig piece no screen uses (the app draws assets/jugnu.svg; home uses wave, cheer and think)"])),
     'assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2': 'Regular Urdu: index.html declares only the Bold (700) face',
