@@ -15,7 +15,7 @@
 
 import { OBJECTS, INSIDE_OBJECTS, THINGS, URDU_OBJECTS } from './finds.js';
 import { GLYPHS, plansOf, URDU_GLYPHS } from './glyphs.js';
-import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
+import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, PATTERN_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
 import { LINES, fillLine } from '../src/audio.js';
 
 // The groups on voice.html, in order.
@@ -219,6 +219,8 @@ function buildScript() {
   for (const [rule, words] of Object.entries(ODD_NOTES)) {
     push({ id: `game-odd-${rule}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   }
+  // Finish the pattern: a row with its gap in the middle (the other line is game-pattern).
+  push({ id: 'game-pattern-gap', words: PATTERN_NOTES.gap, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   clips.push(...noteClips(), ...jugnuClips());
   return clips;
 }

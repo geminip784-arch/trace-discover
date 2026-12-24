@@ -7,10 +7,10 @@ import { kindStars, gameTile, gameGlow, menuRows } from './game-menu.js';
 import { CUBBIES, SHELF_ART } from './rooms.js';
 import { drawPicture } from './room-view.js';
 import { REWARD_STAR, pipsArt } from './art.js';
-import { ISPY_SHELF_ART, QUEST_SHELF_ART, MENU, CLAY_MENU } from '../data/games.js';
+import { ISPY_SHELF_ART, QUEST_SHELF_ART, PATTERN_SHELF_ART, MENU, CLAY_MENU } from '../data/games.js';
 import {
   readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds,
-  readMissingRounds, readMemoryBoards, readCountPlays, readUnlockAll,
+  readMissingRounds, readMemoryBoards, readCountPlays, readPatternPlays, readUnlockAll,
 } from './storage.js';
 import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { setNote } from './notes.js';
@@ -26,6 +26,7 @@ import { playOdd } from './odd.js';
 import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
 import { playCount } from './count.js';
+import { playPattern } from './pattern-game.js';
 import { playQuest } from './quest-game.js';
 
 // The games menu's tiles: each game's frame color.
@@ -34,6 +35,7 @@ const GAME_COLORS = {
   numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
   'count-1': '#2E7D32', 'count-2': '#00695C',
   path: '#43A047', 'path-rooms': '#00897B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
+  'pattern-1': '#E8590C', 'pattern-2': '#1E88E5', 'pattern-3': '#8E24AA', 'pattern-4': '#2E7D32',
   'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1',
   'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
   'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
@@ -43,7 +45,7 @@ const GAME_COLORS = {
 };
 
 // What stands on the shelf's top, for the kinds with no cubby in the painting (CUBBIES' `art`).
-const SHELF_TOP = { ispy: ISPY_SHELF_ART /* PR E (E5) */, quest: QUEST_SHELF_ART };
+const SHELF_TOP = { ispy: ISPY_SHELF_ART /* PR E (E5) */, quest: QUEST_SHELF_ART, pattern: PATTERN_SHELF_ART };
 
 // ---- the games shelf (Slice H2): the toy chest's first step, a cubby per kind of game ----
 // A cubby glows now and then and wears her stars for that kind; a tap opens its sets.
@@ -64,7 +66,7 @@ export function drawGamesShelf(view, { onTap }) {
 // One tile per set, with a gold star on each she has finished. Missing piece
 // has a tile per level: a level opens after 3 finished rounds of the one
 // before; Memory (Slice 5N) too, after 2 finished boards, and Count's level 2
-// after 2 finished plays (Slice 5R). A locked tile is faint and wears progress
+// after 2 finished plays (Slice 5R), as Finish the pattern's levels. A locked tile is faint and wears progress
 // pips (Slice 5R): tapped, its pips hop and the open level before it glows. The
 // parent's "Unlock all levels" switch opens them all.
 // onPick(tile, game): an open tile was tapped; onLocked(tile, glowTile): a locked one.
@@ -74,7 +76,7 @@ export function drawKindMenu(view, { kind, newGameStar, onPick, onLocked }) {
   const stars = readGameStars();
   const rounds = readMissingRounds();
   const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
-  const levelOpts = { counts: readCountPlays(), all: readUnlockAll() }; // Slice 5R
+  const levelOpts = { counts: readCountPlays(), patterns: readPatternPlays(), all: readUnlockAll() }; // Slice 5R
   const ids = gamesOf(kind);
   // PR E (E5): more than five sets take two rows (src/game-menu.js menuRows): a break after the first row.
   const { rows, perRow } = menuRows(innerWidth, innerHeight, ids.length);
@@ -128,8 +130,8 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
   };
   const play = COUNT_GAMES.includes(id) ? playCount // Slice 5N: in Match, but its own screen
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
-      : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, quest: playQuest }[kindOf(id)];
-  // onNote: Odd one out's line per row (Slice 5M); Dot Detective's reason, then its own line again (noteLine).
+      : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
+  // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern; Dot Detective's reason, then its own line again (noteLine).
   const game = play(view, { game: id, onDone: finish, onNote, noteLine: setNote(id, kindOf(id)), note });
   setGame(game);
   if (isUpright()) game.pause();

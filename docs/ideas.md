@@ -425,3 +425,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** An everyday shelf in the Explore room (weather, seasons, days; then day and night, animals, the body): it waits for its room picture. The board is for countries only.
 - **[later]** Nothing on the map answers in words or sounds of its own yet: an animal could make its sound once there are recordings.
 - **[later]** With about 15 countries on one continent, a very small phone's cards are still big enough to tap, but their pictures are small: pages of cards would be kinder.
+
+## After Finish the pattern
+- **[later]** Patterns she makes herself: a free row she fills with things, and the row plays her pattern back with its notes.
+- **[later]** Counting back, in fives and in tens, for the older children, if level 4 becomes easy.

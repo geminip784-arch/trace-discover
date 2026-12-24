@@ -31,7 +31,7 @@ const alikeOf = (row) => row.items.filter((_, i) => i !== row.odd);
 
 test('Odd one out has its own menu row: by kind, by color', () => {
   assert.deepEqual(GAME_ROWS.find((r) => r.kind === 'odd').games, ['odd-kinds', 'odd-colors']);
-  assert.equal(GAME_ROWS.length, 9, 'match, path, sort, odd, missing, memory, count (Slice H2), ispy (PR E), quest');
+  assert.equal(GAME_ROWS.length, 10, 'match, path, sort, odd, missing, memory, count (Slice H2), ispy (PR E), pattern, quest');
   for (const g of ['odd-kinds', 'odd-colors']) assert.ok(isInlineSvg(MENU[g]), g);
 });
 

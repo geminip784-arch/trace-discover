@@ -1034,3 +1034,21 @@ for (const place of ['kitchen', 'living', 'bedroom', 'study', 'garden', 'zoo', '
 const questFriends = clayPic('story/story-dragon-1', 0, 6, 150, 175) + clayPic('story/story-rabbit-1', 176, 6, 124, 175) + clayPic('story/story-duck-2', 118, 86, 74, 98);
 export const QUEST_SHELF_ART = svg('0 0 300 196', `<ellipse cx="150" cy="182" rx="140" ry="9" fill="#5A3A1A" opacity=".24"/>${questFriends}`);
 CLAY_MENU['quest-duck'] = svg('0 0 300 196', questFriends);
+
+// Finish the pattern (src/pattern.js): four clay balls in turn on the games
+// shelf's top (src/rooms.js CUBBIES' box, 390 x 174).
+export const PATTERN_SHELF_ART = svg('0 0 300 134', ['red', 'blue', 'red', 'blue'].map((c, i) =>
+  `<ellipse cx="${41 + i * 73}" cy="122" rx="32" ry="7" fill="#5A3A1A" opacity=".24"/>${clayPic(`variants/ball-${c}`, 4 + i * 73, 50, 74)}`).join(''));
+// Its menu tiles: a short row of each level's own kind, its last or middle spot empty, on a clay plank.
+const patternTile = (level, spots) => svg('0 0 200 160', clayDots(level)
+  + clayWrap(svg('0 0 200 160', '<rect x="2" y="48" width="196" height="74" rx="16" fill="#DDB07A" stroke="#B98A50" stroke-width="3"/>'), { paint: '#DDB07A', swatch: 'honey' })
+  + spots.map((s, i) => {
+    const x = 8 + i * 47;
+    if (s === null) return `<rect x="${x + 2}" y="64" width="40" height="42" rx="10" ${GAP_CLAY}/>`;
+    if (typeof s === 'number') return `<text x="${x + 21}" y="101" font-size="46" ${CLAY_TEXT} fill="#1D2B8F">${s}</text>`;
+    return clayPic(s, x, 63, 43);
+  }).join(''));
+CLAY_MENU['pattern-1'] = patternTile(1, ['variants/ball-red', 'variants/ball-blue', 'variants/ball-red', null]);
+CLAY_MENU['pattern-2'] = patternTile(2, ['objects/apple', 'objects/banana', 'objects/whale', null]);
+CLAY_MENU['pattern-3'] = patternTile(3, ['objects/star', null, 'objects/frog', 'objects/frog']);
+CLAY_MENU['pattern-4'] = patternTile(4, [2, 4, 6, null]);

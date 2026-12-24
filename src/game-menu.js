@@ -5,6 +5,7 @@
 
 import { gamesOf, COUNT_GAMES, kindOf } from './game-list.js';
 import { MISSING, missingLevel, missingLevelOpen, MEMORY, memoryLevel, memoryLevelOpen, COUNT, countLevel, countLevelOpen } from './games.js';
+import { PATTERN, patternLevel, patternLevelOpen } from './pattern.js';
 import { levelLock, glowLevel } from './unlocks.js';
 
 // Step 1: how many of a kind's sets she has finished (stars: her saved game ids).
@@ -14,12 +15,13 @@ export const kindStars = (kind, stars) => gamesOf(kind).filter((id) => stars.inc
 // (src/games.js missingLevelOpen), and so is a Memory level (Slice 5N,
 // memoryLevelOpen) and Count's level 2 (Slice 5R, countLevelOpen).
 // rounds: Missing piece's finished rounds per level; boards: Memory's finished
-// boards per level; counts: Count's td.count ({ plays, kept }); all: the
+// boards per level; counts: Count's td.count ({ plays, kept }); patterns:
+// Finish the pattern's finished plays per level (patternLevelOpen); all: the
 // parent's "Unlock all levels" switch for this child (Slice 5R).
 // Returns { id, locked, star, pips }: pips is src/unlocks.js levelLock's
 // { need, have } on a locked tile, else null. A locked tile's pips hop when
 // tapped and the open level before it glows (gameGlow).
-function levelOf(id, rounds, boards, counts) {
+function levelOf(id, rounds, boards, counts, patterns) {
   const kind = kindOf(id);
   if (kind === 'missing') {
     const level = missingLevel(id);
@@ -33,24 +35,28 @@ function levelOf(id, rounds, boards, counts) {
     const level = countLevel(id);
     return { level, open: countLevelOpen(level, counts), have: counts.plays?.[level - 1], need: COUNT.unlockAfter };
   }
+  if (kind === 'pattern') {
+    const level = patternLevel(id);
+    return { level, open: patternLevelOpen(level, patterns), have: patterns[level - 1], need: PATTERN.unlockAfter };
+  }
   return null;
 }
 
-export function gameTile(id, stars, rounds = {}, boards = {}, { counts = {}, all = false } = {}) {
-  const lv = levelOf(id, rounds, boards, counts);
+export function gameTile(id, stars, rounds = {}, boards = {}, { counts = {}, patterns = {}, all = false } = {}) {
+  const lv = levelOf(id, rounds, boards, counts, patterns);
   const pips = lv ? levelLock({ ...lv, all }) : null;
   return { id, locked: pips !== null, star: stars.includes(id), pips };
 }
 
 // Slice 5R: the tile to glow when she taps locked tile `id`: the nearest open
 // level of the same game before it (same arguments as gameTile). null if none.
-export function gameGlow(id, rounds = {}, boards = {}, { counts = {}, all = false } = {}) {
-  const lv = levelOf(id, rounds, boards, counts);
+export function gameGlow(id, rounds = {}, boards = {}, { counts = {}, patterns = {}, all = false } = {}) {
+  const lv = levelOf(id, rounds, boards, counts, patterns);
   if (!lv) return null;
   const prefix = id.slice(0, id.lastIndexOf('-') + 1);
   const ids = gamesOf(kindOf(id)).filter((g) => g.startsWith(prefix));
   const levels = ids.map((g) => Number(g.slice(prefix.length)));
-  const open = (l) => !gameTile(`${prefix}${l}`, [], rounds, boards, { counts, all }).locked;
+  const open = (l) => !gameTile(`${prefix}${l}`, [], rounds, boards, { counts, patterns, all }).locked;
   const l = glowLevel(levels, open, lv.level);
   return l === null ? null : `${prefix}${l}`;
 }
