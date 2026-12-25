@@ -23,6 +23,7 @@ export const HOWTO = {
   memory: 'Jugnu turns two cards that are the same, then turns them back',
   count: 'Jugnu points at each thing as it is counted, then at the number',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
+  pattern: 'Jugnu hops along the row to the empty spot, then points at the card that belongs there',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
 };

@@ -165,6 +165,27 @@ export function oddLayout(area, o = ODD_PHONE, g = PHONE_AREA.gap) {
 }
 
 // ---------------------------------------------------------------------------
+// Finish the pattern: the progress dots, the row on its plank below them (and
+// below the music corner), then the 3 cards in one row, as big as fits. `n`:
+// the row's places. The same fields as src/pattern.js patternBoard.
+export const PATTERN_PHONE = { maxCard: 190, rowShare: 0.37, maxThing: 120, gap: 6, pad: 10, rim: 6, cardGap: 24, dotR: 6, dotGap: 20, dotDrop: 8 };
+export function patternLayout(area, n, p = PATTERN_PHONE, g = PHONE_AREA.gap) {
+  const top = Math.max(2 * p.dotR + p.dotDrop + 8, area.corner.y1 + 2);
+  const room = area.h - top - 2 * p.rim - g;
+  const size = Math.min(p.maxThing, p.rowShare * room, (area.w - 2 * p.pad - (n - 1) * p.gap) / n);
+  const card = Math.min(p.maxCard, room - size, (area.w - 2 * p.cardGap) / 3);
+  const x = area.w / 2;
+  const plank = size + 2 * p.rim;
+  const spare = Math.max(0, area.h - top - plank - g - card) / 3;
+  return {
+    x, y: top + spare + plank / 2, size, gap: p.gap, pad: p.pad, plank,
+    card, cardY: top + 2 * spare + plank + g + card / 2, xs: [-1, 0, 1].map((k) => x + k * (card + p.cardGap)),
+    dots: { y: p.dotR + p.dotDrop, xs: Array.from({ length: 5 }, (_, i) => x + (i - 2) * p.dotGap), r: p.dotR },
+    jugnu: 0.55 * card,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Missing piece: 2 shapes a round (not 3) on the left, and the pieces on the
 // right in a grid 2 rows tall (2 x 2; at level 3, where one shape has two gaps,
 // 3 x 2), below the music corner. Every piece's box, which she touches, is at

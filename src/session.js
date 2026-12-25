@@ -326,6 +326,7 @@ export const GAME_KINDS = {
   memory: ['memory-1', 'memory-2', 'memory-3'], // Slice 5N
   count: ['count-1', 'count-2'], // Slice 5N's count, then pick; its own cubby since Slice H2
   ispy: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'], // PR E (E5)
+  pattern: ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4'], // Finish the pattern (src/pattern.js)
   quest: ['quest-duck'], // the jungle adventure (src/quest.js)
 };
 // A kind with one set has no menu of its own: the shelf opens the set.

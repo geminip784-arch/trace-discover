@@ -16,6 +16,8 @@ export const GAME_ROWS = [
   // PR E (E5): I spy, the find-the-things scenes as a game: one tile per place
   // (src/rooms.js GALLERY_PLACES order), the clay glasses on top of the shelf.
   { kind: 'ispy', games: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'] },
+  // Finish the pattern (src/pattern.js): one tile per level, on top of the shelf.
+  { kind: 'pattern', games: ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4'] },
   // The jungle adventure: one set, so its spot on the shelf opens it at once (src/quest.js).
   { kind: 'quest', games: ['quest-duck'] },
 ];

@@ -624,6 +624,33 @@ export function addMemoryBoard(level, store = activeStore()) {
 }
 
 // ---------------------------------------------------------------------------
+// Finish the pattern: finished plays per level, { [level]: count }, per child.
+// A level opens after 2 finished plays of the one before (src/pattern.js patternLevelOpen).
+
+export const PATTERN_KEY = 'td.pattern';
+
+export function readPatternPlays(store = activeStore()) {
+  try {
+    const all = JSON.parse(store.getItem(PATTERN_KEY) ?? '{}');
+    if (!all || typeof all !== 'object' || Array.isArray(all)) return {};
+    return Object.fromEntries(Object.entries(all).filter(([, n]) => Number.isInteger(n) && n >= 0));
+  } catch {
+    return {};
+  }
+}
+
+export function addPatternPlay(level, store = activeStore()) {
+  try {
+    const all = readPatternPlays(store);
+    all[level] = (all[level] ?? 0) + 1;
+    store.setItem(PATTERN_KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Reviews (Slice 5I): each letter's place in the 1, 3, 7, 21-day schedule and
 // today's due letters (src/review.js), and the practice-more list that Slice 8's
 // parent zone will show. A damaged or blocked storage reads as empty.

@@ -103,6 +103,7 @@ export const GAME_NOTES = {
   memory: 'Find two cards that are the same', // Slice 5N
   count: 'Count them, then tap the number', // Slice 5N; its own kind since Slice H2
   ispy: 'Find what starts with the letter', // PR E (E5)
+  pattern: 'Tap what comes next', // a row with its gap in the middle has its own line: PATTERN_NOTES
   quest: 'Help Little Duck get home', // each step has its own line: src/quest.js QUEST_NOTES
 };
 
@@ -127,6 +128,13 @@ export const ODD_NOTES = {
   clothes: 'Find the one that is not something to wear',
 };
 export const oddNote = (rule) => ODD_NOTES[rule] ?? GAME_NOTES.odd;
+
+// Finish the pattern: the line for a row, by where its empty spot is (src/pattern.js).
+export const PATTERN_NOTES = {
+  next: GAME_NOTES.pattern,
+  gap: 'Tap what goes in the empty spot',
+};
+export const patternNote = (round) => PATTERN_NOTES[round.blank === round.row.length - 1 ? 'next' : 'gap'];
 
 // Her name's book (Slice 9C): one grey line on the name page when there is no
 // name to write yet (src/name.js nameOf reasons, and 'too-long'). For a grown-up.

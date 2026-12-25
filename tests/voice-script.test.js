@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SCRIPT, SCRIPT_IDS, CATEGORIES, PARTS, LOOKALIKE_IDS, clipById, clipForText, recordFirst, SOUNDS } from '../data/voice-script.js';
 import { OBJECTS, THINGS } from '../data/finds.js';
-import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, copyNote } from '../src/notes.js';
+import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, PATTERN_NOTES, copyNote } from '../src/notes.js';
 import { LINES } from '../src/audio.js';
 import { GLYPHS, plansOf } from '../data/glyphs.js';
 import { exportScript, wordsFor } from '../src/voice.js';
@@ -67,8 +67,8 @@ test('every counting word (plural) has a clip', () => {
   }
 });
 
-test('the nine game instructions each have a clip', () => {
-  assert.equal(Object.keys(GAME_NOTES).length, 9); // Slice 5N: memory; Slice H2: count; PR E: I spy; the jungle adventure
+test('the ten game instructions each have a clip', () => {
+  assert.equal(Object.keys(GAME_NOTES).length, 10); // Finish the pattern; Slice 5N: memory; Slice H2: count; PR E: I spy; the jungle adventure
   for (const [kind, words] of Object.entries(GAME_NOTES)) assert.equal(clipById(`game-${kind}`)?.words, words);
 });
 
@@ -78,7 +78,7 @@ test('Odd one out\'s line for each rule has a clip (Slice 5M)', () => {
 
 test('every line src/notes.js can show has a clip with exactly those words', () => {
   const lines = new Set([
-    ...Object.values(TRACE_NOTES), ...Object.values(COPY_NOTES), ...Object.values(GAME_NOTES), ...Object.values(ODD_NOTES),
+    ...Object.values(TRACE_NOTES), ...Object.values(COPY_NOTES), ...Object.values(GAME_NOTES), ...Object.values(ODD_NOTES), ...Object.values(PATTERN_NOTES),
     copyNote({ ok: false, reason: 'missing-stroke' }),
     copyNote({ ok: false, reason: 'some-new-reason' }),
     ...PARTS.map((part) => copyNote({ ok: false, reason: 'looks-like', lookalike: 'R', missing: { part } })),

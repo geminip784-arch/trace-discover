@@ -107,6 +107,8 @@ export const CUBBIES = [
   // PR E (E5): I spy has no cubby in the painting: a small framed painting and the
   // clay glasses stand on the shelf's top, drawn in code (data/games.js ISPY_SHELF_ART).
   { kind: 'ispy', box: px(553, 113, 753, 260), art: true },
+  // Finish the pattern: a row of clay balls, red, blue, red, blue, right of the painting (PATTERN_SHELF_ART).
+  { kind: 'pattern', box: px(770, 146, 1030, 262), art: true },
   // The jungle adventure: its friends stand on the shelf's top, left of the painting (QUEST_SHELF_ART).
   { kind: 'quest', box: px(268, 92, 528, 262), art: true },
 ];
