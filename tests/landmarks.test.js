@@ -87,8 +87,8 @@ test('every landmark in the facts documents has its tile or a reason to be hidde
   const docs = factsDocs();
   const ids = docs.flatMap((d) => d.regions.flatMap((r) => r.landmarks.map((l) => l.id)));
   assert.deepEqual(docs.map((d) => [d.id, d.regions.flatMap((r) => r.landmarks).length]), [['pk', 24], ['qa', 4], ['sa', 4], ['tr', 4]]);
-  // Only these two wait for their pictures: a new name here is a decision, not a slip.
-  assert.deepEqual(Object.keys(LANDMARK_HIDDEN).sort(), ['sa-edge', 'tr-bluemosque']);
+  // None waits for its picture now: a name here is a decision, not a slip.
+  assert.deepEqual(Object.keys(LANDMARK_HIDDEN), []);
   const tiles = artAssets().filter((a) => a.category === 'landmark');
   assert.deepEqual([...tiles.map((a) => a.name), ...Object.keys(LANDMARK_HIDDEN)].sort(), [...ids].sort());
   for (const id of Object.keys(LANDMARK_HIDDEN)) assert.ok(!fs.existsSync(path.join(ROOT, `assets/art/landmarks/${id}.webp`)), id);

@@ -15,3 +15,4 @@ Read before you touch `art/`, `assets/`, `tools/art*`, `tools/build-icons.js`, `
 
 ## Where images may be committed
 - Images may be committed only under `art/incoming/` (raw art), `assets/`, `docs/screenshots/` and the mock-ups in `docs/mockups/` (`tests/tracked-images.test.js`). Never commit the school workbook photos.
+- Country flags: `assets/flags/design/<id>.svg` holds the exact design (its README says where from), and `npm run flags` (`tools/clay-flags.js`) makes the clay `assets/flags/<id>.webp`: only light, shadow and a clay surface are added. Never an AI flag. After a change, look at every flag, and at each letter of Saudi Arabia's.

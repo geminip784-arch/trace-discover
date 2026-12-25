@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 309 files, 7.75 MB** (7935.1 KB).
+**Total: 311 files, 7.82 MB** (8007.8 KB).
 
 Over 200 KB: none.
 
@@ -22,7 +22,7 @@ Over 200 KB: none.
 | backdrop | 33 | 2604.9 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
-| landmark | 34 | 1284.6 KB | 400 | 800 | 60 KB |
+| landmark | 36 | 1357.3 KB | 400 | 800 | 60 KB |
 
 ## Every asset
 
@@ -332,8 +332,10 @@ Over 200 KB: none.
 | qa-souq | landmark | 32.3 KB | 800x800 | 86 | landmarks-qatar-1.jpg #3 |
 | qa-aspire | landmark | 31.5 KB | 800x800 | 86 | landmarks-qatar-1.jpg #4 |
 | sa-elephant | landmark | 37.7 KB | 800x800 | 86 | landmarks-saudi.jpg #1 |
+| sa-edge | landmark | 42.5 KB | 800x800 | 86 | landmarks-saudi.jpg #2 |
 | sa-masmak | landmark | 30.3 KB | 800x800 | 86 | landmarks-saudi.jpg #3 |
 | sa-balad | landmark | 41 KB | 800x800 | 86 | landmarks-saudi.jpg #4 |
+| tr-bluemosque | landmark | 30.2 KB | 800x800 | 86 | landmarks-turkiye.jpg #1 |
 | tr-cappadocia | landmark | 27.6 KB | 800x800 | 86 | landmarks-turkiye.jpg #2 |
 | tr-pamukkale | landmark | 22.5 KB | 800x800 | 86 | landmarks-turkiye.jpg #3 |
 | tr-galata | landmark | 24.8 KB | 800x800 | 86 | landmarks-turkiye.jpg #4 |

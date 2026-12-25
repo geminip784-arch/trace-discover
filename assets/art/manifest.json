@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 8125540,
+ "totalBytes": 8199964,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3411,6 +3411,17 @@
    "bytes": 38602
   },
   {
+   "name": "sa-edge",
+   "file": "assets/art/landmarks/sa-edge.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "d9fa7b21f576e773453a5ec711d7ced71b18204a916a854afeaf987203f60393",
+   "width": 800,
+   "height": 800,
+   "bytes": 43540
+  },
+  {
    "name": "sa-masmak",
    "file": "assets/art/landmarks/sa-masmak.webp",
    "category": "landmark",
@@ -3431,6 +3442,17 @@
    "width": 800,
    "height": 800,
    "bytes": 42012
+  },
+  {
+   "name": "tr-bluemosque",
+   "file": "assets/art/landmarks/tr-bluemosque.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "d19dff7004c542a24e9b8b59554061e09bf0cc7ace594d676717972d4d3e2ee9",
+   "width": 800,
+   "height": 800,
+   "bytes": 30884
   },
   {
    "name": "tr-cappadocia",

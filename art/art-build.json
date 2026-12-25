@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 309,
-  "bytes": 8125540,
+  "count": 311,
+  "bytes": 8199964,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -68,8 +68,8 @@
     "bytes": 6978
    },
    "landmark": {
-    "count": 34,
-    "bytes": 1315458
+    "count": 36,
+    "bytes": 1389882
    }
   }
  },
@@ -17012,7 +17012,37 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "6e8c2194bb61d76c586888dc5845b3a839f81d5df09e26dc2b88f168325799d6"
+   "key": "4e9d20765b5d2fc4f99a8b8a159deedbb7b5a8af1be89c6221a2cd952da7604f"
+  },
+  {
+   "name": "sa-edge",
+   "file": "assets/art/landmarks/sa-edge.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "d9fa7b21f576e773453a5ec711d7ced71b18204a916a854afeaf987203f60393",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1472,
+    916,
+    1168,
+    1172
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 43540,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "b2e6103037e39ef5b2c258dc18a6981fea4376c423f9704e624c12b09ac87a31"
   },
   {
    "name": "sa-masmak",
@@ -17042,7 +17072,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "e321f830f7524fefb4d18353d143a9ffa9751452e0f5af6225360103b18fd4ad"
+   "key": "0cafac9c187bbabd2313e2c302cb5d8e4234015c7037afead9f27cc8c8f2ac10"
   },
   {
    "name": "sa-balad",
@@ -17072,7 +17102,37 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "6ba85c1d2dfc405bac9d0d60d707eb672d6bf908a142e009ff3ed0b111c1ef07"
+   "key": "da9f2dd9b243cb5edc17cb5a1c7c9f5b927a5ad0365b9fb22bc53bc10d5d1660"
+  },
+  {
+   "name": "tr-bluemosque",
+   "file": "assets/art/landmarks/tr-bluemosque.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "d19dff7004c542a24e9b8b59554061e09bf0cc7ace594d676717972d4d3e2ee9",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    196,
+    912,
+    1164,
+    1188
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 30884,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "7841160dd52d4967f62f6a20eec5b3036eb26dab9513b69279f3c640fcbbc078"
   },
   {
    "name": "tr-cappadocia",
@@ -17102,7 +17162,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "b98d17131f5cc742984d0e74d033b5fc74e36650836178d96e0996b31e7fd3cc"
+   "key": "4af3cdcc0c9e39befc684178d35bd0a128a9644ef10577d92d68454debfabfef"
   },
   {
    "name": "tr-pamukkale",
@@ -17132,7 +17192,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "e0c8618f78f2dd68d4badce1801a308a3b9d907179ca82626ca564b2ce7d37ec"
+   "key": "5905fbcc8ab4428c77ea40fe80c2d4c5d02991344722169f4058e312a03edc92"
   },
   {
    "name": "tr-galata",
@@ -17162,7 +17222,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "ab51045821b9151f6d1d474ad98bc60bf2effe3fb05a4d2e0b21a111b9148fc2"
+   "key": "abd390a7daeac5646d831d5fe7a76641102ce5ec7d5aee35cab2f0bc80c5b118"
   }
  ]
 }

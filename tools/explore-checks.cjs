@@ -37,7 +37,7 @@ const shot = (page, size, name) => (SHOTS && ['tablet', 'phone'].includes(size.i
 const tileIds = (page) => page.evaluate(() => [...document.querySelectorAll('.ex-tile')].map((e) => e.dataset.id).join());
 const namesWhole = (page) => page.evaluate(() => [...document.querySelectorAll('.ex-tile')].every((e) => { const r = e.getBoundingClientRect(), n = e.querySelector('.ex-name'); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight + 1; }));
 // The countries after Pakistan and the places she sees in each.
-const NEW = [['qa', 'qa-mia,qa-nmoq,qa-souq,qa-aspire'], ['sa', 'sa-elephant,sa-masmak,sa-balad'], ['tr', 'tr-cappadocia,tr-pamukkale,tr-galata']];
+const NEW = [['qa', 'qa-mia,qa-nmoq,qa-souq,qa-aspire'], ['sa', 'sa-elephant,sa-edge,sa-masmak,sa-balad'], ['tr', 'tr-bluemosque,tr-cappadocia,tr-pamukkale,tr-galata']];
 const loaded = (page) => page.evaluate(() => [...document.querySelectorAll('.view img')].every((i) => i.complete && i.naturalWidth > 0));
 
 // A second of a soft tone as a WAV file (the browser reads what it is from its bytes).
@@ -59,11 +59,11 @@ async function walk(browser, base, size) {
   check(`${tag} the board opens the world map: seven continents, Asia lit`, (await screenOf(page)) === 'world' && map.all === 7 && map.lit === 'as' && await loaded(page), JSON.stringify(map));
   await shot(page, size, 'map');
   await page.waitForTimeout(2300);
-  check(`${tag} the map comes close by itself and shows Asia's countries: Pakistan, Qatar, Saudi Arabia, Türkiye`, (await screenOf(page)) === 'countries' && (await tileIds(page)) === 'pk,qa,sa,tr' && await namesWhole(page) && await loaded(page));
+  check(`${tag} the map comes close by itself and shows Asia's countries as flags: Pakistan, Qatar, Saudi Arabia, Türkiye`, (await screenOf(page)) === 'countries' && (await tileIds(page)) === 'pk,qa,sa,tr' && await namesWhole(page) && await loaded(page));
   await shot(page, size, 'asia');
   for (const [id, places] of NEW) {
     await tapOn(page, `.ex-tile[data-id="${id}"]`, 1100);
-    check(`${tag} ${id}: its places at once, no regions; one without a settled picture is hidden`, (await screenOf(page)) === 'landmarks' && (await tileIds(page)) === places && await namesWhole(page) && await loaded(page), await tileIds(page));
+    check(`${tag} ${id}: its 4 places at once, no regions`, (await screenOf(page)) === 'landmarks' && (await tileIds(page)) === places && await namesWhole(page) && await loaded(page), await tileIds(page));
     await shot(page, size, id);
     await page.evaluate(() => document.getElementById('back').click());
     await page.waitForTimeout(500);
@@ -186,6 +186,7 @@ async function many(browser, base, size) {
     const body = await (await route.fetch()).text();
     await route.fulfill({ contentType: 'text/javascript', body: body.replace("  'pk-mohenjo',\n", '') });
   });
+  await page.route('**/assets/flags/c*.webp', (route) => route.fulfill({ contentType: 'image/webp', body: fs.readFileSync(path.join(__dirname, '..', 'assets/flags/pk.webp')) }));
   await page.route('**/data/explore/countries.js', (route) => route.fulfill({ contentType: 'text/javascript',
     body: `import { PAKISTAN } from './pk.js';
 const on = (i) => (i < 9 ? 'as' : i < 12 ? 'af' : i < 14 ? 'eu' : 'sa');

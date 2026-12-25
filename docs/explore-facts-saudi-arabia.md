@@ -22,8 +22,6 @@ The Kaaba and Masjid an-Nabawi (`landmarks-saudi-holy`) are not here: they wait 
 | sa-edge-2 | Millions of years ago, this dry land was covered by a shallow sea. | [Arab News](https://arabnews.com/node/1832156/lifestyle): “from when the Arabian Peninsula was a shallow tropical sea”. [Aramco](https://www.aramcolife.com/en/publications/the-arabian-sun/articles/2021/week-06/edge-of-the-world): “The rocks of the Edge of the World started the sedimentation process in a marine environment” |
 | sa-edge-3 | You can still find fossils here: the stony shapes of corals and clams that lived in that old sea. | [Arab News](https://arabnews.com/node/1832156/lifestyle): “200 million-year old fossils like corals and clams along the trail”. [Aramco](https://www.aramcolife.com/en/publications/the-arabian-sun/articles/2021/week-06/edge-of-the-world): “at least four or five different types of marine fossils” |
 
-**Hidden in the app for now:** its picture is only likely the Edge of the World, and waits for a yes (`LANDMARK_HIDDEN`, `data/art-assets.js`).
-
 ### Masmak Fort, Riyadh
 | ID | Line | Source |
 |---|---|---|

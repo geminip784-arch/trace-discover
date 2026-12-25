@@ -225,15 +225,12 @@ export const LANDMARK_GRIDS = [
   { source: 'landmarks-pk-gilgit-baltistan.jpg', names: ['pk-k2', 'pk-baltit', 'pk-attabad', 'pk-deosai'] },
   { source: 'landmarks-pk-ajk.jpg', names: ['pk-redfort', 'pk-neelum', 'pk-arangkel', 'pk-mangla'] },
   { source: 'landmarks-qatar-1.jpg', names: ['qa-mia', 'qa-nmoq', 'qa-souq', 'qa-aspire'] },
-  { source: 'landmarks-saudi.jpg', names: ['sa-elephant', null, 'sa-masmak', 'sa-balad'] },
-  { source: 'landmarks-turkiye.jpg', names: [null, 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] },
+  { source: 'landmarks-saudi.jpg', names: ['sa-elephant', 'sa-edge', 'sa-masmak', 'sa-balad'] },
+  { source: 'landmarks-turkiye.jpg', names: ['tr-bluemosque', 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] },
 ];
 // Landmarks with approved facts but no picture she may see yet, and why: the app hides
 // them. When the picture is settled, take the name out here and put it in its grid above.
-export const LANDMARK_HIDDEN = {
-  'sa-edge': 'landmarks-saudi.jpg, tile 2: only likely the Edge of the World; waiting for a yes',
-  'tr-bluemosque': 'landmarks-turkiye.jpg, tile 1: 4 minarets, the real mosque has 6; waiting for a new picture',
-};
+export const LANDMARK_HIDDEN = {};
 // The one wall colour round every tile, and how strong every grid's blue skies are
 // made (OKLCH chroma), so tiles from different grids look like one set.
 export const LANDMARK_LOOK = { wall: '#F7EBD3', sky: 0.040 };

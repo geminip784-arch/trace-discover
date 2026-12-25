@@ -13,7 +13,7 @@
 | tr-bluemosque-2 | People call it the Blue Mosque because there is so much blue inside. | [Frommer’s](https://www.frommers.com/destinations/istanbul/attractions/blue-mosque-sultan-ahmet-camii): “The overall dominance of blue prompted the mosque’s early visitors to label it the Blue Mosque”. [Wikipedia](https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul): “one of the reasons for the mosque’s popular name” (the blue paintwork) |
 | tr-bluemosque-3 | Inside are more than 20,000 tiles, and some have flowers, fruit and trees on them. | [Wikipedia](https://en.wikipedia.org/wiki/Blue_Mosque,_Istanbul): “A total of 21,043 tiles, featuring over fifty different designs, are found inside the mosque”; the finest show cypress trees, flowers and fruit (paraphrase) |
 
-**Hidden in the app for now:** its picture shows 4 minarets, and the real mosque has 6 (`LANDMARK_HIDDEN`, `data/art-assets.js`).
+**The picture:** it shows 4 minarets, and the real mosque has 6. Usman chose to show it for now (December 25); the lines do not count minarets. A better picture can take its place later.
 
 ### Cappadocia
 | ID | Line | Source |

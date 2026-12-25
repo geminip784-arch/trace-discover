@@ -109,10 +109,10 @@ test('one country alone on the map: no country picker', () => {
   assert.equal(exploreBack({ screen: 'regions', country: 'pk' }, one), null);
 });
 
-test('Qatar, Saudi Arabia and Türkiye: one set of places each, straight from the countries; the two unsettled pictures are not there', () => {
+test('Qatar, Saudi Arabia and Türkiye: one set of places each, straight from the countries', () => {
   const countries = { screen: 'countries', continent: 'as' };
   assert.deepEqual(exploreTiles(countries).map((t) => t.name), ['Pakistan', 'Qatar', 'Saudi Arabia', 'Türkiye']);
-  const places = { qa: ['qa-mia', 'qa-nmoq', 'qa-souq', 'qa-aspire'], sa: ['sa-elephant', 'sa-masmak', 'sa-balad'], tr: ['tr-cappadocia', 'tr-pamukkale', 'tr-galata'] };
+  const places = { qa: ['qa-mia', 'qa-nmoq', 'qa-souq', 'qa-aspire'], sa: ['sa-elephant', 'sa-edge', 'sa-masmak', 'sa-balad'], tr: ['tr-bluemosque', 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] };
   for (const [id, ids] of Object.entries(places)) {
     const list = navigate(countries, { type: 'openPlace', id });
     assert.equal(list.screen, 'landmarks', id);
@@ -120,8 +120,6 @@ test('Qatar, Saudi Arabia and Türkiye: one set of places each, straight from th
     assert.deepEqual(back(list), countries);
     assert.deepEqual(back(navigate(list, { type: 'openPlace', id: ids[0] })), list);
   }
-  assert.equal(landmarkOf('sa', 'saudi-arabia', 'sa-edge'), null);
-  assert.equal(landmarkOf('tr', 'turkiye', 'tr-bluemosque'), null);
 });
 
 test('from the globe: a surprise landmark, another one from its small globe, and back to the room', () => {
@@ -160,7 +158,7 @@ test('two countries on a continent: the country picker; a country with one regio
   const countries = exploreOpen({ screen: 'world' }, 'as', two);
   assert.deepEqual(countries, { screen: 'countries', continent: 'as' });
   assert.deepEqual(exploreTiles(countries, two).map((t) => [t.id, t.name, t.file]), [
-    ['pk', 'Pakistan', 'assets/art/landmarks/pk-badshahi.webp'], ['xx', 'Country xx', 'assets/art/landmarks/pk-badshahi.webp']]);
+    ['pk', 'Pakistan', 'assets/flags/pk.webp'], ['xx', 'Country xx', 'assets/flags/xx.webp']]);
   assert.deepEqual(exploreOpen(countries, 'pk', two), { screen: 'regions', country: 'pk' });
   const small = exploreOpen(countries, 'xx', two);
   assert.deepEqual(small, { screen: 'landmarks', country: 'xx', region: 'punjab' });
@@ -185,6 +183,27 @@ test('fifteen countries on five continents: every one is reached from the map, a
     for (let i = trail.length - 1; i > 0; i--) assert.deepEqual(exploreBack(trail[i], many), trail[i - 1], c.id);
     assert.equal(exploreBack(trail[0], many), null);
     for (const s of trail.slice(1)) assert.equal(continentOf(s, many), c.continent);
+  }
+});
+
+test('every country has its flag in clay, made from its exact design, and no flag is without a country', () => {
+  const ids = COUNTRIES.map((c) => c.id).sort();
+  const names = (dir, ext) => fs.readdirSync(path.join(ROOT, dir)).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).sort();
+  assert.deepEqual(names('assets/flags', '.webp'), ids);
+  assert.deepEqual(names('assets/flags/design', '.svg'), ids);
+  for (const id of ids) assert.ok(fs.statSync(path.join(ROOT, `assets/flags/${id}.webp`)).size < 50 * 1024, id);
+  assert.match(read('tools/clay-flags.js'), /EXACT = new Set\(\['sa'/, 'the kalima is never made uneven');
+});
+
+test('the flags: up to seven countries, each flag 3 wide to 2 high, on every screen, with room for its name', () => {
+  const names = ['Pakistan', 'Qatar', 'Saudi Arabia', 'Türkiye', 'India', 'China', 'Jordan'];
+  for (const [w, h] of SIZES) for (let n = 2; n <= names.length; n++) {
+    const g = tileGrid(names.slice(0, n), w, h, { flags: true });
+    const tag = `${w}x${h}, ${n}`;
+    assert.ok(g.card >= minTarget(h) && g.tall + g.name >= minTarget(h), `${tag}: ${g.card} x ${g.tall + g.name}`);
+    assert.ok(Math.abs(g.tall * 1.5 - g.side) <= 1.5, tag);
+    assert.ok(g.cols * g.card + (g.cols - 1) * g.gap <= w - leftRoom(h) - rightRoom(h), `${tag}: too wide`);
+    assert.ok(g.rows * (g.tall + g.name) + (g.rows - 1) * g.gap <= h, `${tag}: too tall`);
   }
 });
 

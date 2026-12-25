@@ -43,5 +43,6 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - The globe opens a surprise landmark, one she has not seen since the app opened while there is one; a small globe beside the green button gives another; back returns to the room.
 - The green button gives the next line, 1, 2, 3, then 1 again; the first comes on arrival. Three small clay dots under the panel show which one it is, that one green. The names and the words are for the parent.
 - Voices are recordings of a person: `assets/voice/explore/<line id>.mp3`, then `npm run explore-files`. The app asks only for files on that list. A line with a voice shows its words small; one without shows them larger, to read aloud.
+- A country's card is its flag in clay with its name under it (`assets/flags/`, `npm run flags`), all 3 wide to 2 high. A flag never moves, bends or changes when tapped, and Saudi Arabia's kalima stays whole.
 - A country with one set of places has one region, so she goes from the countries straight to its places.
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
