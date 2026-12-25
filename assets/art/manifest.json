@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 7817874,
+ "totalBytes": 8125540,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3354,6 +3354,116 @@
    "width": 800,
    "height": 800,
    "bytes": 38070
+  },
+  {
+   "name": "qa-mia",
+   "file": "assets/art/landmarks/qa-mia.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "fe9b1c981fcc6d332260607e1b884e39914b065a307b97da13a0d05c14025298",
+   "width": 800,
+   "height": 800,
+   "bytes": 29210
+  },
+  {
+   "name": "qa-nmoq",
+   "file": "assets/art/landmarks/qa-nmoq.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "f77c26712cd74dd432002f5c4d3108a904f5004aebf1a522b8ceafc87cea7d1b",
+   "width": 800,
+   "height": 800,
+   "bytes": 24830
+  },
+  {
+   "name": "qa-souq",
+   "file": "assets/art/landmarks/qa-souq.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "c896f169ea14fec79ba9a8b57c2ea710301c96ec0c5a8d52b2356c7c3056747e",
+   "width": 800,
+   "height": 800,
+   "bytes": 33034
+  },
+  {
+   "name": "qa-aspire",
+   "file": "assets/art/landmarks/qa-aspire.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "6a656414616604982de5e460680846553ae679c725493200c7114c7f0d11bba8",
+   "width": 800,
+   "height": 800,
+   "bytes": 32214
+  },
+  {
+   "name": "sa-elephant",
+   "file": "assets/art/landmarks/sa-elephant.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "56d4f9a17afbc7fe62152e66e473609faabc2e0f8d3e4f7314fd3dd54f2def2a",
+   "width": 800,
+   "height": 800,
+   "bytes": 38602
+  },
+  {
+   "name": "sa-masmak",
+   "file": "assets/art/landmarks/sa-masmak.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "3aced4673087c5ffe670b0386f53cbcd896d89b19a6015baf34461dcef0ce856",
+   "width": 800,
+   "height": 800,
+   "bytes": 31040
+  },
+  {
+   "name": "sa-balad",
+   "file": "assets/art/landmarks/sa-balad.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "08ca80e4a1577f79d5b3ced9e78214bbe75bd4ce63826a986346db822baaf166",
+   "width": 800,
+   "height": 800,
+   "bytes": 42012
+  },
+  {
+   "name": "tr-cappadocia",
+   "file": "assets/art/landmarks/tr-cappadocia.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "f0d76a5c6330d875baac84e9185d1fdb1b50f77aa4a20b4276586d543ac5901c",
+   "width": 800,
+   "height": 800,
+   "bytes": 28280
+  },
+  {
+   "name": "tr-pamukkale",
+   "file": "assets/art/landmarks/tr-pamukkale.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "b8e7bc298caa902055c32033d938b5aa12923a1339685711099ce1a3f0e278c0",
+   "width": 800,
+   "height": 800,
+   "bytes": 23060
+  },
+  {
+   "name": "tr-galata",
+   "file": "assets/art/landmarks/tr-galata.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "c894e343b70598323440e5bb0544104c19f69de6f42647b3b48bfc7759251738",
+   "width": 800,
+   "height": 800,
+   "bytes": 25384
   }
  ]
 }

@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 299,
-  "bytes": 7817874,
+  "count": 309,
+  "bytes": 8125540,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -68,8 +68,8 @@
     "bytes": 6978
    },
    "landmark": {
-    "count": 24,
-    "bytes": 1007792
+    "count": 34,
+    "bytes": 1315458
    }
   }
  },
@@ -16172,7 +16172,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "ce35b8a58c6a9b65dfacc0dfe3e051e97e7b8ef5cd845cfecac527ac121de2a8"
+   "key": "7b9338539f99169e94da99c19628864d8f8b87b573f32338ef12570e204d40b9"
   },
   {
    "name": "pk-minar",
@@ -16202,7 +16202,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "3ac5dad4a40eee4ec6d8eb71bdf6be7cdecd2592861df91684e6dee8e06251c3"
+   "key": "a0421e163d66c87314d563142de31e4cca8d8deb2159da2a0edba3effa7aa0ab"
   },
   {
    "name": "pk-faisal",
@@ -16232,7 +16232,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "c6a4b8e5337f7ee5241d12ebfb1dd13030976e5f65a0db71994897041648fa65"
+   "key": "7589cc15c3c0c3fb47285600649a5a0ab724f7a6cb222b37c7755fef0b235e6b"
   },
   {
    "name": "pk-khewra",
@@ -16262,7 +16262,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "1757a78460faa1ef4a35bc38a7e9e1b252e43222bf474a11b4c47cd7f7eb743f"
+   "key": "884462437da1bed09b8ebbe9eabfe5e07cb0e530f9fd5a5cbbe6e223fe451686"
   },
   {
    "name": "pk-mohenjo",
@@ -16292,7 +16292,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "5b2cea9f377d21639001e21ea6fe1e91681982ec8d4446e5c0dfff571e072aff"
+   "key": "5afb3c72f55d9b4472cebf948286cc4e1e3be120a5b36f8a3ebe9827b67e55b6"
   },
   {
    "name": "pk-mazar",
@@ -16322,7 +16322,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "4ea82cbe6680108204744e45146cdf51600b9ae51cd0213a9356eb81b8e6c566"
+   "key": "7d8594088bfb4ee6e2418bdefb28889b00b7c30bacf83774b94d5d34270bc7e4"
   },
   {
    "name": "pk-thatta",
@@ -16352,7 +16352,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "a96b47b6699462c8c42e62287a3498345c290e10b165dce4312c89149404e13e"
+   "key": "bf1f6699db4871a2f4b77503c78605ff8b81a50e43efa5e05a3b0000c39f9442"
   },
   {
    "name": "pk-ranikot",
@@ -16382,7 +16382,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "a672c6ba22682b3f6286ddc6fbb62683a0bd3664ca15758f44432ac97af614c3"
+   "key": "d9ce07b5679b0514d1dc546bc736ec25d597ed99e4e123361375f750c3515ff6"
   },
   {
    "name": "pk-khyber",
@@ -16412,7 +16412,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "b010f13d911b6bd0388b392a30b832598860d2ffe5ed4bd691e6cd2dcb2ce021"
+   "key": "b1072eecad6501affc4adf90159e50fc547cb25d933d291a391b672a303bcac1"
   },
   {
    "name": "pk-saiful",
@@ -16442,7 +16442,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "247df81ef8d6c32dca4c61d09e2aca85dfb01aea23014968fb46b78af05bc98a"
+   "key": "ef460cc6ed325410f33e555f6a8c5e8b180c734eef3f8e5f3923f70d4e54abce"
   },
   {
    "name": "pk-takhtibahi",
@@ -16472,7 +16472,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "259bee924817ac4463d5dcf691c2533680c3f4843022701c6a786a864940a256"
+   "key": "bca4c494c62f5eede6c4824d7ca9386444a8b09ec91ef8d77b7c10fa1c1de479"
   },
   {
    "name": "pk-tirich",
@@ -16502,7 +16502,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "3c9ed001f3bb841ae51c16a4f973d010227961fd15bdde88a9f5ec80c30f1eb6"
+   "key": "589515577f48d3a07c81f3068e521abea9f0d5bbba47771aa36c6ec6f97aa9eb"
   },
   {
    "name": "pk-ziarat",
@@ -16532,7 +16532,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "31953d2a5cf368993e5dd70a141ab5481a6676686f499a52509340a0f11b1393"
+   "key": "a7a81180bf58222fe7e47ec111e02facdcad49b47527357eb4d65f0cd70984ad"
   },
   {
    "name": "pk-bolan",
@@ -16562,7 +16562,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "03933ba0281b544a59fddf89d273a14fe9637b0c820b0d71afc29b3aac2131f4"
+   "key": "9485ec26cb949a7f43eb3e6ad014dc7adbb43f2d431c19edc028597fab7d133c"
   },
   {
    "name": "pk-princess",
@@ -16592,7 +16592,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "6457a9f41aad6a13dc883df670382392d5e10ebc59e533f42ff729fe84e53ecc"
+   "key": "eec3410e3f2f2ea23a650c22968690e52269f73c4ff59863bdcc02f01a7e76c4"
   },
   {
    "name": "pk-gwadar",
@@ -16622,7 +16622,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "595d68d0868ac60b3de849925c50e2ce57944e57c691906763c3512e2cce5011"
+   "key": "cf727451765dc49c313f9d8dcc360056f556ce2e7e8e8f01a8bb6bbc3ee0eabc"
   },
   {
    "name": "pk-k2",
@@ -16652,7 +16652,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "fec1ea8d458471dd0c247d216f2453af04b7819ddf9bac3f10acc9a69a858865"
+   "key": "48f70d2e6d7e783bafc6fb2276d3e48505307e5a4541740cd2e8c2ed168e36e5"
   },
   {
    "name": "pk-baltit",
@@ -16682,7 +16682,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "1ee0afa07ab9204b95989480e8de368bfc828935d1627a06bcdc3a06a3a2673c"
+   "key": "8d99e28ad02e5091c014ab966097c91e0d9d09124d22610a1707d33ec89cfe74"
   },
   {
    "name": "pk-attabad",
@@ -16712,7 +16712,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "2dd00a455a6191414fe481bdccc8eae5d47bb983c21d46e1d34a814a1774a56e"
+   "key": "9fcb7e52dc8045cba2a9d7ae551c63af5300e5e33193ec7555afaf40082aa561"
   },
   {
    "name": "pk-deosai",
@@ -16742,7 +16742,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "44c78b43d8a59db642ae3b606bec04a3d72c02cb85247e6239b83ae41a4aa07a"
+   "key": "8a4ac15e3eadf06e53681930519840dd0c7d4c8fc8e3eb14feb76b07c22591f1"
   },
   {
    "name": "pk-redfort",
@@ -16772,7 +16772,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "28a24551ee4414fa65971168aa593995ad3932e4f25bf8672423264215cd5421"
+   "key": "70acecd8090c188068a25c047e3fc9fd7ee3f4a3f6afcc6a01b84b2fd4a316ba"
   },
   {
    "name": "pk-neelum",
@@ -16802,7 +16802,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "75559c1e06b69278e9eb4b3635e3ebb4d0d9b740d6e9f36590a76abcf8e833e6"
+   "key": "5caaff75ef0bed63ba295e85abf7bc0e17df347c4637e6ffaea8a09ce28dd6b1"
   },
   {
    "name": "pk-arangkel",
@@ -16832,7 +16832,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "eff62bfd1a268f4e6cfb05870efdcbdd344383e019ca853f8e4da7ad2f3cafa7"
+   "key": "8263865851a9c88a1b643a509972b437635a19f1c4b6d047b6b5d396cfb0bdaf"
   },
   {
    "name": "pk-mangla",
@@ -16862,7 +16862,307 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "cbc0d0c110392f220e551ab1eeea4c355142d90c07943fa5e20f416aa50b5849"
+   "key": "2bb0c9521436b0fb7bd87124c1b5e9319779de79c882d0aa56e72f32ac3c8ea4"
+  },
+  {
+   "name": "qa-mia",
+   "file": "assets/art/landmarks/qa-mia.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "fe9b1c981fcc6d332260607e1b884e39914b065a307b97da13a0d05c14025298",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    180,
+    924,
+    1192,
+    1152
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 29210,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "26bbfe411352df6efb949f096a18bd30743a96b81be88d13c5a9a011d8ac66b4"
+  },
+  {
+   "name": "qa-nmoq",
+   "file": "assets/art/landmarks/qa-nmoq.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "f77c26712cd74dd432002f5c4d3108a904f5004aebf1a522b8ceafc87cea7d1b",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1488,
+    924,
+    1172,
+    1156
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 24830,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "7faacb7e12b8b997d5770b6558e65f96a30b40d85231825979c24325e4b9511a"
+  },
+  {
+   "name": "qa-souq",
+   "file": "assets/art/landmarks/qa-souq.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "c896f169ea14fec79ba9a8b57c2ea710301c96ec0c5a8d52b2356c7c3056747e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2740,
+    928,
+    1192,
+    1164
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 33034,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "15253e380a980bbc996e2d89e3b661677902f32ee077abfb3305c89bad27a1b6"
+  },
+  {
+   "name": "qa-aspire",
+   "file": "assets/art/landmarks/qa-aspire.webp",
+   "category": "landmark",
+   "source": "landmarks-qatar-1.jpg",
+   "sourceSha": "5bc9c4e06438b16256b6aa426147ebb3c1686956d5e2d65c598ab9c8efe8599a",
+   "fileSha": "6a656414616604982de5e460680846553ae679c725493200c7114c7f0d11bba8",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4020,
+    920,
+    1196,
+    1156
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 32214,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "0b78df351de54c60388149d1445c7ea8ebf5696e04f0e5d20da81dbdb2a3d6ea"
+  },
+  {
+   "name": "sa-elephant",
+   "file": "assets/art/landmarks/sa-elephant.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "56d4f9a17afbc7fe62152e66e473609faabc2e0f8d3e4f7314fd3dd54f2def2a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    188,
+    908,
+    1172,
+    1184
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 38602,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "6e8c2194bb61d76c586888dc5845b3a839f81d5df09e26dc2b88f168325799d6"
+  },
+  {
+   "name": "sa-masmak",
+   "file": "assets/art/landmarks/sa-masmak.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "3aced4673087c5ffe670b0386f53cbcd896d89b19a6015baf34461dcef0ce856",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2752,
+    912,
+    1164,
+    1184
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 31040,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "e321f830f7524fefb4d18353d143a9ffa9751452e0f5af6225360103b18fd4ad"
+  },
+  {
+   "name": "sa-balad",
+   "file": "assets/art/landmarks/sa-balad.webp",
+   "category": "landmark",
+   "source": "landmarks-saudi.jpg",
+   "sourceSha": "7cd80ca6ae96b35b929cd96c4152bf18a88cab612518456b95257bf705f37244",
+   "fileSha": "08ca80e4a1577f79d5b3ced9e78214bbe75bd4ce63826a986346db822baaf166",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4004,
+    912,
+    1272,
+    1180
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 42012,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "6ba85c1d2dfc405bac9d0d60d707eb672d6bf908a142e009ff3ed0b111c1ef07"
+  },
+  {
+   "name": "tr-cappadocia",
+   "file": "assets/art/landmarks/tr-cappadocia.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "f0d76a5c6330d875baac84e9185d1fdb1b50f77aa4a20b4276586d543ac5901c",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1484,
+    916,
+    1144,
+    1172
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 28280,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "b98d17131f5cc742984d0e74d033b5fc74e36650836178d96e0996b31e7fd3cc"
+  },
+  {
+   "name": "tr-pamukkale",
+   "file": "assets/art/landmarks/tr-pamukkale.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "b8e7bc298caa902055c32033d938b5aa12923a1339685711099ce1a3f0e278c0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2776,
+    920,
+    1132,
+    1168
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 23060,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "e0c8618f78f2dd68d4badce1801a308a3b9d907179ca82626ca564b2ce7d37ec"
+  },
+  {
+   "name": "tr-galata",
+   "file": "assets/art/landmarks/tr-galata.webp",
+   "category": "landmark",
+   "source": "landmarks-turkiye.jpg",
+   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
+   "fileSha": "c894e343b70598323440e5bb0544104c19f69de6f42647b3b48bfc7759251738",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4024,
+    908,
+    1164,
+    1200
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 25384,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "ab51045821b9151f6d1d474ad98bc60bf2effe3fb05a4d2e0b21a111b9148fc2"
   }
  ]
 }

@@ -155,6 +155,7 @@ const VISIT = [
   from('q-friend', 'the jungle adventure: her friend'), from('q-maze', 'the jungle adventure: a maze'), from('q-cheer', 'the jungle adventure: the end'),
   from('d-drawing-box', 'free drawing, crayon box open'),
   from('d-dots-picker', 'dot to dot: the menu'), from('d-dots-puzzle', 'dot to dot: a puzzle'), from('d-dots-coloring-box', 'dot to dot: colouring, crayon box open'),
+  from('x-countries', 'Explore: the countries'), from('x-country', 'Explore: Qatar'),
   from('x-regions', 'Explore: the regions'), from('x-landmarks', 'Explore: a region\'s landmarks'), from('x-landmark', 'Explore: a landmark'),
   from('x-map', 'Explore: the world map'), from('x-surprise', 'Explore: a surprise from the globe'),
   { id: 'e-finds', name: 'Explore: her finds', book: 'finds' },

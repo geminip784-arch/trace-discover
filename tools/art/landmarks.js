@@ -2,7 +2,8 @@
 // A grid (art/incoming/landmarks-*.jpg) is a row of rounded clay tiles on a cream
 // wall. Each tile is kept whole, with its own edges and shadow, in the middle
 // of a square of plain wall colour:
-//   1. findTiles: the tiles, left to right, by how unlike the wall they are.
+//   1. findTiles: the tiles, left to right, by how unlike the wall they are. Where clay is
+//      as pale as the wall, the other tiles of the row tell how big a tile is.
 //   2. fitWall: the wall's light, as a smooth surface through the bare wall.
 //   3. squareTile: the picture divided by that light, so the wall round every
 //      tile, from any grid, is the same cream. A shadow is only darker wall, so it
@@ -20,6 +21,8 @@ export const TILES = {
   margin: 0.09,      // wall kept round a tile, as a share of its longer side: its shadow fits in it
   clear: 0.03,       // bare wall starts this far from a tile (share of the picture's width)
   join: 0.009,       // a thinner gap than this (share of the width) is inside one tile (a pale tower), not between two
+  whole: 1.1,        // two parts that together are no wider than this times the widest part are one tile, split by a pale building
+  short: 0.92,       // a tile narrower or lower than this times its row's usual size has an edge too pale to see: filled out
   gain: [0.88, 1.12],// the most a grid's colours are softened or strengthened
 };
 const smooth = (t) => { const v = Math.min(1, Math.max(0, t)); return v * v * (3 - 2 * v); };
@@ -53,8 +56,15 @@ export function findTiles({ data, width: w, height: h }) {
   for (const [a, b] of runs(cols.map((n) => n > (bottom - top) * TILES.minShare), 1)) {
     if (parts.length && a - parts.at(-1)[1] < TILES.join * w) parts.at(-1)[1] = b; else parts.push([a, b]);
   }
-  const row = parts.filter(([a, b]) => b - a > w * 0.08);
-  return row.map(([a, b], k) => {
+  // A pale building down the middle of a tile can look like a gap wider than `join`. The
+  // tiles of a grid are about equally wide, so two halves together are no wider than a whole one.
+  const wide = parts.filter(([a, b]) => b - a > w * 0.08);
+  const widest = Math.max(0, ...wide.map(([a, b]) => b - a));
+  const row = [];
+  for (const [a, b] of wide) {
+    if (row.length && b - row.at(-1)[0] <= widest * TILES.whole) row.at(-1)[1] = b; else row.push([a, b]);
+  }
+  return fillOut(row.map(([a, b], k) => {
     // Beside another tile the gap is mostly shadow: not far into it.
     const least = k ? a - (a - row[k - 1][1]) * 0.15 : 0, most = k < row.length - 1 ? b + (row[k + 1][0] - b) * 0.15 : w;
     // Out to the last row and column that still hold a piece of the tile (a tower, a tree).
@@ -65,6 +75,26 @@ export function findTiles({ data, width: w, height: h }) {
     while (x1 < most && inCol(x1)) x1++;
     while (y0 > 0 && inRow(y0 - 1)) y0--;
     while (y1 < h && inRow(y1)) y1++;
+    return [x0, y0, x1 - x0, y1 - y0];
+  }));
+}
+
+// A pale edge (sand, clay) can look like the wall, so a box stops short of it. The tiles of
+// a row are about one size, evenly spaced: with two or more whole ones beside it, a short
+// box is filled out to the usual size at its place in the row.
+function fillOut(boxes) {
+  const [wide, high] = [2, 3].map((i) => median(boxes.map((b) => b[i])));
+  const at = boxes.map((_, k) => k).filter((k) => boxes[k][2] >= wide * TILES.short && boxes[k][3] >= high * TILES.short);
+  if (at.length < 2) return boxes;
+  const mid = (list) => list.reduce((s, v) => s + v, 0) / list.length;
+  const centre = (k) => boxes[k][0] + boxes[k][2] / 2;
+  const K = mid(at), C = mid(at.map(centre));
+  const step = at.reduce((s, k) => s + (k - K) * (centre(k) - C), 0) / at.reduce((s, k) => s + (k - K) ** 2, 0);
+  const top = median(at.map((k) => boxes[k][1]));
+  return boxes.map(([x, y, w, h], k) => {
+    const left = Math.round(C + (k - K) * step - wide / 2);
+    const [x0, x1] = w < wide * TILES.short ? [Math.min(x, left), Math.max(x + w, left + wide)] : [x, x + w];
+    const [y0, y1] = h < high * TILES.short ? [Math.min(y, top), Math.max(y + h, top + high)] : [y, y + h];
     return [x0, y0, x1 - x0, y1 - y0];
   });
 }

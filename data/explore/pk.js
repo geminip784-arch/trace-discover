@@ -1,11 +1,9 @@
 // data/explore/pk.js — Explore: Pakistan (PR K). Every line is copied word for word
 // from docs/explore-facts-pakistan.md, the only source of what she hears or sees in
 // Explore: change it there first, then here (tests/explore.test.js compares them).
-// A line's id is its voice file's name: assets/voice/explore/<id>.mp3.
-// `tile`: the landmark's picture, assets/art/landmarks/<tile>.webp.
+// Ids and pictures: data/explore/lines.js.
 
-const lines = (id, ...texts) => texts.map((text, i) => ({ id: `${id}-${i + 1}`, text }));
-const landmark = (id, name, ...texts) => ({ id, name, tile: id, lines: lines(id, ...texts) });
+import { landmark } from './lines.js';
 
 export const PAKISTAN = {
   id: 'pk',
