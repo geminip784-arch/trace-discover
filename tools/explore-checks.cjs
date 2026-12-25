@@ -3,8 +3,8 @@
 // `npm test`; needs Playwright, as tools/device-checks.cjs.
 //   node tools/explore-checks.cjs            the checks, at every size below
 //   node tools/explore-checks.cjs --shots    and docs/screenshots/explore-map/<size>-<screen>.jpg
-// It taps from home through the world map to a landmark, and the globe, at each size; goes through all 24 landmarks' 72
-// lines and checks that every one fits its panel; plays a made-up voice file (a soft
+// It taps from home through the world map to a landmark, and the globe, at each size; goes through every line of
+// every landmark she can see, in every country, and checks that every one fits its panel; plays a made-up voice file (a soft
 // tone, not in the repository) and checks that only listed files are asked for; hides
 // a landmark with no picture; and shows the map and the country cards with 15 made-up countries.
 
@@ -34,6 +34,10 @@ async function tapOn(page, sel, wait = 700) {
   await page.waitForTimeout(wait);
 }
 const shot = (page, size, name) => (SHOTS && ['tablet', 'phone'].includes(size.id) ? page.screenshot({ path: path.join(OUT, `${size.id}-${name}.jpg`), type: 'jpeg', quality: 80 }) : null);
+const tileIds = (page) => page.evaluate(() => [...document.querySelectorAll('.ex-tile')].map((e) => e.dataset.id).join());
+const namesWhole = (page) => page.evaluate(() => [...document.querySelectorAll('.ex-tile')].every((e) => { const r = e.getBoundingClientRect(), n = e.querySelector('.ex-name'); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight + 1; }));
+// The countries after Pakistan and the places she sees in each.
+const NEW = [['qa', 'qa-mia,qa-nmoq,qa-souq,qa-aspire'], ['sa', 'sa-elephant,sa-edge,sa-masmak,sa-balad'], ['tr', 'tr-bluemosque,tr-cappadocia,tr-pamukkale,tr-galata']];
 const loaded = (page) => page.evaluate(() => [...document.querySelectorAll('.view img')].every((i) => i.complete && i.naturalWidth > 0));
 
 // A second of a soft tone as a WAV file (the browser reads what it is from its bytes).
@@ -55,7 +59,18 @@ async function walk(browser, base, size) {
   check(`${tag} the board opens the world map: seven continents, Asia lit`, (await screenOf(page)) === 'world' && map.all === 7 && map.lit === 'as' && await loaded(page), JSON.stringify(map));
   await shot(page, size, 'map');
   await page.waitForTimeout(2300);
-  check(`${tag} the map comes close by itself and opens the 6 regions, no country picker`, (await screenOf(page)) === 'regions' && (await page.locator('.ex-tile').count()) === 6 && await loaded(page));
+  check(`${tag} the map comes close by itself and shows Asia's countries as flags: Pakistan, Qatar, Saudi Arabia, Türkiye`, (await screenOf(page)) === 'countries' && (await tileIds(page)) === 'pk,qa,sa,tr' && await namesWhole(page) && await loaded(page));
+  await shot(page, size, 'asia');
+  for (const [id, places] of NEW) {
+    await tapOn(page, `.ex-tile[data-id="${id}"]`, 1100);
+    check(`${tag} ${id}: its 4 places at once, no regions`, (await screenOf(page)) === 'landmarks' && (await tileIds(page)) === places && await namesWhole(page) && await loaded(page), await tileIds(page));
+    await shot(page, size, id);
+    await page.evaluate(() => document.getElementById('back').click());
+    await page.waitForTimeout(500);
+    check(`${tag} ${id}: back is the countries`, (await screenOf(page)) === 'countries');
+  }
+  await tapOn(page, '.ex-tile[data-id="pk"]', 1100);
+  check(`${tag} Pakistan opens its 6 regions`, (await screenOf(page)) === 'regions' && (await page.locator('.ex-tile').count()) === 6 && await loaded(page));
   await shot(page, size, 'regions');
   await tapOn(page, '.ex-tile[data-id="kpk"]');
   await page.waitForTimeout(400);
@@ -68,13 +83,13 @@ async function walk(browser, base, size) {
   for (let i = 0; i < 3; i++) { await tapOn(page, '.ex-next', 150); seen.push(await lineOf(page)); }
   check(`${tag} a landmark starts on line 1; next gives 2, 3, then 1, and the green dot goes with it`, seen.join() === [1, 2, 3, 1].map((n) => `pk-khyber-${n} dot ${n}`).join(), seen.join());
   const back = [];
-  for (let i = 0; i < 3; i++) { await page.evaluate(() => document.getElementById('back').click()); await page.waitForTimeout(400); back.push(await screenOf(page)); }
-  check(`${tag} back: the region, the regions, the Explore room (never the map, which would send her in again)`, back.join() === 'landmarks,regions,room', back.join());
+  for (let i = 0; i < 4; i++) { await page.evaluate(() => document.getElementById('back').click()); await page.waitForTimeout(400); back.push(await screenOf(page)); }
+  check(`${tag} back: the region, the regions, the countries, the Explore room (never the map, which would send her in again)`, back.join() === 'landmarks,regions,countries,room', back.join());
   // A tap anywhere on the map does not wait.
   await tapTarget(page, 'frame', 600);
   await page.mouse.click(size.w * 0.6, size.h * 0.45);
   await page.waitForTimeout(1000);
-  check(`${tag} a tap on the map goes at once`, (await screenOf(page)) === 'regions');
+  check(`${tag} a tap on the map goes at once`, (await screenOf(page)) === 'countries');
   // Home while the map is about to move: she stays home.
   await page.evaluate(() => document.getElementById('back').click());
   await page.waitForTimeout(400);
@@ -98,15 +113,17 @@ async function walk(browser, base, size) {
   // Every line in its panel, clear of the buttons and the screen's edges (the screen's own drawing code).
   const over = await page.evaluate(async () => {
     const { drawLandmark } = await import('/src/explore-view.js');
-    const { PAKISTAN } = await import('/data/explore/pk.js');
+    const { visibleCountries } = await import('/src/explore.js');
     const out = [];
+    let lines = 0;
     const view = document.createElement('div');
     view.className = 'view view-landmark';
     view.style.animation = 'none';
     document.getElementById('shell').replaceChildren(view);
-    for (const surprise of [false, true]) for (const r of PAKISTAN.regions) for (const l of r.landmarks) {
+    for (const surprise of [false, true]) for (const c of visibleCountries()) for (const r of c.regions) for (const l of r.landmarks) {
+      lines += l.lines.length;
       const tops = new Set();
-      const page = drawLandmark(view, { country: 'pk', region: r.id, landmark: l.id, surprise }, { tap() {}, music() {}, again() {} });
+      const page = drawLandmark(view, { country: c.id, region: r.id, landmark: l.id, surprise }, { tap() {}, music() {}, again() {} });
       for (const line of l.lines) {
         for (const spoken of [false, true]) {
           const p = view.querySelector('.ex-panel');
@@ -121,9 +138,9 @@ async function walk(browser, base, size) {
       if (tops.size > 1) out.push(`${l.id}: the button moves`);
       page.stop();
     }
-    return out;
+    return { out, lines: lines / 2 };
   });
-  check(`${tag} all 72 lines fit, and the button stays in one place`, !over.length, over.join(', '));
+  check(`${tag} all ${over.lines} lines fit, and the button stays in one place`, over.lines > 72 && !over.out.length, over.out.join(', '));
   check(`${tag} no error, no missing file`, !errors.length && !bad.length, [...errors, ...bad].join('; '));
   await ctx.close();
 }
@@ -169,6 +186,7 @@ async function many(browser, base, size) {
     const body = await (await route.fetch()).text();
     await route.fulfill({ contentType: 'text/javascript', body: body.replace("  'pk-mohenjo',\n", '') });
   });
+  await page.route('**/assets/flags/c*.webp', (route) => route.fulfill({ contentType: 'image/webp', body: fs.readFileSync(path.join(__dirname, '..', 'assets/flags/pk.webp')) }));
   await page.route('**/data/explore/countries.js', (route) => route.fulfill({ contentType: 'text/javascript',
     body: `import { PAKISTAN } from './pk.js';
 const on = (i) => (i < 9 ? 'as' : i < 12 ? 'af' : i < 14 ? 'eu' : 'sa');

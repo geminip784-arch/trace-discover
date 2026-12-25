@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 299 files, 7.46 MB** (7634.6 KB).
+**Total: 311 files, 7.82 MB** (8007.8 KB).
 
 Over 200 KB: none.
 
@@ -22,7 +22,7 @@ Over 200 KB: none.
 | backdrop | 33 | 2604.9 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
-| landmark | 24 | 984.2 KB | 400 | 800 | 60 KB |
+| landmark | 36 | 1357.3 KB | 400 | 800 | 60 KB |
 
 ## Every asset
 
@@ -327,6 +327,18 @@ Over 200 KB: none.
 | pk-neelum | landmark | 48.4 KB | 800x800 | 86 | landmarks-pk-ajk.jpg #2 |
 | pk-arangkel | landmark | 42.1 KB | 800x800 | 86 | landmarks-pk-ajk.jpg #3 |
 | pk-mangla | landmark | 37.2 KB | 800x800 | 86 | landmarks-pk-ajk.jpg #4 |
+| qa-mia | landmark | 28.5 KB | 800x800 | 86 | landmarks-qatar-1.jpg #1 |
+| qa-nmoq | landmark | 24.2 KB | 800x800 | 86 | landmarks-qatar-1.jpg #2 |
+| qa-souq | landmark | 32.3 KB | 800x800 | 86 | landmarks-qatar-1.jpg #3 |
+| qa-aspire | landmark | 31.5 KB | 800x800 | 86 | landmarks-qatar-1.jpg #4 |
+| sa-elephant | landmark | 37.7 KB | 800x800 | 86 | landmarks-saudi.jpg #1 |
+| sa-edge | landmark | 42.5 KB | 800x800 | 86 | landmarks-saudi.jpg #2 |
+| sa-masmak | landmark | 30.3 KB | 800x800 | 86 | landmarks-saudi.jpg #3 |
+| sa-balad | landmark | 41 KB | 800x800 | 86 | landmarks-saudi.jpg #4 |
+| tr-bluemosque | landmark | 30.2 KB | 800x800 | 86 | landmarks-turkiye.jpg #1 |
+| tr-cappadocia | landmark | 27.6 KB | 800x800 | 86 | landmarks-turkiye.jpg #2 |
+| tr-pamukkale | landmark | 22.5 KB | 800x800 | 86 | landmarks-turkiye.jpg #3 |
+| tr-galata | landmark | 24.8 KB | 800x800 | 86 | landmarks-turkiye.jpg #4 |
 
 ## Raw files not processed yet (`NOT_YET` in `data/art-assets.js`)
 
@@ -354,13 +366,10 @@ Over 200 KB: none.
 - btn-world.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
 - btn-mydeen.png.jpg: the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)
 - landmarks-pk-kpk.jpg: replaced by landmarks-pk-kpk-2.jpg (Shandur dropped)
+- landmarks-qatar-2.jpg: not used: Qatar shows one set of 4, landmarks-qatar-1.jpg
 - landmarks-saudi-holy.jpg: no facts approved; waiting for the scholar
-- landmarks-qatar-1.jpg: waiting for approved facts
-- landmarks-qatar-2.jpg: waiting for approved facts
 - landmarks-australia-1.jpg: waiting for approved facts
 - landmarks-australia-2.jpg: waiting for approved facts
-- landmarks-saudi.jpg: waiting for approved facts
-- landmarks-turkiye.jpg: waiting for approved facts
 - landmarks-egypt.jpg: waiting for approved facts
 - landmarks-china.jpg: waiting for approved facts
 - landmarks-india.jpg: waiting for approved facts

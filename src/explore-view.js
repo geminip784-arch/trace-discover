@@ -48,18 +48,20 @@ export function drawPicker(view, state, onPick) {
   view.innerHTML = `${behind(state)}${JUGNU_IMG}<div class="ex-grid"></div>`;
   const grid = view.querySelector('.ex-grid');
   const tiles = exploreTiles(state);
+  const flags = state.screen === 'countries';
   for (const t of tiles) {
     const el = make('button', 'ex-tile', grid);
     el.type = 'button';
     el.dataset.id = t.id;
     el.setAttribute('aria-label', t.name);
-    picture(t.file, el);
+    // A flag is its country's own design, whole and unchanged: only its clay edge is ours.
+    picture(t.file, flags ? make('span', 'ex-flag', el) : el);
     make('span', 'ex-name', el).textContent = t.name;
     el.addEventListener('click', () => onPick(el, t.id));
   }
   const fit = () => {
-    const g = tileGrid(tiles.map((t) => t.name), view.clientWidth || innerWidth, view.clientHeight || innerHeight);
-    for (const [k, v] of Object.entries({ side: g.side, card: g.card, wide: g.cols * g.card + (g.cols - 1) * g.gap, font: g.font, name: g.name, gap: g.gap })) grid.style.setProperty(`--${k}`, `${v}px`);
+    const g = tileGrid(tiles.map((t) => t.name), view.clientWidth || innerWidth, view.clientHeight || innerHeight, { flags });
+    for (const [k, v] of Object.entries({ side: g.side, tall: g.tall, card: g.card, wide: g.cols * g.card + (g.cols - 1) * g.gap, font: g.font, name: g.name, gap: g.gap })) grid.style.setProperty(`--${k}`, `${v}px`);
   };
   const onResize = () => (view.isConnected ? fit() : removeEventListener('resize', onResize));
   addEventListener('resize', onResize);

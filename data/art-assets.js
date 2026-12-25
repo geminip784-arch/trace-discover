@@ -214,7 +214,7 @@ export const SWATCHES = {
 
 // PR K: Explore's landmark grids: the landmark on each clay tile, left to right,
 // by what the tile shows (null: a tile that matches no landmark). The names are
-// the landmarks' ids in docs/explore-facts-pakistan.md. tools/art/landmarks.js
+// the landmarks' ids in docs/explore-facts-<country>.md. tools/art/landmarks.js
 // finds the tiles and puts each one, whole, on a square of `wall`.
 export const LANDMARK_GRIDS = [
   { source: 'landmarks-pk-punjab.jpg', names: ['pk-badshahi', 'pk-minar', 'pk-faisal', 'pk-khewra'] },
@@ -224,7 +224,13 @@ export const LANDMARK_GRIDS = [
   { source: 'landmarks-pk-balochistan-2.jpg', names: ['pk-princess', 'pk-gwadar'] },
   { source: 'landmarks-pk-gilgit-baltistan.jpg', names: ['pk-k2', 'pk-baltit', 'pk-attabad', 'pk-deosai'] },
   { source: 'landmarks-pk-ajk.jpg', names: ['pk-redfort', 'pk-neelum', 'pk-arangkel', 'pk-mangla'] },
+  { source: 'landmarks-qatar-1.jpg', names: ['qa-mia', 'qa-nmoq', 'qa-souq', 'qa-aspire'] },
+  { source: 'landmarks-saudi.jpg', names: ['sa-elephant', 'sa-edge', 'sa-masmak', 'sa-balad'] },
+  { source: 'landmarks-turkiye.jpg', names: ['tr-bluemosque', 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] },
 ];
+// Landmarks with approved facts but no picture she may see yet, and why: the app hides
+// them. When the picture is settled, take the name out here and put it in its grid above.
+export const LANDMARK_HIDDEN = {};
 // The one wall colour round every tile, and how strong every grid's blue skies are
 // made (OKLCH chroma), so tiles from different grids look like one set.
 export const LANDMARK_LOOK = { wall: '#F7EBD3', sky: 0.040 };
@@ -251,10 +257,11 @@ export const NOT_YET = {
   // The old meadow's section tiles and round book buttons (Slice H1): no screen draws them since the rooms (H2).
   ...Object.fromEntries(['section-slate', 'section-takhti', 'section-abacus', 'section-kite-lattu', 'section-storybook', 'btn-drawing', 'btn-world', 'btn-mydeen']
     .map((n) => [`${n}.png.jpg`, 'the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)'])),
-  // The landmark grids: Pakistan's are cut (LANDMARK_GRIDS, PR K); a country's wait for its approved facts.
+  // The landmark grids: a country's wait here until its facts are approved (then LANDMARK_GRIDS).
   'landmarks-pk-kpk.jpg': 'replaced by landmarks-pk-kpk-2.jpg (Shandur dropped)',
+  'landmarks-qatar-2.jpg': 'not used: Qatar shows one set of 4, landmarks-qatar-1.jpg',
   'landmarks-saudi-holy.jpg': 'no facts approved; waiting for the scholar',
-  ...Object.fromEntries(['qatar-1', 'qatar-2', 'australia-1', 'australia-2', 'saudi', 'turkiye', 'egypt', 'china', 'india', 'usa',
+  ...Object.fromEntries(['australia-1', 'australia-2', 'egypt', 'china', 'india', 'usa',
     'brazil', 'peru', 'france', 'italy', 'mexico', 'jordan']
     .map((n) => [`landmarks-${n}.jpg`, 'waiting for approved facts'])),
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',

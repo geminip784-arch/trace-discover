@@ -74,12 +74,19 @@ async function tapHome(page, id, wait = ZOOM_WAIT) {
   return true;
 }
 
-// From home: tap the place, then the object. `book` is a WAY key.
+// From home: tap the place, then the object. `book` is a WAY key, or 'countries' or 'regions'.
+const EXPLORE = ['countries', 'regions'];
 async function openFromHome(page, book) {
-  const [place, object] = WAY[book === 'regions' ? 'world' : book];
+  const [place, object] = WAY[EXPLORE.includes(book) ? 'world' : book];
   if (!(await tapHome(page, place))) return false;
-  // 'regions': through the world map, which opens its only lit continent by itself.
-  return tapTarget(page, object, book === 'regions' ? MAP_WAIT : PICK_WAIT);
+  // 'countries': through the world map, which opens its only lit continent by itself. 'regions': and then Pakistan.
+  if (!(await tapTarget(page, object, EXPLORE.includes(book) ? MAP_WAIT : PICK_WAIT))) return false;
+  if (book !== 'regions') return true;
+  const b = await page.locator('.ex-tile[data-id="pk"]').boundingBox();
+  if (!b) return false;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(PICK_WAIT);
+  return true;
 }
 
 module.exports = { WAY, targetPoint, tapTarget, homePoint, tapHome, openFromHome, ZOOM_WAIT, PICK_WAIT };
