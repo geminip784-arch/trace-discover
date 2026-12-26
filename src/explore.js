@@ -13,6 +13,7 @@ import { minTarget } from './rooms.js';
 
 export const LINES = 3;
 export const tileFile = (landmark) => `assets/art/landmarks/${landmark.tile}.webp`;
+export const flagFile = (country) => `assets/flags/${country}.webp`;
 export const voiceFile = (lineId) => `assets/voice/explore/${lineId}.mp3`;
 const VOICES = new Set(VOICE_FILES);
 export const hasVoice = (lineId, voices = VOICES) => voices.has(lineId);
@@ -101,11 +102,11 @@ export function surpriseScreen(place, shown = SHOWN) {
 // The continent a screen is on, for the map behind it; null for a surprise (the room is behind it).
 export const continentOf = ({ continent, country, surprise }, shown = SHOWN) => (surprise ? null : continent ?? countryOf(country, shown)?.continent ?? null);
 
-// The tiles of a picker screen: [{ id, name, file }]. A country and a region show
-// their first landmark's picture.
+// The tiles of a picker screen: [{ id, name, file }]. A country shows its flag, a region
+// its first landmark's picture.
 export function exploreTiles({ screen, continent, country, region }, shown = SHOWN) {
   const tile = (x, landmark) => ({ id: x.id, name: x.name, file: tileFile(landmark) });
-  if (screen === 'countries') return countriesOn(continent, shown).map((c) => tile(c, c.regions[0].landmarks[0]));
+  if (screen === 'countries') return countriesOn(continent, shown).map((c) => ({ id: c.id, name: c.name, file: flagFile(c.id) }));
   if (screen === 'regions') return (countryOf(country, shown)?.regions ?? []).map((r) => tile(r, r.landmarks[0]));
   if (screen === 'landmarks') return (regionOf(country, region, shown)?.landmarks ?? []).map((l) => tile(l, l));
   return [];
@@ -122,8 +123,9 @@ export const nextLine = (i, n = LINES) => (i + 1) % n;
 // sideways, in one row).
 // The card (`card`, its width) is as wide as its picture, or wider when there is room and
 // the picture is smaller than a tap target or than the longest word of a name.
-// Returns { cols, rows, side, card, font, lines, name, gap }, px: `side` the picture's
-// side, `lines` the most lines a name takes, `name` the height kept for the names.
+// `flags`: the countries' cards. A flag is 3 wide to 2 high, with a larger name.
+// Returns { cols, rows, side, tall, card, font, lines, name, gap }, px: `side` the picture's
+// width and `tall` its height (the same but for a flag), `lines` the most lines a name takes, `name` the height kept for the names.
 const CHAR = 0.56;  // a letter's width, in font sizes (Fredoka 600), on the safe side
 function nameLines(names, font, w) {
   const most = Math.max(1, w / (CHAR * font)); // letters on a line
@@ -135,11 +137,11 @@ function nameLines(names, font, w) {
     return lines;
   }));
 }
-export function tileGrid(names, w, h) {
+export function tileGrid(names, w, h, { flags = false } = {}) {
   const short = isShort(h);
   const n = Math.max(1, names.length);
   const gap = short ? 10 : 20, edge = short ? 8 : 20;
-  const font = short ? 14 : 20, pad = short ? 6 : 10;
+  const font = flags ? (short ? (n > 8 ? 13 : 16) : 28) : short ? 14 : 20, shape = flags ? 2 / 3 : 1, pad = short ? 6 : 10;
   const min = minTarget(h), sides = short ? 12 : 16; // sides: a name's padding, index.html .ex-name
   const word = Math.ceil(Math.max(0, ...names.flatMap((name) => name.split(/[ -]/).map((x) => x.length))) * CHAR * font) + sides;
   const across = w - leftRoom(h) - Math.max(rightRoom(h), edge), down = h - 2 * edge;
@@ -147,15 +149,15 @@ export function tileGrid(names, w, h) {
     const rows = Math.ceil(n / cols);
     const place = Math.floor((across - (cols - 1) * gap) / cols); // the widest a card can be
     const roomH = (down - (rows - 1) * gap) / rows;
-    const fit = (lines) => Math.floor(Math.min(place, roomH - lines * font * 1.2 - pad));
+    const fit = (lines) => Math.floor(Math.min(place, (roomH - lines * font * 1.2 - pad) / shape));
     const cardOf = (side) => Math.max(side, Math.min(place, Math.max(min, word)));
     let lines = 1, side = fit(1);
     for (let need; (need = nameLines(names, font, cardOf(side) - sides)) > lines && lines < 3;) { lines = Math.min(3, need); side = fit(lines); }
-    return { cols, rows, side, card: cardOf(side), font, lines, name: Math.ceil(lines * font * 1.2 + pad), gap };
+    return { cols, rows, side, tall: Math.floor(side * shape), card: cardOf(side), font, lines, name: Math.ceil(lines * font * 1.2 + pad), gap };
   };
   if (n <= 4) return layout(short || n < 4 ? n : 2);
   // What must hold comes before size: a picture at all, a card big enough to tap, whole words.
-  const faults = (g) => (g.side < min / 3 ? 4 : 0) + (g.card < min || g.side + g.name < min ? 2 : 0) + (g.card < word ? 1 : 0);
+  const faults = (g) => (g.side < min / 3 ? 4 : 0) + (g.card < min || g.tall + g.name < min ? 2 : 0) + (g.card < word ? 1 : 0);
   const better = (a, b) => faults(a) - faults(b) || b.side - a.side || a.cols * a.rows - b.cols * b.rows;
   return Array.from({ length: n }, (_, i) => layout(i + 1)).sort(better)[0];
 }

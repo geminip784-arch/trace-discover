@@ -429,3 +429,4 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 ## After Finish the pattern
 - **[later]** Patterns she makes herself: a free row she fills with things, and the row plays her pattern back with its notes.
 - **[later]** Counting back, in fives and in tens, for the older children, if level 4 becomes easy.
+- **The Blue Mosque's picture** (Dec 25): it shows 4 minarets, the real mosque has 6. Usman chose to show it for now; a better picture replaces tile 1 of `landmarks-turkiye.jpg`.

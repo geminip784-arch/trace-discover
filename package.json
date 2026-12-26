@@ -13,6 +13,7 @@
     "build-site": "node tools/build-site.js",
     "art:rooms": "node tools/art-rooms.js",
     "explore-files": "node tools/explore-files.js",
+    "flags": "node tools/clay-flags.js",
     "icons": "node tools/build-icons.js"
   },
   "devDependencies": {

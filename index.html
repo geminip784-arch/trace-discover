@@ -1047,12 +1047,17 @@
     .ex-grid { position: absolute; left: 136px; right: 20px; top: 0; bottom: 0; width: calc(var(--wide) + 1px); margin: 0 auto;
       display: flex; flex-wrap: wrap; gap: var(--gap); justify-content: center; align-content: center; }
     .ex-tile, .ex-big { position: relative; padding: 0; border: 0; overflow: hidden; background: #F7EBD3; border-radius: 28px; box-shadow: var(--clay-shadow); }
-    .ex-tile { flex: none; width: var(--card); height: calc(var(--side) + var(--name)); display: flex; flex-direction: column; cursor: pointer; touch-action: manipulation; }
+    .ex-tile { flex: none; width: var(--card); height: calc(var(--tall) + var(--name)); display: flex; flex-direction: column; cursor: pointer; touch-action: manipulation; }
     .ex-tile::after, .ex-big::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--clay-rim); pointer-events: none; }
     .ex-tile:active { transform: translateY(4px); box-shadow: var(--clay-shadow-down); }
     .ex-tile.picked { animation: pick 0.22s ease-out; }
     .ex-pic { display: block; width: 100%; aspect-ratio: 1; pointer-events: none; }
     .ex-tile .ex-pic { flex: none; width: var(--side); margin: 0 auto; }
+    /* A country's flag as a clay plaque with its own shadow (tools/clay-flags.js), standing still: it never moves or bends. */
+    .ex-flag { flex: none; width: var(--side); height: var(--tall); margin: 0 auto; box-sizing: border-box; padding: 3% 3% 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .ex-tile .ex-flag .ex-pic { width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; margin: 0; }
+    .view-countries .ex-tile:active { transform: none; }
+    .view-countries .ex-tile.picked { animation: none; }
     .ex-name { flex: 1; display: flex; align-items: center; justify-content: center; margin-top: -4px; padding: 0 8px 8px; box-sizing: border-box;
       font: 600 var(--font)/1.15 Fredoka, system-ui, sans-serif; color: #4A3726; text-align: center; text-wrap: balance; }
     .ex-page { position: absolute; left: 136px; right: 24px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; gap: 32px; }

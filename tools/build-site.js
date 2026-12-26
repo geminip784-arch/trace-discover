@@ -40,6 +40,7 @@ export const SITE = {
     // The jungle adventure draws some poses (src/quest-art.js POSES); the rest wait for the storybook.
     ...Object.fromEntries(['dino', 'dragon', 'duck', 'elephant', 'lion', 'rabbit', 'tortoise'].flatMap((who) => [1, 2, 3, 4, 5]
       .filter((n) => !POSES[who]?.includes(n)).map((n) => [`assets/art/story/story-${who}-${n}.webp`, 'the animal stories: the storybook is not built yet ("soon", src/rooms.js)']))),
+    'assets/flags/design/': "the flags' exact designs, for npm run flags: the app shows the clay ones",
     'assets/art/backdrops/story-': "the prophets' stories' paintings: no story screen yet",
     'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore (Slice H2)',
     'assets/art/backdrops/inside-play.webp': 'the old Play room: the rooms use room-play (Slice H2)',
