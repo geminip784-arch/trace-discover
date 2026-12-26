@@ -54,14 +54,14 @@
 | ID | Line | Source |
 |---|---|---|
 | au-sisters-1 | The Three Sisters are three tall rocks that stand side by side in the Blue Mountains. | [Wikipedia](<https://en.wikipedia.org/wiki/Three_Sisters_(Australia)>): “an unusual rock formation”; “in the Blue Mountains of New South Wales, Australia” |
-| au-sisters-2 | Wind, rain and rivers slowly wore the cliffs away and left these shapes. | [Wikipedia](<https://en.wikipedia.org/wiki/Three_Sisters_(Australia)>): “formed by land erosion”, by wind, rain and rivers (paraphrase) |
+| au-sisters-2 | Over a very, very long time, the rock was slowly worn away and left these shapes. | [NSW National Parks](https://www.nationalparks.nsw.gov.au/things-to-do/Lookouts/Echo-Point-lookout-Three-Sisters): “weathered sandstone peaks, formed thousands of years ago through erosion” |
 | au-sisters-3 | These mountains look blue from far away. The gum trees help make the air look blue. | [CSIRO](https://www.csiro.au/en/news/all/articles/2016/april/beating-eucalypt-blues-new-ways-model-air-quality): the haze comes from what eucalypts give off, which “is what gives the Blue Mountains that blue haze” |
 
 ### The outback
 | ID | Line | Source |
 |---|---|---|
 | au-outback-1 | The outback is a huge, wild part of Australia where very few people live. | [Wikipedia](https://en.wikipedia.org/wiki/Outback): “a remote, vast, sparsely populated area of Australia” |
-| au-outback-2 | Red kangaroos live here, and a big one can jump 8 meters in one leap! | [Wikipedia, Red kangaroo](https://en.wikipedia.org/wiki/Red_kangaroo): “ranges throughout western and central Australia”; “The males can cover 8–9 m (26–30 ft) in one leap” |
+| au-outback-2 | Red kangaroos live here, and a big one can jump more than 7 meters in one leap! | [Wikipedia, Red kangaroo](https://en.wikipedia.org/wiki/Red_kangaroo): “ranges throughout western and central Australia”; [National Geographic](https://www.nationalgeographic.com/animals/mammals/facts/red-kangaroo): “cover 25 feet in a single leap” (7.6 meters) |
 | au-outback-3 | A new baby kangaroo is only a few centimeters long. It drinks milk and grows in its mother’s pouch. | [Wikipedia, Red kangaroo](https://en.wikipedia.org/wiki/Red_kangaroo): “only a few centimetres long”; “Once in the pouch, it fastens onto one of the two teats and starts to feed” |
 
 ## Rejected claims
@@ -69,4 +69,6 @@ Found during the research and left out on purpose. Do not bring them back.
 
 | Place | Claim | Why it is out |
 |---|---|---|
+| Red kangaroo | Exactly 8 meters in one leap | Sources say from 7.6 to 9 meters |
+| Three Sisters | Shaped by rivers | Only Wikipedia names rivers |
 | Twelve Apostles | How many are left | The count changes and sources disagree |

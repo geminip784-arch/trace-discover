@@ -24,7 +24,7 @@ export const BRAZIL = {
         landmark('br-sugarloaf', 'Sugarloaf Mountain, Rio de Janeiro',
           'Sugarloaf is a tall mountain of rock that rises beside the sea in the city of Rio de Janeiro.',
           'Long ago, sugar was sold in tall lumps called sugarloaves, and this mountain has the same shape.',
-          'You can ride up in a cable car, a little glass room that hangs from a wire high in the air.'),
+          'You can ride up in a cable car. It looks like a bubble with see-through sides, hanging high in the air!'),
         landmark('br-copacabana', 'Copacabana Beach, Rio de Janeiro',
           'Copacabana is a long, sandy beach in the city of Rio de Janeiro.',
           'The path beside it is made of black and white stones, in a pattern like waves.',
