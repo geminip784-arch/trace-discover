@@ -1,4 +1,4 @@
-# Little Lanterns: Explore facts, USA (DRAFT, not approved yet)
+# Little Lanterns: Explore facts, USA (checked by Claude, ChatGPT and Gemini; approved by the merge of PR 99)
 
 **What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap: Discover, Understand, Wonder. 4 landmarks, 12 lines, copied word for word into `data/explore/us.js`. The three taps and the rules for every line are in `docs/explore-facts-pakistan.md`.
 
@@ -32,7 +32,7 @@
 |---|---|---|
 | us-faithful-1 | Old Faithful is a geyser. That is a place where hot water shoots up out of the ground. | [Wikipedia, Geyser](https://en.wikipedia.org/wiki/Geyser): “a spring with an intermittent water discharge ejected turbulently and accompanied by steam” |
 | us-faithful-2 | Deep down, hot rocks heat the water until it boils and bursts out. | [Wikipedia, Geyser](https://en.wikipedia.org/wiki/Geyser): “it contacts hot rocks”; “explosively forced upwards by the high steam pressure created when water boils below” |
-| us-faithful-3 | Old Faithful usually shoots hot water into the air every hour or two. People sit nearby and wait to see it! | [US National Park Service](https://home.nps.gov/yell/planyourvisit/exploreoldfaithful.htm): “102 minutes ± 10 minutes”, with “intervals ranging from 54 to 118 minutes” (January 2025) |
+| us-faithful-3 | Old Faithful usually shoots hot water into the air every hour or two. People wait nearby to see it! | [US National Park Service](https://home.nps.gov/yell/planyourvisit/exploreoldfaithful.htm): “102 minutes ± 10 minutes”, with “intervals ranging from 54 to 118 minutes” (January 2025); [US Federal Highway Administration](https://fhwaapps.fhwa.dot.gov/bywaysp/photos/54569): “A crowd gathers to wait for the eruption of Old Faithful” |
 
 ## Rejected claims
 Found during the research and left out on purpose. Do not bring them back.

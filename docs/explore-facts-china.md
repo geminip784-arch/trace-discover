@@ -1,4 +1,4 @@
-# Little Lanterns: Explore facts, China (DRAFT, not approved yet)
+# Little Lanterns: Explore facts, China (checked by Claude, ChatGPT and Gemini; approved by the merge of PR 99)
 
 **What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap: Discover, Understand, Wonder. 4 landmarks, 12 lines, copied word for word into `data/explore/cn.js`. The three taps and the rules for every line are in `docs/explore-facts-pakistan.md`.
 

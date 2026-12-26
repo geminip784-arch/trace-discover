@@ -1,4 +1,4 @@
-# Little Lanterns: Explore facts, Egypt (DRAFT, not approved yet)
+# Little Lanterns: Explore facts, Egypt (checked by Claude, ChatGPT and Gemini; approved by the merge of PR 99)
 
 **What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap: Discover, Understand, Wonder. 4 landmarks, 12 lines, copied word for word into `data/explore/eg.js`. The three taps and the rules for every line are in `docs/explore-facts-pakistan.md`.
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | eg-nile-1 | The Nile is one of the longest rivers in the world, and it runs right through Egypt’s desert. | [Wikipedia](https://en.wikipedia.org/wiki/Nile): “At 7,088 kilometers (4,404 mi) long, it is the longest river in the world”; “flows north through the Nubian Desert to Egypt’s capital, Cairo” |
 | eg-nile-2 | Every year the river used to flood and leave behind rich mud, which is very good for growing food. | [Wikipedia](https://en.wikipedia.org/wiki/Nile): “The annual flooding of the river deposited nutrient-rich silt along the riverbanks” |
-| eg-nile-3 | Wooden boats called feluccas sail here. They have no motor: the wind pushes their big sails. | [Wikipedia, Felucca](https://en.wikipedia.org/wiki/Felucca): “a traditional wooden sailing boat”. [Egyptian Streets](https://egyptianstreets.com/2022/01/19/felucca-culture-egypts-sailing-legacy/): “no motors”; “wind eases the felucca upstream” |
+| eg-nile-3 | Wooden sailboats called feluccas sail here. The wind fills their big sails and pushes them along. | [Wikipedia, Felucca](https://en.wikipedia.org/wiki/Felucca): “a traditional wooden sailing boat”; [Egyptian Streets](https://egyptianstreets.com/2016/07/31/sailing-the-nile-on-a-felucca/): “the traditional Egyptian wooden sailboat”; “requires either wind or favourable currents” |
 
 ### Al-Azhar Mosque, Cairo
 | ID | Line | Source |
@@ -39,6 +39,7 @@ Found during the research and left out on purpose. Do not bring them back.
 
 | Place | Claim | Why it is out |
 |---|---|---|
+| River Nile | Feluccas have no motor | One publisher says so; no second source found |
 | Pyramids | All of them were smooth all over | The smallest of the three was not finished smooth |
 | Nile | The longest river in the world | Wikipedia says so, but the ranking against the Amazon is disputed: the line says “one of the longest” |
 | Al-Azhar | One of the world’s oldest universities | Rankings like this are disputed |

@@ -28,7 +28,7 @@ export const USA = {
         landmark('us-faithful', 'Old Faithful, Yellowstone',
           'Old Faithful is a geyser. That is a place where hot water shoots up out of the ground.',
           'Deep down, hot rocks heat the water until it boils and bursts out.',
-          'Old Faithful usually shoots hot water into the air every hour or two. People sit nearby and wait to see it!'),
+          'Old Faithful usually shoots hot water into the air every hour or two. People wait nearby to see it!'),
       ],
     },
   ],

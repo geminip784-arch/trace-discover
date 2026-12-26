@@ -20,7 +20,7 @@ export const EGYPT = {
         landmark('eg-nile', 'River Nile',
           'The Nile is one of the longest rivers in the world, and it runs right through Egypt’s desert.',
           'Every year the river used to flood and leave behind rich mud, which is very good for growing food.',
-          'Wooden boats called feluccas sail here. They have no motor: the wind pushes their big sails.'),
+          'Wooden sailboats called feluccas sail here. The wind fills their big sails and pushes them along.'),
         landmark('eg-azhar', 'Al-Azhar Mosque, Cairo',
           'Al-Azhar Mosque in Cairo is more than a thousand years old.',
           'Mosques often have tall towers called minarets. One here has two tops instead of one!',

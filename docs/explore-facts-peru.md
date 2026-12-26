@@ -1,4 +1,4 @@
-# Little Lanterns: Explore facts, Peru (DRAFT, not approved yet)
+# Little Lanterns: Explore facts, Peru (checked by Claude, ChatGPT and Gemini; approved by the merge of PR 99)
 
 **What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap: Discover, Understand, Wonder. 4 landmarks, 12 lines, copied word for word into `data/explore/pe.js`. The three taps and the rules for every line are in `docs/explore-facts-pakistan.md`.
 
@@ -24,7 +24,7 @@
 | ID | Line | Source |
 |---|---|---|
 | pe-titicaca-1 | On Lake Titicaca, the Uru people live on floating islands that they make themselves. | [Wikipedia, Uru people](https://en.wikipedia.org/wiki/Uru_people): “about 120 self-fashioned floating islands in Lake Titicaca near Puno” |
-| pe-titicaca-2 | The islands are made of tall water plants called reeds, and people keep adding new ones on top. | [Wikipedia, Uru people](https://en.wikipedia.org/wiki/Uru_people): “new reeds are added to the top constantly” |
+| pe-titicaca-2 | The islands are made of tall water plants called reeds, and people keep adding new ones on top. | [Wikipedia, Uru people](https://en.wikipedia.org/wiki/Uru_people): “new reeds are added to the top constantly”; [Smithsonian Magazine](https://www.smithsonianmag.com/travel/people-peru-live-manmade-islands-constructed-plants-180956218/): “Villagers are constantly cutting new reeds and adding them on top” |
 | pe-titicaca-3 | They make boats and houses from the reeds too! | [Wikipedia, Uru people](https://en.wikipedia.org/wiki/Uru_people): “use bundles of dried Totora reeds to make reed boats”; “Houses on the floating islands are mostly made of reeds too” |
 
 ### Huacachina

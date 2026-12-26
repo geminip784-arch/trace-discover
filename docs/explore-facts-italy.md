@@ -1,4 +1,4 @@
-# Little Lanterns: Explore facts, Italy (DRAFT, not approved yet)
+# Little Lanterns: Explore facts, Italy (checked by Claude, ChatGPT and Gemini; approved by the merge of PR 99)
 
 **What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap: Discover, Understand, Wonder. 4 landmarks, 12 lines, copied word for word into `data/explore/it.js`. The three taps and the rules for every line are in `docs/explore-facts-pakistan.md`.
 
@@ -18,7 +18,7 @@
 |---|---|---|
 | it-pisa-1 | This tower in the city of Pisa is a bell tower, and it really does lean to one side! | [Wikipedia](https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa): “freestanding bell tower, of Pisa Cathedral”; “known for its nearly four-degree lean” |
 | it-pisa-2 | The ground under it was too soft, so it began to lean while people were still building it. | [Wikipedia](https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa): “due to soft ground which could not properly support the structure’s weight”; “began to lean during construction” |
-| it-pisa-3 | It has seven bells, and each one plays a different note. | [Wikipedia](https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa): “There are seven bells, one for each note of the musical major scale” |
+| it-pisa-3 | It has seven bells, and each one has its own musical note. | [Italia.it, Italy’s tourism site](https://www.italia.it/en/tuscany/pisa/tower-of-pisa): “There are seven bells and they correspond to musical notes”; [Wikipedia](https://en.wikipedia.org/wiki/Leaning_Tower_of_Pisa): “There are seven bells, one for each note of the musical major scale” |
 
 ### Venice
 | ID | Line | Source |
@@ -31,14 +31,16 @@
 | ID | Line | Source |
 |---|---|---|
 | it-trecime-1 | Tre Cime means Three Peaks. They stand side by side in mountains called the Dolomites. | [Wikipedia](https://en.wikipedia.org/wiki/Tre_Cime_di_Lavaredo): “three distinctive battlement-like peaks, in the Sexten Dolomites of northeastern Italy” |
-| it-trecime-2 | Long, long ago there was a warm sea here, and shells and corals helped to make these rocks. | [Visit Trentino](https://www.visittrentino.info/en/articles/unesco-dolomiti/dolomiti/nature-and-science-origins): “a warm, shallow, calm tropical sea”; “the shells, corals and calcareous algae that slowly accumulated on the sea floor” |
-| it-trecime-3 | When the sun rises or sets, the pale Dolomites can glow warm red. | [Visit Trentino](https://www.visittrentino.info/en/articles/unesco-dolomiti/dolomiti/nature-and-science-origins): “the romantic warm red colour that often tinges the peaks at dawn or sunset” |
+| it-trecime-2 | Long, long ago there was a warm sea here. Corals and other sea creatures helped to make these rocks. | [Visit Trentino](https://www.visittrentino.info/en/articles/unesco-dolomiti/dolomiti/nature-and-science-origins): “a warm, shallow, calm tropical sea”; [Dolomiti UNESCO](https://dolomitiunesco.info/en/the-dolomites-unesco-world-heritage-site/outstanding-universal-value/geology/a-voyage-in-time/a-tropical-archipelago-is-born): “algae, corals, sponges and sea urchins”; “These organisms therefore created the first archipelago of tropical atolls” |
+| it-trecime-3 | When the sun rises or sets, the pale Dolomites can glow warm red. | [Visit Trentino](https://www.visittrentino.info/en/articles/unesco-dolomiti/dolomiti/nature-and-science-origins): “the romantic warm red colour that often tinges the peaks at dawn or sunset”; [Südtirolerland](https://www.suedtirolerland.it/en/highlights/nature-and-landscape/natural-monuments/enrosadira): “the most beautiful shades of orange, red and pink” (at sunset) |
 
 ## Rejected claims
 Found during the research and left out on purpose. Do not bring them back.
 
 | Place | Claim | Why it is out |
 |---|---|---|
+| Leaning Tower | The bells ring, or are silent | Sources disagree: Britannica says silenced, others say struck with hammers |
+| Tre Cime | Shells made these rocks | Only one source names shells; corals are named by all |
 | Colosseum | All 80 entrances were numbered for the crowd | 76 were |
 | Venice | The number of bridges | Sources disagree |
 | Colosseum | What the shows were | Not for a 4-year-old |

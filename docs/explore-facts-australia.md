@@ -1,4 +1,4 @@
-# Little Lanterns: Explore facts, Australia (DRAFT, not approved yet)
+# Little Lanterns: Explore facts, Australia (checked by Claude, ChatGPT and Gemini; approved by the merge of PR 99)
 
 **What this is:** the lines she (age 4) will hear in Explore, 3 per landmark, one per tap: Discover, Understand, Wonder. 8 landmarks, 24 lines, copied word for word into `data/explore/au.js`. The three taps and the rules for every line are in `docs/explore-facts-pakistan.md`.
 
@@ -61,7 +61,7 @@
 | ID | Line | Source |
 |---|---|---|
 | au-outback-1 | The outback is a huge, wild part of Australia where very few people live. | [Wikipedia](https://en.wikipedia.org/wiki/Outback): “a remote, vast, sparsely populated area of Australia” |
-| au-outback-2 | Red kangaroos live here, and a big one can jump more than 7 meters in one leap! | [Wikipedia, Red kangaroo](https://en.wikipedia.org/wiki/Red_kangaroo): “ranges throughout western and central Australia”; [National Geographic](https://www.nationalgeographic.com/animals/mammals/facts/red-kangaroo): “cover 25 feet in a single leap” (7.6 meters) |
+| au-outback-2 | Red kangaroos live here, and a big one can jump more than 7 meters in one leap! | [Wikipedia, Red kangaroo](https://en.wikipedia.org/wiki/Red_kangaroo): “ranges throughout western and central Australia”; [National Geographic](https://www.nationalgeographic.com/animals/mammals/facts/red-kangaroo): “cover 25 feet in a single leap” (7.6 meters); [Bush Heritage Australia](https://www.bushheritage.org.au/species/kangaroos): “clearing more than 8 m in a single bound” (kangaroos in general) |
 | au-outback-3 | A new baby kangaroo is only a few centimeters long. It drinks milk and grows in its mother’s pouch. | [Wikipedia, Red kangaroo](https://en.wikipedia.org/wiki/Red_kangaroo): “only a few centimetres long”; “Once in the pouch, it fastens onto one of the two teats and starts to feed” |
 
 ## Rejected claims
@@ -70,5 +70,5 @@ Found during the research and left out on purpose. Do not bring them back.
 | Place | Claim | Why it is out |
 |---|---|---|
 | Red kangaroo | Exactly 8 meters in one leap | Sources say from 7.6 to 9 meters |
-| Three Sisters | Shaped by rivers | Only Wikipedia names rivers |
+| Three Sisters | Shaped by rivers | No second source found |
 | Twelve Apostles | How many are left | The count changes and sources disagree |
