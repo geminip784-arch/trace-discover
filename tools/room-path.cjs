@@ -12,7 +12,7 @@ const WAY = {
   world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'],
 };
 const ZOOM_WAIT = 1100; // the home's zoom (ZOOM_MS) and the room's art
-const MAP_WAIT = 3200;  // the pick, the map alone, then the continent coming close (src/world-view.js)
+const MAP_WAIT = 1700;  // a tapped continent comes close, then its screen opens (src/world-view.js)
 const PICK_WAIT = 900;  // a tapped object pops, then its screen opens
 
 // A point on target `id` of the picture screen showing now (a room object, a
@@ -79,8 +79,9 @@ const EXPLORE = ['countries', 'regions'];
 async function openFromHome(page, book) {
   const [place, object] = WAY[EXPLORE.includes(book) ? 'world' : book];
   if (!(await tapHome(page, place))) return false;
-  // 'countries': through the world map, which opens its only lit continent by itself. 'regions': and then Pakistan.
-  if (!(await tapTarget(page, object, EXPLORE.includes(book) ? MAP_WAIT : PICK_WAIT))) return false;
+  if (!(await tapTarget(page, object, PICK_WAIT))) return false;
+  // 'countries': through the world map to Asia's. 'regions': and then Pakistan.
+  if (EXPLORE.includes(book) && !(await tapTarget(page, 'as', MAP_WAIT))) return false;
   if (book !== 'regions') return true;
   const b = await page.locator('.ex-tile[data-id="pk"]').boundingBox();
   if (!b) return false;

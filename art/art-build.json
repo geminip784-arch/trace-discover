@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 311,
-  "bytes": 8199964,
+  "count": 359,
+  "bytes": 9947528,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -68,8 +68,8 @@
     "bytes": 6978
    },
    "landmark": {
-    "count": 36,
-    "bytes": 1389882
+    "count": 84,
+    "bytes": 3137446
    }
   }
  },
@@ -17223,6 +17223,1446 @@
     "Explore"
    ],
    "key": "abd390a7daeac5646d831d5fe7a76641102ce5ec7d5aee35cab2f0bc80c5b118"
+  },
+  {
+   "name": "au-opera",
+   "file": "assets/art/landmarks/au-opera.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-1.jpg",
+   "sourceSha": "6af296470d568008ee83a29568c424885e4f5b87e9cdbc4c55132da4fff94300",
+   "fileSha": "ef66c49fc0e27ec10329a5aaaaff4cc7e255773be788f8d869a20b523e98e44e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    192,
+    916,
+    1188,
+    1160
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 32086,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "e2eb4b887959c91be9ca0d512968fed50f6ac076ba698290ce086ee3c6d4d4b9"
+  },
+  {
+   "name": "au-uluru",
+   "file": "assets/art/landmarks/au-uluru.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-1.jpg",
+   "sourceSha": "6af296470d568008ee83a29568c424885e4f5b87e9cdbc4c55132da4fff94300",
+   "fileSha": "e4b19268b0b1a2e42beba9c408bc563bbfa6aacc1fef7e10cd3c19c9f1c1a874",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1476,
+    916,
+    1164,
+    1180
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 25832,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "154aa1f051d2a1070933bfa5e2de595ddcbfddb89707cb610312da58dc8f6b77"
+  },
+  {
+   "name": "au-reef",
+   "file": "assets/art/landmarks/au-reef.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-1.jpg",
+   "sourceSha": "6af296470d568008ee83a29568c424885e4f5b87e9cdbc4c55132da4fff94300",
+   "fileSha": "a3a2aff5a9e493ce3eda976a11f998150989f7bca1cc386db2a915874bfc40c3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2752,
+    916,
+    1164,
+    1164
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 44826,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "63e79e7e4f0489c11dbd96ae9ffd12cd9b6450086a21de5af3fbc922b9a843ca"
+  },
+  {
+   "name": "au-bridge",
+   "file": "assets/art/landmarks/au-bridge.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-1.jpg",
+   "sourceSha": "6af296470d568008ee83a29568c424885e4f5b87e9cdbc4c55132da4fff94300",
+   "fileSha": "a248d69be8c790caa99bddd390e551d0c7e6f51346416d800560bbdee9eeb217",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4024,
+    912,
+    1172,
+    1172
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 31444,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "8b7d93eb29051693af230eaaef0c3022ac5eb1cee1961799a1fa28ccb42e3929"
+  },
+  {
+   "name": "au-apostles",
+   "file": "assets/art/landmarks/au-apostles.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-2.jpg",
+   "sourceSha": "53c800fce272aec8f1e8187c197a33f0ec919cbfc5aa7ba6617325b3777d2190",
+   "fileSha": "516b81d49cd6f07b371f72ce43914ca351f8d5eaff990621b38fd9c0dd66c416",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    216,
+    952,
+    1172,
+    1136
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 39714,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "873dc66500b4721b0d02a66a41bdc8f86cb69a6543470649954031cb1aed2475"
+  },
+  {
+   "name": "au-daintree",
+   "file": "assets/art/landmarks/au-daintree.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-2.jpg",
+   "sourceSha": "53c800fce272aec8f1e8187c197a33f0ec919cbfc5aa7ba6617325b3777d2190",
+   "fileSha": "8dcc9e3dc98644a2d4411e4ac2217ad251ffc379d3226e610b730a4525668947",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1508,
+    948,
+    1172,
+    1144
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 52824,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "41eb42f86f8de2df48b4e519dd729a9dd360f65b0c76afe86e5e1b51ed089774"
+  },
+  {
+   "name": "au-sisters",
+   "file": "assets/art/landmarks/au-sisters.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-2.jpg",
+   "sourceSha": "53c800fce272aec8f1e8187c197a33f0ec919cbfc5aa7ba6617325b3777d2190",
+   "fileSha": "b4ef2fcf5a49852ba3e04e518506c378c76f9c9f91c15368e1fc589d10d11df6",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2788,
+    952,
+    1108,
+    1144
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 42222,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "4089879f4035720b3db40f89ae35c1ce98137a933f53591888c2ad2cdacd7a64"
+  },
+  {
+   "name": "au-outback",
+   "file": "assets/art/landmarks/au-outback.webp",
+   "category": "landmark",
+   "source": "landmarks-australia-2.jpg",
+   "sourceSha": "53c800fce272aec8f1e8187c197a33f0ec919cbfc5aa7ba6617325b3777d2190",
+   "fileSha": "fd329c99d8e18f96a8cb35da9dc8400545b071113285b36ec9fa5ce1836a4ac8",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4080,
+    952,
+    1160,
+    1140
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 34330,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "362278b9bc718783a9285e1973e88aaaa3bc19243fb63735adb947d5539ffa5a"
+  },
+  {
+   "name": "br-amazon",
+   "file": "assets/art/landmarks/br-amazon.webp",
+   "category": "landmark",
+   "source": "landmarks-brazil.jpg",
+   "sourceSha": "bf4a19d605454ad2388f0f63100aaec3da787c546eec6d3d70ceacf0bf3b3031",
+   "fileSha": "6ee8e582f57179702c1f4a09a12bc0b134b053e2909c1009ba7f95ce2c1ab84f",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    168,
+    932,
+    1156,
+    1184
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 38230,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "9edf13644a3934625faebf38cd0eacc10a1dc710dc529a459101774c10b11999"
+  },
+  {
+   "name": "br-iguazu",
+   "file": "assets/art/landmarks/br-iguazu.webp",
+   "category": "landmark",
+   "source": "landmarks-brazil.jpg",
+   "sourceSha": "bf4a19d605454ad2388f0f63100aaec3da787c546eec6d3d70ceacf0bf3b3031",
+   "fileSha": "4e44e912c05a9a697b3308893cd4eaf253097bb1292a189cad39c11e8c2b39fa",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1480,
+    936,
+    1136,
+    1156
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 43574,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "8c63eb147594295040c89f9fcff0cbb7191d6eebdc9141997f4fe790f8f2ed98"
+  },
+  {
+   "name": "br-sugarloaf",
+   "file": "assets/art/landmarks/br-sugarloaf.webp",
+   "category": "landmark",
+   "source": "landmarks-brazil.jpg",
+   "sourceSha": "bf4a19d605454ad2388f0f63100aaec3da787c546eec6d3d70ceacf0bf3b3031",
+   "fileSha": "67216f16bf74f1c1bca9e8c3737046292b985e74ba6d28e61b1ff9206471d556",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2768,
+    936,
+    1144,
+    1156
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 28596,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "28c9eea2c0577260110c2d16caa8d4346901188a5c599e931eece4b77f1e16a3"
+  },
+  {
+   "name": "br-copacabana",
+   "file": "assets/art/landmarks/br-copacabana.webp",
+   "category": "landmark",
+   "source": "landmarks-brazil.jpg",
+   "sourceSha": "bf4a19d605454ad2388f0f63100aaec3da787c546eec6d3d70ceacf0bf3b3031",
+   "fileSha": "49809fc1f44e2d2dbea76c1ac7d3ac4fbf7467f9b5589495402cf3b7dcd8872e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4068,
+    932,
+    1116,
+    1156
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 49012,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "feaf37d9a237eb9273b20f84589e4193982ba4e3ffa476aa21c8820c829d3b6e"
+  },
+  {
+   "name": "cn-wall",
+   "file": "assets/art/landmarks/cn-wall.webp",
+   "category": "landmark",
+   "source": "landmarks-china.jpg",
+   "sourceSha": "6867f66607ebe804045b1d9fcfcebf06fa9fb29f7093cf2544a08fb73f08f535",
+   "fileSha": "5b828fbaf49a53befdcd6179789c16bda3133891f74c1a0dc6271335246f0740",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    192,
+    916,
+    1164,
+    1188
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 34342,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "1e411db5bb431ead6971cd72f08a1ef815b6c2eb90838ee4fae5ff58c03b7f25"
+  },
+  {
+   "name": "cn-forbidden",
+   "file": "assets/art/landmarks/cn-forbidden.webp",
+   "category": "landmark",
+   "source": "landmarks-china.jpg",
+   "sourceSha": "6867f66607ebe804045b1d9fcfcebf06fa9fb29f7093cf2544a08fb73f08f535",
+   "fileSha": "29943d0e3d65b165dbf2e2169dd4b5a1ce069e4644674e6e64f644472d826140",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1472,
+    912,
+    1164,
+    1168
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 32768,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "ea773ea83965dc38d11076d6ca2fb1099b12dd005613b1e208da92007218f1a1"
+  },
+  {
+   "name": "cn-li",
+   "file": "assets/art/landmarks/cn-li.webp",
+   "category": "landmark",
+   "source": "landmarks-china.jpg",
+   "sourceSha": "6867f66607ebe804045b1d9fcfcebf06fa9fb29f7093cf2544a08fb73f08f535",
+   "fileSha": "ae83f8e2e9d5e931be3e57f9959e703527699e2697ef1d6bafcfce1f7bdd7bb2",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2744,
+    912,
+    1172,
+    1176
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 25848,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "6c1ca8ae33c7f446e12aee3e1d8a7f0fcc0046962c37604c5cef428d310836b0"
+  },
+  {
+   "name": "cn-panda",
+   "file": "assets/art/landmarks/cn-panda.webp",
+   "category": "landmark",
+   "source": "landmarks-china.jpg",
+   "sourceSha": "6867f66607ebe804045b1d9fcfcebf06fa9fb29f7093cf2544a08fb73f08f535",
+   "fileSha": "b8c3441254e6c9930b4c75ddfd714ad2fdf803e4fb685f9452f7badc35558155",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4020,
+    912,
+    1164,
+    1184
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 41824,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "87c211edc538e4a7a05da21620d53538f5f6fa2295e44ea1526d6490f34a7f1b"
+  },
+  {
+   "name": "eg-giza",
+   "file": "assets/art/landmarks/eg-giza.webp",
+   "category": "landmark",
+   "source": "landmarks-egypt-2.jpg",
+   "sourceSha": "336741eb783753008a85dac56e8be0f6a06dcc62c7c85ed38a7ef4886f8d7f46",
+   "fileSha": "5c35a0ff26401bec8d0b5b5c2ea1b61759f3cf158e0af53145c216cc972a5260",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    198,
+    927,
+    1186,
+    1214
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 22190,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "8851557631c42b8bd23e6681d94b54e05bafd411238af75f78ed742094168ed5"
+  },
+  {
+   "name": "eg-nile",
+   "file": "assets/art/landmarks/eg-nile.webp",
+   "category": "landmark",
+   "source": "landmarks-egypt-2.jpg",
+   "sourceSha": "336741eb783753008a85dac56e8be0f6a06dcc62c7c85ed38a7ef4886f8d7f46",
+   "fileSha": "6cb1c385498464490ec91799347a56ff48b2ea1f56a7b90165062428f3b75ab3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    1485,
+    931,
+    1214,
+    1202
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 43220,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "6769e3d1227200e6396b54e199b10e95fc40ac9bc0fe24fb35ee6dcbf4e839eb"
+  },
+  {
+   "name": "eg-azhar",
+   "file": "assets/art/landmarks/eg-azhar.webp",
+   "category": "landmark",
+   "source": "landmarks-egypt-2.jpg",
+   "sourceSha": "336741eb783753008a85dac56e8be0f6a06dcc62c7c85ed38a7ef4886f8d7f46",
+   "fileSha": "ca16ee2ff08119acd6ef7492f62f19af8a528d00400b766ad18fd0f01593d390",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    2781,
+    927,
+    1182,
+    1210
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 42842,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "bebaf419ac9e6e8d01ba1a2d7af49616dc1db241547b70bf420dfffd720ab647"
+  },
+  {
+   "name": "eg-redsea",
+   "file": "assets/art/landmarks/eg-redsea.webp",
+   "category": "landmark",
+   "source": "landmarks-egypt-2.jpg",
+   "sourceSha": "336741eb783753008a85dac56e8be0f6a06dcc62c7c85ed38a7ef4886f8d7f46",
+   "fileSha": "3b878f0d839017723fd55037e1205c6a64d043fd5cbbd1356133b712ca480d48",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    4048,
+    923,
+    1218,
+    1206
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 42594,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "27c832d523769984cd6e05598b6e16f6350efe39f1cb059dfd9fea0a52d95bee"
+  },
+  {
+   "name": "fr-eiffel",
+   "file": "assets/art/landmarks/fr-eiffel.webp",
+   "category": "landmark",
+   "source": "landmarks-france.jpg",
+   "sourceSha": "3b291d469c95916100c55bac071a32898614842ff64785f07506c0ad85e5c942",
+   "fileSha": "0e12cfceceed5834a3ae61d85b126dcef6d0d81afd85f10384acc166a412480f",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    192,
+    920,
+    1172,
+    1164
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 25716,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "dbb6e6546789cd68195f94e5ac3dc232579f011415c7831b8229d5ac6b78995f"
+  },
+  {
+   "name": "fr-msm",
+   "file": "assets/art/landmarks/fr-msm.webp",
+   "category": "landmark",
+   "source": "landmarks-france.jpg",
+   "sourceSha": "3b291d469c95916100c55bac071a32898614842ff64785f07506c0ad85e5c942",
+   "fileSha": "0984d7dcb10cd45f07da737910686085a5a4dc2bcab3ede25ac9c8d4dfc4a6d6",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1472,
+    920,
+    1164,
+    1160
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 32720,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "800b56c6fa549755aae5d5ab0de136fbafffebd876d8c704b655a9e76ace7629"
+  },
+  {
+   "name": "fr-lavender",
+   "file": "assets/art/landmarks/fr-lavender.webp",
+   "category": "landmark",
+   "source": "landmarks-france.jpg",
+   "sourceSha": "3b291d469c95916100c55bac071a32898614842ff64785f07506c0ad85e5c942",
+   "fileSha": "93d0115e68ff6a22d87cf7dfa521341aeb7f88b9a61fd6886e5e3fc4a0e001ad",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2752,
+    920,
+    1160,
+    1180
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 47836,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "dfbe5435830a5038af6fd627316b6bc594c66db23ebca6f3e38ee3b5d7536d52"
+  },
+  {
+   "name": "fr-montblanc",
+   "file": "assets/art/landmarks/fr-montblanc.webp",
+   "category": "landmark",
+   "source": "landmarks-france.jpg",
+   "sourceSha": "3b291d469c95916100c55bac071a32898614842ff64785f07506c0ad85e5c942",
+   "fileSha": "2c9dea0632244d3d20e5e65e2a88acbf3a0da89e2a60dc9ce3271f5f0235586a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4028,
+    916,
+    1156,
+    1164
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 42546,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "f90a062f0313f86740ff4719e63be6684f9c8e8287f75421caf8e2925ba45e37"
+  },
+  {
+   "name": "in-taj",
+   "file": "assets/art/landmarks/in-taj.webp",
+   "category": "landmark",
+   "source": "landmarks-india.jpg",
+   "sourceSha": "77ba12ed11e5b85edc5dcef989602182693c479d7a318cba9a9d57680be6e09e",
+   "fileSha": "1815ec17cf1423c2230c09a1f9d1e64673d5ad549d2429427a342c5ee1ec4dea",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    196,
+    920,
+    1168,
+    1168
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 26306,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "3fb4471c501292e0d439bec87eb17eb261eb2bf1bf5a73b5526356babae05c5a"
+  },
+  {
+   "name": "in-redfort",
+   "file": "assets/art/landmarks/in-redfort.webp",
+   "category": "landmark",
+   "source": "landmarks-india.jpg",
+   "sourceSha": "77ba12ed11e5b85edc5dcef989602182693c479d7a318cba9a9d57680be6e09e",
+   "fileSha": "84bc98afddf37bc8d69dcd8907d31adaeb0a873901d0a658264887e8a1f9b623",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1476,
+    920,
+    1160,
+    1172
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 34148,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "2d3838f9f6cd99d0e2e64f9d20fc32e07011a6e6fcf3468173ab1e582909faf1"
+  },
+  {
+   "name": "in-kerala",
+   "file": "assets/art/landmarks/in-kerala.webp",
+   "category": "landmark",
+   "source": "landmarks-india.jpg",
+   "sourceSha": "77ba12ed11e5b85edc5dcef989602182693c479d7a318cba9a9d57680be6e09e",
+   "fileSha": "7a7b3c212f101606763726c8faa8538ec3be130f5bea4d7e0cc50d94f8d3da90",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2740,
+    924,
+    1180,
+    1168
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 39072,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "54d8174acaa08edea2de1c347a0bd4e4eac49a2d50d34fdec35466486e5a72dc"
+  },
+  {
+   "name": "in-darjeeling",
+   "file": "assets/art/landmarks/in-darjeeling.webp",
+   "category": "landmark",
+   "source": "landmarks-india.jpg",
+   "sourceSha": "77ba12ed11e5b85edc5dcef989602182693c479d7a318cba9a9d57680be6e09e",
+   "fileSha": "eb14226d36659ba41c87a9324bb31c3d3721afd7c5b00093490e2db30cbfc4f9",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4008,
+    916,
+    1220,
+    1172
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 48928,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "3a11d92e9a9ec6ccf4a4ed4cf98d37e0b26b7961505dc47faa2aa0a3147abdd2"
+  },
+  {
+   "name": "it-colosseum",
+   "file": "assets/art/landmarks/it-colosseum.webp",
+   "category": "landmark",
+   "source": "landmarks-italy.jpg",
+   "sourceSha": "1a5272f379ea632ec29811f22b01775f44e4dad1d52e2f1309b103e5bd6226b3",
+   "fileSha": "07bd2aba3fa28bef6804e6ef89261490f4fa80987a780e6b15af777af07a63a8",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    184,
+    912,
+    1180,
+    1176
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 43494,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "a8eaa6b64e0724d808cd740fe6778f89b1ff981e66ddb770c4cab167ee995fb3"
+  },
+  {
+   "name": "it-pisa",
+   "file": "assets/art/landmarks/it-pisa.webp",
+   "category": "landmark",
+   "source": "landmarks-italy.jpg",
+   "sourceSha": "1a5272f379ea632ec29811f22b01775f44e4dad1d52e2f1309b103e5bd6226b3",
+   "fileSha": "03734cbba934bacdd04538a0634c9e83608a2fca0cc6ab7515472581b44dfbb3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1472,
+    912,
+    1168,
+    1172
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 26074,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "ed675840e084761b0e545055cc7bbada07bded51e0d99c02c58fe532d696c669"
+  },
+  {
+   "name": "it-venice",
+   "file": "assets/art/landmarks/it-venice.webp",
+   "category": "landmark",
+   "source": "landmarks-italy.jpg",
+   "sourceSha": "1a5272f379ea632ec29811f22b01775f44e4dad1d52e2f1309b103e5bd6226b3",
+   "fileSha": "181c9da5d127b8355dda79e31c1bdf7688b946244c32196d5d94638a689cb9a3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2748,
+    912,
+    1172,
+    1172
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 43738,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "e4ee37c9af7319636b2238f71dc5310ccb75b6526d6ea2adfa9609af915e2690"
+  },
+  {
+   "name": "it-trecime",
+   "file": "assets/art/landmarks/it-trecime.webp",
+   "category": "landmark",
+   "source": "landmarks-italy.jpg",
+   "sourceSha": "1a5272f379ea632ec29811f22b01775f44e4dad1d52e2f1309b103e5bd6226b3",
+   "fileSha": "e42f941dcc4651cbd5a8de4438446f76a16d32e8a8601b727e0e865a7bd078d3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4032,
+    912,
+    1168,
+    1184
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 34806,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "f61015b6921599abc5209e150ad2c037f063a382fd1c36ea639c165c1d8701f9"
+  },
+  {
+   "name": "jo-petra",
+   "file": "assets/art/landmarks/jo-petra.webp",
+   "category": "landmark",
+   "source": "landmarks-jordan.jpg",
+   "sourceSha": "92f3cb0f13ee958a0aaebfabc7daa2dd44f5449e4580f886848f2683bd9ed49e",
+   "fileSha": "e8ec1c9f651093ad6d46c82c375fef479ffe9a35128f3d51a6f2adde0581dd32",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    204,
+    908,
+    1208,
+    1196
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 44192,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "bc1df886720c24a8f09dddecd2f2821de6bbd17eede03fb3d70d17105ae7d26f"
+  },
+  {
+   "name": "jo-rum",
+   "file": "assets/art/landmarks/jo-rum.webp",
+   "category": "landmark",
+   "source": "landmarks-jordan.jpg",
+   "sourceSha": "92f3cb0f13ee958a0aaebfabc7daa2dd44f5449e4580f886848f2683bd9ed49e",
+   "fileSha": "eaefcf261b5ffca1af86ca7b6a71d5fb627913bb3d099f46244cab41379e517a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1476,
+    904,
+    1180,
+    1204
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 27654,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "ce9412d07412c0fb71144da3e8324ce8b879345d5b27fadf65fd772f461e9061"
+  },
+  {
+   "name": "jo-deadsea",
+   "file": "assets/art/landmarks/jo-deadsea.webp",
+   "category": "landmark",
+   "source": "landmarks-jordan.jpg",
+   "sourceSha": "92f3cb0f13ee958a0aaebfabc7daa2dd44f5449e4580f886848f2683bd9ed49e",
+   "fileSha": "f8c36f683f3af5c9b809836fbf541fd0c84e24f7a387b70d33cc2a313c1c0a8c",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2752,
+    908,
+    1180,
+    1204
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 28126,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "741c27e559c492420c583ef7e2120eb2bc9d6d9804364d99c2f09ea8be2e16ec"
+  },
+  {
+   "name": "jo-jerash",
+   "file": "assets/art/landmarks/jo-jerash.webp",
+   "category": "landmark",
+   "source": "landmarks-jordan.jpg",
+   "sourceSha": "92f3cb0f13ee958a0aaebfabc7daa2dd44f5449e4580f886848f2683bd9ed49e",
+   "fileSha": "a3d8fffdd6e0c4b53e040a64b7ba221bd5923b500b549da5bafe0addcfb258df",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4020,
+    912,
+    1204,
+    1192
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 40788,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "96b21a5fe8c9b1d91db5264477e09e503c21ada7c66b1a1489772d55750311ba"
+  },
+  {
+   "name": "mx-chichen",
+   "file": "assets/art/landmarks/mx-chichen.webp",
+   "category": "landmark",
+   "source": "landmarks-mexico.jpg",
+   "sourceSha": "8b27d4b82d2f7d5523e5744a5b0d8c47f3102fa5432776734a7b166a1068d3b7",
+   "fileSha": "5220ed423ed503ea0fa41e98faf3da09094c39cd4597392aa93173f733823132",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    204,
+    932,
+    1160,
+    1156
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 27662,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "3b827e486ae3373359c6dcef5120bc1a97dd1800b6ca4f4f01ac3c86b18dd1ba"
+  },
+  {
+   "name": "mx-cenote",
+   "file": "assets/art/landmarks/mx-cenote.webp",
+   "category": "landmark",
+   "source": "landmarks-mexico.jpg",
+   "sourceSha": "8b27d4b82d2f7d5523e5744a5b0d8c47f3102fa5432776734a7b166a1068d3b7",
+   "fileSha": "68b8e9058a7024cd9a74f73fda6d510b46ed6ffeedd69e36eeff17ccdaf5a079",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1484,
+    940,
+    1160,
+    1156
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 33030,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "e9acbc2623d8e6981f8ae9e39e520c88226007adebdb3a4fda059cb6c9295679"
+  },
+  {
+   "name": "mx-tulum",
+   "file": "assets/art/landmarks/mx-tulum.webp",
+   "category": "landmark",
+   "source": "landmarks-mexico.jpg",
+   "sourceSha": "8b27d4b82d2f7d5523e5744a5b0d8c47f3102fa5432776734a7b166a1068d3b7",
+   "fileSha": "f1550bea02a40561cc60d9983fecef3b6bff677a32973e3c70d92d1684632563",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2772,
+    932,
+    1144,
+    1144
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 28468,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "376782c250ed79fdbd4719427a83d0b0ed00246add26887b3172e8ca7d5c96d3"
+  },
+  {
+   "name": "mx-copper",
+   "file": "assets/art/landmarks/mx-copper.webp",
+   "category": "landmark",
+   "source": "landmarks-mexico.jpg",
+   "sourceSha": "8b27d4b82d2f7d5523e5744a5b0d8c47f3102fa5432776734a7b166a1068d3b7",
+   "fileSha": "3b01d01b1cdf53dd181b8d3b2c58543ebf4a74f36af6b783cd78b7ec90b30377",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4048,
+    928,
+    1168,
+    1152
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 27978,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "36025cb7bb90e37255806383ca3ff7eaaf46046b53a88df449140a8141b45725"
+  },
+  {
+   "name": "pe-machu",
+   "file": "assets/art/landmarks/pe-machu.webp",
+   "category": "landmark",
+   "source": "landmarks-peru-2.jpg",
+   "sourceSha": "10b9300f3179e7ae9d9951c7769509b46eca03e941903f648508b0d6d1c0db80",
+   "fileSha": "bb04a02e8999445f72cf2b48652c51f5b333ba40e081734a891e7cb0fe9dd1f2",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    194,
+    931,
+    1178,
+    1226
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 46544,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "3d1616d583dc5b17a40a35f51b7b6c8c3f9bc7f8dc4f74ce855348ea459bace6"
+  },
+  {
+   "name": "pe-rainbow",
+   "file": "assets/art/landmarks/pe-rainbow.webp",
+   "category": "landmark",
+   "source": "landmarks-peru-2.jpg",
+   "sourceSha": "10b9300f3179e7ae9d9951c7769509b46eca03e941903f648508b0d6d1c0db80",
+   "fileSha": "b4ef0d60bf1bc4b7b2ab25fdd6670358dac98a27ffe5f19fb66cfd74629f0288",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    1485,
+    931,
+    1190,
+    1214
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 39402,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "a849d66c8b9d46e28419d309db6878523c25814df77587a3796389068fe2db54"
+  },
+  {
+   "name": "pe-titicaca",
+   "file": "assets/art/landmarks/pe-titicaca.webp",
+   "category": "landmark",
+   "source": "landmarks-peru-2.jpg",
+   "sourceSha": "10b9300f3179e7ae9d9951c7769509b46eca03e941903f648508b0d6d1c0db80",
+   "fileSha": "c6c27003aa3adf10d9d985071571f2a8b7a285f89c89e57752d3be080d55098d",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    2785,
+    931,
+    1166,
+    1206
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 46414,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "a4dcb41d6c3e8a94263724bbee61e46ac779dcaba441c388b2259ef2dbcebd80"
+  },
+  {
+   "name": "pe-huacachina",
+   "file": "assets/art/landmarks/pe-huacachina.webp",
+   "category": "landmark",
+   "source": "landmarks-peru-2.jpg",
+   "sourceSha": "10b9300f3179e7ae9d9951c7769509b46eca03e941903f648508b0d6d1c0db80",
+   "fileSha": "f168610addecd5e4102989802d87c13bdf3fd99b4d6db88209d896398c7cc216",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5440,
+    3060
+   ],
+   "box": [
+    4068,
+    927,
+    1239,
+    1218
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 34988,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "e8c0a6830e0f043830728a030a36909750188cb26a46f78cab8fe0b45e32dc28"
+  },
+  {
+   "name": "us-golden",
+   "file": "assets/art/landmarks/us-golden.webp",
+   "category": "landmark",
+   "source": "landmarks-usa.jpg",
+   "sourceSha": "8ad54b3a951b9772ae1e202b45e8f23bb93e65026b2f54733dc3a663b607b4e8",
+   "fileSha": "38c426812484bcff9907b524a35921dff869e9ac021b71581425dd015e63cb14",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    196,
+    916,
+    1160,
+    1168
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 800,
+   "bytes": 39190,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "01b97af3d440aa88e471c061069b75a6d0d8bb3bf0824e0c081dc052bda85f08"
+  },
+  {
+   "name": "us-grand",
+   "file": "assets/art/landmarks/us-grand.webp",
+   "category": "landmark",
+   "source": "landmarks-usa.jpg",
+   "sourceSha": "8ad54b3a951b9772ae1e202b45e8f23bb93e65026b2f54733dc3a663b607b4e8",
+   "fileSha": "97c2eb7460cf94b00b90bbab253c1ccaba0b39735cbe00ecd638237b1ee0ba10",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1468,
+    916,
+    1172,
+    1176
+   ],
+   "slot": 1,
+   "width": 800,
+   "height": 800,
+   "bytes": 36990,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "b780e303773f1826d5c51ac7a4618eb42319f53f7863b46a6c56bc68d9ec215c"
+  },
+  {
+   "name": "us-niagara",
+   "file": "assets/art/landmarks/us-niagara.webp",
+   "category": "landmark",
+   "source": "landmarks-usa.jpg",
+   "sourceSha": "8ad54b3a951b9772ae1e202b45e8f23bb93e65026b2f54733dc3a663b607b4e8",
+   "fileSha": "86903662c8b4c96e1c7054c47e6bd800cd3185ad9426457e29792fb2db2cface",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2748,
+    916,
+    1168,
+    1172
+   ],
+   "slot": 2,
+   "width": 800,
+   "height": 800,
+   "bytes": 25728,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "f3d0614db5ca2945d2c64935b0e1eebc4bc055a0d8ea2f783ce4f9f518f7cee0"
+  },
+  {
+   "name": "us-faithful",
+   "file": "assets/art/landmarks/us-faithful.webp",
+   "category": "landmark",
+   "source": "landmarks-usa.jpg",
+   "sourceSha": "8ad54b3a951b9772ae1e202b45e8f23bb93e65026b2f54733dc3a663b607b4e8",
+   "fileSha": "c9e50b4746994ab15b19921a6363da8bf95915001364283727540d8541efa910",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4004,
+    916,
+    1180,
+    1164
+   ],
+   "slot": 3,
+   "width": 800,
+   "height": 800,
+   "bytes": 26708,
+   "budgetKB": 60,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Explore"
+   ],
+   "key": "d198049a419552d61a4cc644d70d797c188b3f5db7b4c81d5ef536fa3ba7745f"
   }
  ]
 }

@@ -149,11 +149,13 @@ const SCREENS = [
   { id: 'd-drawing-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return page.evaluate(() => !document.querySelector('.dw-box').hidden); } },
   // PR I: the colouring step with its crayon box open (a tap on the crayon button).
   { id: 'd-dots-coloring-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return (await joinDots(page)) && openBox(page); } },
-  // Explore: the world map (still, before Asia comes close by itself), the globe's surprise, Asia's countries, a country with one region; PR K: Pakistan's regions, a region's landmarks (Sindh's names are the longest), a landmark.
-  { id: 'x-map', book: 'world', wait: 100 },
+  // Explore: the world map, the globe's surprise, Asia's countries, a country with one region, Australia's two sets, Peru's places (the longest names); PR K: Pakistan's regions, a region's landmarks (Sindh's names are the longest), a landmark.
+  { id: 'x-map', book: 'world' },
   { id: 'x-surprise', book: 'surprise' },
   { id: 'x-countries', book: 'countries' },
   { id: 'x-country', book: 'countries', act: (page) => tapWait(page, '.ex-tile[data-id="qa"]', 1200) },
+  { id: 'x-australia', book: 'world', act: (page) => tapTarget(page, 'oc', 1900) },
+  { id: 'x-peru', book: 'world', act: async (page) => (await tapTarget(page, 'sa', 1900)) && tapWait(page, '.ex-tile[data-id="pe"]', 1200) },
   { id: 'x-regions', book: 'regions' },
   { id: 'x-landmarks', book: 'regions', act: (page) => tapWait(page, '.ex-tile[data-id="sindh"]', 1200) },
   { id: 'x-landmark', book: 'regions', act: async (page) => (await tapWait(page, '.ex-tile[data-id="sindh"]', 1200)) && tapWait(page, '.ex-tile[data-id="pk-thatta"]', 1200) },

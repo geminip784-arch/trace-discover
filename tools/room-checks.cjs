@@ -92,7 +92,7 @@ const EXPECT = {
   games: { screen: 'games', sel: '.pic [data-target="match"]' },
   drawing: { screen: 'drawing', sel: '.view-drawing' },
   finds: { screen: 'toys', sel: '.finds' },
-  world: { screen: 'world', sel: '.pic [data-target="as"].due' }, // the world map, before Asia comes close by itself
+  world: { screen: 'world', sel: '.pic [data-target="as"].due' }, // the world map
   surprise: { screen: 'landmark', sel: '.ex-again' }, // the globe
 };
 

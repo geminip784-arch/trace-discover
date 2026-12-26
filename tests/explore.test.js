@@ -33,7 +33,8 @@ const shown = landmarks.filter((l) => !LANDMARK_HIDDEN[l.id]);
 test('every country is exactly its approved facts: regions, landmarks, order and every line, word for word', () => {
   const docs = factsDocs();
   assert.deepEqual(docs.map((d) => d.id).sort(), COUNTRIES.map((c) => c.id).sort());
-  assert.deepEqual(docs.map((d) => d.regions.length), [6, 1, 1, 1]);
+  // Pakistan has its regions and Australia two sets of places; every other country has one.
+  assert.deepEqual(docs.filter((d) => d.regions.length > 1).map((d) => [d.id, d.regions.length]), [['au', 2], ['pk', 6]]);
   for (const { id, file, regions } of docs) {
     const country = COUNTRIES.find((c) => c.id === id);
     assert.deepEqual(country.regions.map((r) => ({ name: r.name, landmarks: r.landmarks.map(({ id: l, name, lines }) => ({ id: l, name, lines })) })), regions, file);
@@ -49,7 +50,7 @@ test('4 landmarks a region, 3 lines a landmark, unique ids <country>-<slug>-1 to
   const ids = [...COUNTRIES.flatMap((c) => c.regions.map((r) => r.id)), ...landmarks.flatMap((l) => [l.id, ...l.lines.map((x) => x.id)])];
   assert.equal(new Set(ids).size, ids.length);
   assert.doesNotMatch(read('data/explore/pk.js'), /shandur|markhor|taxila/i);
-  assert.deepEqual(COUNTRIES.map((c) => c.id), ['pk', 'qa', 'sa', 'tr']);
+  assert.deepEqual(COUNTRIES.map((c) => c.id), ['pk', 'qa', 'sa', 'tr', 'au', 'br', 'cn', 'eg', 'fr', 'in', 'it', 'jo', 'mx', 'pe', 'us']);
 });
 
 test('every landmark has its picture, or is named as hidden, and the list of files is what is in the repository', () => {
@@ -76,11 +77,11 @@ test('the list: a recording is on it by its line\'s id; one with another name is
 const back = (state) => navigate(state, { type: 'back' });
 const ROOM = { screen: 'room', room: 'explore' };
 
-test('from the board: the map, Asia\'s countries, Pakistan\'s regions, a region, a landmark, and back the same way, past the map', () => {
+test('from the board: the map, Asia\'s countries, Pakistan\'s regions, a region, a landmark, and back the same way, to the map', () => {
   const map = openFromHome('world');
   assert.deepEqual(map, { screen: 'world' });
-  assert.deepEqual(litContinents(), ['as']);
-  assert.equal(navigate(map, { type: 'openPlace', id: 'af' }), map, 'a quiet continent');
+  assert.deepEqual(litContinents().sort(), ['af', 'as', 'eu', 'na', 'oc', 'sa']);
+  assert.equal(navigate(map, { type: 'openPlace', id: 'an' }), map, 'a quiet continent');
   const countries = navigate(map, { type: 'openPlace', id: 'as' });
   assert.deepEqual(countries, { screen: 'countries', continent: 'as' });
   const regions = navigate(countries, { type: 'openPlace', id: 'pk' });
@@ -92,7 +93,7 @@ test('from the board: the map, Asia\'s countries, Pakistan\'s regions, a region,
   assert.deepEqual(back(page), region);
   assert.deepEqual(back(region), regions);
   assert.deepEqual(back(regions), countries);
-  assert.deepEqual(back(countries), ROOM, 'the map would only send her in again');
+  assert.deepEqual(back(countries), map);
   assert.deepEqual(back(map), ROOM);
   assert.deepEqual(navigate(page, { type: 'home' }), { screen: 'shelf' });
   assert.equal(navigate(region, { type: 'openPlace', id: 'pk-k2' }), region, 'a landmark of another region');
@@ -111,7 +112,7 @@ test('one country alone on the map: no country picker', () => {
 
 test('Qatar, Saudi Arabia and Türkiye: one set of places each, straight from the countries', () => {
   const countries = { screen: 'countries', continent: 'as' };
-  assert.deepEqual(exploreTiles(countries).map((t) => t.name), ['Pakistan', 'Qatar', 'Saudi Arabia', 'Türkiye']);
+  assert.deepEqual(exploreTiles(countries).map((t) => t.name), ['Pakistan', 'Qatar', 'Saudi Arabia', 'Türkiye', 'China', 'India', 'Jordan']);
   const places = { qa: ['qa-mia', 'qa-nmoq', 'qa-souq', 'qa-aspire'], sa: ['sa-elephant', 'sa-edge', 'sa-masmak', 'sa-balad'], tr: ['tr-bluemosque', 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] };
   for (const [id, ids] of Object.entries(places)) {
     const list = navigate(countries, { type: 'openPlace', id });
@@ -120,6 +121,25 @@ test('Qatar, Saudi Arabia and Türkiye: one set of places each, straight from th
     assert.deepEqual(back(list), countries);
     assert.deepEqual(back(navigate(list, { type: 'openPlace', id: ids[0] })), list);
   }
+});
+
+test('each continent shows its own countries; one with a single country opens it at once, and back is the map', () => {
+  const map = { screen: 'world' };
+  const into = (id) => navigate(map, { type: 'openPlace', id });
+  for (const [id, names] of Object.entries({ eu: ['France', 'Italy'], na: ['Mexico', 'USA'], sa: ['Brazil', 'Peru'] })) {
+    assert.deepEqual(into(id), { screen: 'countries', continent: id });
+    assert.deepEqual(exploreTiles(into(id)).map((t) => t.name), names);
+    assert.deepEqual(back(into(id)), map);
+  }
+  // Egypt has one set of places; Australia has two, so she picks one.
+  assert.deepEqual(into('af'), { screen: 'landmarks', country: 'eg', region: 'egypt' });
+  assert.deepEqual(back(into('af')), map);
+  assert.deepEqual(into('oc'), { screen: 'regions', country: 'au' });
+  assert.deepEqual(exploreTiles(into('oc')).map((t) => t.name), ['Famous places', 'Wild places']);
+  assert.deepEqual(back(into('oc')), map);
+  const wild = navigate(into('oc'), { type: 'openPlace', id: 'australia-wild' });
+  assert.deepEqual(exploreTiles(wild).map((t) => t.id), ['au-apostles', 'au-daintree', 'au-sisters', 'au-outback']);
+  assert.deepEqual(back(wild), into('oc'));
 });
 
 test('from the globe: a surprise landmark, another one from its small globe, and back to the room', () => {
@@ -195,8 +215,10 @@ test('every country has its flag in clay, made from its exact design, and no fla
   assert.match(read('tools/clay-flags.js'), /EXACT = new Set\(\['sa'/, 'the kalima is never made uneven');
 });
 
-test('the flags: up to seven countries, each flag 3 wide to 2 high, on every screen, with room for its name', () => {
-  const names = ['Pakistan', 'Qatar', 'Saudi Arabia', 'Türkiye', 'India', 'China', 'Jordan'];
+test('the flags: up to the seven countries of Asia, each flag 3 wide to 2 high, on every screen, with room for its name', () => {
+  const names = COUNTRIES.filter((c) => c.continent === 'as').map((c) => c.name);
+  assert.equal(names.length, 7);
+  for (const id of litContinents()) assert.ok(COUNTRIES.filter((c) => c.continent === id).length <= names.length, id);
   for (const [w, h] of SIZES) for (let n = 2; n <= names.length; n++) {
     const g = tileGrid(names.slice(0, n), w, h, { flags: true });
     const tag = `${w}x${h}, ${n}`;
@@ -229,12 +251,12 @@ test('each tap gives the next line: 1, 2, 3, then 1 again', () => {
 
 const SIZES = [[1280, 800], [1280, 626], [1180, 820], [1133, 744], [1024, 600], [1024, 530], [932, 430], [915, 412], [826, 324], [667, 330], [640, 360], [592, 280]];
 
-test('the tiles: 3 x 2 regions; 3 places in a row; landmarks 2 x 2, or one row on a phone; all fit, all big enough to tap', () => {
+test('the tiles: 3 x 2 regions; 2 or 3 in a row; landmarks 2 x 2, or one row on a phone; all fit, all big enough to tap', () => {
   for (const [w, h] of SIZES) {
-    for (const names of [PAKISTAN.regions.map((r) => r.name), COUNTRIES.map((c) => c.name), ...COUNTRIES.flatMap((c) => c.regions.map((r) => r.landmarks.map((l) => l.name))), ...visibleCountries().slice(2).map((c) => placesOf(c).map((l) => l.name))]) {
+    for (const names of [...COUNTRIES.filter((c) => c.regions.length > 1).map((c) => c.regions.map((r) => r.name)), ...COUNTRIES.flatMap((c) => c.regions.map((r) => r.landmarks.map((l) => l.name))), ['One', 'Two', 'Three']]) {
       const g = tileGrid(names, w, h);
       const tag = `${w}x${h} ${names[0]}`;
-      assert.deepEqual([g.cols, g.rows], names.length === 6 ? [3, 2] : names.length === 3 ? [3, 1] : isShort(h) ? [4, 1] : [2, 2], tag);
+      assert.deepEqual([g.cols, g.rows], names.length === 6 ? [3, 2] : names.length < 4 ? [names.length, 1] : isShort(h) ? [4, 1] : [2, 2], tag);
       assert.ok(g.side >= minTarget(h), `${tag}: ${g.side}`);
       assert.ok(g.cols * g.side + (g.cols - 1) * g.gap <= w - leftRoom(h) - rightRoom(h), `${tag}: too wide`);
       assert.ok(g.rows * (g.side + g.name) + (g.rows - 1) * g.gap <= h, `${tag}: too tall`);
