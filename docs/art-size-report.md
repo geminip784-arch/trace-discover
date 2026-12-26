@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 311 files, 7.82 MB** (8007.8 KB).
+**Total: 359 files, 9.49 MB** (9714.4 KB).
 
 Over 200 KB: none.
 
@@ -22,7 +22,7 @@ Over 200 KB: none.
 | backdrop | 33 | 2604.9 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
-| landmark | 36 | 1357.3 KB | 400 | 800 | 60 KB |
+| landmark | 84 | 3063.9 KB | 400 | 800 | 60 KB |
 
 ## Every asset
 
@@ -339,6 +339,54 @@ Over 200 KB: none.
 | tr-cappadocia | landmark | 27.6 KB | 800x800 | 86 | landmarks-turkiye.jpg #2 |
 | tr-pamukkale | landmark | 22.5 KB | 800x800 | 86 | landmarks-turkiye.jpg #3 |
 | tr-galata | landmark | 24.8 KB | 800x800 | 86 | landmarks-turkiye.jpg #4 |
+| au-opera | landmark | 31.3 KB | 800x800 | 86 | landmarks-australia-1.jpg #1 |
+| au-uluru | landmark | 25.2 KB | 800x800 | 86 | landmarks-australia-1.jpg #2 |
+| au-reef | landmark | 43.8 KB | 800x800 | 86 | landmarks-australia-1.jpg #3 |
+| au-bridge | landmark | 30.7 KB | 800x800 | 86 | landmarks-australia-1.jpg #4 |
+| au-apostles | landmark | 38.8 KB | 800x800 | 86 | landmarks-australia-2.jpg #1 |
+| au-daintree | landmark | 51.6 KB | 800x800 | 86 | landmarks-australia-2.jpg #2 |
+| au-sisters | landmark | 41.2 KB | 800x800 | 86 | landmarks-australia-2.jpg #3 |
+| au-outback | landmark | 33.5 KB | 800x800 | 86 | landmarks-australia-2.jpg #4 |
+| br-amazon | landmark | 37.3 KB | 800x800 | 86 | landmarks-brazil.jpg #1 |
+| br-iguazu | landmark | 42.6 KB | 800x800 | 86 | landmarks-brazil.jpg #2 |
+| br-sugarloaf | landmark | 27.9 KB | 800x800 | 86 | landmarks-brazil.jpg #3 |
+| br-copacabana | landmark | 47.9 KB | 800x800 | 86 | landmarks-brazil.jpg #4 |
+| cn-wall | landmark | 33.5 KB | 800x800 | 86 | landmarks-china.jpg #1 |
+| cn-forbidden | landmark | 32 KB | 800x800 | 86 | landmarks-china.jpg #2 |
+| cn-li | landmark | 25.2 KB | 800x800 | 86 | landmarks-china.jpg #3 |
+| cn-panda | landmark | 40.8 KB | 800x800 | 86 | landmarks-china.jpg #4 |
+| eg-giza | landmark | 21.7 KB | 800x800 | 86 | landmarks-egypt-2.jpg #1 |
+| eg-nile | landmark | 42.2 KB | 800x800 | 86 | landmarks-egypt-2.jpg #2 |
+| eg-azhar | landmark | 41.8 KB | 800x800 | 86 | landmarks-egypt-2.jpg #3 |
+| eg-redsea | landmark | 41.6 KB | 800x800 | 86 | landmarks-egypt-2.jpg #4 |
+| fr-eiffel | landmark | 25.1 KB | 800x800 | 86 | landmarks-france.jpg #1 |
+| fr-msm | landmark | 32 KB | 800x800 | 86 | landmarks-france.jpg #2 |
+| fr-lavender | landmark | 46.7 KB | 800x800 | 86 | landmarks-france.jpg #3 |
+| fr-montblanc | landmark | 41.5 KB | 800x800 | 86 | landmarks-france.jpg #4 |
+| in-taj | landmark | 25.7 KB | 800x800 | 86 | landmarks-india.jpg #1 |
+| in-redfort | landmark | 33.3 KB | 800x800 | 86 | landmarks-india.jpg #2 |
+| in-kerala | landmark | 38.2 KB | 800x800 | 86 | landmarks-india.jpg #3 |
+| in-darjeeling | landmark | 47.8 KB | 800x800 | 86 | landmarks-india.jpg #4 |
+| it-colosseum | landmark | 42.5 KB | 800x800 | 86 | landmarks-italy.jpg #1 |
+| it-pisa | landmark | 25.5 KB | 800x800 | 86 | landmarks-italy.jpg #2 |
+| it-venice | landmark | 42.7 KB | 800x800 | 86 | landmarks-italy.jpg #3 |
+| it-trecime | landmark | 34 KB | 800x800 | 86 | landmarks-italy.jpg #4 |
+| jo-petra | landmark | 43.2 KB | 800x800 | 86 | landmarks-jordan.jpg #1 |
+| jo-rum | landmark | 27 KB | 800x800 | 86 | landmarks-jordan.jpg #2 |
+| jo-deadsea | landmark | 27.5 KB | 800x800 | 86 | landmarks-jordan.jpg #3 |
+| jo-jerash | landmark | 39.8 KB | 800x800 | 86 | landmarks-jordan.jpg #4 |
+| mx-chichen | landmark | 27 KB | 800x800 | 86 | landmarks-mexico.jpg #1 |
+| mx-cenote | landmark | 32.3 KB | 800x800 | 86 | landmarks-mexico.jpg #2 |
+| mx-tulum | landmark | 27.8 KB | 800x800 | 86 | landmarks-mexico.jpg #3 |
+| mx-copper | landmark | 27.3 KB | 800x800 | 86 | landmarks-mexico.jpg #4 |
+| pe-machu | landmark | 45.5 KB | 800x800 | 86 | landmarks-peru-2.jpg #1 |
+| pe-rainbow | landmark | 38.5 KB | 800x800 | 86 | landmarks-peru-2.jpg #2 |
+| pe-titicaca | landmark | 45.3 KB | 800x800 | 86 | landmarks-peru-2.jpg #3 |
+| pe-huacachina | landmark | 34.2 KB | 800x800 | 86 | landmarks-peru-2.jpg #4 |
+| us-golden | landmark | 38.3 KB | 800x800 | 86 | landmarks-usa.jpg #1 |
+| us-grand | landmark | 36.1 KB | 800x800 | 86 | landmarks-usa.jpg #2 |
+| us-niagara | landmark | 25.1 KB | 800x800 | 86 | landmarks-usa.jpg #3 |
+| us-faithful | landmark | 26.1 KB | 800x800 | 86 | landmarks-usa.jpg #4 |
 
 ## Raw files not processed yet (`NOT_YET` in `data/art-assets.js`)
 
@@ -368,16 +416,6 @@ Over 200 KB: none.
 - landmarks-pk-kpk.jpg: replaced by landmarks-pk-kpk-2.jpg (Shandur dropped)
 - landmarks-qatar-2.jpg: not used: Qatar shows one set of 4, landmarks-qatar-1.jpg
 - landmarks-saudi-holy.jpg: no facts approved; waiting for the scholar
-- landmarks-australia-1.jpg: waiting for approved facts
-- landmarks-australia-2.jpg: waiting for approved facts
-- landmarks-egypt.jpg: waiting for approved facts
-- landmarks-china.jpg: waiting for approved facts
-- landmarks-india.jpg: waiting for approved facts
-- landmarks-usa.jpg: waiting for approved facts
-- landmarks-brazil.jpg: waiting for approved facts
-- landmarks-peru.jpg: waiting for approved facts
-- landmarks-france.jpg: waiting for approved facts
-- landmarks-italy.jpg: waiting for approved facts
-- landmarks-mexico.jpg: waiting for approved facts
-- landmarks-jordan.jpg: waiting for approved facts
+- landmarks-egypt.jpg: replaced by landmarks-egypt-2.jpg (a stray box on Al-Azhar's wall taken away)
+- landmarks-peru.jpg: replaced by landmarks-peru-2.jpg (Machu Picchu's stones are gray, not red)
 - home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped

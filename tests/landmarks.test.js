@@ -86,7 +86,8 @@ test('a grid\'s colours are only gently evened out', () => {
 test('every landmark in the facts documents has its tile or a reason to be hidden, and no tile is without a landmark', () => {
   const docs = factsDocs();
   const ids = docs.flatMap((d) => d.regions.flatMap((r) => r.landmarks.map((l) => l.id)));
-  assert.deepEqual(docs.map((d) => [d.id, d.regions.flatMap((r) => r.landmarks).length]), [['pk', 24], ['qa', 4], ['sa', 4], ['tr', 4]]);
+  assert.deepEqual(docs.map((d) => [d.id, d.regions.flatMap((r) => r.landmarks).length]), [
+    ['au', 8], ['br', 4], ['cn', 4], ['eg', 4], ['fr', 4], ['in', 4], ['it', 4], ['jo', 4], ['mx', 4], ['pk', 24], ['pe', 4], ['qa', 4], ['sa', 4], ['tr', 4], ['us', 4]]);
   // None waits for its picture now: a name here is a decision, not a slip.
   assert.deepEqual(Object.keys(LANDMARK_HIDDEN), []);
   const tiles = artAssets().filter((a) => a.category === 'landmark');
@@ -98,10 +99,11 @@ test('every landmark in the facts documents has its tile or a reason to be hidde
   }
 });
 
-test('the grids left out say why: Shandur\'s, Qatar\'s second, the holy places, and the other countries', () => {
+test('the grids left out say why: Shandur\'s, Qatar\'s second, the holy places, and the two that were made again', () => {
   assert.equal(NOT_YET['landmarks-pk-kpk.jpg'], 'replaced by landmarks-pk-kpk-2.jpg (Shandur dropped)');
   assert.match(NOT_YET['landmarks-saudi-holy.jpg'], /waiting for the scholar/);
-  assert.equal(NOT_YET['landmarks-egypt.jpg'], 'waiting for approved facts');
+  assert.match(NOT_YET['landmarks-egypt.jpg'], /^replaced by landmarks-egypt-2\.jpg/);
+  assert.match(NOT_YET['landmarks-peru.jpg'], /^replaced by landmarks-peru-2\.jpg/);
   assert.match(NOT_YET['landmarks-qatar-2.jpg'], /not used/);
   const known = new Set(factsDocs().map((d) => d.id));
   assert.ok(LANDMARK_GRIDS.every((g) => !NOT_YET[g.source] && g.names.every((n) => n === null || known.has(n.slice(0, 2)))));

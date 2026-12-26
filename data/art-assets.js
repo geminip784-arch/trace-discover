@@ -227,6 +227,18 @@ export const LANDMARK_GRIDS = [
   { source: 'landmarks-qatar-1.jpg', names: ['qa-mia', 'qa-nmoq', 'qa-souq', 'qa-aspire'] },
   { source: 'landmarks-saudi.jpg', names: ['sa-elephant', 'sa-edge', 'sa-masmak', 'sa-balad'] },
   { source: 'landmarks-turkiye.jpg', names: ['tr-bluemosque', 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] },
+  { source: 'landmarks-australia-1.jpg', names: ['au-opera', 'au-uluru', 'au-reef', 'au-bridge'] },
+  { source: 'landmarks-australia-2.jpg', names: ['au-apostles', 'au-daintree', 'au-sisters', 'au-outback'] },
+  { source: 'landmarks-brazil.jpg', names: ['br-amazon', 'br-iguazu', 'br-sugarloaf', 'br-copacabana'] },
+  { source: 'landmarks-china.jpg', names: ['cn-wall', 'cn-forbidden', 'cn-li', 'cn-panda'] },
+  { source: 'landmarks-egypt-2.jpg', names: ['eg-giza', 'eg-nile', 'eg-azhar', 'eg-redsea'] },
+  { source: 'landmarks-france.jpg', names: ['fr-eiffel', 'fr-msm', 'fr-lavender', 'fr-montblanc'] },
+  { source: 'landmarks-india.jpg', names: ['in-taj', 'in-redfort', 'in-kerala', 'in-darjeeling'] },
+  { source: 'landmarks-italy.jpg', names: ['it-colosseum', 'it-pisa', 'it-venice', 'it-trecime'] },
+  { source: 'landmarks-jordan.jpg', names: ['jo-petra', 'jo-rum', 'jo-deadsea', 'jo-jerash'] },
+  { source: 'landmarks-mexico.jpg', names: ['mx-chichen', 'mx-cenote', 'mx-tulum', 'mx-copper'] },
+  { source: 'landmarks-peru-2.jpg', names: ['pe-machu', 'pe-rainbow', 'pe-titicaca', 'pe-huacachina'] },
+  { source: 'landmarks-usa.jpg', names: ['us-golden', 'us-grand', 'us-niagara', 'us-faithful'] },
 ];
 // Landmarks with approved facts but no picture she may see yet, and why: the app hides
 // them. When the picture is settled, take the name out here and put it in its grid above.
@@ -257,13 +269,12 @@ export const NOT_YET = {
   // The old meadow's section tiles and round book buttons (Slice H1): no screen draws them since the rooms (H2).
   ...Object.fromEntries(['section-slate', 'section-takhti', 'section-abacus', 'section-kite-lattu', 'section-storybook', 'btn-drawing', 'btn-world', 'btn-mydeen']
     .map((n) => [`${n}.png.jpg`, 'the old meadow home (Slice H1): no screen draws it since the rooms (H2) and the clay home (PR B)'])),
-  // The landmark grids: a country's wait here until its facts are approved (then LANDMARK_GRIDS).
+  // The landmark grids that no country uses, and why.
   'landmarks-pk-kpk.jpg': 'replaced by landmarks-pk-kpk-2.jpg (Shandur dropped)',
   'landmarks-qatar-2.jpg': 'not used: Qatar shows one set of 4, landmarks-qatar-1.jpg',
   'landmarks-saudi-holy.jpg': 'no facts approved; waiting for the scholar',
-  ...Object.fromEntries(['australia-1', 'australia-2', 'egypt', 'china', 'india', 'usa',
-    'brazil', 'peru', 'france', 'italy', 'mexico', 'jordan']
-    .map((n) => [`landmarks-${n}.jpg`, 'waiting for approved facts'])),
+  'landmarks-egypt.jpg': 'replaced by landmarks-egypt-2.jpg (a stray box on Al-Azhar\'s wall taken away)',
+  'landmarks-peru.jpg': 'replaced by landmarks-peru-2.jpg (Machu Picchu\'s stones are gray, not red)',
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
