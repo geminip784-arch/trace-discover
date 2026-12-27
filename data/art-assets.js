@@ -109,15 +109,18 @@ export const SHEETS = [
     sheet: `story-${who}`, source: `story-${who}.jpg`, usedIn: LESSONS_USE, names: [1, 2, 3, 4, 5, 6].map((n) => `story-${who}-${n}`),
   })),
   { sheet: 'story-wolf-family', source: 'story-wolf-family.jpg', layout: '4 in a row, no gutters', split: 'columns', usedIn: LESSONS_USE, names: ['story-wolf-mama-1', 'story-wolf-mama-2', 'story-wolf-friend-1', 'story-wolf-friend-2'] },
-  // `extra` here: the monkey's jar and the frog are for lessons in reserve; the wheel, the carts and
-  // the leaf are for Duck and the slow friend, whose three-wheeled cart is still to come.
+  // The closed shell and the peeping face; his other poses are the app's own tortoise (story-tortoise).
+  { sheet: 'story-tortoise-shell', source: 'story-tortoise-shell.jpg', layout: '2 in a row, no gutters', split: 'columns', usedIn: LESSONS_USE, names: ['story-tortoise-shell-1', 'story-tortoise-shell-2'] },
+  { sheet: 'story-lamb', source: 'story-lamb.jpg', usedIn: LESSONS_USE, names: [1, 2, 3, 4, 5, 6].map((n) => `story-lamb-${n}`) },
+  { sheet: 'story-farm-family', source: 'story-farm-family.jpg', usedIn: LESSONS_USE, names: ['story-lamb-mama-1', 'story-lamb-mama-2', 'story-dog-1', 'story-dog-2', 'story-fox-1', 'story-fox-2'] },
+  // `extra` here: the monkey's jar and the frog are for lessons in reserve.
   { sheet: 'grid-lesson-things-1', extra: [4], names: ['lesson-berry-ice', 'lesson-moon', 'lesson-stew', 'lesson-bush', 'lesson-scarf'] },
   { sheet: 'grid-lesson-things-2', extra: [4], names: ['lesson-melon', 'lesson-lantern', 'lesson-honey-cake', 'lesson-drum', 'lesson-picnic'] },
-  { sheet: 'grid-lesson-things-3', extra: [0, 1], names: ['lesson-kite-patched', 'lesson-kite-shiny', 'lesson-tower-leaning', 'lesson-tower'] },
+  { sheet: 'grid-lesson-things-3', names: ['lesson-cart', 'lesson-wheel', 'lesson-kite-patched', 'lesson-kite-shiny', 'lesson-tower-leaning', 'lesson-tower'] },
   { sheet: 'grid-lesson-things-3-plain', extra: [0, 1, 3, 4, 5], names: ['lesson-kite-sun'] },
   { sheet: 'grid-lesson-things-4', names: ['lesson-jar-coins', 'lesson-bag', 'lesson-pot', 'lesson-pot-sprout', 'lesson-yellow-flower', 'lesson-orange-flower'] },
   { sheet: 'grid-lesson-things-5', names: ['lesson-ducklings', 'lesson-duckling', 'lesson-seed', 'lesson-three-jars', 'lesson-whistle', 'lesson-bell'] },
-  { sheet: 'grid-lesson-things-6', extra: [1, 5], names: ['lesson-kite-fish', 'lesson-jar-one-coin', 'lesson-red-flower', 'lesson-blue-flower'] },
+  { sheet: 'grid-lesson-things-6', names: ['lesson-kite-fish', 'lesson-cart-broken', 'lesson-jar-one-coin', 'lesson-red-flower', 'lesson-blue-flower', 'lesson-leaf'] },
 ].map((s) => (s.sheet.startsWith('grid-lesson-') ? { ...s, source: `${s.sheet}.jpg`, usedIn: LESSONS_USE } : s));
 
 // One object on its own sheet.
@@ -174,8 +177,10 @@ export const BACKDROPS = [
   // `npm run art:rooms`, against home-empty), and the front door, shut and open.
   { source: 'home-scene.jpg', usedIn: ['home screen (the five objects are cut out of it)'] },
   { source: 'front-door.jpg', usedIn: ['front door: the children\'s tiles on its path'] },
+  // The little lessons' bookcase: the books stand on its shelves (src/bookshelf.js).
+  { source: 'room-reading-corner.jpg', usedIn: ['the little lessons: the bookcase'] },
   { source: 'front-door-open.jpg', usedIn: ['front door: open, as a child goes in'] },
-  ...['snow-evening', 'slide-hill', 'windy-hill', 'river', 'party-garden', 'party-garden-after', 'field', 'nana-shop']
+  ...['snow-evening', 'slide-hill', 'windy-hill', 'river', 'party-garden', 'party-garden-after', 'field', 'nana-shop', 'farm-gate', 'flower-field']
     .map((n) => ({ source: `scene-${n}.jpg`, usedIn: LESSONS_USE })),
   ...STORY_SCENES.map((n) => ({ source: `${n}.jpg`, usedIn: ['Stories book (Slice 12)'] })),
 ];
@@ -299,16 +304,11 @@ export const NOT_YET = {
   'landmarks-egypt.jpg': 'replaced by landmarks-egypt-2.jpg (a stray box on Al-Azhar\'s wall taken away)',
   'landmarks-peru.jpg': 'replaced by landmarks-peru-2.jpg (Machu Picchu\'s stones are gray, not red)',
   // The story and lesson pictures checked on Dec 27: the slice that builds each one takes it off this list.
-  ...Object.fromEntries(['story-farm-family', 'story-lamb', 'scene-farm-gate']
-    .map((n) => [`${n}.jpg`, 'Lamb and the smiling fox: cut when its last picture, the flower field, is here'])),
   ...Object.fromEntries(['scene-jungle', 'story-book-yard', 'story-book-yard-tall', 'story-child-boy', 'story-child-girl']
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
   ...Object.fromEntries(['grid-sports', 'scene-little-bridge', 'scene-mango-tree', 'story-goats', 'story-monkey']
     .map((n) => [`${n}.jpg`, 'in reserve: a story or lesson not planned yet'])),
   // The pictures checked on Dec 28.
-  'story-tortoise-shell.jpg': 'the life lessons (later): the closed shell and the peeping face only; his other poses are in story-tortoise.jpg',
-  ...Object.fromEntries(['room-reading-corner', 'scene-flower-field']
-    .map((n) => [`${n}.jpg`, 'the life lessons (later): cut when the lessons are built'])),
   ...Object.fromEntries(['grid-treasure-things', 'scene-cave', 'scene-heart-lake', 'scene-market', 'scene-old-gate', 'scene-sky']
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
   'room-explore-shelf-2.jpg': 'the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added',

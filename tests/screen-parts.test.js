@@ -13,7 +13,8 @@ test('the corner buttons of each screen', () => {
   assert.equal(shown({ screen: 'room', room: 'learn' }), 'home music');
   assert.equal(shown({ screen: 'write', char: 'A' }), 'home music');
   assert.equal(shown({ screen: 'play', game: 'numbers' }), 'home back music showme');
-  for (const screen of ['board', 'games', 'drawing', 'dots', 'paper', 'name', 'practice', 'detective', 'toys', 'world', 'countries', 'landmark']) assert.equal(shown({ screen }), 'home back music', screen);
+  for (const screen of ['board', 'games', 'drawing', 'dots', 'paper', 'name', 'practice', 'detective', 'toys', 'lessons', 'world', 'countries', 'landmark']) assert.equal(shown({ screen }), 'home back music', screen);
+  assert.equal(shown({ screen: 'lesson', lesson: 'snake', page: 3 }), 'home back', 'no tune while a grown-up reads aloud');
   assert.equal(shown({ screen: 'find', char: 'A' }), 'home music');
 });
 

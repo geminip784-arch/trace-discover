@@ -22,8 +22,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeExploreFiles } from './explore-files.js';
 import { POSES } from '../src/quest-art.js';
+import { LESSON_SCENES } from '../data/lesson-scenes.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+const JUNGLE_ART = new Set(Object.entries(POSES).flatMap(([who, poses]) => poses.map((n) => `story/story-${who}-${n}.webp`)));
+const LESSON_ART = new Set(Object.values(LESSON_SCENES).flat().flatMap((p) => p.things.map((t) => t.art)));
 
 export const SITE = {
   // Not .nojekyll (PR J): GitHub Pages runs no Jekyll on a site published by a
@@ -32,18 +36,16 @@ export const SITE = {
   dirs: ['src', 'data', 'assets'],
   // Dev pages (never published) and the modules only they load.
   devPages: ['recorder.html', 'glyphs.html', 'finds.html', 'voice.html', 'viewport.html', 'art-review.html'],
-  devModules: ['src/recorder.js', 'src/glyphs-page.js', 'src/finds-page.js', 'src/voice-page.js', 'src/art-review-page.js', 'data/art-assets.js', 'data/room-art.js', 'data/world-shapes.js'],
+  devModules: ['src/recorder.js', 'src/glyphs-page.js', 'src/finds-page.js', 'src/voice-page.js', 'src/art-review-page.js', 'data/art-assets.js', 'data/lesson-covers.js', 'data/room-art.js', 'data/world-shapes.js'],
   // PR H: files in assets/ that no screen draws (made ahead by `npm run art`, for
   // screens still to come, or set aside): kept in the repository, not published.
   // A path ending in '/' or '-' leaves out everything that starts with it.
   notShipped: {
-    // The jungle adventure draws some poses (src/quest-art.js POSES); the rest wait for the storybook.
-    ...Object.fromEntries(['dino', 'dragon', 'duck', 'elephant', 'lion', 'rabbit', 'tortoise'].flatMap((who) => [1, 2, 3, 4, 5]
-      .filter((n) => !POSES[who]?.includes(n)).map((n) => [`assets/art/story/story-${who}-${n}.webp`, 'the animal stories: the storybook is not built yet ("soon", src/rooms.js)']))),
-    // The little lessons: take these off when the bookshelf opens them (src/lesson-view.js is not in a screen yet).
-    'assets/art/lessons/': 'the little lessons: their bookshelf is not built yet',
-    ...Object.fromEntries(['wolf-', 'snake-', 'monkey-parade-', 'nana-tortoise-', 'rabbit-no-scarf-'].map((who) => [`assets/art/story/story-${who}`, 'the little lessons: their bookshelf is not built yet'])),
-    'assets/art/backdrops/scene-': 'the little lessons: their bookshelf is not built yet',
+    // The story animals' poses and the lessons' things: the jungle adventure (src/quest-art.js POSES) and the
+    // little lessons (data/lesson-scenes.js) draw most; what neither draws waits here.
+    ...Object.fromEntries(readdirSync(new URL('../assets/art/story', import.meta.url)).map((f) => `story/${f}`)
+      .concat(readdirSync(new URL('../assets/art/lessons', import.meta.url)).map((f) => `lessons/${f}`))
+      .filter((f) => !LESSON_ART.has(f) && !JUNGLE_ART.has(f)).map((f) => [`assets/art/${f}`, 'a pose or a thing that no story or lesson draws yet'])),
     'assets/flags/design/': "the flags' exact designs, for npm run flags: the app shows the clay ones",
     'assets/art/backdrops/story-': "the prophets' stories' paintings: no story screen yet",
     'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore (Slice H2)',

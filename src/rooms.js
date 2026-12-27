@@ -78,13 +78,14 @@ export function maskToCells(mask, picW, [bx, by, bw, bh], cell, share = 0.25) {
 //   abc, urdu, num   that letter board          shapes   Match's shapes set
 //   name             her name                   games    the games shelf
 //   drawing          the drawing book           world    the world map of Explore (src/explore.js)
+//   lessons          the little lessons' bookcase (src/bookshelf.js), from the Learn room or the Play room
 //   finds            her collection of finds    surprise a landmark the globe picks (src/explore.js)
 //   soon             not built yet: Jugnu's "coming soon"
 // The order is the order she meets them (and the browser checks tap them).
 export const ROOM_IDS = ['learn', 'play', 'explore', 'deen'];
 export const ROOMS = {
-  learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name' },
-  play: { chest: 'games', easel: 'drawing', storybook: 'soon' },
+  learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name', books: 'lessons' },
+  play: { chest: 'games', easel: 'drawing', storybook: 'soon', books: 'lessons' },
   explore: { frame: 'world', globe: 'surprise', map: 'finds' },
   deen: { arch: 'soon', mat: 'soon', rehal: 'soon', lantern: 'soon' },
 };
@@ -125,6 +126,7 @@ export const GALLERY_PLACES = ['kitchen', 'living', 'bedroom', 'study', 'garden'
 // room (its own colours). boxes: the targets' boxes [x, y, w, h] in picture px.
 // back: the screen shows the back button too, under home (the games shelf, the
 // world map), so the top-left corner kept clear reaches below it.
+// zoom: how much closer than filling the screen it starts (the bookcase, on a small screen).
 // Returns { s, x, y }: the picture's scale and its top-left on screen.
 export const COLUMN = 124;     // the button column (as home-layout.js): a target beside a corner button starts right of it
 export const CORNER = 120;     // a corner button's height, with room (16 + 96 + 8)
@@ -132,7 +134,7 @@ export const BACK_CORNER = { tall: 232, short: 216 }; // home and back, stacked 
 export const EDGE = 2;         // a target stays whole on screen (this close to the edge at most)
 // PR G: the button column's width on a screen `h` px tall: COLUMN, or the slim column on a short screen.
 export const columnFor = (h) => (isShort(h) ? shortColumn(h) : COLUMN);
-export function fitPicture(w, h, [W, H], boxes, { back = false } = {}) {
+export function fitPicture(w, h, [W, H], boxes, { back = false, zoom = 1 } = {}) {
   const short = isShort(h);
   // PR G: on a short screen the corner buttons are the slim column's (SHORT_SIZES).
   const top = short ? (back ? 2 * SHORT_SIZES.edge + 2 * shortTap(h) + SHORT_SIZES.gap : shortCorner(h)) : back ? BACK_CORNER.tall : CORNER;
@@ -148,7 +150,7 @@ export function fitPicture(w, h, [W, H], boxes, { back = false } = {}) {
     return a <= b ? Math.min(b, Math.max(a, mid)) : Math.min(hi, Math.max(lo, mid));
   };
   const cover = Math.max(w / W, h / H);
-  for (let s = cover; ; s *= 0.985) {
+  for (let s = cover * zoom; ; s *= 0.985) {
     const y = choose(Math.max(...boxes.map((b) => EDGE - b[1] * s)), Math.min(...boxes.map((b) => h - EDGE - (b[1] + b[3]) * s)), H, h, s);
     if (y === null) { if (s < 0.01) return { s, x: 0, y: 0 }; continue; }
     let lo = -Infinity, hi = Infinity;

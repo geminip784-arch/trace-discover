@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 430 files, 11.65 MB** (11930.9 KB).
+**Total: 451 files, 12.35 MB** (12641.4 KB).
 
 Over 200 KB: none.
 
@@ -16,11 +16,11 @@ Over 200 KB: none.
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
 | kit | 3 | 41.2 KB | 240 | 480 | 30 KB |
-| story | 67 | 1406.5 KB | 220 | 440 | 25 KB |
-| lesson | 31 | 632.5 KB | 220 | 440 | 25 KB |
+| story | 81 | 1724.7 KB | 220 | 440 | 25 KB |
+| lesson | 35 | 720 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
-| backdrop | 41 | 3506.6 KB | 1280 | 1920 | 150 KB |
+| backdrop | 44 | 3811.4 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 | landmark | 84 | 3063.9 KB | 400 | 800 | 60 KB |
@@ -286,6 +286,20 @@ Over 200 KB: none.
 | story-wolf-mama-2 | story | 21.5 KB | 440x357 | 86 | story-wolf-family.jpg #2 |
 | story-wolf-friend-1 | story | 23.1 KB | 303x440 | 86 | story-wolf-family.jpg #3 |
 | story-wolf-friend-2 | story | 21.7 KB | 332x440 | 86 | story-wolf-family.jpg #4 |
+| story-tortoise-shell-1 | story | 20.1 KB | 440x322 | 86 | story-tortoise-shell.jpg #1 |
+| story-tortoise-shell-2 | story | 21.6 KB | 440x325 | 86 | story-tortoise-shell.jpg #2 |
+| story-lamb-1 | story | 22.1 KB | 416x440 | 78 | story-lamb.jpg #1 |
+| story-lamb-2 | story | 24.6 KB | 407x440 | 82 | story-lamb.jpg #2 |
+| story-lamb-3 | story | 24.3 KB | 352x440 | 82 | story-lamb.jpg #3 |
+| story-lamb-4 | story | 24.9 KB | 365x440 | 82 | story-lamb.jpg #4 |
+| story-lamb-5 | story | 21.6 KB | 440x400 | 78 | story-lamb.jpg #5 |
+| story-lamb-6 | story | 23 KB | 353x440 | 78 | story-lamb.jpg #6 |
+| story-lamb-mama-1 | story | 21.5 KB | 408x440 | 78 | story-farm-family.jpg #1 |
+| story-lamb-mama-2 | story | 23.4 KB | 440x425 | 78 | story-farm-family.jpg #2 |
+| story-dog-1 | story | 22.9 KB | 319x440 | 86 | story-farm-family.jpg #3 |
+| story-dog-2 | story | 23.8 KB | 440x367 | 82 | story-farm-family.jpg #4 |
+| story-fox-1 | story | 22.7 KB | 391x440 | 78 | story-farm-family.jpg #5 |
+| story-fox-2 | story | 21.6 KB | 291x440 | 82 | story-farm-family.jpg #6 |
 | lesson-berry-ice | lesson | 22 KB | 270x440 | 86 | grid-lesson-things-1.jpg #1 |
 | lesson-moon | lesson | 18.8 KB | 440x440 | 86 | grid-lesson-things-1.jpg #2 |
 | lesson-stew | lesson | 20.3 KB | 440x341 | 86 | grid-lesson-things-1.jpg #3 |
@@ -296,6 +310,8 @@ Over 200 KB: none.
 | lesson-honey-cake | lesson | 24.3 KB | 440x306 | 86 | grid-lesson-things-2.jpg #3 |
 | lesson-drum | lesson | 22.6 KB | 440x343 | 86 | grid-lesson-things-2.jpg #4 |
 | lesson-picnic | lesson | 21.7 KB | 440x307 | 82 | grid-lesson-things-2.jpg #6 |
+| lesson-cart | lesson | 21.9 KB | 440x280 | 86 | grid-lesson-things-3.jpg #1 |
+| lesson-wheel | lesson | 22.3 KB | 440x439 | 86 | grid-lesson-things-3.jpg #2 |
 | lesson-kite-patched | lesson | 24.7 KB | 323x440 | 82 | grid-lesson-things-3.jpg #3 |
 | lesson-kite-shiny | lesson | 23.3 KB | 309x440 | 86 | grid-lesson-things-3.jpg #4 |
 | lesson-tower-leaning | lesson | 18.2 KB | 230x440 | 86 | grid-lesson-things-3.jpg #5 |
@@ -313,10 +329,12 @@ Over 200 KB: none.
 | lesson-three-jars | lesson | 19.1 KB | 440x180 | 86 | grid-lesson-things-5.jpg #4 |
 | lesson-whistle | lesson | 23.2 KB | 440x299 | 86 | grid-lesson-things-5.jpg #5 |
 | lesson-bell | lesson | 16 KB | 257x440 | 86 | grid-lesson-things-5.jpg #6 |
-| lesson-kite-fish | lesson | 23.6 KB | 312x440 | 82 | grid-lesson-things-6.jpg #1 |
-| lesson-jar-one-coin | lesson | 18.4 KB | 342x440 | 86 | grid-lesson-things-6.jpg #3 |
-| lesson-red-flower | lesson | 22.3 KB | 264x440 | 86 | grid-lesson-things-6.jpg #4 |
+| lesson-kite-fish | lesson | 23.7 KB | 312x440 | 82 | grid-lesson-things-6.jpg #1 |
+| lesson-cart-broken | lesson | 24.3 KB | 440x347 | 86 | grid-lesson-things-6.jpg #2 |
+| lesson-jar-one-coin | lesson | 18.7 KB | 342x440 | 86 | grid-lesson-things-6.jpg #3 |
+| lesson-red-flower | lesson | 22.2 KB | 264x440 | 86 | grid-lesson-things-6.jpg #4 |
 | lesson-blue-flower | lesson | 22 KB | 263x440 | 86 | grid-lesson-things-6.jpg #5 |
+| lesson-leaf | lesson | 18.7 KB | 437x355 | 86 | grid-lesson-things-6.jpg #6 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
@@ -341,6 +359,7 @@ Over 200 KB: none.
 | gallery-frames | backdrop | 56 KB | 1920x1051 | 86 | gallery-frames.jpg |
 | home-scene | backdrop | 90.8 KB | 1920x1051 | 86 | home-scene.jpg |
 | front-door | backdrop | 89.9 KB | 1920x1051 | 86 | front-door.jpg |
+| room-reading-corner | backdrop | 116.4 KB | 1920x1080 | 86 | room-reading-corner.jpg |
 | front-door-open | backdrop | 86 KB | 1920x1051 | 86 | front-door-open.jpg |
 | scene-snow-evening | backdrop | 75.4 KB | 1920x1080 | 86 | scene-snow-evening.jpg |
 | scene-slide-hill | backdrop | 92 KB | 1920x1080 | 86 | scene-slide-hill.jpg |
@@ -350,6 +369,8 @@ Over 200 KB: none.
 | scene-party-garden-after | backdrop | 137.7 KB | 1920x1080 | 86 | scene-party-garden-after.jpg |
 | scene-field | backdrop | 105.1 KB | 1920x1080 | 86 | scene-field.jpg |
 | scene-nana-shop | backdrop | 113.2 KB | 1920x1080 | 86 | scene-nana-shop.jpg |
+| scene-farm-gate | backdrop | 107.4 KB | 1920x1080 | 86 | scene-farm-gate.jpg |
+| scene-flower-field | backdrop | 80.9 KB | 1920x1080 | 86 | scene-flower-field.jpg |
 | story-Prophet_Nuh_A.S-build | backdrop | 88 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-build.jpg |
 | story-Prophet_Nuh_A.S-animals | backdrop | 78.8 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-animals.jpg |
 | story-Prophet_Nuh_A.S-flood | backdrop | 71.9 KB | 1920x1051 | 86 | story-Prophet_Nuh_A.S-flood.jpg |
@@ -490,9 +511,6 @@ Over 200 KB: none.
 - landmarks-saudi-holy.jpg: no facts approved; waiting for the scholar
 - landmarks-egypt.jpg: replaced by landmarks-egypt-2.jpg (a stray box on Al-Azhar's wall taken away)
 - landmarks-peru.jpg: replaced by landmarks-peru-2.jpg (Machu Picchu's stones are gray, not red)
-- story-farm-family.jpg: Lamb and the smiling fox: cut when its last picture, the flower field, is here
-- story-lamb.jpg: Lamb and the smiling fox: cut when its last picture, the flower field, is here
-- scene-farm-gate.jpg: Lamb and the smiling fox: cut when its last picture, the flower field, is here
 - scene-jungle.jpg: the treasure hunt story (later)
 - story-book-yard.jpg: the treasure hunt story (later)
 - story-book-yard-tall.jpg: the treasure hunt story (later)
@@ -503,4 +521,18 @@ Over 200 KB: none.
 - scene-mango-tree.jpg: in reserve: a story or lesson not planned yet
 - story-goats.jpg: in reserve: a story or lesson not planned yet
 - story-monkey.jpg: in reserve: a story or lesson not planned yet
+- grid-treasure-things.jpg: the treasure hunt story (later)
+- scene-cave.jpg: the treasure hunt story (later)
+- scene-heart-lake.jpg: the treasure hunt story (later)
+- scene-market.jpg: the treasure hunt story (later)
+- scene-old-gate.jpg: the treasure hunt story (later)
+- scene-sky.jpg: the treasure hunt story (later)
+- room-explore-shelf-2.jpg: the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added
+- body-boy.jpg: the body topic in Explore (later)
+- body-girl.jpg: the body topic in Explore (later)
+- landmark-blue-mosque.jpg: the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg
+- grid-urdu-words.jpg: pictures for six Urdu letters (later)
+- board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
+- grid-words-1.jpg: the phonics pictures (later): the map has a cream edge, so its cut-out needs the option for ivory paper
+- grid-words-2.jpg: the rhyming pictures (later)
 - home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped

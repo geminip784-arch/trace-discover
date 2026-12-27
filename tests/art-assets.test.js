@@ -53,7 +53,7 @@ test('every listed asset was made, with the size and budget its category gives',
     if (a.category === 'backdrop' || a.category === 'board') {
       // Slice A2: whole, never cropped: 1920 wide at the masters' own shape.
       // Kept at its own shape: the 4K paintings are a little wider than the 2K lesson places (16:9).
-      assert.deepEqual([size.width, size.height], [1920, a.name.startsWith('scene-') ? 1080 : 1051], a.name);
+      assert.deepEqual([size.width, size.height], [1920, a.name.startsWith('scene-') || a.name === 'room-reading-corner' ? 1080 : 1051], a.name);
       assert.equal(size.alpha, false, a.name);
     } else if (a.category === 'landmark') {
       // PR K: a whole clay tile on a square of plain wall.

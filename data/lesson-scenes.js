@@ -1,16 +1,23 @@
 // The pictures of the little lessons: LESSON_SCENES[lesson id] is its ten pages, in order.
-// A page: { scene, up?, night?, things: [{ art, x, w, floor, flip?, turn?, air?, glow? }] }
+// A page: { scene, up?, night?, rain?, things: [{ art, x, w, floor, flip?, turn?, air?, glow?, behind? }] }
 //   scene, art   a picture file under assets/art/
 //   x            the thing's middle, floor: where it stands, w: its width; all in % of the picture's
 //                box (x and w of its width, floor of its height, from the top)
 //   up           a place whose ground is low (the river, the shop) moves up by this % of its height
 //   night        the place is dark; the things keep their colours
+//   rain         it is raining
 //   flip         it faces the other way; turn: tipped over, in degrees round its middle
 //   air          nothing under it: no shadow (a moon, a kite, a thing on a shelf); glow: it shines
+//   behind       it stands behind what FRONTS has for the place
 // Things are drawn in order, the last in front. Keep them between 18 and 82 across, with their floor at
 // 66 or less (on a page that moves up, 66 + up at most): the screen's edges crop the picture, and the words cover its bottom.
-// A lesson with no pages here is not on the shelf (src/lessons.js lessonsReady): its pictures are still to
-// come. Missing now: tortoise (his shell poses), duck-cart (the cart with three wheels), lamb (the flower field).
+// A lesson with no pages here is not on the shelf (src/lessons.js lessonsReady).
+
+// What stands in front of a thing marked `behind`, traced on the place's own picture (a CSS polygon): the farm's gate.
+export const FRONTS = {
+  'backdrops/scene-farm-gate.webp': 'polygon(68.40% 53.55%, 68.66% 53.02%, 70.49% 53.02%, 70.73% 53.70%, 70.73% 56.48%, 70.92% 56.64%, 71.53% 55.25%, 72.57% 53.95%, 74.31% 52.31%, 75.87% 51.70%, 77.26% 51.79%, 78.30% 52.31%, 79.86% 53.95%, 80.90% 55.56%, 81.42% 57.10%, 81.56% 53.70%, 81.86% 53.15%, 83.68% 53.33%, 83.96% 53.86%, 83.85% 72.53%, 68.32% 72.38%)',
+};
+
 export const LESSON_SCENES = {
   'wolf-pup': [
     { scene: 'backdrops/scene-snow-evening.webp', things: [
@@ -107,6 +114,65 @@ export const LESSON_SCENES = {
       { art: 'story/story-duck-5.webp', x: 42, w: 10.6, floor: 66 },
       { art: 'story/story-snake-1.webp', x: 64, w: 22.2, floor: 69 },
       { art: 'lessons/lesson-melon.webp', x: 28, w: 9.6, floor: 71 },
+    ] },
+  ],
+  'tortoise': [
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'story/story-tortoise-5.webp', x: 44, w: 17.7, floor: 66 },
+      { art: 'lessons/lesson-lantern.webp', x: 62, w: 7.4, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden.webp', things: [
+      { art: 'story/story-dino-5.webp', x: 63, w: 10.5, floor: 57 },
+      { art: 'story/story-lion-5.webp', x: 48, w: 11, floor: 57 },
+      { art: 'story/story-rabbit-5.webp', x: 56, w: 6.9, floor: 58 },
+      { art: 'story/story-tortoise-shell-1.webp', x: 34, w: 15.4, floor: 66 },
+      { art: 'lessons/lesson-lantern.webp', x: 45, w: 5, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden.webp', things: [
+      { art: 'story/story-rabbit-4.webp', x: 50, w: 9, floor: 52, air: true },
+      { art: 'story/story-lion-5.webp', x: 62, w: 12, floor: 58 },
+      { art: 'story/story-tortoise-shell-1.webp', x: 36, w: 18.4, floor: 66 },
+      { art: 'lessons/lesson-lantern.webp', x: 50, w: 5.8, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden.webp', things: [
+      { art: 'story/story-elephant-5.webp', x: 62, w: 17.6, floor: 58 },
+      { art: 'story/story-duck-5.webp', x: 46, w: 8.1, floor: 56 },
+      { art: 'story/story-rabbit-5.webp', x: 53, w: 6.9, floor: 57 },
+      { art: 'story/story-tortoise-shell-2.webp', x: 34, w: 16.8, floor: 66 },
+      { art: 'lessons/lesson-lantern.webp', x: 46, w: 5.4, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden.webp', things: [
+      { art: 'lessons/lesson-honey-cake.webp', x: 77, w: 8.9, floor: 58, air: true },
+      { art: 'story/story-duck-1.webp', x: 61, w: 7.9, floor: 60 },
+      { art: 'story/story-tortoise-shell-2.webp', x: 36, w: 19, floor: 66 },
+      { art: 'lessons/lesson-lantern.webp', x: 51, w: 5.8, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden-after.webp', things: [
+      { art: 'story/story-tortoise-2.webp', x: 44, w: 14.3, floor: 66 },
+      { art: 'lessons/lesson-lantern.webp', x: 62, w: 6.6, floor: 66, glow: true },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'story/story-tortoise-1.webp', x: 36, w: 17.3, floor: 66 },
+      { art: 'lessons/lesson-lantern.webp', x: 50, w: 6.6, floor: 66 },
+      { art: 'story/story-duck-5.webp', x: 62, w: 10.6, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden.webp', things: [
+      { art: 'story/story-monkey-parade-1.webp', x: 62, w: 11.4, floor: 58 },
+      { art: 'story/story-lion-5.webp', x: 47, w: 11, floor: 57 },
+      { art: 'story/story-rabbit-5.webp', x: 55, w: 7.3, floor: 58 },
+      { art: 'story/story-tortoise-shell-1.webp', x: 34, w: 16.9, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden.webp', things: [
+      { art: 'story/story-dino-5.webp', x: 60, w: 9.7, floor: 57 },
+      { art: 'story/story-tortoise-shell-2.webp', x: 34, w: 17.5, floor: 66 },
+      { art: 'story/story-duck-1.webp', x: 49, w: 9.4, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-party-garden.webp', things: [
+      { art: 'story/story-dino-5.webp', x: 63, w: 10.1, floor: 57 },
+      { art: 'story/story-rabbit-5.webp', x: 54, w: 6.6, floor: 57 },
+      { art: 'story/story-tortoise-5.webp', x: 33, w: 15.6, floor: 66 },
+      { art: 'lessons/lesson-honey-cake.webp', x: 45, w: 8.1, floor: 66 },
+      { art: 'story/story-duck-5.webp', x: 55, w: 10.6, floor: 66 },
     ] },
   ],
   'rabbit': [
@@ -369,6 +435,69 @@ export const LESSON_SCENES = {
       { art: 'objects/bee.webp', x: 47, w: 3.9, floor: 24, air: true },
     ] },
   ],
+  'duck-cart': [
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'story/story-duck-1.webp', x: 30, w: 9.4, floor: 66 },
+      { art: 'lessons/lesson-wheel.webp', x: 42, w: 5.6, floor: 66 },
+      { art: 'lessons/lesson-wheel.webp', x: 48.5, w: 5.6, floor: 66 },
+      { art: 'lessons/lesson-wheel.webp', x: 55, w: 5.6, floor: 66 },
+      { art: 'lessons/lesson-wheel.webp', x: 61.5, w: 5.6, floor: 66 },
+      { art: 'story/story-rabbit-5.webp', x: 73, w: 10, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'lessons/lesson-cart-broken.webp', x: 50, w: 16.4, floor: 66 },
+      { art: 'story/story-duck-5.webp', x: 33, w: 10.6, floor: 66 },
+      { art: 'story/story-rabbit-3.webp', x: 68, w: 9, floor: 66 },
+      { art: 'lessons/lesson-wheel.webp', x: 78, w: 5.6, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'lessons/lesson-wheel.webp', x: 24, w: 5.6, floor: 66 },
+      { art: 'story/story-duck-4.webp', x: 36, w: 9.4, floor: 66 },
+      { art: 'lessons/lesson-cart-broken.webp', x: 57, w: 15.7, floor: 65 },
+      { art: 'story/story-rabbit-2.webp', x: 74, w: 9.6, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'story/story-lion-1.webp', x: 68, w: 9.8, floor: 54 },
+      { art: 'story/story-elephant-1.webp', x: 79, w: 11.7, floor: 54 },
+      { art: 'lessons/lesson-cart-broken.webp', x: 62, w: 14.3, floor: 66 },
+      { art: 'story/story-duck-3.webp', x: 47, w: 7.3, floor: 66 },
+      { art: 'story/story-rabbit-2.webp', x: 28, w: 9.6, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'lessons/lesson-cart-broken.webp', x: 56, w: 17.1, floor: 65, turn: -8 },
+      { art: 'story/story-duck-2.webp', x: 38, w: 7.9, floor: 66 },
+      { art: 'lessons/lesson-wheel.webp', x: 72, w: 6.2, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'story/story-lion-5.webp', x: 72, w: 8, floor: 51 },
+      { art: 'story/story-elephant-5.webp', x: 80, w: 12, floor: 51 },
+      { art: 'lessons/lesson-cart-broken.webp', x: 54, w: 17.8, floor: 66 },
+      { art: 'story/story-duck-2.webp', x: 36, w: 7.9, floor: 66 },
+      { art: 'lessons/lesson-wheel.webp', x: 70, w: 6.2, floor: 66 },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'story/story-duck-3.webp', x: 38, w: 7.3, floor: 66 },
+      { art: 'story/story-rabbit-2.webp', x: 60, w: 11, floor: 66 },
+      { art: 'lessons/lesson-leaf.webp', x: 60.5, w: 4.8, floor: 62, air: true },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', night: true, things: [
+      { art: 'story/story-duck-2.webp', x: 42, w: 7.9, floor: 66 },
+      { art: 'story/story-rabbit-2.webp', x: 58, w: 11, floor: 66 },
+      { art: 'lessons/lesson-leaf.webp', x: 58.5, w: 4.8, floor: 62, air: true },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'lessons/lesson-cart.webp', x: 52, w: 18.6, floor: 65 },
+      { art: 'story/story-duck-1.webp', x: 34, w: 9.4, floor: 66 },
+      { art: 'story/story-tortoise-3.webp', x: 72, w: 13.8, floor: 66, flip: true },
+    ] },
+    { scene: 'backdrops/scene-windy-hill.webp', things: [
+      { art: 'story/story-rabbit-5.webp', x: 45.5, w: 9.5, floor: 54, air: true },
+      { art: 'story/story-duck-5.webp', x: 55, w: 10.7, floor: 54, air: true },
+      { art: 'lessons/lesson-cart.webp', x: 50, w: 21.2, floor: 66 },
+      { art: 'objects/sun.webp', x: 47, w: 5.1, floor: 62.5, air: true },
+      { art: 'story/story-tortoise-5.webp', x: 72, w: 14.2, floor: 66, flip: true },
+    ] },
+  ],
   'kite': [
     { scene: 'backdrops/scene-windy-hill.webp', things: [
       { art: 'lessons/lesson-kite-sun.webp', x: 62, w: 14, floor: 62 },
@@ -532,6 +661,53 @@ export const LESSON_SCENES = {
       { art: 'story/story-duck-5.webp', x: 36, w: 10.6, floor: 66 },
       { art: 'lessons/lesson-drum.webp', x: 52, w: 12.3, floor: 66 },
       { art: 'lessons/lesson-three-jars.webp', x: 70, w: 15.1, floor: 66 },
+    ] },
+  ],
+  'lamb': [
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-lamb-mama-2.webp', x: 34, w: 20.1, floor: 77 },
+      { art: 'story/story-lamb-1.webp', x: 50, w: 13.3, floor: 77 },
+      { art: 'story/story-dog-1.webp', x: 66, w: 12.2, floor: 77 },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-dog-1.webp', x: 36, w: 12.2, floor: 77 },
+      { art: 'story/story-lamb-2.webp', x: 58, w: 13.8, floor: 77 },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-fox-1.webp', x: 75.6, w: 18, floor: 69, behind: true },
+      { art: 'story/story-lamb-1.webp', x: 52, w: 15.3, floor: 77 },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-fox-1.webp', x: 75.6, w: 18, floor: 69, behind: true },
+      { art: 'story/story-lamb-3.webp', x: 58, w: 13, floor: 77, flip: true },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-fox-1.webp', x: 75.6, w: 18, floor: 69, behind: true },
+      { art: 'story/story-lamb-4.webp', x: 62, w: 14.2, floor: 77 },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-fox-2.webp', x: 75.6, w: 13.4, floor: 69, behind: true },
+      { art: 'story/story-lamb-5.webp', x: 44, w: 16.4, floor: 75 },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-lamb-4.webp', x: 34, w: 11.8, floor: 77 },
+      { art: 'story/story-lamb-mama-1.webp', x: 49, w: 18.3, floor: 77, flip: true },
+      { art: 'story/story-dog-2.webp', x: 69, w: 17.2, floor: 76 },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, rain: true, things: [
+      { art: 'story/story-lamb-3.webp', x: 34, w: 11.3, floor: 77 },
+      { art: 'story/story-lamb-mama-1.webp', x: 47, w: 18.3, floor: 77 },
+      { art: 'story/story-dog-1.webp', x: 74, w: 9.8, floor: 75 },
+    ] },
+    { scene: 'backdrops/scene-farm-gate.webp', up: 12, things: [
+      { art: 'story/story-lamb-mama-2.webp', x: 34, w: 20.1, floor: 77 },
+      { art: 'story/story-lamb-1.webp', x: 50, w: 13.3, floor: 77 },
+      { art: 'story/story-dog-1.webp', x: 72, w: 12.2, floor: 76 },
+    ] },
+    { scene: 'backdrops/scene-flower-field.webp', things: [
+      { art: 'story/story-lamb-mama-1.webp', x: 32, w: 18.3, floor: 64 },
+      { art: 'story/story-dog-1.webp', x: 68, w: 12.2, floor: 65 },
+      { art: 'story/story-lamb-6.webp', x: 51, w: 13.5, floor: 66 },
     ] },
   ],
 };

@@ -420,7 +420,7 @@
     /* Slice H2: a clay picture screen (src/room-view.js): a room, the games shelf,
        the world map. The picture (.pic) is placed by src/rooms.js fitPicture; any
        strip it leaves shows a soft, blurred copy of it (.pic-fill). */
-    .view-room, .view-world, .view-games:has(.pic) { background: #E9DCC6; touch-action: none; }
+    .view-room, .view-world, .view-lessons, .view-games:has(.pic) { background: #E9DCC6; touch-action: none; }
     .pic-fill { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover;
       filter: blur(24px) saturate(0.9) brightness(1.02); pointer-events: none; user-select: none; }
     .pic { position: absolute; pointer-events: none; }
@@ -1092,6 +1092,11 @@
     @keyframes globe-spin { 50% { transform: rotate(-14deg) scale(1.08); } }
     .ex-next svg { display: block; width: 62%; height: 62%; margin: auto; pointer-events: none; }
 
+    /* ---- The little lessons' bookcase (src/lesson-screens.js): the books stand on the picture's shelves. ---- */
+    .ls-book { position: absolute; pointer-events: none; filter: drop-shadow(5px 2px 5px rgba(50, 25, 8, 0.5)); }
+    .view-lessons .spot.picked { animation: none; }
+    .view-lessons .spot.picked .ls-book { transform: translateY(-9%) scale(1.06); transition: transform 0.18s ease-out; }
+
     /* ---- The little lessons: one page (src/lesson-view.js). The picture fills the screen; the
        words lie under it on a clay panel, or beside it on a short screen (.beside). ---- */
     .ls-page { position: absolute; inset: 0; overflow: hidden; --ls-btn: 96px; --ls-side: calc(var(--ls-btn) + 40px + var(--cut, 0px)); --ls-seen: 100vw; }
@@ -1114,6 +1119,11 @@
     .ls-pic.night .ls-thing:not(.air) img { filter: brightness(0.8) saturate(0.9); }
     .ls-page:has(.night) { background: #161D49; }
     .ls-page:has(.night) .ls-behind { opacity: 0.42; }
+    /* Rain: the place turns gray, and pale clay drops fall over everything in the picture. */
+    .ls-page:has(.rain) :is(.ls-scene, .ls-behind) { filter: brightness(0.8) saturate(0.6); }
+    .ls-page:has(.rain) .ls-behind { filter: blur(12px) brightness(0.8) saturate(0.6); }
+    .ls-pic.rain::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: skewX(-8deg); --drop: rgba(214, 235, 247, 0.85) 80%, transparent;
+      background: radial-gradient(2px 12px at 22% 30%, var(--drop)) 0 0 / 67px 89px, radial-gradient(2.5px 14px at 68% 66%, var(--drop)) 31px 40px / 103px 131px, radial-gradient(1.5px 9px at 40% 80%, var(--drop)) 13px 70px / 79px 113px; }
     .ls-thing img.flip { transform: scaleX(-1); }
     .ls-panel { position: absolute; left: var(--ls-side); right: var(--ls-side); bottom: 20px; height: max(30dvh, 200px); box-sizing: border-box; padding: 14px 36px;
       display: flex; align-items: center; justify-content: center; border-radius: 34px; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); }

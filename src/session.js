@@ -5,6 +5,7 @@
 import { isShort, musicBox } from './render.js';
 import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
+import { LESSON_SCREENS, lessonsNavigate, lessonsShelf } from './lessons.js';
 import { EXPLORE_SCREENS, exploreStart, exploreOpen, exploreBack, surpriseScreen } from './explore.js';
 
 // ---------------------------------------------------------------------------
@@ -279,6 +280,8 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   paper  the free-drawing page
 //   world, countries, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the world
 //          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
+//   lessons, lesson   the little lessons' bookcase, and one page of a lesson (src/lessons.js); from: 'learn' or 'play',
+//          the room whose door opened it
 //   write  the tracing game for char; book is the board she returns to (or null);
 //          review: true for a review (one copy-it round, src/review.js);
 //          from: 'today' when the Today button opened it (Slice H1): she goes back home after it
@@ -351,6 +354,8 @@ const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-
 //                                        soon -> no change (Jugnu's "coming soon")
 //                                        world -> the world map (PR K, src/explore.js);
 //                                        surprise -> the landmark `place` ({ country, region, landmark })
+//                                        lessons -> the little lessons' bookcase, back leads to that room;
+//   { type: 'openLesson', id }, { type: 'lessonPage', to } the bookcase and its lessons (src/lessons.js lessonsNavigate)
 //   { type: 'openPlace', id }            world -> countries -> regions -> landmarks -> landmark: the tapped continent's or tile's
 //                                        screen (src/explore.js; a step with one choice is passed by)
 //   { type: 'openSurprise', place }      a surprise landmark -> another one (its small globe)
@@ -413,10 +418,14 @@ export function navigate(state, event) {
       if (go === 'games') return { screen: 'games' };
       if (go === 'drawing') return { screen: 'drawing' };
       if (go === 'finds') return { screen: 'toys' };
+      if (go === 'lessons') return lessonsShelf(state.room); // the little lessons' bookcase
       if (go === 'world') return exploreStart() ?? state; // PR K: the world map
       if (go === 'surprise') return surpriseScreen(event.place) ?? state; // the globe
       return state; // 'soon': Jugnu's "coming soon", no new screen
     }
+    case 'openLesson':
+    case 'lessonPage':
+      return (LESSON_SCREENS.includes(screen) && lessonsNavigate(state, event)) || state;
     case 'openPlace':
       return exploreOpen(state, event.id) ?? state;
     case 'openSurprise':
@@ -502,6 +511,7 @@ export function navigate(state, event) {
       // Slice H2: back always leads to the room the screen was opened from.
       if (screen === 'board' || screen === NAME_BOOK) return LEARN;
       if (screen === 'games' || screen === 'drawing') return { screen: 'room', room: 'play' };
+      if (LESSON_SCREENS.includes(screen)) return lessonsNavigate(state, event);
       if (EXPLORE_SCREENS.includes(screen)) return exploreBack(state) ?? { screen: 'room', room: 'explore' }; // PR K
       if (screen === 'toys') return { screen: 'room', room: 'explore' };
       if (screen === 'room') return SHELF;
@@ -524,8 +534,9 @@ export function todayLetter(due, manifest, nameOk) {
 }
 
 // Which background tune plays on a screen: none at the door; a calm, quiet one while she writes.
+// none in a lesson either, where a grown-up reads aloud.
 export function tuneFor(screen) {
-  if (screen === 'shelf' || screen === 'toys' || screen === 'room') return 'shelf';
+  if (screen === 'shelf' || screen === 'toys' || screen === 'room' || screen === 'lessons') return 'shelf';
   if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;

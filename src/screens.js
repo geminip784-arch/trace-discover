@@ -53,6 +53,8 @@ import { drawDrawingMenu as drawMenu } from './drawing-menu.js';
 import { EXPLORE_SCREENS } from './explore.js';
 import { drawExplore } from './explore-screens.js';
 import { drawRoom } from './room-screen.js';
+import { LESSON_SCREENS } from './lessons.js';
+import { drawLessons } from './lesson-screens.js';
 
 const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
 const DOOR_ZOOM_MS = 700;  // then a gentle zoom into the doorway, then home
@@ -263,6 +265,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       els.switch.innerHTML = us ? `<span class="us us-${us.length}">${us.map((c) => `<img src="${avatarArt(c.animal)}" alt="" draggable="false">`).join('')}</span>` : ICONS.door;
     }
     els.back.hidden = !shown.back;
+    els.back.innerHTML = screen === 'lesson' ? ICONS.books : ICONS.back;
     els.music.hidden = !shown.music;
     if (els.showme) {
       els.showme.hidden = !shown.showme;
@@ -298,6 +301,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'paper') drawPaper(view);
     else if (screen === 'find') drawFind(view, extra.newStar);
     else if (screen === 'toys') drawToys(view);
+    else if (LESSON_SCREENS.includes(screen)) game = drawLessons(view, state, { pick, open: (event) => { popSound(); go(navigate(state, event)); } });
     else if (EXPLORE_SCREENS.includes(screen)) {
       game = drawExplore(view, state, {
         pick, open: (event) => go(navigate(state, event)), tap: popSound, soon: comingSoon,

@@ -66,6 +66,51 @@ const SIZES = [
       await page.screenshot({ path: path.join(OUT, `${size.id}-${p}.jpg`), type: 'jpeg', quality: 80 });
     }
     await ctx.close();
+    // The real way in: each room's door, a book, two pages, and back out again.
+    if (size.w > size.h) for (const room of ['learn', 'play']) {
+      const app = await openApp(browser, base, { ...size, engine: 'chromium', dsf: 1 }, '');
+      const problem = await app.page.evaluate(async ({ room, tap }) => {
+        const { tapPoint, decodeShape } = await import('/src/rooms.js');
+        const { DOORS } = await import('/data/lesson-books.js');
+        const { ROOMS_ART } = await import('/data/rooms.js');
+        const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+        const at = (x, y) => document.elementFromPoint(x, y)?.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: x, clientY: y }));
+        const middle = (sel) => { const b = document.querySelector(sel).getBoundingClientRect(); at(b.left + b.width / 2, b.top + b.height / 2); };
+        const now = () => document.body.dataset.screen;
+        middle(`[data-place="${room}"]`);
+        await wait(1600);
+        const pic = document.querySelector('.pic').getBoundingClientRect();
+        const p = tapPoint({ ...DOORS[room], shape: decodeShape(DOORS[room].shape) }, { s: pic.width / ROOMS_ART[room].size[0], x: pic.left, y: pic.top });
+        at(p.x, p.y);
+        await wait(600);
+        if (now() !== 'lessons') return `the door opens ${now()}`;
+        const books = [...document.querySelectorAll('.pic [data-target]')].map((e) => e.getBoundingClientRect());
+        if (books.length !== 13) return `${books.length} books`;
+        const small = books.find((b) => b.width < Math.min(tap, 88) || b.height < Math.min(tap, 88) || b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight);
+        if (small) return `a book is ${Math.round(small.width)} x ${Math.round(small.height)} at ${Math.round(small.left)}, ${Math.round(small.top)}`;
+        middle('[data-target="lamb"]');
+        await wait(600);
+        if (now() !== 'lesson' || !document.querySelector('.ls-words').textContent.startsWith('Lamb lives')) return 'the book did not open';
+        // Nothing lies over the words, and no button over another.
+        const parts = [...document.querySelectorAll('.btn, .ls-next, .ls-panel')].filter((e) => e.offsetWidth && !e.closest('[hidden]')).map((e) => ({ name: e.id || e.className, b: e.getBoundingClientRect() }));
+        for (const [i, a] of parts.entries()) for (const c of parts.slice(i + 1)) {
+          if (a.b.left < c.b.right && c.b.left < a.b.right && a.b.top < c.b.bottom && c.b.top < a.b.bottom) return `${a.name} lies over ${c.name}`;
+        }
+        middle('.ls-next');
+        await wait(100);
+        if (!document.querySelector('.ls-words').textContent.startsWith('Behind the gate')) return 'the page did not turn';
+        for (const to of ['lessons', 'room']) {
+          middle('#back');
+          await wait(600);
+          if (now() !== to) return `back went to ${now()}, not ${to}`;
+        }
+        return document.querySelector(`.view-room-${room}`) ? '' : 'back went to the other room';
+      }, { room, tap: size.tap });
+      const wrong = [problem, ...app.errors].filter(Boolean);
+      failed += wrong.length;
+      console.log(`${wrong.length ? 'FAIL' : 'ok  '} ${size.id}: the ${room} room's door, the bookcase, a book and back ${wrong.join('; ')}`);
+      await app.ctx.close();
+    }
   }
   await browser.close();
   server.close();

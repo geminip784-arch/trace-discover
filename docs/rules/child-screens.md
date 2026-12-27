@@ -33,6 +33,7 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 ## The little lessons
 - `docs/little-lessons.md` is the only source of their words: change a line there and in `data/lessons.js` together. Ten pages each, read aloud by a grown-up, then one page of notes for the grown-up.
 - They are apart from the fun stories: no choices, no score, no star. A page is one picture, its words and two buttons, nothing more.
+- The bookcase (`src/bookshelf.js`, the clay reading corner) holds all of them, standing with their backs to her, never a page of front covers. Each back shows who the story is about and one thing from it, so two books about one friend are told apart. Two doors open it, for the family test: the wall shelf in the Learn room and the small bookcase in the Play room; back leads to the room she came from.
 - A lesson is on the shelf only when all ten pages have their picture, so every book she taps opens.
 - All pages of a lesson have words of one size, the largest at which its longest page fits.
 

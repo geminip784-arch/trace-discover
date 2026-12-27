@@ -4,6 +4,7 @@
 //   pick(el, event): the tapped object pops, then its event is played; sparkle(view, point): a tap on
 //   decor; soon(view, box, el): Jugnu's gentle "coming soon".
 
+import { DOORS } from '../data/lesson-books.js';
 import { ROOMS_ART } from '../data/rooms.js';
 import { childById } from './children.js';
 import { nextSurprise } from './explore-screens.js';
@@ -37,6 +38,8 @@ export function drawRoom(view, room, { manifest, due, isBusy, pick, sparkle, soo
     });
   }
   const targets = [
+    // The little lessons' shelf (Learn) or bookcase (Play) stands behind the room's own things.
+    ...(DOORS[room] ? [{ ...DOORS[room], id: 'books', kind: 'object' }] : []),
     ...art.objects.map((o) => ({ ...o, kind: 'object', due: dueObjects.has(o.id) })),
     ...art.decor.map((d) => ({ ...d, kind: 'decor' })),
   ];

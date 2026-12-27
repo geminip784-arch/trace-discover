@@ -23,6 +23,7 @@ Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/p
   - `data/chars/*.json` — `npm run glyphs` from `data/glyphs.js` (overrides from `recorder.html`);
   - `assets/art/**.webp`, `assets/art/manifest.json`, `data/boards.js`, `art/art-build.json` — `npm run art`;
   - `assets/rooms/**.webp`, `data/rooms.js`, `art/rooms-build.json` — `npm run art:rooms`;
+  - `assets/lesson-books/**.webp`, `data/lesson-books.js` — `npm run lesson-books` (from `data/lesson-covers.js`; after `npm run art`);
   - `assets/icons/` — `npm run icons`;
   - `assets/flags/` — `npm run flags` (from the exact designs in `assets/flags/design/`);
   - `_site/`, with the file list and version in its `sw.js` — `npm run build-site` (the source is `sw.js`);

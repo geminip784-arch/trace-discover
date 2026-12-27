@@ -3,7 +3,7 @@
 //   clay panel for a grown-up to read aloud, and two buttons: the page before, the page after.
 //   On the page after the last (TALK_PAGE) the panel holds the grown-up's notes.
 
-import { LESSON_SCENES } from '../data/lesson-scenes.js';
+import { FRONTS, LESSON_SCENES } from '../data/lesson-scenes.js';
 import { ICONS, NEXT_ARROW } from './art.js';
 import { PAGES, TALK_PAGE, lessonOf, wordSize, wordsBeside } from './lessons.js';
 
@@ -17,13 +17,25 @@ function make(tag, className, parent, text) {
   return el;
 }
 
-function drawPicture(box, { scene, things, up = 0, night = false }) {
+function drawPicture(box, { scene, things, up = 0, night = false, rain = false }) {
   box.style.setProperty('--up', `${-up}%`);
   box.classList.toggle('night', night);
+  box.classList.toggle('rain', rain);
   const back = make('img', 'ls-scene', box);
   back.src = ART + scene;
   back.alt = '';
-  for (const { art, x, w, floor, flip, turn, air, glow } of things) {
+  const inOrder = [...things.filter((t) => t.behind), null, ...things.filter((t) => !t.behind)];
+  for (const thing of inOrder) {
+    if (!thing) {
+      // The place's own gate, once more, in front of whoever stands behind it.
+      if (!things.some((t) => t.behind)) continue;
+      const front = make('img', 'ls-scene', box);
+      front.src = ART + scene;
+      front.alt = '';
+      front.style.clipPath = FRONTS[scene];
+      continue;
+    }
+    const { art, x, w, floor, flip, turn, air, glow } = thing;
     const el = make('span', `ls-thing${air ? ' air' : ''}${glow ? ' glow' : ''}`, box);
     el.style.cssText = `left:${x - w / 2}%;width:${w}%;bottom:${100 - floor}%`;
     const img = make('img', flip ? 'flip' : '', el);

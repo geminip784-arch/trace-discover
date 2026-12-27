@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 12217284,
+ "totalBytes": 12944796,
  "assets": [
   {
    "name": "avatar-cat",
@@ -2830,6 +2830,160 @@
    "bytes": 22240
   },
   {
+   "name": "story-tortoise-shell-1",
+   "file": "assets/art/story/story-tortoise-shell-1.webp",
+   "category": "story",
+   "source": "story-tortoise-shell.jpg",
+   "sourceSha": "7421c1846a6bfdc281cbc3ed360649b24b6d39e2d4f732fc90d5b9b6e5cf32ba",
+   "fileSha": "41f88a4d9781a018fc73c27cf99d1062e177a0e2254a8d881f12213baa250944",
+   "width": 440,
+   "height": 322,
+   "bytes": 20606
+  },
+  {
+   "name": "story-tortoise-shell-2",
+   "file": "assets/art/story/story-tortoise-shell-2.webp",
+   "category": "story",
+   "source": "story-tortoise-shell.jpg",
+   "sourceSha": "7421c1846a6bfdc281cbc3ed360649b24b6d39e2d4f732fc90d5b9b6e5cf32ba",
+   "fileSha": "baa91274e903b08ba4fabbab1557858104e0151666362d6b8c2f49cbac03baa2",
+   "width": 440,
+   "height": 325,
+   "bytes": 22150
+  },
+  {
+   "name": "story-lamb-1",
+   "file": "assets/art/story/story-lamb-1.webp",
+   "category": "story",
+   "source": "story-lamb.jpg",
+   "sourceSha": "02adbba987f2be0e66f4bd218640b8d8d0c11509ba3653ea87e39e00ede6f2ec",
+   "fileSha": "646dd22925206e614a2ba9e6cb918e7b0fa5c855d0be70552d54c382c72a8dc3",
+   "width": 416,
+   "height": 440,
+   "bytes": 22586
+  },
+  {
+   "name": "story-lamb-2",
+   "file": "assets/art/story/story-lamb-2.webp",
+   "category": "story",
+   "source": "story-lamb.jpg",
+   "sourceSha": "02adbba987f2be0e66f4bd218640b8d8d0c11509ba3653ea87e39e00ede6f2ec",
+   "fileSha": "8b1383c815314413c74f74b9a8b8dbaf890023f2d841a7371eeef65fcf951bb3",
+   "width": 407,
+   "height": 440,
+   "bytes": 25184
+  },
+  {
+   "name": "story-lamb-3",
+   "file": "assets/art/story/story-lamb-3.webp",
+   "category": "story",
+   "source": "story-lamb.jpg",
+   "sourceSha": "02adbba987f2be0e66f4bd218640b8d8d0c11509ba3653ea87e39e00ede6f2ec",
+   "fileSha": "ab80ffaf4b3e924cb584341794ac147f45df8dd262f2b40b5bdd22d7da5923fb",
+   "width": 352,
+   "height": 440,
+   "bytes": 24906
+  },
+  {
+   "name": "story-lamb-4",
+   "file": "assets/art/story/story-lamb-4.webp",
+   "category": "story",
+   "source": "story-lamb.jpg",
+   "sourceSha": "02adbba987f2be0e66f4bd218640b8d8d0c11509ba3653ea87e39e00ede6f2ec",
+   "fileSha": "90c7212f7032b979b556817c85e86c1ed924a613f1566168d5995101045b8113",
+   "width": 365,
+   "height": 440,
+   "bytes": 25474
+  },
+  {
+   "name": "story-lamb-5",
+   "file": "assets/art/story/story-lamb-5.webp",
+   "category": "story",
+   "source": "story-lamb.jpg",
+   "sourceSha": "02adbba987f2be0e66f4bd218640b8d8d0c11509ba3653ea87e39e00ede6f2ec",
+   "fileSha": "8d5d4d33b805307dc77558166597303a358bbdec9ee30941975b824736b06e76",
+   "width": 440,
+   "height": 400,
+   "bytes": 22108
+  },
+  {
+   "name": "story-lamb-6",
+   "file": "assets/art/story/story-lamb-6.webp",
+   "category": "story",
+   "source": "story-lamb.jpg",
+   "sourceSha": "02adbba987f2be0e66f4bd218640b8d8d0c11509ba3653ea87e39e00ede6f2ec",
+   "fileSha": "64c6e4742310557a31af6dc649f9385b323d0d804d112d994dd22643109c7df0",
+   "width": 353,
+   "height": 440,
+   "bytes": 23578
+  },
+  {
+   "name": "story-lamb-mama-1",
+   "file": "assets/art/story/story-lamb-mama-1.webp",
+   "category": "story",
+   "source": "story-farm-family.jpg",
+   "sourceSha": "789b7288f317f19157b69bd531b617a68f447949023560ad336114ad406e79e9",
+   "fileSha": "ccf6e358bc5ae1513a72dfca50774b5300af544486ca861277108e62f5e12cc0",
+   "width": 408,
+   "height": 440,
+   "bytes": 22026
+  },
+  {
+   "name": "story-lamb-mama-2",
+   "file": "assets/art/story/story-lamb-mama-2.webp",
+   "category": "story",
+   "source": "story-farm-family.jpg",
+   "sourceSha": "789b7288f317f19157b69bd531b617a68f447949023560ad336114ad406e79e9",
+   "fileSha": "9dc6d022a9ba0222c8e2ac6ff9ceb0902f3045c978c577263617e98f94ba69a2",
+   "width": 440,
+   "height": 425,
+   "bytes": 24004
+  },
+  {
+   "name": "story-dog-1",
+   "file": "assets/art/story/story-dog-1.webp",
+   "category": "story",
+   "source": "story-farm-family.jpg",
+   "sourceSha": "789b7288f317f19157b69bd531b617a68f447949023560ad336114ad406e79e9",
+   "fileSha": "31c0345019fc0df5070b85b35ce763afdcda969dcfb506ab3f373737e37e048b",
+   "width": 319,
+   "height": 440,
+   "bytes": 23494
+  },
+  {
+   "name": "story-dog-2",
+   "file": "assets/art/story/story-dog-2.webp",
+   "category": "story",
+   "source": "story-farm-family.jpg",
+   "sourceSha": "789b7288f317f19157b69bd531b617a68f447949023560ad336114ad406e79e9",
+   "fileSha": "edf4a4267b3d4ce9bc988013bea2d17bf12392cefbb720c24a94d646a822f1d0",
+   "width": 440,
+   "height": 367,
+   "bytes": 24344
+  },
+  {
+   "name": "story-fox-1",
+   "file": "assets/art/story/story-fox-1.webp",
+   "category": "story",
+   "source": "story-farm-family.jpg",
+   "sourceSha": "789b7288f317f19157b69bd531b617a68f447949023560ad336114ad406e79e9",
+   "fileSha": "ce8b024c285e0cc1fe2fd691f03bd331c398523abcd366c17a55a4831edd0971",
+   "width": 391,
+   "height": 440,
+   "bytes": 23202
+  },
+  {
+   "name": "story-fox-2",
+   "file": "assets/art/story/story-fox-2.webp",
+   "category": "story",
+   "source": "story-farm-family.jpg",
+   "sourceSha": "789b7288f317f19157b69bd531b617a68f447949023560ad336114ad406e79e9",
+   "fileSha": "3926f6b068740d868200b53c934da63406105de1e4d0ade0d18b026944ec7db2",
+   "width": 291,
+   "height": 440,
+   "bytes": 22144
+  },
+  {
    "name": "lesson-berry-ice",
    "file": "assets/art/lessons/lesson-berry-ice.webp",
    "category": "lesson",
@@ -2938,6 +3092,28 @@
    "width": 440,
    "height": 307,
    "bytes": 22250
+  },
+  {
+   "name": "lesson-cart",
+   "file": "assets/art/lessons/lesson-cart.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-3.jpg",
+   "sourceSha": "84ebe350e497fed478bdc0d71e4309a5132948a97c5fa4e5d87612e5e2c8ba69",
+   "fileSha": "fb00bf77c428c1e1b1e98ae23d268819f815ecc46c606c97d93c130bdd9ef9df",
+   "width": 440,
+   "height": 280,
+   "bytes": 22440
+  },
+  {
+   "name": "lesson-wheel",
+   "file": "assets/art/lessons/lesson-wheel.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-3.jpg",
+   "sourceSha": "84ebe350e497fed478bdc0d71e4309a5132948a97c5fa4e5d87612e5e2c8ba69",
+   "fileSha": "8a3bcf2f9c96ab2da948067473e2de486015b9b6bc6db193247790c58804660e",
+   "width": 440,
+   "height": 439,
+   "bytes": 22798
   },
   {
    "name": "lesson-kite-patched",
@@ -3131,44 +3307,66 @@
    "file": "assets/art/lessons/lesson-kite-fish.webp",
    "category": "lesson",
    "source": "grid-lesson-things-6.jpg",
-   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
-   "fileSha": "9a3343dfcaa164e926cf8794c4c44eafe863941a36bff7cc6ee5295e8de19e72",
+   "sourceSha": "c43d780fc0968d47ec34cf52f6f527ce51f20e5d8a6429bbc2c8c34bc58195df",
+   "fileSha": "660d801f26ac80dfb30394081af1d81a332456aa65a9e0f59475d864b5a8d5dd",
    "width": 312,
    "height": 440,
-   "bytes": 24174
+   "bytes": 24274
+  },
+  {
+   "name": "lesson-cart-broken",
+   "file": "assets/art/lessons/lesson-cart-broken.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-6.jpg",
+   "sourceSha": "c43d780fc0968d47ec34cf52f6f527ce51f20e5d8a6429bbc2c8c34bc58195df",
+   "fileSha": "54461dbca2bdffd108797f1a8cb28b1603be902e49135fdd1dcf71f2e3c97781",
+   "width": 440,
+   "height": 347,
+   "bytes": 24890
   },
   {
    "name": "lesson-jar-one-coin",
    "file": "assets/art/lessons/lesson-jar-one-coin.webp",
    "category": "lesson",
    "source": "grid-lesson-things-6.jpg",
-   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
-   "fileSha": "78ed2a0092894c9ba200d070cb88652d673be16977ed48adee044c4e59f45f8e",
+   "sourceSha": "c43d780fc0968d47ec34cf52f6f527ce51f20e5d8a6429bbc2c8c34bc58195df",
+   "fileSha": "2742a75cb849d30862f4689d90b67402559abb27cc69d28b911803aa090fcf6c",
    "width": 342,
    "height": 440,
-   "bytes": 18870
+   "bytes": 19174
   },
   {
    "name": "lesson-red-flower",
    "file": "assets/art/lessons/lesson-red-flower.webp",
    "category": "lesson",
    "source": "grid-lesson-things-6.jpg",
-   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
-   "fileSha": "f9a35ae4f43ce79934ad304496491e62a24ba40d6d3f17488def212f16a15030",
+   "sourceSha": "c43d780fc0968d47ec34cf52f6f527ce51f20e5d8a6429bbc2c8c34bc58195df",
+   "fileSha": "975462bba98cf6553a5deedba88a5b708114e7fafcd83fa3d56537326d560c1e",
    "width": 264,
    "height": 440,
-   "bytes": 22788
+   "bytes": 22700
   },
   {
    "name": "lesson-blue-flower",
    "file": "assets/art/lessons/lesson-blue-flower.webp",
    "category": "lesson",
    "source": "grid-lesson-things-6.jpg",
-   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
-   "fileSha": "02d876ff7a44e19141b7e66b55cd299d870c1cd5d6cce245f77882350cfb1262",
+   "sourceSha": "c43d780fc0968d47ec34cf52f6f527ce51f20e5d8a6429bbc2c8c34bc58195df",
+   "fileSha": "09fe7d7f58035b88b306f6cac7c2077e5b31a72803f4392c0f28af5dd3e8a670",
    "width": 263,
    "height": 440,
-   "bytes": 22532
+   "bytes": 22556
+  },
+  {
+   "name": "lesson-leaf",
+   "file": "assets/art/lessons/lesson-leaf.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-6.jpg",
+   "sourceSha": "c43d780fc0968d47ec34cf52f6f527ce51f20e5d8a6429bbc2c8c34bc58195df",
+   "fileSha": "54b04179d9ac3177a62854b9da2862c08b6af497fa157129903f54f5f07a2436",
+   "width": 437,
+   "height": 355,
+   "bytes": 19172
   },
   {
    "name": "logo-little-lanterns",
@@ -3463,6 +3661,17 @@
    "bytes": 92012
   },
   {
+   "name": "room-reading-corner",
+   "file": "assets/art/backdrops/room-reading-corner.webp",
+   "category": "backdrop",
+   "source": "room-reading-corner.jpg",
+   "sourceSha": "502e731fb0144195dc11cb1909fafada9fa790c7265de5652ef9d0fa244628fc",
+   "fileSha": "1fc5a1f2443e7c13852ba61a933437305d2851c50433e71956714d3c148c205a",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 119188
+  },
+  {
    "name": "front-door-open",
    "file": "assets/art/backdrops/front-door-open.webp",
    "category": "backdrop",
@@ -3560,6 +3769,28 @@
    "width": 1920,
    "height": 1080,
    "bytes": 115918
+  },
+  {
+   "name": "scene-farm-gate",
+   "file": "assets/art/backdrops/scene-farm-gate.webp",
+   "category": "backdrop",
+   "source": "scene-farm-gate.jpg",
+   "sourceSha": "64f2ee104ad0424a3ec10721e38d998cde617f2ced97a8e64af2f13db734c134",
+   "fileSha": "67f0df7d9c50a8b35ed2f24e895009ad4544eddfa6ed73149ccb9b220057918b",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 110024
+  },
+  {
+   "name": "scene-flower-field",
+   "file": "assets/art/backdrops/scene-flower-field.webp",
+   "category": "backdrop",
+   "source": "scene-flower-field.jpg",
+   "sourceSha": "aa15f039fd1846245bb00fd4fc60d63c9bbb6d7ef4b32880153daef88cdf31eb",
+   "fileSha": "3e52eeeaf68653e2965a6738ef9a892759a6dae7b2da588111a63862504be7cc",
+   "width": 1920,
+   "height": 1080,
+   "bytes": 82854
   },
   {
    "name": "story-Prophet_Nuh_A.S-build",
