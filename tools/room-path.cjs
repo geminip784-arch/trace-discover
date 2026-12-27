@@ -9,6 +9,7 @@ const WAY = {
   abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'],
   shapes: ['learn', 'shapes'], name: ['learn', 'desk'],
   games: ['play', 'chest'], drawing: ['play', 'easel'], stories: ['play', 'storybook'],
+  lessons: ['learn', 'books'], 'lessons-play': ['play', 'books'],
   world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'],
 };
 const ZOOM_WAIT = 1100; // the home's zoom (ZOOM_MS) and the room's art
@@ -28,7 +29,9 @@ function targetPoint(page, id) {
     }
     const R = await import('/src/rooms.js');
     const { ROOMS_ART, WORLD_ART } = await import('/data/rooms.js');
-    const room = [...Object.values(ROOMS_ART), WORLD_ART].find((a) => a.objects.some((o) => o.id === id && document.querySelector('.pic-bg').getAttribute('src') === a.backdrop));
+    const { DOORS } = await import('/data/lesson-books.js'); // the little lessons' door in two of the rooms
+    const rooms = Object.entries(ROOMS_ART).map(([name, a]) => ({ ...a, objects: [...a.objects, ...(DOORS[name] ? [{ ...DOORS[name], id: 'books' }] : [])] }));
+    const room = [...rooms, WORLD_ART].find((a) => a.objects.some((o) => o.id === id && document.querySelector('.pic-bg').getAttribute('src') === a.backdrop));
     const o = room.objects.find((q) => q.id === id);
     const fit = { s: pic.width / room.size[0], x: pic.left, y: pic.top };
     return R.tapPoint({ ...o, shape: R.decodeShape(o.shape) }, fit, room.cell);

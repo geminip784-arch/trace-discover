@@ -1108,6 +1108,8 @@
     .ls-behind { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(12px); pointer-events: none; }
     @media (orientation: portrait) { .ls-pic { transform: translateX(-50%); -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
       .ls-behind { transform: scale(3); transform-origin: 50% 100%; } } /* only its ground */
+    @media (orientation: landscape) { .ls-page.beside .ls-pic { --melt: linear-gradient(to right, #000 88%, transparent), linear-gradient(#000 90%, transparent);
+      -webkit-mask-image: var(--melt); mask-image: var(--melt); -webkit-mask-composite: source-in; mask-composite: intersect; } }
     .ls-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
     .ls-thing { position: absolute; }
     .ls-thing::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -4%; height: 11%; border-radius: 50%; background: rgba(50, 60, 30, 0.32); filter: blur(9px); }

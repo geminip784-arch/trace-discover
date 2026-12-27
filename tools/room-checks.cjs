@@ -181,7 +181,8 @@ async function main() {
         const p = await page.evaluate(async ({ room, id }) => {
           const R = await import('/src/rooms.js');
           const { ROOMS_ART } = await import('/data/rooms.js');
-          const art = ROOMS_ART[room];
+          const { DOORS } = await import('/data/lesson-books.js');
+          const art = { ...ROOMS_ART[room], objects: [...ROOMS_ART[room].objects, ...(DOORS[room] ? [{ ...DOORS[room], id: 'books' }] : [])] };
           const [bx, by, bw, bh] = art.decor.find((q) => q.id === id).box;
           const r = document.querySelector('.pic').getBoundingClientRect();
           const fit = { s: r.width / art.size[0], x: r.left, y: r.top };
