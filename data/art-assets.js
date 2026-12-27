@@ -278,11 +278,25 @@ export const NOT_YET = {
   // The story and lesson pictures checked on Dec 27: the slice that builds each one takes it off this list.
   ...Object.fromEntries(['grid-lesson-things-1', 'grid-lesson-things-2', 'grid-lesson-things-3', 'grid-lesson-things-3-plain', 'grid-lesson-things-4', 'grid-lesson-things-5', 'story-farm-family', 'story-lamb', 'story-monkey-parade', 'story-nana-tortoise', 'story-rabbit-no-scarf', 'story-snake', 'story-wolf-family', 'story-wolf-pup', 'scene-farm-gate', 'scene-field', 'scene-nana-shop', 'scene-party-garden', 'scene-party-garden-after', 'scene-river', 'scene-slide-hill', 'scene-snow-evening', 'scene-windy-hill']
     .map((n) => [`${n}.jpg`, 'the life lessons (later): cut when the lessons are built'])),
-  'grid-lesson-things-6.jpg': 'the life lessons (later): do not cut its cart, which should have three wheels and is being made again',
+  'grid-lesson-things-6.jpg': 'the life lessons (later): cut when the lessons are built',
   ...Object.fromEntries(['scene-jungle', 'story-book-yard', 'story-book-yard-tall', 'story-child-boy', 'story-child-girl']
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
   ...Object.fromEntries(['grid-sports', 'scene-little-bridge', 'scene-mango-tree', 'story-goats', 'story-monkey']
     .map((n) => [`${n}.jpg`, 'in reserve: a story or lesson not planned yet'])),
+  // The pictures checked on Dec 28.
+  'story-tortoise-shell.jpg': 'the life lessons (later): the closed shell and the peeping face only; his other poses are in story-tortoise.jpg',
+  ...Object.fromEntries(['room-reading-corner', 'scene-flower-field']
+    .map((n) => [`${n}.jpg`, 'the life lessons (later): cut when the lessons are built'])),
+  ...Object.fromEntries(['grid-treasure-things', 'scene-cave', 'scene-heart-lake', 'scene-market', 'scene-old-gate', 'scene-sky']
+    .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
+  'room-explore-shelf-2.jpg': 'the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added',
+  ...Object.fromEntries(['body-boy', 'body-girl']
+    .map((n) => [`${n}.jpg`, 'the body topic in Explore (later)'])),
+  'landmark-blue-mosque.jpg': 'the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg',
+  'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
+  'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
+  'grid-words-1.jpg': 'the phonics pictures (later): the map has a cream edge, so its cut-out needs the option for ivory paper',
+  'grid-words-2.jpg': 'the rhyming pictures (later)',
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
