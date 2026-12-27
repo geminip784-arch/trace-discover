@@ -9,6 +9,8 @@ import { THINGS, OBJECTS, ROOMS, BASKET, TOYBOX } from './finds.js';
 import { PICTURES } from './drawings.js';
 import { TWEMOJI } from './twemoji.js';
 import { clayWrap, clayLayers, clayPictureTinted, tintedImage, tintMatrix, flatMatrix, SILHOUETTE } from '../src/clay.js';
+import { QUEST_IDS } from '../src/quest-worlds.js';
+import { questTile } from '../src/quest-art.js';
 
 const NS = 'xmlns="http://www.w3.org/2000/svg"';
 const svg = (vb, body) => `<svg ${NS} viewBox="${vb}" class="art" style="overflow:visible">${body}</svg>`;
@@ -1029,11 +1031,8 @@ export const ISPY_SHELF_ART = svg('0 0 300 220', '<ellipse cx="150" cy="204" rx=
   + ispyFrame('garden', 50, 42, 200, 160) + clayPic('objects/glasses', 100, 128, 160, 90));
 for (const place of ['kitchen', 'living', 'bedroom', 'study', 'garden', 'zoo', 'sea']) CLAY_MENU[`ispy-${place}`] = ispyTile(place);
 
-// The jungle adventure ("Find the lost duck", src/quest.js): Dragon, Little Duck
-// and Rabbit standing on the games shelf (src/rooms.js CUBBIES' box, 390 x 255).
-const questFriends = clayPic('story/story-dragon-1', 0, 6, 150, 175) + clayPic('story/story-rabbit-1', 176, 6, 124, 175) + clayPic('story/story-duck-2', 118, 86, 74, 98);
-export const QUEST_SHELF_ART = svg('0 0 300 196', `<ellipse cx="150" cy="182" rx="140" ry="9" fill="#5A3A1A" opacity=".24"/>${questFriends}`);
-CLAY_MENU['quest-duck'] = svg('0 0 300 196', questFriends);
+// The maze adventures (src/quest-worlds.js): each its place, its walls and who is lost there.
+for (const id of QUEST_IDS) CLAY_MENU[id] = questTile(id);
 
 // Finish the pattern (src/pattern.js): four clay balls in turn on the games
 // shelf's top (src/rooms.js CUBBIES' box, 390 x 174).

@@ -104,7 +104,7 @@ export const GAME_NOTES = {
   count: 'Count them, then tap the number', // Slice 5N; its own kind since Slice H2
   ispy: 'Find what starts with the letter', // PR E (E5)
   pattern: 'Tap what comes next', // a row with its gap in the middle has its own line: PATTERN_NOTES
-  quest: 'Help Little Duck get home', // each step has its own line: src/quest.js QUEST_NOTES
+  quest: 'Find who is lost in the maze', // each step has its own line: src/quest-worlds.js questNotes
 };
 
 export const gameNote = (kind) => GAME_NOTES[kind] ?? null;

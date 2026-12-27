@@ -7,7 +7,8 @@ import { kindStars, gameTile, gameGlow, menuRows } from './game-menu.js';
 import { CUBBIES, SHELF_ART } from './rooms.js';
 import { drawPicture } from './room-view.js';
 import { REWARD_STAR, pipsArt } from './art.js';
-import { ISPY_SHELF_ART, QUEST_SHELF_ART, PATTERN_SHELF_ART, MENU, CLAY_MENU } from '../data/games.js';
+import { ISPY_SHELF_ART, PATTERN_SHELF_ART, MENU, CLAY_MENU } from '../data/games.js';
+import { QUEST_SHELF_ART } from './quest-art.js';
 import {
   readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds,
   readMissingRounds, readMemoryBoards, readCountPlays, readPatternPlays, readUnlockAll,
@@ -35,7 +36,7 @@ import { playQuest } from './quest-game.js';
 
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
-  'quest-duck': '#2E7D32',
+  'quest-duck': '#2E7D32', 'quest-fish': '#1E88E5', 'quest-elephant': '#E8590C', 'quest-chick': '#8E24AA',
   numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
   'count-1': '#2E7D32', 'count-2': '#00695C',
   path: '#43A047', 'path-rooms': '#00897B',
