@@ -1,4 +1,4 @@
-// maze-view.js — one maze of the jungle adventure, on screen. src/maze.js makes
+// maze-view.js — one maze of an adventure, on screen. src/maze.js makes
 // it and decides where the hero may walk; this file draws it and plays it.
 // The hero follows her finger along the paths, never through a hedge. It is dark:
 // he carries a light (a wider one with Dragon), and where he has been stays
@@ -11,7 +11,8 @@
 import {
   MAZE, mazeLayout, centerOf, cellAt, wallLines, follow, hops, wayTo, distances, shining, targetOf, searchMaze, homeMaze,
 } from './maze.js';
-import { storyArt, POND, HEDGE, gateArt } from './quest-art.js';
+import { storyArt, castArt, goalArt, gateArt, netArt } from './quest-art.js';
+import { WORLDS, stuckHow } from './quest-worlds.js';
 import { createStage, picture, smooth } from './quest-stage.js';
 import { svgEl, replay } from './match.js';
 import { trackSinglePointer } from './input.js';
@@ -21,16 +22,21 @@ const STEP_MS = 120;     // one square's walk
 const HOP_MS = 520;      // over a hedge
 const FLY_MS = 420;      // Jugnu flies one square
 const ARRIVE_MS = 1300;  // found, or home: a happy hop, then on
-const DUCK = 0.62;       // the duck behind him, in squares
+const DUCK = 0.62;       // the found one behind him, in squares
 const GRAIN = 6;         // the dark is painted at 1/6 size and stretched: soft and quick
 
-// kind: 'search' (find the duck) or 'home' (collect `word`, then the pond).
-// friend: 'dragon' or 'rabbit'; helped: she helped the tortoise (null: not met yet);
-// hero: his picture. onMeet(resume): he reached the stuck tortoise; the maze waits
-// for resume(helped). onGate(): he went through the gate Tortoise holds.
-// onHint(): Jugnu had to help. onDone(): the duck is found, or everyone is home.
-export function playMaze(view, { kind, level, friend, helped = null, word = '', hero, onMeet, onGate = () => {}, onHint = () => {}, onDone, rand = Math.random }) {
-  const stage = createStage(view, { night: true });
+// game: which maze (src/quest-worlds.js WORLDS); stuck: who needs help in it.
+// kind: 'search' (find the lost one) or 'home' (collect the word, then the goal).
+// friend: 'dragon' or 'rabbit'; helped: she helped them (null: not met yet);
+// hero: his picture. onMeet(resume): he reached the stuck animal; the maze waits
+// for resume(helped). onGate(): he went through the gate they hold.
+// onHint(): Jugnu had to help. onDone(): the lost one is found, or everyone is home.
+export function playMaze(view, { game, stuck, kind, level, friend, helped = null, hero, onMeet, onGate = () => {}, onHint = () => {}, onDone, rand = Math.random }) {
+  const world = WORLDS[game];
+  const { lost: who, walls } = world;
+  const word = kind === 'home' ? world.word : '';
+  const how = stuckHow(game, stuck);
+  const stage = createStage(view, { look: world.look, night: true });
   const L = mazeLayout(stage, level);
   const spec = kind === 'search' ? searchMaze(L, rand) : homeMaze(L, word, { helped: helped === true, off: level === 1 ? 0 : 2, rand });
   const { maze } = spec;
@@ -44,7 +50,7 @@ export function playMaze(view, { kind, level, friend, helped = null, word = '', 
   stage.el.prepend(floor);
   const thick = cell * 0.17;
   const lines = wallLines(maze, L, spec.gate && [spec.gate.a, spec.gate.b]).map(([a, b, c, d]) => `M${a.toFixed(1)} ${b.toFixed(1)} L${c.toFixed(1)} ${d.toFixed(1)}`).join(' ');
-  HEDGE.forEach((color, i) => svgEl('path', {
+  walls.forEach((color, i) => svgEl('path', {
     d: lines, fill: 'none', stroke: color, 'stroke-width': [thick + 6, thick, thick * 0.3][i], 'stroke-linecap': 'round',
     transform: i === 2 ? `translate(0 ${-thick * 0.18})` : '',
   }, stage.svg));
@@ -57,18 +63,21 @@ export function playMaze(view, { kind, level, friend, helped = null, word = '', 
 
   // ---- what stands in it ----
   const put = (cls, src, c, size, [dx, dy] = [0, 0]) => stage.add(`qm-thing ${cls}`, picture(src), [at(c)[0] + dx * cell, at(c)[1] + dy * cell], cell * size);
-  const goalEl = put('qm-goal', kind === 'search' ? storyArt('duck', 2) : POND, spec.goal, 0.78);
+  const goalEl = put('qm-goal', kind === 'search' ? castArt(who, 2) : goalArt(world), spec.goal, 0.78);
   const letterEls = spec.letters.map(({ ch, cell: c }) => {
     const el = stage.add('qm-thing qm-letter', `<span>${ch}</span>`, at(c), cell * 0.62);
     el.style.setProperty('--u', `${cell * 0.62}px`);
     return el;
   });
   let tortoiseEl = null;
-  if (spec.tortoise !== null) tortoiseEl = put(helped === null ? 'qm-stuck' : helped ? '' : 'qm-stuck', storyArt('tortoise', helped ? 5 : 2), spec.tortoise, 0.62);
-  // Tortoise at the open gate: beside its free post, in the square it swings into.
+  if (spec.tortoise !== null) {
+    tortoiseEl = put(helped ? '' : `qm-stuck ${how}`, castArt(stuck, helped ? 5 : 2), spec.tortoise, 0.62);
+    if (!helped && how === 'net') tortoiseEl.insertAdjacentHTML('beforeend', netArt());
+  }
+  // The helped one at the open gate: beside its free post, in the square it swings into.
   const upright = spec.gate && spec.gate.b === spec.gate.a + 1; // the gate stands in a wall between left and right
-  if (spec.gate?.open) put('qm-keeper', storyArt('tortoise', 1), upright ? spec.gate.b : spec.gate.a, 0.5, upright ? [-0.2, 0.22] : [0.24, 0.2]);
-  const duckEl = kind === 'home' ? put('qm-duck', storyArt('duck', 4), spec.start, DUCK) : null;
+  if (spec.gate?.open) put('qm-keeper', castArt(stuck, 1), upright ? spec.gate.b : spec.gate.a, 0.5, upright ? [-0.2, 0.22] : [0.24, 0.2]);
+  const duckEl = kind === 'home' ? put('qm-duck', castArt(who, 4), spec.start, DUCK) : null;
   const heroEl = stage.add('qm-thing qm-hero', picture(hero), at(spec.start), cell * 0.74);
 
   // ---- the dark ----
@@ -97,7 +106,7 @@ export function playMaze(view, { kind, level, friend, helped = null, word = '', 
   function paintDark() {
     pen.globalCompositeOperation = 'source-over';
     pen.clearRect(0, 0, dark.width, dark.height);
-    pen.fillStyle = 'rgba(12, 30, 34, 0.9)';
+    pen.fillStyle = world.dark;
     pen.fillRect(0, 0, dark.width, dark.height);
     pen.globalCompositeOperation = 'destination-out';
     for (const c of walked) hole(at(c), 0.85, 0.3);
@@ -111,7 +120,7 @@ export function playMaze(view, { kind, level, friend, helped = null, word = '', 
   const S = L.strip;
   const pad = S.w * 0.06;
   const cardH = Math.min(S.w * 1.02, S.h * 0.46);
-  const card = stage.add('qm-card', `${picture(kind === 'search' ? storyArt('duck', 1) : POND)}${word ? `<b>${[...word].map((ch) => `<i>${ch}</i>`).join('')}</b>` : ''}`,
+  const card = stage.add('qm-card', `${picture(kind === 'search' ? castArt(who, 1) : goalArt(world))}${word ? `<b>${[...word].map((ch) => `<i>${ch}</i>`).join('')}</b>` : ''}`,
     [S.x + S.w / 2, S.y + pad + cardH / 2], S.w - 2 * pad, cardH);
   card.style.setProperty('--u', `${S.w}px`);
   const slots = [...card.querySelectorAll('i')];
@@ -147,7 +156,7 @@ export function playMaze(view, { kind, level, friend, helped = null, word = '', 
       const to = path.shift();
       const [p, q] = [at(from), at(to)];
       const duckFrom = duckEl && [parseFloat(duckEl.style.left) + (cell * DUCK) / 2, parseFloat(duckEl.style.top) + (cell * DUCK) / 2];
-      if (q[0] !== p[0]) duckEl?.classList.toggle('flip', q[0] > p[0]);
+      if (q[0] !== p[0]) duckEl?.classList.toggle('flip', (q[0] > p[0]) === (world.faces === 'left'));
       now = to;
       const ok = await stage.tween(STEP_MS, (f) => {
         pos = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
@@ -200,7 +209,7 @@ export function playMaze(view, { kind, level, friend, helped = null, word = '', 
       idle = 0;
       if (didHelp) {
         tortoiseEl.classList.remove('qm-stuck');
-        tortoiseEl.innerHTML = picture(storyArt('tortoise', 5));
+        tortoiseEl.innerHTML = picture(castArt(stuck, 5));
       }
     });
   }
@@ -210,7 +219,7 @@ export function playMaze(view, { kind, level, friend, helped = null, word = '', 
     hold = true;
     path = [];
     letterChime();
-    if (kind === 'search') goalEl.innerHTML = picture(storyArt('duck', 5));
+    if (kind === 'search') goalEl.innerHTML = picture(castArt(who, 5));
     for (const el of [goalEl, heroEl, duckEl]) el?.classList.add('happy');
     friendEl.innerHTML = picture(storyArt(friend, 5));
     if (await stage.tween(ARRIVE_MS, (f) => { lift = 1 + 2 * smooth(f); paintDark(); })) onDone();

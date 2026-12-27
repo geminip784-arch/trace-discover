@@ -1,9 +1,9 @@
-// tools/quest-shots.cjs — the jungle adventure ("Find the lost duck") played from
+// tools/quest-shots.cjs — the maze adventures ("Find the lost duck" and its sisters) played from
 // the shelf to the end in the real app: her finger drags the hero along the way,
-// both friends, both choices, leaving halfway and coming back. It fails if a step
+// both friends, both choices, every maze, leaving halfway and coming back. It fails if a step
 // does not come, a page error shows, or a touch target is too small.
-//   node tools/quest-shots.cjs            check only, on five screens
-//   node tools/quest-shots.cjs --shots    also pictures into docs/screenshots/quest-duck/
+//   node tools/quest-shots.cjs            check only, on every screen
+//   node tools/quest-shots.cjs --shots    also pictures into docs/screenshots/mazes/
 //   node tools/quest-shots.cjs --only tablet,phone
 //   node tools/quest-shots.cjs --webkit   Safari's engine (where Playwright has it)
 // Not part of `npm test`; never loaded by the app.
@@ -15,19 +15,21 @@ const playwright = require('playwright');
 const { openFromHome, tapTarget } = require('./room-path.cjs');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'docs/screenshots/quest-duck');
+const OUT = path.join(ROOT, 'docs/screenshots/mazes');
 const args = process.argv.slice(2);
 const SHOTS = args.includes('--shots');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 // friend, helps the tortoise, the level: a different way through on each screen.
 const RUNS = [
-  { id: 'tablet', w: 1280, h: 800, friend: 'dragon', helps: true, level: 1 },
-  { id: 'tablet-tab', w: 1280, h: 626, friend: 'rabbit', helps: false, level: 3 },
-  { id: 'ipad', w: 1180, h: 820, friend: 'rabbit', helps: true, level: 2 },
-  { id: 'phone', w: 915, h: 412, friend: 'dragon', helps: false, level: 2 },
-  { id: 'small-phone', w: 667, h: 375, friend: 'rabbit', helps: true, level: 3 },
-  { id: 'small-tablet', w: 1024, h: 600, friend: 'dragon', helps: true, level: 3 },
+  { id: 'tablet', game: 'quest-duck', w: 1280, h: 800, friend: 'dragon', helps: true, level: 1 },
+  { id: 'tablet-tab', game: 'quest-fish', w: 1280, h: 626, friend: 'rabbit', helps: false, level: 3 },
+  { id: 'ipad', game: 'quest-elephant', w: 1180, h: 820, friend: 'rabbit', helps: true, level: 2 },
+  { id: 'phone', game: 'quest-chick', w: 915, h: 412, friend: 'dragon', helps: false, level: 2 },
+  { id: 'small-phone', game: 'quest-fish', w: 667, h: 375, friend: 'rabbit', helps: true, level: 3 },
+  { id: 'tablet-chick', game: 'quest-chick', w: 1280, h: 800, friend: 'dragon', helps: true, level: 1 },
+  { id: 'phone-duck', game: 'quest-duck', w: 915, h: 412, friend: 'rabbit', helps: false, level: 2 },
+  { id: 'small-tablet', game: 'quest-elephant', w: 1024, h: 600, friend: 'dragon', helps: true, level: 3 },
 ];
 
 const serve = () => new Promise((resolve) => {
@@ -118,6 +120,9 @@ async function play(browser, base, run) {
   if (!(await openFromHome(page, 'games'))) return fail(run, 'no way to the games shelf');
   await shot('shelf');
   await tapTarget(page, 'quest');
+  await targets('.gm-tile');
+  await shot('menu');
+  await tap(`.gm-tile[data-game="${run.game}"]`);
   await page.waitForTimeout(3200); // Jugnu points at the two friends
   await targets('.qs-tile');
   await shot('friend');
@@ -146,8 +151,8 @@ async function play(browser, base, run) {
   await walk(async () => false, 2);
   await page.evaluate(() => document.getElementById('back').click());
   await page.waitForTimeout(900);
-  if (await page.evaluate(() => document.body.dataset.screen) !== 'games') fail(run, 'back does not lead to the shelf');
-  await tapTarget(page, 'quest');
+  if (await page.evaluate(() => document.body.dataset.screen) !== 'games') fail(run, 'back does not lead to the menu');
+  await tap(`.gm-tile[data-game="${run.game}"]`);
   await page.waitForTimeout(1200);
   if (await step() !== 'search') fail(run, 'she did not come back to where she was');
 
@@ -169,10 +174,12 @@ async function play(browser, base, run) {
   await page.waitForTimeout(500);
   await shot('found');
   await tap('.qs-go');
-  if (!await until('pack')) return ctx.close();
-  await page.waitForTimeout(500);
-  await shot('pack');
-  await sortAll(page);
+  if (run.game === 'quest-duck') { // the one that packs
+    if (!await until('pack')) return ctx.close();
+    await page.waitForTimeout(500);
+    await shot('pack');
+    await sortAll(page);
+  }
   if (!await until('home')) return ctx.close();
   await page.waitForTimeout(1000);
   await shot('way-home');
@@ -191,8 +198,8 @@ async function play(browser, base, run) {
   await shot('cheer');
   await tap('.qs-go', 1200);
   const end = await page.evaluate(() => ({ screen: document.body.dataset.screen, quest: JSON.parse(localStorage.getItem('td.child.c1.quest')), stars: localStorage.getItem('td.child.c1.games') }));
-  if (end.screen !== 'games' || end.quest.step !== 'friend' || !String(end.stars).includes('quest-duck')) fail(run, `the end: ${JSON.stringify(end)}`);
-  console.log(`done ${run.id} (${run.friend}, ${run.helps ? 'helps' : 'walks past'}, level ${run.level}): ${JSON.stringify(end.quest)}`);
+  if (end.screen !== 'games' || end.quest.step !== 'friend' || !String(end.stars).includes(run.game)) fail(run, `the end: ${JSON.stringify(end)}`);
+  console.log(`done ${run.id} (${run.game}, ${run.friend}, ${run.helps ? 'helps' : 'walks past'}, level ${run.level}): ${JSON.stringify(end.quest)}`);
   await ctx.close();
 }
 
@@ -222,6 +229,6 @@ async function sortAll(page) {
   await Promise.all(runs.map((run) => play(browser, base, run).catch((e) => fail(run, e.message.split('\n')[0]))));
   await browser.close();
   server.close();
-  console.log(problems.length ? `\n${problems.length} problem(s)` : '\nThe adventure plays to the end on every screen.');
+  console.log(problems.length ? `\n${problems.length} problem(s)` : '\nEvery maze plays to the end on every screen.');
   process.exitCode = problems.length ? 1 : 0;
 })();

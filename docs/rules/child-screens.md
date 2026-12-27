@@ -15,12 +15,14 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 ## How to play
 - Every game shows how to play. The first time she opens a kind of game (saved per child, `td.howto`), Jugnu shows the action once (the game's own `showMe()`; `HOWTO` in `src/howto.js` says what each shows) under the game's line; the round "?" button (`#showme`, `ICONS.help`, the same place on every game screen) shows it again. Every thing she has to recognize has its picture and a short word under it (`itemWord`, `labelItem` in `src/howto-view.js`; a shadow has none: its word would be the answer; a letter or a digit is its own label). All game text is at least 22 px on screen (the labels are sized against the board's scale, `--bs`). No speech synthesis and no network for any of it.
 
-## The jungle adventure ("Find the lost duck")
-- One story in eight steps (`STEPS` in `src/quest.js`): pick a friend, the duck is lost, the dark maze, found, pack (one round of Sort it), the way home (D, U, C, K in order), back to help the tortoise if she walked past, the end. She may leave at any step and carries on there; the ending always comes, whatever she chose, and is the same size of party.
-- The tortoise is a real choice: two pictures, sides at random, no sound or line that favors one. Walking past costs nothing; helping makes Tortoise hold a gate open on the way home, a shortcut.
+## The maze adventures ("Find the lost duck" and its sisters)
+- The clay maze on top of the games shelf opens their menu: one tile per maze, all open. Each maze (`WORLDS` in `src/quest-worlds.js`) has its own place, light, walls, lost animal, word and goal: the duck in the jungle, the fish in the sea, the elephant at the zoo, the chick in the morning mist.
+- One story, step by step (`STEPS` in `src/quest.js`): pick a friend, someone is lost, the dark maze, found, pack (one round of Sort it, the duck's only), the way home (the word's letters in order), back to help if she walked past, the end. The ending always comes, whatever she chose, and is the same size of party.
+- A maze tile always leads to a maze (`openQuest`): she carries on in the maze she left, never in the packing or a picture between; a story whose mazes are done starts again.
+- Who needs help on the way changes with every play (`helps`: rolled over, or caught in a net). It is a real choice: two pictures, sides at random, no sound or line that favors one. Walking past costs nothing; whoever she helps holds a gate open on the way home, a shortcut.
 - In the maze a dead end is not a mistake: no sound, nothing taken back, and where she has been stays lit. The hero never goes through a hedge. After `MAZE.waitMs` without a move, or `MAZE.lostMs` without getting closer, Jugnu lights the next squares; he never moves the hero.
 - Every maze is made new and always has a way through; a path is never under `MIN_CELL` (56 px) on screen, so small screens get fewer squares (`mazeLayout`). `tests/maze.test.js` makes thousands per level.
-- The level (three maze sizes) is each child's own: a grown-up sets where it starts on the children page; it goes up after two plays with no hint and down after a play that needed one.
+- The level (three maze sizes) is each child's own, the same in every maze: a grown-up sets where it starts on the children page; it goes up after two plays with no hint and down after a play that needed one.
 - The lines say "you", never he or she for the hero, so one story fits every child.
 
 ## Finish the pattern

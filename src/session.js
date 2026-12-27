@@ -327,7 +327,7 @@ export const GAME_KINDS = {
   count: ['count-1', 'count-2'], // Slice 5N's count, then pick; its own cubby since Slice H2
   ispy: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'], // PR E (E5)
   pattern: ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4'], // Finish the pattern (src/pattern.js)
-  quest: ['quest-duck'], // the jungle adventure (src/quest.js)
+  quest: ['quest-duck', 'quest-fish', 'quest-elephant', 'quest-chick'], // the maze adventures (src/quest-worlds.js)
 };
 // A kind with one set has no menu of its own: the shelf opens the set.
 const onlySet = (kind) => (GAME_KINDS[kind]?.length === 1 ? GAME_KINDS[kind][0] : null);
