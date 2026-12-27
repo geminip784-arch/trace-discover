@@ -1051,3 +1051,24 @@ CLAY_MENU['pattern-1'] = patternTile(1, ['variants/ball-red', 'variants/ball-blu
 CLAY_MENU['pattern-2'] = patternTile(2, ['objects/apple', 'objects/banana', 'objects/whale', null]);
 CLAY_MENU['pattern-3'] = patternTile(3, ['objects/star', null, 'objects/frog', 'objects/frog']);
 CLAY_MENU['pattern-4'] = patternTile(4, [2, 4, 6, null]);
+
+// The path page's other games: one road (src/roads.js) and the stepping stones (src/river.js).
+const roadTile = (line, things) => svg('0 0 200 160', clayWrap(svg('0 0 200 160', [['#9C6A38', 26], ['#F6E7C8', 19]].map(([c, w]) =>
+  `<path d="${line}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+  + `<path d="${line}" stroke="#fff" stroke-width="2.5" stroke-dasharray="7 9" fill="none"/>`), { swatch: 'honey' }) + things);
+CLAY_MENU['road-food'] = roadTile('M28 124 C90 124 96 80 170 40 M70 112 C110 120 130 120 170 124',
+  clayPic('objects/rabbit', -4, 72, 74) + clayPic('objects/carrot', 132, 0, 66) + clayPic('objects/ball', 138, 90, 58));
+CLAY_MENU['road-hops'] = roadTile('M22 112 C32 44 72 44 80 112 C88 44 128 44 136 112 C142 66 160 56 176 60',
+  clayPic('objects/rabbit', -10, 70, 66) + clayPic('objects/carrot', 140, 18, 58));
+CLAY_MENU['road-loops'] = roadTile('M20 120 C70 130 130 90 112 48 C98 20 58 40 74 80 C88 114 140 120 178 92',
+  clayPic('objects/bee', -8, 84, 62) + clayPic('objects/flower', 136, 48, 64));
+const riverTile = (stones) => svg('0 0 200 160', clayWrap(svg('0 0 200 160', '<rect x="4" y="18" width="192" height="124" rx="26" fill="#6FB4E8"/>'), { paint: '#6FB4E8', swatch: 'blue' })
+  + stones.map(([label, paint], i) => {
+    const [x, y] = [[42, 104], [100, 56], [158, 104]][i];
+    return `<circle cx="${x}" cy="${y + 4}" r="26" fill="#2B5F86" opacity=".35"/>`
+      + at(clayWrap(svg('0 0 56 56', `<circle cx="28" cy="28" r="26" fill="${paint}"/>`), { paint }), x - 28, y - 28, 56)
+      + (label ? `<text x="${x}" y="${y + 13}" font-size="36" ${CLAY_TEXT} fill="#6B4318">${label}</text>` : '');
+  }).join(''));
+CLAY_MENU['river-numbers'] = riverTile([1, 2, 3].map((n) => [n, '#F6EAD3']));
+CLAY_MENU['river-letters'] = riverTile(['A', 'B', 'C'].map((l) => [l, '#F6EAD3']));
+CLAY_MENU['river-colors'] = riverTile(['red', 'yellow', 'red'].map((c) => ['', PAINTS[c].paint]));

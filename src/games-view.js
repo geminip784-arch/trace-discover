@@ -22,12 +22,16 @@ import { isDetective } from './detective.js';
 import { playDetective } from './detective-game.js';
 import { playMatch, JUGNU_IMG } from './match.js';
 import { playPath } from './path.js';
+import { playRoads } from './roads-game.js';
+import { playRiver } from './river-game.js';
 import { playSort } from './sort.js';
 import { playOdd } from './odd.js';
 import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
 import { playCount } from './count.js';
 import { playPattern } from './pattern-game.js';
+import { ROAD_GAMES } from './roads.js';
+import { RIVER_GAMES } from './river.js';
 import { playQuest } from './quest-game.js';
 
 // The games menu's tiles: each game's frame color.
@@ -35,7 +39,8 @@ const GAME_COLORS = {
   'quest-duck': '#2E7D32', 'quest-fish': '#1E88E5', 'quest-elephant': '#E8590C', 'quest-chick': '#8E24AA',
   numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
   'count-1': '#2E7D32', 'count-2': '#00695C',
-  path: '#43A047', 'path-rooms': '#00897B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
+  path: '#43A047', 'path-rooms': '#00897B',
+  'road-food': '#E8590C', 'road-hops': '#1E88E5', 'road-loops': '#8E24AA', 'river-numbers': '#00897B', 'river-letters': '#3949AB', 'river-colors': '#C2185B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
   'pattern-1': '#E8590C', 'pattern-2': '#1E88E5', 'pattern-3': '#8E24AA', 'pattern-4': '#2E7D32',
   'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1',
   'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
@@ -130,6 +135,8 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     onDone(fresh);
   };
   const play = COUNT_GAMES.includes(id) ? playCount // Slice 5N: in Match, but its own screen
+    : ROAD_GAMES.includes(id) ? playRoads // one road, or one that forks
+    : RIVER_GAMES.includes(id) ? playRiver // the stepping stones
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
       : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
   // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern; Dot Detective's reason, then its own line again (noteLine).

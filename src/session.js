@@ -319,7 +319,7 @@ const boardState = (book, page, practice = false) => {
 // tests/games-menu.test.js checks they agree). The ids are her saved stars.
 export const GAME_KINDS = {
   match: ['numbers', 'colors', 'letters', 'shadows', 'shapes'],
-  path: ['path', 'path-rooms'],
+  path: ['path', 'path-rooms', 'road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors'],
   sort: ['sort-colors', 'sort-kinds'],
   odd: ['odd-kinds', 'odd-colors'],
   missing: ['missing-1', 'missing-2', 'missing-3', 'missing-4'],

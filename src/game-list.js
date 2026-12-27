@@ -5,7 +5,8 @@
 // tile is its own game: it earns its own star and its id goes in the log.
 export const GAME_ROWS = [
   { kind: 'match', games: ['numbers', 'colors', 'letters', 'shadows', 'shapes'] },
-  { kind: 'path', games: ['path', 'path-rooms'] },
+  // One road at a time (src/roads.js) and Cross the river (src/river.js) beside the two sets of crossing roads.
+  { kind: 'path', games: ['path', 'path-rooms', 'road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors'] },
   { kind: 'sort', games: ['sort-colors', 'sort-kinds'] },
   { kind: 'odd', games: ['odd-kinds', 'odd-colors'] },
   { kind: 'missing', games: ['missing-1', 'missing-2', 'missing-3', 'missing-4'] }, // Slice 5H: one tile per level
