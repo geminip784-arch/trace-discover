@@ -17,6 +17,8 @@ import { kindOf, COUNT_GAMES } from './games.js';
 export const HOWTO = {
   match: 'Jugnu draws a line from one card to its partner',
   path: 'Jugnu flies one animal along its road to its home',
+  road: 'Jugnu flies along the road to its end (What does it eat: to the fork, and each food glows)',
+  river: 'Jugnu flies over the lit stones to the next right one, and it glows',
   sort: 'Jugnu picks up one thing and carries it into its basket',
   odd: 'Jugnu hops onto the three that belong together; the one left is the odd one',
   missing: 'Jugnu carries the right piece into its gap',
@@ -33,6 +35,8 @@ export const HOWTO_KINDS = Object.keys(HOWTO);
 export function howtoKind(game) {
   if (COUNT_GAMES.includes(game)) return 'count';
   if (String(game).startsWith('detective')) return 'detective';
+  const family = String(game).split('-')[0]; // on the path page, two more ways to play
+  if (family === 'road' || family === 'river') return family;
   return kindOf(game);
 }
 

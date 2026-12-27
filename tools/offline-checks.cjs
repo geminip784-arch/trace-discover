@@ -166,7 +166,7 @@ async function visit(page, base, s) {
   await page.evaluate((s) => {
     localStorage.setItem('td.child.c1.stars', JSON.stringify(['A', '3', 'ur-be', 'name']));
     localStorage.removeItem('td.child.c1.drawBox');
-    if (s.seen) localStorage.setItem('td.child.c1.howto', JSON.stringify([s.game[0]])); else localStorage.removeItem('td.child.c1.howto');
+    if (s.seen) localStorage.setItem('td.child.c1.howto', JSON.stringify([s.game[0], s.game[1].split('-')[0]])); else localStorage.removeItem('td.child.c1.howto');
     if (s.quest) localStorage.setItem('td.child.c1.quest', JSON.stringify(s.quest)); else localStorage.removeItem('td.child.c1.quest');
   }, { seen: s.seen, game: s.game, quest: s.quest });
   await page.goto(`${base}index.html${s.url ?? ''}`);

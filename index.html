@@ -1227,6 +1227,32 @@
     .gm-board.gm-phone .od-card.pt-card.has-word > svg { height: 100%; }
     .gm-glow .pt-thing { animation: gm-glow 1.2s ease; }
 
+    /* The path page's one-road games (src/roads-game.js) and Cross the river (src/river-game.js). */
+    .gm-phone.rd-board .gm-trace:not(.rv-way) { stroke-width: 18; }
+    .gm-phone.rd-board .gm-road-mid { stroke-width: 3; stroke-dasharray: 8 10; }
+    .gm-board.gm-phone.rd-board .has-word > svg { height: 78%; }
+    .rd-look { animation: rd-look 0.7s ease; }
+    @keyframes rd-look { 50% { transform: scale(1.18); } }
+    .rv-river { position: absolute; z-index: 1; border-radius: 56px; pointer-events: none;
+      background: linear-gradient(rgba(70, 150, 215, 0.55), rgba(50, 130, 200, 0.6)), url(assets/art/swatches/swatch-blue.webp) center / cover;
+      box-shadow: inset 0 10px 18px rgba(20, 60, 110, 0.45), inset 0 -6px 10px rgba(255, 255, 255, 0.35), 0 6px 10px rgba(70, 45, 20, 0.35); }
+    .gm-phone .rv-river { border-radius: 22px; }
+    .rv-stone { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; border-radius: 50%; pointer-events: none;
+      background: var(--clay-disc); box-shadow: var(--clay-rim), 0 7px 7px rgba(15, 50, 90, 0.45);
+      font: 600 calc(var(--d) * 0.56)/1 Fredoka, sans-serif; color: #6B4318; filter: brightness(0.9); transition: filter 0.3s, box-shadow 0.3s; }
+    .rv-stone.rv-paint { background: radial-gradient(circle at 34% 27%, rgba(255, 255, 255, 0.45), transparent 52%), var(--c);
+      box-shadow: inset 0 calc(var(--d) * -0.08) calc(var(--d) * 0.1) rgba(0, 0, 0, 0.18), 0 7px 7px rgba(15, 50, 90, 0.45); }
+    .rv-stone.rv-next { filter: brightness(1); animation: rv-breathe 2.4s ease-in-out infinite; }
+    @keyframes rv-breathe { 50% { transform: scale(1.05); } }
+    .rv-stone.rv-on { filter: brightness(1); animation: none; box-shadow: var(--clay-rim), 0 0 0 calc(var(--d) * 0.06) #FFD43B, 0 0 24px #FFE066; }
+    .rv-stone.rv-bob { animation: rv-bob 0.7s ease; }
+    @keyframes rv-bob { 30% { transform: translateY(9%) scale(0.9); } 60% { transform: translateY(-4%) scale(1.02); } }
+    .rv-stone.wig { animation: wiggle 0.6s ease; }
+    .rv-stone.rd-look { animation: rd-look 0.7s ease; }
+    .rv-way { stroke-width: 20; opacity: 0.75; }
+    .rv-live { opacity: 0.5; }
+    .gm-phone .rv-way { stroke-width: 11; }
+
     /* Slice 5S: the games' thin phone frames, in each board's frame color. */
     .gm-board.gm-phone.gm-phone { box-shadow: inset 0 0 0 3px #FFC9A3; }
     .view-play-path .gm-board.gm-phone { box-shadow: inset 0 0 0 3px #9ED58A; }

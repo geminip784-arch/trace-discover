@@ -118,6 +118,12 @@ const SCREENS = [
   { id: 'g-match-shapes', game: ['match', 'shapes'] },
   { id: 'g-count-1', game: ['count', 'count-1'] },
   { id: 'g-path-rooms', game: ['path', 'path-rooms'] },
+  { id: 'g-road-food', game: ['path', 'road-food'], seen: true },
+  { id: 'g-road-hops', game: ['path', 'road-hops'], seen: true },
+  { id: 'g-road-loops', game: ['path', 'road-loops'], seen: true },
+  { id: 'g-river-numbers', game: ['path', 'river-numbers'], seen: true },
+  { id: 'g-river-letters', game: ['path', 'river-letters'], seen: true },
+  { id: 'g-river-colors', game: ['path', 'river-colors'], seen: true },
   // `seen`: without the first-time demo, whose moving thing passes over a basket.
   { id: 'g-sort-colors', game: ['sort', 'sort-colors'], seen: true },
   { id: 'g-sort-kinds', game: ['sort', 'sort-kinds'], seen: true },
@@ -576,7 +582,7 @@ async function main() {
     for (const s of screens) {
       const extra = {};
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
-      if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0]]);
+      if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
       if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
       if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
       // A page that crashes or never opens fails on its own screen, and the check goes on.
