@@ -305,6 +305,20 @@ export const NOT_YET = {
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
   ...Object.fromEntries(['grid-sports', 'scene-little-bridge', 'scene-mango-tree', 'story-goats', 'story-monkey']
     .map((n) => [`${n}.jpg`, 'in reserve: a story or lesson not planned yet'])),
+  // The pictures checked on Dec 28.
+  'story-tortoise-shell.jpg': 'the life lessons (later): the closed shell and the peeping face only; his other poses are in story-tortoise.jpg',
+  ...Object.fromEntries(['room-reading-corner', 'scene-flower-field']
+    .map((n) => [`${n}.jpg`, 'the life lessons (later): cut when the lessons are built'])),
+  ...Object.fromEntries(['grid-treasure-things', 'scene-cave', 'scene-heart-lake', 'scene-market', 'scene-old-gate', 'scene-sky']
+    .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
+  'room-explore-shelf-2.jpg': 'the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added',
+  ...Object.fromEntries(['body-boy', 'body-girl']
+    .map((n) => [`${n}.jpg`, 'the body topic in Explore (later)'])),
+  'landmark-blue-mosque.jpg': 'the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg',
+  'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
+  'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
+  'grid-words-1.jpg': 'the phonics pictures (later): the map has a cream edge, so its cut-out needs the option for ivory paper',
+  'grid-words-2.jpg': 'the rhyming pictures (later)',
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
