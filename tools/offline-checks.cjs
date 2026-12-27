@@ -120,8 +120,19 @@ function watch(page) {
   });
   return { take: () => { const t = { bad, served }; bad = []; served = 0; return t; } };
 }
-// Pictures that did not load and fonts that failed, on the screen showing now.
-const undrawn = (page) => page.evaluate(async () => {
+// Pictures that did not load and fonts that failed, on the screen showing now. A slow
+// machine may still be loading them, so it looks again for up to DRAW_MS; what is
+// still missing then is a failure.
+const DRAW_MS = 10000;
+async function undrawn(page) {
+  const end = Date.now() + DRAW_MS;
+  for (;;) {
+    const out = await undrawnNow(page);
+    if (!out.length || Date.now() > end) return out;
+    await page.waitForTimeout(250);
+  }
+}
+const undrawnNow = (page) => page.evaluate(async () => {
   const out = [];
   for (const i of document.querySelectorAll('img')) if (i.getAttribute('src') && !(i.complete && i.naturalWidth > 0)) out.push(`picture: ${i.getAttribute('src').slice(0, 80)}`);
   for (const el of document.querySelectorAll('svg image')) {
@@ -192,7 +203,8 @@ async function offlineScreens(browser, base, net, size, screens, all) {
   w.take();
   await page.reload();
   await page.waitForTimeout(1500);
-  check(`${size.id} offline: reloaded`, (await controlled(page)) && w.take().bad.length === 0 && (await undrawn(page)).length === 0);
+  const reload = [...((await controlled(page)) ? [] : ['the service worker does not answer for the page']), ...w.take().bad, ...await undrawn(page)];
+  check(`${size.id} offline: reloaded`, !reload.length, reload.join('; '));
   const dir = path.join(SHOTS, size.id);
   fs.mkdirSync(dir, { recursive: true });
   for (const s of screens) {
