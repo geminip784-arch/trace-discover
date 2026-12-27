@@ -1488,16 +1488,23 @@
     }
 
     /* ---- The jungle adventure, "Find the lost duck" (src/quest-game.js, src/maze-view.js).
-       The garden painting stands in for the jungle: dark green over it at night. ---- */
+       The garden painting stands in for the jungle: dark green over it at night.
+       The other mazes have their own painting and light (src/quest-worlds.js). ---- */
     .qs-back { position: absolute; inset: 0; background: url(assets/art/scenes/scene-garden.webp) center / cover; pointer-events: none; }
+    .qs-back[data-look=sea] { background-image: url(assets/art/scenes/scene-sea.webp); }
+    .qs-back[data-look=zoo] { background-image: url(assets/art/scenes/scene-zoo.webp); }
     .qs-back.night::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(10, 32, 44, 0.88), rgba(14, 48, 36, 0.8)); }
+    .qs-back[data-look=sea].night::after { background: linear-gradient(rgba(10, 60, 100, 0.55), rgba(8, 40, 80, 0.62)); }
+    .qs-back[data-look=zoo].night::after { background: linear-gradient(rgba(92, 48, 98, 0.62), rgba(214, 120, 72, 0.5)); }
+    .qs-back[data-look=mist].night::after { background: linear-gradient(rgba(214, 228, 238, 0.72), rgba(196, 214, 206, 0.6)); }
     .qs-board > div, .qs-board > canvas, .qs-over > div { position: absolute; }
     .qs-board img { width: 100%; height: 100%; display: block; object-fit: contain; pointer-events: none; user-select: none; }
     .qm-floor { z-index: 1; border-radius: 26px; background: #D8B985 url(assets/art/swatches/swatch-honey.webp) center / 420px; background-blend-mode: soft-light; }
     .qm-thing { z-index: 3; pointer-events: none; }
     .qm-thing img, .qm-friend img, .qs-figure img { filter: drop-shadow(0 4px 3px rgba(40, 30, 15, 0.35)); }
     .qm-hero { z-index: 4; }
-    .qm-stuck img { transform: rotate(180deg); }
+    .qm-stuck.back img { transform: rotate(180deg); }
+    .qs-net { position: absolute; inset: -4%; width: 108%; height: 108%; pointer-events: none; }
     .qm-duck.flip img { transform: scaleX(-1); }
     .qm-letter { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow);
       font: 700 calc(var(--u) * 0.62)/1 'Baloo 2', Fredoka, sans-serif; color: #1D4F8F; transition: opacity 0.4s, transform 0.4s; }
@@ -1540,7 +1547,7 @@
     .qs-tortoise.rock { cursor: pointer; animation: qs-rock 1.6s ease-in-out infinite; }
     @keyframes qs-rock { 0%, 60%, 100% { rotate: 0deg; } 70% { rotate: 7deg; } 85% { rotate: -7deg; } }
     /* Its spot on the games shelf stands on the shelf's top, like I spy's. */
-    .view-play-quest-duck { background: #24453A; }
+    [class*="view-play-quest-"] { background: #24453A; }
   </style>
 </head>
 <body>

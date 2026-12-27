@@ -109,7 +109,7 @@ export const CUBBIES = [
   { kind: 'ispy', box: px(553, 113, 753, 260), art: true },
   // Finish the pattern: a row of clay balls, red, blue, red, blue, right of the painting (PATTERN_SHELF_ART).
   { kind: 'pattern', box: px(770, 146, 1030, 262), art: true },
-  // The jungle adventure: its friends stand on the shelf's top, left of the painting (QUEST_SHELF_ART).
+  // The maze adventures: a clay maze stands on the shelf's top, left of the painting (src/quest-art.js QUEST_SHELF_ART).
   { kind: 'quest', box: px(268, 92, 528, 262), art: true },
 ];
 
