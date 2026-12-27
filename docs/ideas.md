@@ -406,7 +406,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## From the jungle adventure ("Find the lost duck")
 - A jungle painting, and a hero with a body (standing and walking), in place of the dark garden painting and the child's animal badge.
-- More adventures on the same steps: other friends, places and words, a football and a cricket one. With a second set, the shelf spot opens a menu by itself.
+- ✅ (the four mazes) More adventures on the same steps: the sea, the zoo and the morning garden (`src/quest-worlds.js`). Still to come: a football and a cricket one, more friends to take along.
+- The new mazes' animals have one picture each: a sad and a cheering pose for the fish, the chick and the animals in nets would show how they feel.
 - Finished practice could open the adventure. Voices could read its lines.
 - The maze sizes, hint times and level steps (`MAZE_LEVELS`, `MAZE` in `src/maze.js`, `src/quest.js`) are first guesses: set them after watching the children play.
 - Follow the path could be replaced by the maze if the children like it.

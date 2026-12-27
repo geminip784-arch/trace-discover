@@ -118,6 +118,12 @@ const SCREENS = [
   { id: 'g-match-shapes', game: ['match', 'shapes'] },
   { id: 'g-count-1', game: ['count', 'count-1'] },
   { id: 'g-path-rooms', game: ['path', 'path-rooms'] },
+  { id: 'g-road-food', game: ['path', 'road-food'], seen: true },
+  { id: 'g-road-hops', game: ['path', 'road-hops'], seen: true },
+  { id: 'g-road-loops', game: ['path', 'road-loops'], seen: true },
+  { id: 'g-river-numbers', game: ['path', 'river-numbers'], seen: true },
+  { id: 'g-river-letters', game: ['path', 'river-letters'], seen: true },
+  { id: 'g-river-colors', game: ['path', 'river-colors'], seen: true },
   // `seen`: without the first-time demo, whose moving thing passes over a basket.
   { id: 'g-sort-colors', game: ['sort', 'sort-colors'], seen: true },
   { id: 'g-sort-kinds', game: ['sort', 'sort-kinds'], seen: true },
@@ -159,10 +165,11 @@ const SCREENS = [
   { id: 'x-regions', book: 'regions' },
   { id: 'x-landmarks', book: 'regions', act: (page) => tapWait(page, '.ex-tile[data-id="sindh"]', 1200) },
   { id: 'x-landmark', book: 'regions', act: async (page) => (await tapWait(page, '.ex-tile[data-id="sindh"]', 1200)) && tapWait(page, '.ex-tile[data-id="pk-thatta"]', 1200) },
-  // The jungle adventure: its picker, its hardest maze and the tortoise's question (all its steps: tools/quest-shots.cjs).
-  { id: 'q-friend', book: 'games', act: (page) => tapTarget(page, 'quest', 4000) },
-  { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => tapTarget(page, 'quest', 5000) },
-  { id: 'q-cheer', book: 'games', quest: { step: 'cheer', friend: 'dragon', helped: true }, act: (page) => tapTarget(page, 'quest', 3000) },
+  // The maze adventures: their menu, the picker, the hardest maze and the way home (every step of each: tools/quest-shots.cjs).
+  { id: 'q-friend', book: 'games', act: (page) => openMaze(page, 'quest-elephant', 4000) },
+  { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => openMaze(page, 'quest-duck', 5000) },
+  { id: 'q-home', book: 'games', quest: { game: 'quest-fish', step: 'home', friend: 'dragon', helped: true, level: 3 }, act: (page) => openMaze(page, 'quest-fish', 3000) },
+  { id: 'q-menu', book: 'games', act: (page) => tapTarget(page, 'quest', 1500) },
   // PR H: Memory's level 3 with every card face up: every word inside its clay card.
   { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
@@ -327,6 +334,13 @@ async function tap(page, selector) {
   if (!el) return false;
   await el.click({ force: true });
   await page.waitForTimeout(1200);
+  return true;
+}
+
+// From the games shelf: the clay maze, then that maze's tile.
+async function openMaze(page, game, wait) {
+  if (!(await tapTarget(page, 'quest')) || !(await tap(page, `[data-game="${game}"]`))) return false;
+  await page.waitForTimeout(wait);
   return true;
 }
 
@@ -576,7 +590,7 @@ async function main() {
     for (const s of screens) {
       const extra = {};
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
-      if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0]]);
+      if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
       if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
       if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
       // A page that crashes or never opens fails on its own screen, and the check goes on.

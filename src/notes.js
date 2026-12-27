@@ -104,7 +104,7 @@ export const GAME_NOTES = {
   count: 'Count them, then tap the number', // Slice 5N; its own kind since Slice H2
   ispy: 'Find what starts with the letter', // PR E (E5)
   pattern: 'Tap what comes next', // a row with its gap in the middle has its own line: PATTERN_NOTES
-  quest: 'Help Little Duck get home', // each step has its own line: src/quest.js QUEST_NOTES
+  quest: 'Find who is lost in the maze', // each step has its own line: src/quest-worlds.js questNotes
 };
 
 export const gameNote = (kind) => GAME_NOTES[kind] ?? null;
@@ -114,7 +114,16 @@ export const SET_NOTES = {
   // Slice 10F: Dot Detective (from the Urdu board), levels 1 and 2, and level 3 (its own line).
   detective: 'Pick the dots that finish the letter',
   'detective-3': 'Tap the dots onto the letter',
+  // The path page's other games; What does it eat and the river have a line per board (roadNote, riverNote).
+  'road-food': 'Trace the road to its food',
+  'road-hops': 'Trace every hop',
+  'road-loops': 'Trace every loop',
+  'river-numbers': 'Cross the river: count on',
+  'river-letters': 'Cross the river: A, B, C',
+  'river-colors': 'Cross the river: keep the pattern going',
 };
+export const roadNote = (game, who) => (game === 'road-food' ? `What does the ${who} eat? Trace the road to it` : SET_NOTES[game]);
+export const riverNote = (game, type) => (type === 'back' ? 'Cross the river: count back' : SET_NOTES[game]);
 // The line for one set: its own (by its whole id, then by the part before the level), or its kind's.
 export const setNote = (game, kind) => SET_NOTES[String(game)] ?? SET_NOTES[String(game).split('-')[0]] ?? gameNote(kind);
 

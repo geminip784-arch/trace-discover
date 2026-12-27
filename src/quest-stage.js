@@ -1,21 +1,23 @@
 // quest-stage.js — the board each step of the jungle adventure is played on: the
-// garden painting behind it (dark in the jungle), a clock that holds still while
+// place's painting behind it (dark in the mazes), a clock that holds still while
 // the game is paused, and the clay figures that stand on it.
 
 import { mountBoard, JUGNU_IMG } from './match.js';
 
-// The painting behind a step. night: the jungle's dark green over it.
-export function addBackdrop(view, night) {
+// The painting behind a step. night: the place's evening over it.
+// look: the place (src/quest-worlds.js WORLDS).
+export function addBackdrop(view, look, night) {
   const back = document.createElement('div');
   back.className = `qs-back${night ? ' night' : ''}`;
+  back.dataset.look = look;
   view.prepend(back);
 }
 
 // A fresh board in `view`. { el, svg, w, h, s, corner, board, tween, wait, alive,
 // paused, add, stop }: w x h is the room in units; corner: a phone's music corner.
-export function createStage(view, { night = false } = {}) {
+export function createStage(view, { look, night = false }) {
   view.innerHTML = JUGNU_IMG;
-  addBackdrop(view, night);
+  addBackdrop(view, look, night);
   const buddy = view.querySelector('.buddy');
   const board = mountBoard(view, { phone: true });
   board.el.classList.add('qs-board');

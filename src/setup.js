@@ -164,7 +164,7 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
     </div>
     <div class="unlock"><button type="button" role="switch" id="unlock-${c.id}" aria-checked="${readChildUnlockAll(c.id)}"></button>
       <label for="unlock-${c.id}">Unlock all levels<small>For an older child: every game level is open, for this child only.</small></label></div>
-    <div class="start"><span id="start-${c.id}">Adventure maze level<small>Where the jungle adventure starts for this child. It then gets harder or easier by itself.</small></span>
+    <div class="start"><span id="start-${c.id}">Adventure maze level<small>Where the maze games start for this child. It then gets harder or easier by itself.</small></span>
       <div role="group" aria-labelledby="start-${c.id}">${QUEST_LEVELS.map((n) => `<button type="button" data-level="${n}" aria-pressed="${readChildQuestStart(c.id) === n}">${QUEST_LEVEL_NAMES[n - 1]}</button>`).join('')}</div></div>
     <div class="confirm" hidden></div>`;
     for (const b of li.querySelectorAll('[data-level]')) b.addEventListener('click', () => {

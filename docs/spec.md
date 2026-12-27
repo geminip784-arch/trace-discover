@@ -311,6 +311,8 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | Match (draw a line) | Numbers to things, Colors to things, Letter to picture, Thing to its shadow, Shape to thing | Two columns of 4 cards. She draws a line from each card to its partner. 3 sets make a play |
 | Match: count, then pick the number (Slice 5N) | Levels 1 and 2 | A group of things she counts by tapping each, then three number tiles; she taps how many. 3 groups make a play |
 | Follow the path | Animals to homes, Furniture to rooms | Three crossing roads. She traces each traveller's road to its home |
+| Follow the path (one road) | What does it eat, Hops, Loops | One road, three boards. She traces it to its end; in What does it eat it forks in three |
+| Follow the path (Cross the river) | Numbers, Letters, Colors | Stepping stones, three to choose from each step. She draws a line over the right ones |
 | Sort it | By color, By kind | Six things along the top. She drags each into the right one of two baskets. 2 boards make a play |
 | Odd one out | By kind, By color | A row of four cards. She taps the one that is different. 5 rows make a play |
 | Missing piece | Levels 1 to 4 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
