@@ -44,6 +44,17 @@ test('every picture a lesson names is in the repository', () => {
   }
 });
 
+test('things stand where every screen shows them: not past the edges, not under the words', () => {
+  for (const [id, pages] of Object.entries(LESSON_SCENES)) pages.forEach((p, i) => {
+    const at = `${id} ${i + 1}`;
+    assert.ok(p.things.length, at);
+    for (const t of p.things) {
+      assert.ok(t.x >= 18 && t.x <= 86 && t.w > 0, `${at}: ${t.art} at ${t.x}`);
+      if (!t.turn) assert.ok(t.floor <= 66 + (p.up ?? 0) && t.floor > 10, `${at}: ${t.art} stands at ${t.floor}`);
+    }
+  });
+});
+
 test('the pages go 1 to 10, then the grown-up page, then the shelf; and back the same way', () => {
   let state = lessonStart('snake', scenes);
   const seen = [];

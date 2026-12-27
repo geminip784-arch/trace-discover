@@ -1095,16 +1095,25 @@
     /* ---- The little lessons: one page (src/lesson-view.js). The picture fills the screen; the
        words lie under it on a clay panel, or beside it on a short screen (.beside). ---- */
     .ls-page { position: absolute; inset: 0; overflow: hidden; --ls-btn: 96px; --ls-side: calc(var(--ls-btn) + 40px + var(--cut, 0px)); --ls-seen: 100vw; }
-    .ls-pic { position: absolute; top: 0; left: calc(var(--ls-seen) / 2); aspect-ratio: 16 / 9; transform: translateX(-50%); pointer-events: none;
-      width: max(var(--ls-seen), min(177.78dvh, calc(var(--ls-seen) / 0.64))); } /* never closer than its middle 64%, where the things are (data/lesson-scenes.js) */
+    .ls-pic { --ls-wide: max(var(--ls-seen), min(177.78dvh, calc(var(--ls-seen) / 0.64))); position: absolute; left: calc(var(--ls-seen) / 2); aspect-ratio: 16 / 9; transform: translate(-50%, var(--up, 0%));
+      /* On a wide, low screen it moves up, so the ground (two thirds down) stays above the words. */
+      top: min(0px, 100dvh - 20px - max(30dvh, 200px) - 0.67 * 9 / 16 * var(--ls-wide)); pointer-events: none;
+      width: var(--ls-wide); } /* never closer than its middle 64%, where the things are (data/lesson-scenes.js) */
     /* The same place, soft, where the picture does not reach; the picture melts into it. */
     .ls-behind { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(12px); pointer-events: none; }
-    @media (orientation: portrait) { .ls-pic { -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+    @media (orientation: portrait) { .ls-pic { transform: translateX(-50%); -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
       .ls-behind { transform: scale(3); transform-origin: 50% 100%; } } /* only its ground */
     .ls-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
     .ls-thing { position: absolute; }
     .ls-thing::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -4%; height: 11%; border-radius: 50%; background: rgba(50, 60, 30, 0.32); filter: blur(9px); }
     .ls-thing img { position: relative; display: block; width: 100%; }
+    .ls-thing.air::before { display: none; } /* a moon, a kite: nothing under it */
+    .ls-thing.glow::before { display: block; inset: -90%; height: auto; background: radial-gradient(circle, rgba(255, 226, 130, 0.75), rgba(255, 214, 110, 0.25) 40%, transparent 68%); filter: none; }
+    .ls-pic.night { background: #161D49; }
+    .ls-pic.night .ls-scene { opacity: 0.42; }
+    .ls-pic.night .ls-thing:not(.air) img { filter: brightness(0.8) saturate(0.9); }
+    .ls-page:has(.night) { background: #161D49; }
+    .ls-page:has(.night) .ls-behind { opacity: 0.42; }
     .ls-thing img.flip { transform: scaleX(-1); }
     .ls-panel { position: absolute; left: var(--ls-side); right: var(--ls-side); bottom: 20px; height: max(30dvh, 200px); box-sizing: border-box; padding: 14px 36px;
       display: flex; align-items: center; justify-content: center; border-radius: 34px; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); }
@@ -1124,6 +1133,7 @@
     .ls-words b { font-weight: inherit; color: #9A5F28; }
     .ls-words ul { margin: 0 0 0.6em; padding-left: 1.3em; }
     .ls-page.beside { --ls-btn: clamp(64px, 21dvh, 88px); --ls-seen: 54vw; }
+    .ls-page.beside .ls-pic { top: 0; transform: translateX(-50%); }
     .ls-page.beside .ls-panel { left: 54vw; right: calc(10px + var(--cut, 0px)); top: 10px; bottom: calc(var(--ls-btn) + 18px); height: auto; padding: 8px 16px; border-radius: 24px; }
     .ls-page.beside.talk .ls-panel { left: calc(var(--ls-btn) + 24px + var(--cut, 0px)); }
     .ls-page.beside .ls-before { left: 54vw; bottom: 8px; }

@@ -49,6 +49,7 @@ export const CATEGORIES = {
   backdrop:  { css: 1280, px: 1920, kb: 150, dir: 'backdrops', note: 'rooms, bases, story scenes, the play table: whole, never cropped' },
   board:     { css: 1280, px: 1920, kb: 150, dir: 'boards',   note: 'the practice pages: the clay blackboard and the takhti' },
   story:     { css: 220, px: 440, kb: 25, dir: 'story',       note: 'story animals, five poses each' },
+  lesson:    { css: 220, px: 440, kb: 25, dir: 'lessons',     note: 'the little lessons: the things in their pictures' },
   kit:       { css: 240, px: 480, kb: 30, dir: 'ui',          note: 'the games: the reward star, card backs and faces (PR D)' },
   landmark:  { css: 400, px: 800, kb: 60, dir: 'landmarks',    note: 'Explore: a landmark on its clay tile, whole, on a square of plain wall (PR K)' },
   swatch:    { css: 128, px: 256, kb: 14, dir: 'swatches',    note: 'clay textures for buttons' },
@@ -59,6 +60,7 @@ export const FULL_SCREEN = ['scene', 'backdrop', 'board'];
 // The app's names that use a differently named picture (decided in Slice A1).
 export const APP_ALIASES = { cap: 'cap-blue', 'home-nest': 'nest', 'furniture-sofa': 'sofa' };
 
+const LESSONS_USE = ['the little lessons'];
 // Grid and free-layout sheets. Names in reading order (top row first, left to right).
 // `extra`: object numbers (0-based, reading order) that are on the sheet but not wanted.
 export const SHEETS = [
@@ -97,7 +99,26 @@ export const SHEETS = [
     sheet: `story-${animal}`, source: `story-${animal}.jpg`, layout: '5 in a row, no gutters', split: 'columns',
     names: [1, 2, 3, 4, 5].map((n) => `story-${animal}-${n}`),
   })),
-];
+  // The little lessons (data/lesson-scenes.js): the same five poses for Nana Tortoise and for
+  // Rabbit without her scarf, six poses in two rows for the others.
+  ...['nana-tortoise', 'rabbit-no-scarf'].map((who) => ({
+    sheet: `story-${who}`, source: `story-${who}.jpg`, layout: '5 in a row, no gutters', split: 'columns', usedIn: LESSONS_USE,
+    names: [1, 2, 3, 4, 5].map((n) => `story-${who}-${n}`),
+  })),
+  ...['wolf-pup', 'snake', 'monkey-parade'].map((who) => ({
+    sheet: `story-${who}`, source: `story-${who}.jpg`, usedIn: LESSONS_USE, names: [1, 2, 3, 4, 5, 6].map((n) => `story-${who}-${n}`),
+  })),
+  { sheet: 'story-wolf-family', source: 'story-wolf-family.jpg', layout: '4 in a row, no gutters', split: 'columns', usedIn: LESSONS_USE, names: ['story-wolf-mama-1', 'story-wolf-mama-2', 'story-wolf-friend-1', 'story-wolf-friend-2'] },
+  // `extra` here: the monkey's jar and the frog are for lessons in reserve; the wheel, the carts and
+  // the leaf are for Duck and the slow friend, whose three-wheeled cart is still to come.
+  { sheet: 'grid-lesson-things-1', extra: [4], names: ['lesson-berry-ice', 'lesson-moon', 'lesson-stew', 'lesson-bush', 'lesson-scarf'] },
+  { sheet: 'grid-lesson-things-2', extra: [4], names: ['lesson-melon', 'lesson-lantern', 'lesson-honey-cake', 'lesson-drum', 'lesson-picnic'] },
+  { sheet: 'grid-lesson-things-3', extra: [0, 1], names: ['lesson-kite-patched', 'lesson-kite-shiny', 'lesson-tower-leaning', 'lesson-tower'] },
+  { sheet: 'grid-lesson-things-3-plain', extra: [0, 1, 3, 4, 5], names: ['lesson-kite-sun'] },
+  { sheet: 'grid-lesson-things-4', names: ['lesson-jar-coins', 'lesson-bag', 'lesson-pot', 'lesson-pot-sprout', 'lesson-yellow-flower', 'lesson-orange-flower'] },
+  { sheet: 'grid-lesson-things-5', names: ['lesson-ducklings', 'lesson-duckling', 'lesson-seed', 'lesson-three-jars', 'lesson-whistle', 'lesson-bell'] },
+  { sheet: 'grid-lesson-things-6', extra: [1, 5], names: ['lesson-kite-fish', 'lesson-jar-one-coin', 'lesson-red-flower', 'lesson-blue-flower'] },
+].map((s) => (s.sheet.startsWith('grid-lesson-') ? { ...s, source: `${s.sheet}.jpg`, usedIn: LESSONS_USE } : s));
 
 // One object on its own sheet.
 export const SINGLES = [
@@ -154,6 +175,8 @@ export const BACKDROPS = [
   { source: 'home-scene.jpg', usedIn: ['home screen (the five objects are cut out of it)'] },
   { source: 'front-door.jpg', usedIn: ['front door: the children\'s tiles on its path'] },
   { source: 'front-door-open.jpg', usedIn: ['front door: open, as a child goes in'] },
+  ...['snow-evening', 'slide-hill', 'windy-hill', 'river', 'party-garden', 'party-garden-after', 'field', 'nana-shop']
+    .map((n) => ({ source: `scene-${n}.jpg`, usedIn: LESSONS_USE })),
   ...STORY_SCENES.map((n) => ({ source: `${n}.jpg`, usedIn: ['Stories book (Slice 12)'] })),
 ];
 
@@ -276,9 +299,8 @@ export const NOT_YET = {
   'landmarks-egypt.jpg': 'replaced by landmarks-egypt-2.jpg (a stray box on Al-Azhar\'s wall taken away)',
   'landmarks-peru.jpg': 'replaced by landmarks-peru-2.jpg (Machu Picchu\'s stones are gray, not red)',
   // The story and lesson pictures checked on Dec 27: the slice that builds each one takes it off this list.
-  ...Object.fromEntries(['grid-lesson-things-1', 'grid-lesson-things-2', 'grid-lesson-things-3', 'grid-lesson-things-3-plain', 'grid-lesson-things-4', 'grid-lesson-things-5', 'story-farm-family', 'story-lamb', 'story-monkey-parade', 'story-nana-tortoise', 'story-rabbit-no-scarf', 'story-snake', 'story-wolf-family', 'story-wolf-pup', 'scene-farm-gate', 'scene-field', 'scene-nana-shop', 'scene-party-garden', 'scene-party-garden-after', 'scene-river', 'scene-slide-hill', 'scene-snow-evening', 'scene-windy-hill']
-    .map((n) => [`${n}.jpg`, 'the life lessons (later): cut when the lessons are built'])),
-  'grid-lesson-things-6.jpg': 'the life lessons (later): do not cut its cart, which should have three wheels and is being made again',
+  ...Object.fromEntries(['story-farm-family', 'story-lamb', 'scene-farm-gate']
+    .map((n) => [`${n}.jpg`, 'Lamb and the smiling fox: cut when its last picture, the flower field, is here'])),
   ...Object.fromEntries(['scene-jungle', 'story-book-yard', 'story-book-yard-tall', 'story-child-boy', 'story-child-girl']
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
   ...Object.fromEntries(['grid-sports', 'scene-little-bridge', 'scene-mango-tree', 'story-goats', 'story-monkey']
@@ -315,6 +337,15 @@ export const OPTIONS = {
   // The dragon's cream wing and belly look like the paper: the cream inside him stays (no holes).
   'story-dragon-3': { holes: 'keep', shadow: 'keep', faint: 0.02 },
   'story-dragon-5': { holes: 'keep' },
+  // The little lessons (tools/art/patch.js): the blanket and the wall that the model dropped, the
+  // paper it kept inside loops, and a piece of the next Nana Tortoise beside two of them.
+  'lesson-picnic': { patch: { grow: true, open: [[0.405, 0.07, 46]] } },
+  'story-monkey-parade-2': { patch: { grow: { darker: 16, within: [0, 0.6, 0.5, 1] }, open: [[0.27, 0.63]] } },
+  'lesson-bag': { patch: { open: [[0.9, 0.72]] } },
+  'lesson-drum': { patch: { open: [[0.868, 0.735, 46]] } },
+  'lesson-lantern': { patch: { open: [[0.52, 0.17, 9]] } },
+  'story-nana-tortoise-3': { patch: { biggest: true } },
+  'story-nana-tortoise-5': { patch: { biggest: true } },
 };
 
 // Slice A2: the dino's body green, RGB(109, 152, 97): the one setting for it.
@@ -340,6 +371,7 @@ export function categoryOf(name) {
   if (name.startsWith('jugnu-')) return 'jugnu';
   if (name === 'basket' || name === 'toybox') return 'prop';
   if (name.startsWith('story-')) return 'story';
+  if (name.startsWith('lesson-')) return 'lesson';
   if (['reward-star', 'card-back', 'card-front'].includes(name)) return 'kit';
   if (COLOR_NAME.test(name)) return 'variant';
   return 'object';
@@ -383,7 +415,7 @@ export function artAssets() {
   for (const s of SHEETS) {
     s.names.forEach((name, i) => {
       const category = categoryOf(name);
-      const usedIn = usedBy.has(name) ? [...usedBy.get(name)] : (category === 'jugnu' ? ['Jugnu'] : category === 'kit' ? ['the games (PR D)'] : []);
+      const usedIn = usedBy.has(name) ? [...usedBy.get(name)] : (category === 'jugnu' ? ['Jugnu'] : category === 'kit' ? ['the games (PR D)'] : s.usedIn ?? []);
       list.push({ name, source: s.source ?? `${s.sheet}.png.jpg`, sheet: s.sheet, index: i, category, usedIn, color: variantColor(name), options: OPTIONS[name] ?? {} });
     });
   }

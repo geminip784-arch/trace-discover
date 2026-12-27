@@ -17,16 +17,19 @@ function make(tag, className, parent, text) {
   return el;
 }
 
-function drawPicture(box, { scene, things }) {
+function drawPicture(box, { scene, things, up = 0, night = false }) {
+  box.style.setProperty('--up', `${-up}%`);
+  box.classList.toggle('night', night);
   const back = make('img', 'ls-scene', box);
   back.src = ART + scene;
   back.alt = '';
-  for (const { art, x, w, floor, flip } of things) {
-    const el = make('span', 'ls-thing', box);
+  for (const { art, x, w, floor, flip, turn, air, glow } of things) {
+    const el = make('span', `ls-thing${air ? ' air' : ''}${glow ? ' glow' : ''}`, box);
     el.style.cssText = `left:${x - w / 2}%;width:${w}%;bottom:${100 - floor}%`;
     const img = make('img', flip ? 'flip' : '', el);
     img.src = ART + art;
     img.alt = '';
+    if (turn) img.style.transform = `rotate(${turn}deg)`;
   }
   for (const img of box.querySelectorAll('img')) img.draggable = false;
 }

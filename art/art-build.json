@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 359,
-  "bytes": 9947528,
+  "count": 430,
+  "bytes": 12217284,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -44,8 +44,12 @@
     "bytes": 42238
    },
    "story": {
-    "count": 35,
-    "bytes": 741544
+    "count": 67,
+    "bytes": 1440244
+   },
+   "lesson": {
+    "count": 31,
+    "bytes": 647648
    },
    "logo": {
     "count": 1,
@@ -56,8 +60,8 @@
     "bytes": 470282
    },
    "backdrop": {
-    "count": 33,
-    "bytes": 2667368
+    "count": 41,
+    "bytes": 3590776
    },
    "board": {
     "count": 3,
@@ -87,6 +91,47 @@
     3
    ],
    "why": "the glow is drawn in code"
+  },
+  {
+   "sheet": "grid-lesson-things-1.png.jpg",
+   "slots": [
+    4
+   ],
+   "why": "not in the list (known extra)"
+  },
+  {
+   "sheet": "grid-lesson-things-2.png.jpg",
+   "slots": [
+    4
+   ],
+   "why": "not in the list (known extra)"
+  },
+  {
+   "sheet": "grid-lesson-things-3.png.jpg",
+   "slots": [
+    0,
+    1
+   ],
+   "why": "not in the list (known extra)"
+  },
+  {
+   "sheet": "grid-lesson-things-3-plain.png.jpg",
+   "slots": [
+    0,
+    1,
+    3,
+    4,
+    5
+   ],
+   "why": "not in the list (known extra)"
+  },
+  {
+   "sheet": "grid-lesson-things-6.png.jpg",
+   "slots": [
+    1,
+    5
+   ],
+   "why": "not in the list (known extra)"
   }
  ],
  "sheets": [
@@ -3984,6 +4029,1323 @@
       1136,
       1067,
       883
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-nana-tortoise",
+   "source": "story-nana-tortoise.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-nana-tortoise-1",
+     "box": [
+      33,
+      519,
+      576,
+      511
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-nana-tortoise-2",
+     "box": [
+      575,
+      644,
+      487,
+      384
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-nana-tortoise-3",
+     "box": [
+      1057,
+      596,
+      477,
+      429
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-nana-tortoise-4",
+     "box": [
+      1508,
+      640,
+      649,
+      390
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-nana-tortoise-5",
+     "box": [
+      2105,
+      579,
+      558,
+      451
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-rabbit-no-scarf",
+   "source": "story-rabbit-no-scarf.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-rabbit-no-scarf-1",
+     "box": [
+      49,
+      369,
+      503,
+      716
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-rabbit-no-scarf-2",
+     "box": [
+      579,
+      596,
+      449,
+      487
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-rabbit-no-scarf-3",
+     "box": [
+      1061,
+      442,
+      378,
+      637
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-rabbit-no-scarf-4",
+     "box": [
+      1494,
+      525,
+      659,
+      554
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-rabbit-no-scarf-5",
+     "box": [
+      2119,
+      379,
+      465,
+      706
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-wolf-pup",
+   "source": "story-wolf-pup.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     900,
+     758
+    ],
+    [
+     913,
+     0,
+     894,
+     758
+    ],
+    [
+     1820,
+     0,
+     900,
+     758
+    ],
+    [
+     0,
+     770,
+     900,
+     760
+    ],
+    [
+     913,
+     770,
+     894,
+     760
+    ],
+    [
+     1820,
+     770,
+     900,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-wolf-pup-1",
+     "box": [
+      53,
+      96,
+      601,
+      601
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-wolf-pup-2",
+     "box": [
+      935,
+      164,
+      704,
+      516
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-wolf-pup-3",
+     "box": [
+      1852,
+      160,
+      694,
+      518
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-wolf-pup-4",
+     "box": [
+      51,
+      851,
+      590,
+      607
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-wolf-pup-5",
+     "box": [
+      980,
+      915,
+      623,
+      534
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "story-wolf-pup-6",
+     "box": [
+      1840,
+      869,
+      732,
+      586
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-snake",
+   "source": "story-snake.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     900,
+     760
+    ],
+    [
+     915,
+     0,
+     892,
+     760
+    ],
+    [
+     1820,
+     0,
+     900,
+     760
+    ],
+    [
+     0,
+     770,
+     900,
+     760
+    ],
+    [
+     915,
+     770,
+     892,
+     760
+    ],
+    [
+     1820,
+     770,
+     900,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-snake-1",
+     "box": [
+      86,
+      205,
+      803,
+      408
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-snake-2",
+     "box": [
+      1063,
+      156,
+      734,
+      501
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-snake-3",
+     "box": [
+      1893,
+      193,
+      801,
+      445
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-snake-4",
+     "box": [
+      235,
+      879,
+      592,
+      582
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-snake-5",
+     "box": [
+      968,
+      1101,
+      829,
+      238
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "story-snake-6",
+     "box": [
+      2047,
+      883,
+      566,
+      554
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-monkey-parade",
+   "source": "story-monkey-parade.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     760
+    ],
+    [
+     913,
+     0,
+     894,
+     760
+    ],
+    [
+     1820,
+     0,
+     900,
+     760
+    ],
+    [
+     0,
+     770,
+     902,
+     760
+    ],
+    [
+     913,
+     770,
+     894,
+     760
+    ],
+    [
+     1818,
+     770,
+     902,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-monkey-parade-1",
+     "box": [
+      185,
+      88,
+      629,
+      611
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-monkey-parade-2",
+     "box": [
+      1112,
+      106,
+      613,
+      597
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-monkey-parade-3",
+     "box": [
+      2083,
+      98,
+      528,
+      601
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-monkey-parade-4",
+     "box": [
+      156,
+      844,
+      639,
+      617
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "story-monkey-parade-5",
+     "box": [
+      1099,
+      885,
+      619,
+      564
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "story-monkey-parade-6",
+     "box": [
+      1974,
+      844,
+      651,
+      619
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "story-wolf-family",
+   "source": "story-wolf-family.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": false,
+   "layout": "4 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     809,
+     1531
+    ],
+    [
+     808,
+     0,
+     811,
+     1531
+    ],
+    [
+     1618,
+     0,
+     512,
+     1531
+    ],
+    [
+     2130,
+     0,
+     590,
+     1531
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "story-wolf-mama-1",
+     "box": [
+      146,
+      312,
+      641,
+      916
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "story-wolf-mama-2",
+     "box": [
+      828,
+      600,
+      791,
+      635
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "story-wolf-friend-1",
+     "box": [
+      1618,
+      606,
+      489,
+      607
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "story-wolf-friend-2",
+     "box": [
+      2152,
+      674,
+      447,
+      562
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-lesson-things-1",
+   "source": "grid-lesson-things-1.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     760
+    ],
+    [
+     911,
+     0,
+     898,
+     760
+    ],
+    [
+     1818,
+     0,
+     902,
+     760
+    ],
+    [
+     0,
+     770,
+     902,
+     760
+    ],
+    [
+     911,
+     770,
+     898,
+     760
+    ],
+    [
+     1818,
+     770,
+     902,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "lesson-berry-ice",
+     "box": [
+      288,
+      128,
+      518,
+      552
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "lesson-moon",
+     "box": [
+      1112,
+      144,
+      686,
+      564
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lesson-stew",
+     "box": [
+      2004,
+      221,
+      704,
+      481
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "lesson-bush",
+     "box": [
+      195,
+      921,
+      647,
+      499
+     ]
+    },
+    {
+     "slot": 4,
+     "name": null,
+     "box": [
+      1148,
+      897,
+      619,
+      538
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "lesson-scarf",
+     "box": [
+      1881,
+      988,
+      783,
+      374
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-lesson-things-2",
+   "source": "grid-lesson-things-2.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     762
+    ],
+    [
+     911,
+     0,
+     898,
+     762
+    ],
+    [
+     1818,
+     0,
+     902,
+     762
+    ],
+    [
+     0,
+     768,
+     904,
+     762
+    ],
+    [
+     911,
+     768,
+     898,
+     762
+    ],
+    [
+     1818,
+     768,
+     902,
+     762
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "lesson-melon",
+     "box": [
+      150,
+      197,
+      684,
+      489
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "lesson-lantern",
+     "box": [
+      1174,
+      104,
+      586,
+      594
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lesson-honey-cake",
+     "box": [
+      1966,
+      195,
+      704,
+      475
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "lesson-drum",
+     "box": [
+      227,
+      952,
+      625,
+      451
+     ]
+    },
+    {
+     "slot": 4,
+     "name": null,
+     "box": [
+      1124,
+      909,
+      607,
+      546
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "lesson-picnic",
+     "box": [
+      1881,
+      887,
+      779,
+      542
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-lesson-things-3",
+   "source": "grid-lesson-things-3.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     760
+    ],
+    [
+     913,
+     0,
+     894,
+     760
+    ],
+    [
+     1818,
+     0,
+     902,
+     760
+    ],
+    [
+     0,
+     770,
+     902,
+     760
+    ],
+    [
+     913,
+     770,
+     894,
+     760
+    ],
+    [
+     1818,
+     770,
+     902,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": null,
+     "box": [
+      148,
+      221,
+      744,
+      404
+     ]
+    },
+    {
+     "slot": 1,
+     "name": null,
+     "box": [
+      1138,
+      168,
+      584,
+      453
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lesson-kite-patched",
+     "box": [
+      2081,
+      75,
+      457,
+      623
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "lesson-kite-shiny",
+     "box": [
+      276,
+      848,
+      427,
+      615
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "lesson-tower-leaning",
+     "box": [
+      1255,
+      848,
+      540,
+      615
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "lesson-tower",
+     "box": [
+      2113,
+      848,
+      477,
+      619
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-lesson-things-3-plain",
+   "source": "grid-lesson-things-3-plain.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     760
+    ],
+    [
+     913,
+     0,
+     894,
+     760
+    ],
+    [
+     1818,
+     0,
+     902,
+     760
+    ],
+    [
+     0,
+     770,
+     902,
+     760
+    ],
+    [
+     913,
+     770,
+     894,
+     760
+    ],
+    [
+     1818,
+     770,
+     902,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": null,
+     "box": [
+      148,
+      221,
+      744,
+      404
+     ]
+    },
+    {
+     "slot": 1,
+     "name": null,
+     "box": [
+      1138,
+      168,
+      584,
+      453
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lesson-kite-sun",
+     "box": [
+      2081,
+      75,
+      457,
+      623
+     ]
+    },
+    {
+     "slot": 3,
+     "name": null,
+     "box": [
+      276,
+      848,
+      427,
+      615
+     ]
+    },
+    {
+     "slot": 4,
+     "name": null,
+     "box": [
+      1255,
+      848,
+      540,
+      615
+     ]
+    },
+    {
+     "slot": 5,
+     "name": null,
+     "box": [
+      2113,
+      848,
+      477,
+      619
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-lesson-things-4",
+   "source": "grid-lesson-things-4.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     760
+    ],
+    [
+     913,
+     0,
+     894,
+     760
+    ],
+    [
+     1820,
+     0,
+     900,
+     760
+    ],
+    [
+     0,
+     770,
+     902,
+     760
+    ],
+    [
+     913,
+     770,
+     894,
+     760
+    ],
+    [
+     1818,
+     770,
+     902,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "lesson-jar-coins",
+     "box": [
+      231,
+      138,
+      641,
+      556
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "lesson-bag",
+     "box": [
+      1116,
+      158,
+      681,
+      530
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lesson-pot",
+     "box": [
+      2061,
+      256,
+      607,
+      426
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "lesson-pot-sprout",
+     "box": [
+      243,
+      1012,
+      597,
+      451
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "lesson-yellow-flower",
+     "box": [
+      1170,
+      857,
+      558,
+      607
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "lesson-orange-flower",
+     "box": [
+      2089,
+      836,
+      536,
+      627
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-lesson-things-5",
+   "source": "grid-lesson-things-5.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     760
+    ],
+    [
+     913,
+     0,
+     894,
+     760
+    ],
+    [
+     1818,
+     0,
+     902,
+     760
+    ],
+    [
+     0,
+     770,
+     902,
+     760
+    ],
+    [
+     913,
+     770,
+     894,
+     760
+    ],
+    [
+     1818,
+     770,
+     902,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "lesson-ducklings",
+     "box": [
+      138,
+      187,
+      722,
+      433
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "lesson-duckling",
+     "box": [
+      1193,
+      316,
+      406,
+      234
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lesson-seed",
+     "box": [
+      2111,
+      223,
+      461,
+      412
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "lesson-three-jars",
+     "box": [
+      92,
+      1021,
+      799,
+      319
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "lesson-whistle",
+     "box": [
+      1087,
+      972,
+      601,
+      398
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "lesson-bell",
+     "box": [
+      2109,
+      867,
+      422,
+      556
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-lesson-things-6",
+   "source": "grid-lesson-things-6.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     900,
+     760
+    ],
+    [
+     915,
+     0,
+     892,
+     760
+    ],
+    [
+     1820,
+     0,
+     900,
+     760
+    ],
+    [
+     0,
+     770,
+     900,
+     760
+    ],
+    [
+     915,
+     770,
+     892,
+     760
+    ],
+    [
+     1820,
+     770,
+     900,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "lesson-kite-fish",
+     "box": [
+      253,
+      85,
+      437,
+      621
+     ]
+    },
+    {
+     "slot": 1,
+     "name": null,
+     "box": [
+      1059,
+      183,
+      738,
+      503
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lesson-jar-one-coin",
+     "box": [
+      2055,
+      118,
+      635,
+      574
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "lesson-red-flower",
+     "box": [
+      274,
+      859,
+      548,
+      609
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "lesson-blue-flower",
+     "box": [
+      1182,
+      855,
+      548,
+      613
+     ]
+    },
+    {
+     "slot": 5,
+     "name": null,
+     "box": [
+      2024,
+      964,
+      653,
+      431
      ]
     }
    ]
@@ -14559,6 +15921,2841 @@
    "fileSha": "3dd197d44233c01dc374b28e045f829f37e790e85e086f2563e4839ba85b0e06"
   },
   {
+   "name": "story-nana-tortoise-1",
+   "file": "assets/art/story/story-nana-tortoise-1.webp",
+   "category": "story",
+   "source": "story-nana-tortoise.jpg",
+   "sourceSha": "d611019b61326efcb849399a1993c2ce00798e9a3a78e25a881b41eaaed84549",
+   "fileSha": "e8f330837e846e11c087ba3624a5aa88bb045fb1ea94a020e9aa17965ffbb8c0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    100,
+    520,
+    509,
+    506
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 0,
+   "width": 440,
+   "height": 437,
+   "bytes": 22560,
+   "budgetKB": 25,
+   "quality": 78,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1147,
+    "gapsCleared": 555,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1180
+   },
+   "key": "29d26e97d2ee1637c2f91462f5fc6fbcb1a15359ebfc2f02604bfda20e77b148"
+  },
+  {
+   "name": "story-nana-tortoise-2",
+   "file": "assets/art/story/story-nana-tortoise-2.webp",
+   "category": "story",
+   "source": "story-nana-tortoise.jpg",
+   "sourceSha": "d611019b61326efcb849399a1993c2ce00798e9a3a78e25a881b41eaaed84549",
+   "fileSha": "73335003151afe77238a304f7d5390b96fd98384f1161545dc7d7cde19a7397a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    657,
+    644,
+    405,
+    371
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 1,
+   "width": 405,
+   "height": 371,
+   "bytes": 18476,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 4,
+    "shadowCleared": 783,
+    "gapsCleared": 5,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1006
+   },
+   "key": "8499c449f944784ce0af897978402bccb13a3e0fbb72cc04de9d6643f3fa4569"
+  },
+  {
+   "name": "story-nana-tortoise-3",
+   "file": "assets/art/story/story-nana-tortoise-3.webp",
+   "category": "story",
+   "source": "story-nana-tortoise.jpg",
+   "sourceSha": "d611019b61326efcb849399a1993c2ce00798e9a3a78e25a881b41eaaed84549",
+   "fileSha": "f9814c9cd063c75b13161e977797ad9847d26c77a14f9bd9cae29a945c85e998",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1108,
+    597,
+    426,
+    425
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 2,
+   "width": 426,
+   "height": 425,
+   "bytes": 20162,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 131,
+    "shadowCleared": 1067,
+    "gapsCleared": 494,
+    "gapsFilled": 5,
+    "trappedCleared": 0,
+    "softEdge": 1401
+   },
+   "key": "48436f6c61324eb1bb34cb114d0477031d6db2903ef85cbcd1dd40cb20ee35d0"
+  },
+  {
+   "name": "story-nana-tortoise-4",
+   "file": "assets/art/story/story-nana-tortoise-4.webp",
+   "category": "story",
+   "source": "story-nana-tortoise.jpg",
+   "sourceSha": "d611019b61326efcb849399a1993c2ce00798e9a3a78e25a881b41eaaed84549",
+   "fileSha": "99a66111744826eeff5ebe7c1fcbe069cc4de0fc2d7c1d1d58ef219d0c538a96",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1578,
+    641,
+    577,
+    384
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 293,
+   "bytes": 23402,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 71,
+    "shadowCleared": 768,
+    "gapsCleared": 858,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 757
+   },
+   "key": "33c2d2eaab3aaafb7088c76d031d5dbc1827607d19c8650579b5fad9ca9c7519"
+  },
+  {
+   "name": "story-nana-tortoise-5",
+   "file": "assets/art/story/story-nana-tortoise-5.webp",
+   "category": "story",
+   "source": "story-nana-tortoise.jpg",
+   "sourceSha": "d611019b61326efcb849399a1993c2ce00798e9a3a78e25a881b41eaaed84549",
+   "fileSha": "fad8c6f26c381a5e72f293ec95469346cf7375dab28ac32d0d48f7b080cc6e58",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2167,
+    579,
+    497,
+    449
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 4,
+   "width": 440,
+   "height": 398,
+   "bytes": 24570,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 994,
+    "shadowCleared": 1244,
+    "gapsCleared": 607,
+    "gapsFilled": 401,
+    "trappedCleared": 0,
+    "softEdge": 1602
+   },
+   "key": "2b06e5c16a8f580d19e37d4316006706662f3e7037f065a6ffa1b817e83c5c2c"
+  },
+  {
+   "name": "story-rabbit-no-scarf-1",
+   "file": "assets/art/story/story-rabbit-no-scarf-1.webp",
+   "category": "story",
+   "source": "story-rabbit-no-scarf.jpg",
+   "sourceSha": "a2852bfce592226ed435b21baefdfb16cefae8596f372ecd26d83a6eea441494",
+   "fileSha": "f743f8d43404cd0b9b211f49545f04cd64f5708d7b935e0f90168e22e4cb37d9",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    149,
+    369,
+    403,
+    712
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 0,
+   "width": 249,
+   "height": 440,
+   "bytes": 19362,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 591,
+    "gapsCleared": 127,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1225
+   },
+   "key": "3ce2ac193e71233df4e75d0d5ca353700b53381f5d02ea8e790915d7b0a1bbef"
+  },
+  {
+   "name": "story-rabbit-no-scarf-2",
+   "file": "assets/art/story/story-rabbit-no-scarf-2.webp",
+   "category": "story",
+   "source": "story-rabbit-no-scarf.jpg",
+   "sourceSha": "a2852bfce592226ed435b21baefdfb16cefae8596f372ecd26d83a6eea441494",
+   "fileSha": "8a4895cee1827c831703a982c69d7751fb87a1c19a9f804864de24836ce70ee3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    651,
+    598,
+    377,
+    480
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 1,
+   "width": 346,
+   "height": 440,
+   "bytes": 21630,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 549,
+    "gapsCleared": 1178,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1600
+   },
+   "key": "8372737575f29545a468230ecf96b344d76b7b10da43684d5a1ec6679ac2c2da"
+  },
+  {
+   "name": "story-rabbit-no-scarf-3",
+   "file": "assets/art/story/story-rabbit-no-scarf-3.webp",
+   "category": "story",
+   "source": "story-rabbit-no-scarf.jpg",
+   "sourceSha": "a2852bfce592226ed435b21baefdfb16cefae8596f372ecd26d83a6eea441494",
+   "fileSha": "571d824197fc1f58858ee4ea5e8195b8ef76a7fae6dbb76a18a5107910207986",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1083,
+    442,
+    357,
+    634
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 2,
+   "width": 247,
+   "height": 440,
+   "bytes": 18782,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 615,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1262
+   },
+   "key": "8cea4ea1cc5e1803ca334569aba81662823acf2eaa7de4554468fcf0aec92ae8"
+  },
+  {
+   "name": "story-rabbit-no-scarf-4",
+   "file": "assets/art/story/story-rabbit-no-scarf-4.webp",
+   "category": "story",
+   "source": "story-rabbit-no-scarf.jpg",
+   "sourceSha": "a2852bfce592226ed435b21baefdfb16cefae8596f372ecd26d83a6eea441494",
+   "fileSha": "4a28687866c87f4871ee3172c78271ad9a6345d284c15cdb8339e15bfd4e1c38",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1533,
+    525,
+    620,
+    502
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 356,
+   "bytes": 18676,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 813,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 956
+   },
+   "key": "3588e861d0e1ff3b57d0b014be3b02efa4aa185a51369859a8afe13c249b1a0d"
+  },
+  {
+   "name": "story-rabbit-no-scarf-5",
+   "file": "assets/art/story/story-rabbit-no-scarf-5.webp",
+   "category": "story",
+   "source": "story-rabbit-no-scarf.jpg",
+   "sourceSha": "a2852bfce592226ed435b21baefdfb16cefae8596f372ecd26d83a6eea441494",
+   "fileSha": "27f2164f1dc9a66d8e06551e516494305ace614406ccdbb2384fb119d7e22e87",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2191,
+    379,
+    395,
+    705
+   ],
+   "cell": [
+    0,
+    0,
+    2721,
+    1531
+   ],
+   "slot": 4,
+   "width": 247,
+   "height": 440,
+   "bytes": 19786,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 3475,
+    "shadowCleared": 662,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1432
+   },
+   "key": "39eb148907eb1ef46955119479806842e9cde383b9e8b7731cd6d362f63fd646"
+  },
+  {
+   "name": "story-wolf-pup-1",
+   "file": "assets/art/story/story-wolf-pup-1.webp",
+   "category": "story",
+   "source": "story-wolf-pup.jpg",
+   "sourceSha": "aca61be3a98ed0f2169365f3f6b0a5fe1d8c85df99a0528b321d342e174f7859",
+   "fileSha": "e1372e8ae48332e06f27e883e4fd330dc1a69b5b310c82db5f751b576a91b97f",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    187,
+    96,
+    469,
+    599
+   ],
+   "cell": [
+    0,
+    0,
+    900,
+    758
+   ],
+   "slot": 0,
+   "width": 345,
+   "height": 440,
+   "bytes": 22722,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 711,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1500
+   },
+   "key": "e87599c81f2fd30b64281a04d3370ba73b0f7495071412d439bc173ba416b6a2"
+  },
+  {
+   "name": "story-wolf-pup-2",
+   "file": "assets/art/story/story-wolf-pup-2.webp",
+   "category": "story",
+   "source": "story-wolf-pup.jpg",
+   "sourceSha": "aca61be3a98ed0f2169365f3f6b0a5fe1d8c85df99a0528b321d342e174f7859",
+   "fileSha": "2a0680f5189ba6671714203e6ca416ab06f3e3ad6b3ec7f87dde3a71f9c513e7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1079,
+    163,
+    562,
+    514
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    758
+   ],
+   "slot": 1,
+   "width": 440,
+   "height": 403,
+   "bytes": 23328,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 851,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1326
+   },
+   "key": "f9478da59a5fbe99096e8c95e22eca823e7ef943c238fb8983e18f73e1bd17c9"
+  },
+  {
+   "name": "story-wolf-pup-3",
+   "file": "assets/art/story/story-wolf-pup-3.webp",
+   "category": "story",
+   "source": "story-wolf-pup.jpg",
+   "sourceSha": "aca61be3a98ed0f2169365f3f6b0a5fe1d8c85df99a0528b321d342e174f7859",
+   "fileSha": "34581ba330b6b503f51d8a02ec402b4a9944e83c9bdeb22849e859c03dbb0569",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1989,
+    160,
+    560,
+    517
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    758
+   ],
+   "slot": 2,
+   "width": 440,
+   "height": 406,
+   "bytes": 23350,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 878,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1321
+   },
+   "key": "26798c2723439feaccb9eab9f5e3d3a6070eafe79de3bce9994ec341926fd227"
+  },
+  {
+   "name": "story-wolf-pup-4",
+   "file": "assets/art/story/story-wolf-pup-4.webp",
+   "category": "story",
+   "source": "story-wolf-pup.jpg",
+   "sourceSha": "aca61be3a98ed0f2169365f3f6b0a5fe1d8c85df99a0528b321d342e174f7859",
+   "fileSha": "4c213692312aa644c89b5cafc094a434092189c2edf4d20331b8b07d4c969217",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    193,
+    851,
+    449,
+    605
+   ],
+   "cell": [
+    0,
+    770,
+    900,
+    760
+   ],
+   "slot": 3,
+   "width": 326,
+   "height": 440,
+   "bytes": 23894,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 619,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1570
+   },
+   "key": "cb85199ffc6d2302662229608a9e89b10c095f3efdd72ecbadbf2d046fff6809"
+  },
+  {
+   "name": "story-wolf-pup-5",
+   "file": "assets/art/story/story-wolf-pup-5.webp",
+   "category": "story",
+   "source": "story-wolf-pup.jpg",
+   "sourceSha": "aca61be3a98ed0f2169365f3f6b0a5fe1d8c85df99a0528b321d342e174f7859",
+   "fileSha": "14dec9afb06743d4d5bcd04fd2937f41583daa788ba0b20df8146c5a566fda36",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1089,
+    916,
+    515,
+    525
+   ],
+   "cell": [
+    913,
+    770,
+    894,
+    760
+   ],
+   "slot": 4,
+   "width": 432,
+   "height": 440,
+   "bytes": 23636,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 401,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1204
+   },
+   "key": "e9ffe0fe9483b9e01338b61186a68ea57c6876dd49c4de947b9d70f538df5556"
+  },
+  {
+   "name": "story-wolf-pup-6",
+   "file": "assets/art/story/story-wolf-pup-6.webp",
+   "category": "story",
+   "source": "story-wolf-pup.jpg",
+   "sourceSha": "aca61be3a98ed0f2169365f3f6b0a5fe1d8c85df99a0528b321d342e174f7859",
+   "fileSha": "dfc857f3ac265f29cc5dad324eadaab988211059b18f6d857afe7bffb7ca2305",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1959,
+    870,
+    615,
+    562
+   ],
+   "cell": [
+    1820,
+    770,
+    900,
+    760
+   ],
+   "slot": 5,
+   "width": 440,
+   "height": 402,
+   "bytes": 24990,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 740,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1089
+   },
+   "key": "fb0d9e0eab0e5fa4a3d6ed9862f3fed6929d4b8fa3eff2f207bffde6ae2271a0"
+  },
+  {
+   "name": "story-snake-1",
+   "file": "assets/art/story/story-snake-1.webp",
+   "category": "story",
+   "source": "story-snake.jpg",
+   "sourceSha": "745268a5e166467d518e3fc528a9c2edde70f174d94d1d295b57769b2a78836d",
+   "fileSha": "121e4307d3da6339184871a67d560ec07fd85217671a2dedc328cb000d9174a0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    88,
+    207,
+    724,
+    384
+   ],
+   "cell": [
+    0,
+    0,
+    900,
+    760
+   ],
+   "slot": 0,
+   "width": 440,
+   "height": 234,
+   "bytes": 16392,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 233,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1370
+   },
+   "key": "f60fb72425f404233c77b80a281ab6733b6538e855a514cc489d2d76975bc0a8"
+  },
+  {
+   "name": "story-snake-2",
+   "file": "assets/art/story/story-snake-2.webp",
+   "category": "story",
+   "source": "story-snake.jpg",
+   "sourceSha": "745268a5e166467d518e3fc528a9c2edde70f174d94d1d295b57769b2a78836d",
+   "fileSha": "36bb769ae16ed43087e690bd016c6ca0853d1c93c241e830cbff96d58954312e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1064,
+    157,
+    589,
+    497
+   ],
+   "cell": [
+    915,
+    0,
+    892,
+    760
+   ],
+   "slot": 1,
+   "width": 440,
+   "height": 371,
+   "bytes": 24168,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 336,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1656
+   },
+   "key": "5df8739d735362031af06c71f210529308c0a9ad26e813da946b0dec742d6c7a"
+  },
+  {
+   "name": "story-snake-3",
+   "file": "assets/art/story/story-snake-3.webp",
+   "category": "story",
+   "source": "story-snake.jpg",
+   "sourceSha": "745268a5e166467d518e3fc528a9c2edde70f174d94d1d295b57769b2a78836d",
+   "fileSha": "12d11a17186f6d5f0038f4476d3e2ed9e36295c03b9b524224e59512e3a31d96",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1894,
+    194,
+    760,
+    422
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    760
+   ],
+   "slot": 2,
+   "width": 440,
+   "height": 244,
+   "bytes": 21398,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 491,
+    "gapsCleared": 1,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 1210
+   },
+   "key": "685b99dd7f4cd2fe76ea713e2883daced4b896514de695545e6bc7fa47a498c6"
+  },
+  {
+   "name": "story-snake-4",
+   "file": "assets/art/story/story-snake-4.webp",
+   "category": "story",
+   "source": "story-snake.jpg",
+   "sourceSha": "745268a5e166467d518e3fc528a9c2edde70f174d94d1d295b57769b2a78836d",
+   "fileSha": "6b687f83e421c2dfdeeefd8642be6f933e0c0c588c6581037ae62a2cbf448894",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    235,
+    879,
+    455,
+    549
+   ],
+   "cell": [
+    0,
+    770,
+    900,
+    760
+   ],
+   "slot": 3,
+   "width": 364,
+   "height": 440,
+   "bytes": 23202,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 8,
+    "shadowCleared": 625,
+    "gapsCleared": 0,
+    "gapsFilled": 5,
+    "trappedCleared": 0,
+    "softEdge": 1433
+   },
+   "key": "a8606093fcda1814c8ef56906b2d80581c0d546a7cb2da4a565b9221d9ec1b00"
+  },
+  {
+   "name": "story-snake-5",
+   "file": "assets/art/story/story-snake-5.webp",
+   "category": "story",
+   "source": "story-snake.jpg",
+   "sourceSha": "745268a5e166467d518e3fc528a9c2edde70f174d94d1d295b57769b2a78836d",
+   "fileSha": "2c620902159c8cf304f44152375fe07bf2816803497abc49a8d013ad6c1163a1",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    969,
+    1101,
+    766,
+    217
+   ],
+   "cell": [
+    915,
+    770,
+    892,
+    760
+   ],
+   "slot": 4,
+   "width": 440,
+   "height": 124,
+   "bytes": 11522,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 128,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 948
+   },
+   "key": "8d02e1a3cc4eb3a85ea657caf3760d8474b7a4001d55131899466a84f804778f"
+  },
+  {
+   "name": "story-snake-6",
+   "file": "assets/art/story/story-snake-6.webp",
+   "category": "story",
+   "source": "story-snake.jpg",
+   "sourceSha": "745268a5e166467d518e3fc528a9c2edde70f174d94d1d295b57769b2a78836d",
+   "fileSha": "a4e61ae16c53d47058064235d4e14dee598b09b20f7336a888cdea26e2cbc250",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2048,
+    885,
+    440,
+    539
+   ],
+   "cell": [
+    1820,
+    770,
+    900,
+    760
+   ],
+   "slot": 5,
+   "width": 359,
+   "height": 440,
+   "bytes": 23392,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 41,
+    "shadowCleared": 439,
+    "gapsCleared": 0,
+    "gapsFilled": 26,
+    "trappedCleared": 0,
+    "softEdge": 1596
+   },
+   "key": "d8ed8e0b871698ddde8ea0aca0f038831082d5b5407171861bb93192830402c0"
+  },
+  {
+   "name": "story-monkey-parade-1",
+   "file": "assets/art/story/story-monkey-parade-1.webp",
+   "category": "story",
+   "source": "story-monkey-parade.jpg",
+   "sourceSha": "2975f52aa773bdcf397562be921217c5be00730ce6a2b2f26b7a801b3643fa01",
+   "fileSha": "c632508be106938abf4dd59d80c90747adda27f4241bc21ffff19dd79edf82d7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    187,
+    90,
+    538,
+    610
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    760
+   ],
+   "slot": 0,
+   "width": 388,
+   "height": 440,
+   "bytes": 25000,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 1107,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1452
+   },
+   "key": "bd9f2a2eb3f00b1e94d77537eb96baad7e926297fe117a278e98f287e32ea8fd"
+  },
+  {
+   "name": "story-monkey-parade-2",
+   "file": "assets/art/story/story-monkey-parade-2.webp",
+   "category": "story",
+   "source": "story-monkey-parade.jpg",
+   "sourceSha": "2975f52aa773bdcf397562be921217c5be00730ce6a2b2f26b7a801b3643fa01",
+   "fileSha": "a46b2a0445bbaf0a623f4fa0e47555be98c69f6a5b97945297fa2916035ac6f0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1114,
+    108,
+    527,
+    595
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    760
+   ],
+   "slot": 1,
+   "width": 389,
+   "height": 440,
+   "bytes": 24648,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 4,
+    "shadowCleared": 975,
+    "gapsCleared": 159,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1866
+   },
+   "key": "4b88a91c914c7ad445f3173b0ce60156c4f6fb84128134fa237b2f4717cdd0e7"
+  },
+  {
+   "name": "story-monkey-parade-3",
+   "file": "assets/art/story/story-monkey-parade-3.webp",
+   "category": "story",
+   "source": "story-monkey-parade.jpg",
+   "sourceSha": "2975f52aa773bdcf397562be921217c5be00730ce6a2b2f26b7a801b3643fa01",
+   "fileSha": "37b19d7c815d5855c9957108047699a1ffcdc54aa3efbc9e97c3c31eaed55172",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2084,
+    99,
+    446,
+    600
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    760
+   ],
+   "slot": 2,
+   "width": 327,
+   "height": 440,
+   "bytes": 22506,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1054,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1437
+   },
+   "key": "dc5e03de8c76d0858d15b6d5c8d04c66ef3140b7338136cbe2901924a3a6453b"
+  },
+  {
+   "name": "story-monkey-parade-4",
+   "file": "assets/art/story/story-monkey-parade-4.webp",
+   "category": "story",
+   "source": "story-monkey-parade.jpg",
+   "sourceSha": "2975f52aa773bdcf397562be921217c5be00730ce6a2b2f26b7a801b3643fa01",
+   "fileSha": "753fcbe1144f8ceb0678341665fb189495b47b50877f69794bcf6d67726de203",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    156,
+    845,
+    609,
+    615
+   ],
+   "cell": [
+    0,
+    770,
+    902,
+    760
+   ],
+   "slot": 3,
+   "width": 435,
+   "height": 440,
+   "bytes": 21176,
+   "budgetKB": 25,
+   "quality": 74,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1132,
+    "gapsCleared": 1,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 1576
+   },
+   "key": "0688f717dcb437e823567bed079dbfa7cc2d720c3962fda29c3868079eee85a7"
+  },
+  {
+   "name": "story-monkey-parade-5",
+   "file": "assets/art/story/story-monkey-parade-5.webp",
+   "category": "story",
+   "source": "story-monkey-parade.jpg",
+   "sourceSha": "2975f52aa773bdcf397562be921217c5be00730ce6a2b2f26b7a801b3643fa01",
+   "fileSha": "353eb3bbcd8ee685ad9039ca29671cc7e997162c35b855aca6b6bbab58c4d0d9",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1099,
+    887,
+    548,
+    555
+   ],
+   "cell": [
+    913,
+    770,
+    894,
+    760
+   ],
+   "slot": 4,
+   "width": 434,
+   "height": 440,
+   "bytes": 22186,
+   "budgetKB": 25,
+   "quality": 78,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 774,
+    "gapsCleared": 281,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1518
+   },
+   "key": "91647fbfc7929d26d40859b24ec17734cae0b5dea72141c35956c41a7ce072cf"
+  },
+  {
+   "name": "story-monkey-parade-6",
+   "file": "assets/art/story/story-monkey-parade-6.webp",
+   "category": "story",
+   "source": "story-monkey-parade.jpg",
+   "sourceSha": "2975f52aa773bdcf397562be921217c5be00730ce6a2b2f26b7a801b3643fa01",
+   "fileSha": "782877bf0257ed91acb58bf47ac96573a61ba09ad51eb683a9d277553d34bae5",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1974,
+    845,
+    591,
+    614
+   ],
+   "cell": [
+    1818,
+    770,
+    902,
+    760
+   ],
+   "slot": 5,
+   "width": 423,
+   "height": 440,
+   "bytes": 25094,
+   "budgetKB": 25,
+   "quality": 78,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1095,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1431
+   },
+   "key": "be456ab251f19cdcd668bff41d4b59c553af76ef7fb1659227f63a335b027f67"
+  },
+  {
+   "name": "story-wolf-mama-1",
+   "file": "assets/art/story/story-wolf-mama-1.webp",
+   "category": "story",
+   "source": "story-wolf-family.jpg",
+   "sourceSha": "e991f96882b91cabda8127c2bb28472326511bc86bf216344e234364a212f8a8",
+   "fileSha": "8d49320e686842f2632f9c4fd1d8436688330aadda2c6f984b9c77ba6acada55",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    145,
+    311,
+    594,
+    914
+   ],
+   "cell": [
+    0,
+    0,
+    809,
+    1531
+   ],
+   "slot": 0,
+   "width": 286,
+   "height": 440,
+   "bytes": 20788,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 189,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1272
+   },
+   "key": "d27d5d1fe2147dbc27fa8319a68028fc979cc59e07092264d57131e75917469c"
+  },
+  {
+   "name": "story-wolf-mama-2",
+   "file": "assets/art/story/story-wolf-mama-2.webp",
+   "category": "story",
+   "source": "story-wolf-family.jpg",
+   "sourceSha": "e991f96882b91cabda8127c2bb28472326511bc86bf216344e234364a212f8a8",
+   "fileSha": "0b8aae73241bd7721def4060a8ef002ee0999fdc197778200731363a819daa30",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    828,
+    600,
+    779,
+    633
+   ],
+   "cell": [
+    808,
+    0,
+    811,
+    1531
+   ],
+   "slot": 1,
+   "width": 440,
+   "height": 357,
+   "bytes": 22004,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 579,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1526
+   },
+   "key": "aedb179ac354877f7d86ca3b1dcb7443d85f6a086f9316ecfe2b3d675bc0cd3e"
+  },
+  {
+   "name": "story-wolf-friend-1",
+   "file": "assets/art/story/story-wolf-friend-1.webp",
+   "category": "story",
+   "source": "story-wolf-family.jpg",
+   "sourceSha": "e991f96882b91cabda8127c2bb28472326511bc86bf216344e234364a212f8a8",
+   "fileSha": "d86370e1df789c7fbf64ab3cf889a71e311964c06949894963cf9ecc26a4f4d5",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1625,
+    606,
+    417,
+    606
+   ],
+   "cell": [
+    1618,
+    0,
+    512,
+    1531
+   ],
+   "slot": 2,
+   "width": 303,
+   "height": 440,
+   "bytes": 23658,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 5,
+    "shadowCleared": 960,
+    "gapsCleared": 0,
+    "gapsFilled": 14,
+    "trappedCleared": 0,
+    "softEdge": 1344
+   },
+   "key": "d960da02ea096322a47e08c821b835e80d67afcee964c5ba5c8ffe333f19e22a"
+  },
+  {
+   "name": "story-wolf-friend-2",
+   "file": "assets/art/story/story-wolf-friend-2.webp",
+   "category": "story",
+   "source": "story-wolf-family.jpg",
+   "sourceSha": "e991f96882b91cabda8127c2bb28472326511bc86bf216344e234364a212f8a8",
+   "fileSha": "d26d80ce892811c604061efbaa27f4a3edd4efab655d2ea7139dd1fe2f81216f",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2154,
+    675,
+    421,
+    558
+   ],
+   "cell": [
+    2130,
+    0,
+    590,
+    1531
+   ],
+   "slot": 3,
+   "width": 332,
+   "height": 440,
+   "bytes": 22240,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 14,
+    "shadowCleared": 835,
+    "gapsCleared": 0,
+    "gapsFilled": 3,
+    "trappedCleared": 0,
+    "softEdge": 1136
+   },
+   "key": "01c0991bfdff7ba8d97513a28039e980f4521e81e099287cd1fbf63dc0d9e10c"
+  },
+  {
+   "name": "lesson-berry-ice",
+   "file": "assets/art/lessons/lesson-berry-ice.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-1.jpg",
+   "sourceSha": "f69c9ee1d0457867933c55d0d2f4f37ef18663a9d5ad54710d7b92c449cb04f0",
+   "fileSha": "7907d4555d2a97b205315fe2a9cc81d1259b0cfbf55b48860af5263aaf567d36",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    288,
+    128,
+    332,
+    541
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    760
+   ],
+   "slot": 0,
+   "width": 270,
+   "height": 440,
+   "bytes": 22478,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 3,
+    "shadowCleared": 329,
+    "gapsCleared": 0,
+    "gapsFilled": 25,
+    "trappedCleared": 0,
+    "softEdge": 2110
+   },
+   "key": "6415476c98b1df66728ec3e58f1efdfbd7c77e79f37caf1a58c54968b288e187"
+  },
+  {
+   "name": "lesson-moon",
+   "file": "assets/art/lessons/lesson-moon.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-1.jpg",
+   "sourceSha": "f69c9ee1d0457867933c55d0d2f4f37ef18663a9d5ad54710d7b92c449cb04f0",
+   "fileSha": "c12843475f312b14b695f0927115819efc1c87cc5b29072342512344c95f3a91",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1112,
+    143,
+    495,
+    495
+   ],
+   "cell": [
+    911,
+    0,
+    898,
+    760
+   ],
+   "slot": 1,
+   "width": 440,
+   "height": 440,
+   "bytes": 19288,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 14,
+    "shadowCleared": 389,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1746
+   },
+   "key": "cc4f3f06c4bbe7eb88082941fe1c880070d1952fad5f2bc9f9237837c04347aa"
+  },
+  {
+   "name": "lesson-stew",
+   "file": "assets/art/lessons/lesson-stew.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-1.jpg",
+   "sourceSha": "f69c9ee1d0457867933c55d0d2f4f37ef18663a9d5ad54710d7b92c449cb04f0",
+   "fileSha": "c982f01cb3fc51983d731602291915172d7706669547162cc4dc3aa5acd15200",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2006,
+    221,
+    525,
+    407
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    760
+   ],
+   "slot": 2,
+   "width": 440,
+   "height": 341,
+   "bytes": 20756,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 101,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1112
+   },
+   "key": "3b8b21af03a6fa03b3ed418db8ee90e02f2d4442168da8c5c18a01b650e4e1a1"
+  },
+  {
+   "name": "lesson-bush",
+   "file": "assets/art/lessons/lesson-bush.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-1.jpg",
+   "sourceSha": "f69c9ee1d0457867933c55d0d2f4f37ef18663a9d5ad54710d7b92c449cb04f0",
+   "fileSha": "8ee5dcba4507337d6956b9f93fc5511a25a6679543bacda0f64f19b9823be5a3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    198,
+    922,
+    518,
+    443
+   ],
+   "cell": [
+    0,
+    770,
+    902,
+    760
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 376,
+   "bytes": 23500,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 911,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 878
+   },
+   "key": "bca7ffb5c0aec09448d7171214b6a354616a1da8ded8ff9c303995c31580c88d"
+  },
+  {
+   "name": "lesson-scarf",
+   "file": "assets/art/lessons/lesson-scarf.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-1.jpg",
+   "sourceSha": "f69c9ee1d0457867933c55d0d2f4f37ef18663a9d5ad54710d7b92c449cb04f0",
+   "fileSha": "55e9c08158255d2dca56237faa31f3d70ddc2ffc817248e2dae9e90aa8675b89",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1883,
+    989,
+    769,
+    373
+   ],
+   "cell": [
+    1818,
+    770,
+    902,
+    760
+   ],
+   "slot": 5,
+   "width": 440,
+   "height": 214,
+   "bytes": 17394,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 6,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1464
+   },
+   "key": "3a46084d65c26e0da1e297de57305290c6bf16018059f67444381299ca134e6d"
+  },
+  {
+   "name": "lesson-melon",
+   "file": "assets/art/lessons/lesson-melon.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-2.jpg",
+   "sourceSha": "705519af9a4488020d09355d66a6bba4cc3b7f3c2e13f43c1521c11cf6047218",
+   "fileSha": "a8c58e9c85bac0838a1e1a96723e2cfadf93608cff5ca758a10dd56dab358058",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    151,
+    197,
+    606,
+    424
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    762
+   ],
+   "slot": 0,
+   "width": 440,
+   "height": 308,
+   "bytes": 24570,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 153,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1412
+   },
+   "key": "f5b3d1f56f0332a6d7883d69694823b9cb0ef8cfae58f337a4cc9adf54253b5d"
+  },
+  {
+   "name": "lesson-lantern",
+   "file": "assets/art/lessons/lesson-lantern.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-2.jpg",
+   "sourceSha": "705519af9a4488020d09355d66a6bba4cc3b7f3c2e13f43c1521c11cf6047218",
+   "fileSha": "ee73e2eb2fdc0886da5f76418a28a28ab2d17a8dcde7d502d46bb14f13ff50c7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1173,
+    104,
+    374,
+    543
+   ],
+   "cell": [
+    911,
+    0,
+    898,
+    762
+   ],
+   "slot": 1,
+   "width": 303,
+   "height": 440,
+   "bytes": 25340,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 9,
+    "shadowCleared": 117,
+    "gapsCleared": 1866,
+    "gapsFilled": 12,
+    "trappedCleared": 0,
+    "softEdge": 2604
+   },
+   "key": "d516c370201585c391628316c9863424e220db1908748c690ca94451a4eb732d"
+  },
+  {
+   "name": "lesson-honey-cake",
+   "file": "assets/art/lessons/lesson-honey-cake.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-2.jpg",
+   "sourceSha": "705519af9a4488020d09355d66a6bba4cc3b7f3c2e13f43c1521c11cf6047218",
+   "fileSha": "fa12c8d34e355ec8e7288d4dfa73e048aeb7a4bad812bc8632792b09aa1a4ded",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1967,
+    195,
+    602,
+    419
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    762
+   ],
+   "slot": 2,
+   "width": 440,
+   "height": 306,
+   "bytes": 24868,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 3,
+    "shadowCleared": 245,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1611
+   },
+   "key": "f0024198f6d3f815ad30d5f4f1f0185f781b6c276d57eec02192278c4b4161e1"
+  },
+  {
+   "name": "lesson-drum",
+   "file": "assets/art/lessons/lesson-drum.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-2.jpg",
+   "sourceSha": "705519af9a4488020d09355d66a6bba4cc3b7f3c2e13f43c1521c11cf6047218",
+   "fileSha": "a260e976d12f0334ab2929532e1a18db40b307f44d61530f4d0fb9b957ae8296",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    228,
+    952,
+    522,
+    407
+   ],
+   "cell": [
+    0,
+    768,
+    904,
+    762
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 343,
+   "bytes": 23132,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 4,
+    "shadowCleared": 472,
+    "gapsCleared": 0,
+    "gapsFilled": 6067,
+    "trappedCleared": 0,
+    "softEdge": 1392
+   },
+   "key": "69a3edc9e4e78d338f8925a957d07ba84c1b383a2e604daab1ec6154d55eab80"
+  },
+  {
+   "name": "lesson-picnic",
+   "file": "assets/art/lessons/lesson-picnic.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-2.jpg",
+   "sourceSha": "705519af9a4488020d09355d66a6bba4cc3b7f3c2e13f43c1521c11cf6047218",
+   "fileSha": "28c030ab53622273da71ac079858cc1276ce96a2a845f6d2c4ee6729764b4824",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1883,
+    893,
+    763,
+    533
+   ],
+   "cell": [
+    1818,
+    768,
+    902,
+    762
+   ],
+   "slot": 5,
+   "width": 440,
+   "height": 307,
+   "bytes": 22250,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 82,
+    "gapsCleared": 764,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1233
+   },
+   "key": "ba20d4c5a828692df459dc9c332221929b8c44b5c86ed7dcf3e0aed1fe0a88ca"
+  },
+  {
+   "name": "lesson-kite-patched",
+   "file": "assets/art/lessons/lesson-kite-patched.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-3.jpg",
+   "sourceSha": "84ebe350e497fed478bdc0d71e4309a5132948a97c5fa4e5d87612e5e2c8ba69",
+   "fileSha": "9fcdb36bcdc4a6c8412217723a77a6afe96a52e16da2de2b344c31f7020a6737",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2083,
+    75,
+    453,
+    617
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    760
+   ],
+   "slot": 2,
+   "width": 323,
+   "height": 440,
+   "bytes": 25316,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 26,
+    "shadowCleared": 409,
+    "gapsCleared": 0,
+    "gapsFilled": 119,
+    "trappedCleared": 0,
+    "softEdge": 3015
+   },
+   "key": "a495e6a03fc1889c260ad4a6b5f7ab6f49aaf364bc62fc5546376942f811bea5"
+  },
+  {
+   "name": "lesson-kite-shiny",
+   "file": "assets/art/lessons/lesson-kite-shiny.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-3.jpg",
+   "sourceSha": "84ebe350e497fed478bdc0d71e4309a5132948a97c5fa4e5d87612e5e2c8ba69",
+   "fileSha": "a58397622605ebccd11e954cc6cd287136330ef174486577fc17403b308d2a89",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    278,
+    849,
+    422,
+    600
+   ],
+   "cell": [
+    0,
+    770,
+    902,
+    760
+   ],
+   "slot": 3,
+   "width": 309,
+   "height": 440,
+   "bytes": 23902,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 0,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2485
+   },
+   "key": "7b40d3a548a680ecff65fb0d6e8d1a99f5238c336b7661e87bfa9e105f031677"
+  },
+  {
+   "name": "lesson-tower-leaning",
+   "file": "assets/art/lessons/lesson-tower-leaning.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-3.jpg",
+   "sourceSha": "84ebe350e497fed478bdc0d71e4309a5132948a97c5fa4e5d87612e5e2c8ba69",
+   "fileSha": "32fdf49c02562dfc85fc3959a1e7a8b9e558a5c9df9c8f79f1a1a14c605e7114",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1256,
+    848,
+    322,
+    615
+   ],
+   "cell": [
+    913,
+    770,
+    894,
+    760
+   ],
+   "slot": 4,
+   "width": 230,
+   "height": 440,
+   "bytes": 18682,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 117,
+    "gapsCleared": 0,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 2168
+   },
+   "key": "b68766c97d2b20a2ebdb9674f296526416b159d2c1b011d169e837fd98605ce6"
+  },
+  {
+   "name": "lesson-tower",
+   "file": "assets/art/lessons/lesson-tower.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-3.jpg",
+   "sourceSha": "84ebe350e497fed478bdc0d71e4309a5132948a97c5fa4e5d87612e5e2c8ba69",
+   "fileSha": "bf7a996a1070e854eb7fdd2f14d58cb39ba3e13a63af409e3bdcd9de5177beb7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2113,
+    847,
+    310,
+    616
+   ],
+   "cell": [
+    1818,
+    770,
+    902,
+    760
+   ],
+   "slot": 5,
+   "width": 221,
+   "height": 440,
+   "bytes": 16456,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 82,
+    "gapsCleared": 1,
+    "gapsFilled": 7,
+    "trappedCleared": 0,
+    "softEdge": 2298
+   },
+   "key": "67e3519481fe7528cd62aba3a88dcf6080c52a00cc6ea0b6bda4ac3103933b9f"
+  },
+  {
+   "name": "lesson-kite-sun",
+   "file": "assets/art/lessons/lesson-kite-sun.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-3-plain.jpg",
+   "sourceSha": "133e004e20f542804ccb691b4ca59e69ca814a3556344ebea1c1be8fca91a21f",
+   "fileSha": "9bdce26b9ec1fbc81a55353b2b359f5036f03b8dbf5c45ed8c053cbe66e8d136",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2083,
+    75,
+    453,
+    617
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    760
+   ],
+   "slot": 2,
+   "width": 323,
+   "height": 440,
+   "bytes": 25180,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 33,
+    "shadowCleared": 425,
+    "gapsCleared": 0,
+    "gapsFilled": 120,
+    "trappedCleared": 0,
+    "softEdge": 3013
+   },
+   "key": "a928f31eed7e36206e9b6d01f2e51b6f97dfbe9e1784d73a08bd59460e5fb32d"
+  },
+  {
+   "name": "lesson-jar-coins",
+   "file": "assets/art/lessons/lesson-jar-coins.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-4.jpg",
+   "sourceSha": "33d3be52366ec4cd68c105090ae8978467d2123007926fba5bf0e825d5412a6c",
+   "fileSha": "8445cc1eeae53d16bc07c2fcd520c87c86ee9c2d653b55e39ae039d89c77d164",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    232,
+    139,
+    442,
+    524
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    760
+   ],
+   "slot": 0,
+   "width": 371,
+   "height": 440,
+   "bytes": 20326,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 195,
+    "gapsCleared": 0,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 1160
+   },
+   "key": "31943b6a78dc2966ca9b0cc5b1ad6d9c265ed33cc1f0ccbe4acc3dba27cf4df3"
+  },
+  {
+   "name": "lesson-bag",
+   "file": "assets/art/lessons/lesson-bag.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-4.jpg",
+   "sourceSha": "33d3be52366ec4cd68c105090ae8978467d2123007926fba5bf0e825d5412a6c",
+   "fileSha": "498d295df5ed5251aa53699a6b17f098f108ad1684131217520e16524d5c53b8",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1118,
+    158,
+    542,
+    504
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    760
+   ],
+   "slot": 1,
+   "width": 440,
+   "height": 409,
+   "bytes": 24422,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 468,
+    "gapsCleared": 685,
+    "gapsFilled": 1663,
+    "trappedCleared": 0,
+    "softEdge": 1351
+   },
+   "key": "8a90700b7048dbd331b1c8b239ec3e30aabc9a78d27c93589cbe9b95271e01b7"
+  },
+  {
+   "name": "lesson-pot",
+   "file": "assets/art/lessons/lesson-pot.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-4.jpg",
+   "sourceSha": "33d3be52366ec4cd68c105090ae8978467d2123007926fba5bf0e825d5412a6c",
+   "fileSha": "4cd9ade809318ebe57c3d7fecc00a3e2edc576745aa08b74540fc83ebcff8069",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2062,
+    257,
+    412,
+    410
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    760
+   ],
+   "slot": 2,
+   "width": 400,
+   "height": 399,
+   "bytes": 16024,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 7,
+    "shadowCleared": 284,
+    "gapsCleared": 0,
+    "gapsFilled": 22,
+    "trappedCleared": 0,
+    "softEdge": 1647
+   },
+   "key": "a15f59e9134a8e044a956095b2f5fd85463c13e170cf60516ed14d08ee9dd12e"
+  },
+  {
+   "name": "lesson-pot-sprout",
+   "file": "assets/art/lessons/lesson-pot-sprout.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-4.jpg",
+   "sourceSha": "33d3be52366ec4cd68c105090ae8978467d2123007926fba5bf0e825d5412a6c",
+   "fileSha": "d5e8112feaecaa4d35ec801e2af9750267f0e1cfb51e024afb6c602bc37be5f3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    243,
+    1014,
+    418,
+    436
+   ],
+   "cell": [
+    0,
+    770,
+    902,
+    760
+   ],
+   "slot": 3,
+   "width": 412,
+   "height": 430,
+   "bytes": 16322,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 220,
+    "gapsCleared": 0,
+    "gapsFilled": 3,
+    "trappedCleared": 0,
+    "softEdge": 1676
+   },
+   "key": "dbc702ecf5adf6833289787995b5d927082d13583edc3e001f8f36c58e0d635f"
+  },
+  {
+   "name": "lesson-yellow-flower",
+   "file": "assets/art/lessons/lesson-yellow-flower.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-4.jpg",
+   "sourceSha": "33d3be52366ec4cd68c105090ae8978467d2123007926fba5bf0e825d5412a6c",
+   "fileSha": "6319f451647d03c6658416ec2854d6392affd383413d7a92dc9cb3624a8d58a9",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1170,
+    860,
+    382,
+    591
+   ],
+   "cell": [
+    913,
+    770,
+    894,
+    760
+   ],
+   "slot": 4,
+   "width": 284,
+   "height": 440,
+   "bytes": 21384,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 226,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 2003
+   },
+   "key": "4a17027c46e010f131bf4ab1463000daf471445ad8489513995d2eeab2e08d72"
+  },
+  {
+   "name": "lesson-orange-flower",
+   "file": "assets/art/lessons/lesson-orange-flower.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-4.jpg",
+   "sourceSha": "33d3be52366ec4cd68c105090ae8978467d2123007926fba5bf0e825d5412a6c",
+   "fileSha": "09158c309557f5c2ec43c5ccbc9f98743fbf60722b742141821e723f494db117",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2089,
+    836,
+    359,
+    616
+   ],
+   "cell": [
+    1818,
+    770,
+    902,
+    760
+   ],
+   "slot": 5,
+   "width": 257,
+   "height": 440,
+   "bytes": 23794,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 243,
+    "gapsCleared": 1,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1981
+   },
+   "key": "65e769206ed8f106fa4f8a123c353c653eda03e097f7ffcdd3d92c466490d02d"
+  },
+  {
+   "name": "lesson-ducklings",
+   "file": "assets/art/lessons/lesson-ducklings.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-5.jpg",
+   "sourceSha": "512d3e57df32d07fc60aaef06cce23c9492a807516ff184b7e4511cba6102241",
+   "fileSha": "a9cd1c296ee4401c30215327f695f7d7961fb123d343620e10d110259a3b2dfe",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    140,
+    187,
+    628,
+    422
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    760
+   ],
+   "slot": 0,
+   "width": 440,
+   "height": 295,
+   "bytes": 21266,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 134,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 2171
+   },
+   "key": "2f06e3b5f1133f3fd1a7e5cc180fd7313b47f40c03ad64fbca8e902920b92b9b"
+  },
+  {
+   "name": "lesson-duckling",
+   "file": "assets/art/lessons/lesson-duckling.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-5.jpg",
+   "sourceSha": "512d3e57df32d07fc60aaef06cce23c9492a807516ff184b7e4511cba6102241",
+   "fileSha": "bcd3bb142efe0b3b684c769c28d34516ff8d74e3b6c49314641ae5abfc9bab03",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1195,
+    316,
+    331,
+    202
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    760
+   ],
+   "slot": 1,
+   "width": 331,
+   "height": 202,
+   "bytes": 9784,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 90,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1210
+   },
+   "key": "b261190a21897d856b7621fe47120e6245731d303cd49ede125ed6e232d46c67"
+  },
+  {
+   "name": "lesson-seed",
+   "file": "assets/art/lessons/lesson-seed.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-5.jpg",
+   "sourceSha": "512d3e57df32d07fc60aaef06cce23c9492a807516ff184b7e4511cba6102241",
+   "fileSha": "ac6e4ee29b15a91ccd6edb4d80f40c0cc4e13209958aac1322e98dfd48d66dee",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2112,
+    224,
+    312,
+    408
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    760
+   ],
+   "slot": 2,
+   "width": 312,
+   "height": 408,
+   "bytes": 13116,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 6,
+    "shadowCleared": 678,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 642
+   },
+   "key": "7897097edbf776410ec4687bcca713dc9a526d9fea2f28ae68e5edfb1ade2cfc"
+  },
+  {
+   "name": "lesson-three-jars",
+   "file": "assets/art/lessons/lesson-three-jars.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-5.jpg",
+   "sourceSha": "512d3e57df32d07fc60aaef06cce23c9492a807516ff184b7e4511cba6102241",
+   "fileSha": "b3dda5450821568aa2e28b6679a093081c33f66fefec769af6ec4d6ab17a38e0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    93,
+    1021,
+    720,
+    295
+   ],
+   "cell": [
+    0,
+    770,
+    902,
+    760
+   ],
+   "slot": 3,
+   "width": 440,
+   "height": 180,
+   "bytes": 19608,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 133,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1430
+   },
+   "key": "70160856287d392febca01d88c23fbd3f1f006c7ca6b5a1023b7dabc1d7e245d"
+  },
+  {
+   "name": "lesson-whistle",
+   "file": "assets/art/lessons/lesson-whistle.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-5.jpg",
+   "sourceSha": "512d3e57df32d07fc60aaef06cce23c9492a807516ff184b7e4511cba6102241",
+   "fileSha": "d3f546af7a9bd7d19f85135a14479e1e6b413474598142f43228c0dde831c3c0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1089,
+    974,
+    574,
+    390
+   ],
+   "cell": [
+    913,
+    770,
+    894,
+    760
+   ],
+   "slot": 4,
+   "width": 440,
+   "height": 299,
+   "bytes": 23730,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 50,
+    "gapsCleared": 11003,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2442
+   },
+   "key": "ce75e4cc0d3f3ce2cca82f7bce100ee699e3a7b17c822b506bf6264f48ff7227"
+  },
+  {
+   "name": "lesson-bell",
+   "file": "assets/art/lessons/lesson-bell.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-5.jpg",
+   "sourceSha": "512d3e57df32d07fc60aaef06cce23c9492a807516ff184b7e4511cba6102241",
+   "fileSha": "1e5e2395cdeb7782f0e13e260efeef42f3383de638a3bf84c76b9df78ff7e847",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2108,
+    868,
+    321,
+    550
+   ],
+   "cell": [
+    1818,
+    770,
+    902,
+    760
+   ],
+   "slot": 5,
+   "width": 257,
+   "height": 440,
+   "bytes": 16396,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 12,
+    "shadowCleared": 257,
+    "gapsCleared": 0,
+    "gapsFilled": 16,
+    "trappedCleared": 0,
+    "softEdge": 1786
+   },
+   "key": "3452a8813051d0798a36c72b59f888f921b6287a9048ab7add6ca2be1fb4de75"
+  },
+  {
+   "name": "lesson-kite-fish",
+   "file": "assets/art/lessons/lesson-kite-fish.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-6.jpg",
+   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
+   "fileSha": "9a3343dfcaa164e926cf8794c4c44eafe863941a36bff7cc6ee5295e8de19e72",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    255,
+    85,
+    433,
+    611
+   ],
+   "cell": [
+    0,
+    0,
+    900,
+    760
+   ],
+   "slot": 0,
+   "width": 312,
+   "height": 440,
+   "bytes": 24174,
+   "budgetKB": 25,
+   "quality": 82,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 2,
+    "shadowCleared": 200,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3192
+   },
+   "key": "f8c4710b07ba2dcfd66a30aa84306ff9de7963af22f7b5fefbb360593b06aea3"
+  },
+  {
+   "name": "lesson-jar-one-coin",
+   "file": "assets/art/lessons/lesson-jar-one-coin.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-6.jpg",
+   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
+   "fileSha": "78ed2a0092894c9ba200d070cb88652d673be16977ed48adee044c4e59f45f8e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2056,
+    119,
+    422,
+    543
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    760
+   ],
+   "slot": 2,
+   "width": 342,
+   "height": 440,
+   "bytes": 18870,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 6,
+    "shadowCleared": 165,
+    "gapsCleared": 0,
+    "gapsFilled": 4,
+    "trappedCleared": 0,
+    "softEdge": 1170
+   },
+   "key": "1cf0d8633982232e522dc29c01d745f16109ffdec9872149370c1b099e80276d"
+  },
+  {
+   "name": "lesson-red-flower",
+   "file": "assets/art/lessons/lesson-red-flower.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-6.jpg",
+   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
+   "fileSha": "f9a35ae4f43ce79934ad304496491e62a24ba40d6d3f17488def212f16a15030",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    275,
+    860,
+    354,
+    590
+   ],
+   "cell": [
+    0,
+    770,
+    900,
+    760
+   ],
+   "slot": 3,
+   "width": 264,
+   "height": 440,
+   "bytes": 22788,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 5,
+    "shadowCleared": 250,
+    "gapsCleared": 0,
+    "gapsFilled": 3,
+    "trappedCleared": 0,
+    "softEdge": 1982
+   },
+   "key": "68b15c4907d77d6c2d9523041d568a2e5d41dba352597c2f94c3c40ea087ffeb"
+  },
+  {
+   "name": "lesson-blue-flower",
+   "file": "assets/art/lessons/lesson-blue-flower.webp",
+   "category": "lesson",
+   "source": "grid-lesson-things-6.jpg",
+   "sourceSha": "87e15eb4e8e7a4636ee1d15f21126e27c178dca51cd2acd6e137ea5f6256b2cb",
+   "fileSha": "02d876ff7a44e19141b7e66b55cd299d870c1cd5d6cce245f77882350cfb1262",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1182,
+    857,
+    355,
+    593
+   ],
+   "cell": [
+    915,
+    770,
+    892,
+    760
+   ],
+   "slot": 4,
+   "width": 263,
+   "height": 440,
+   "bytes": 22532,
+   "budgetKB": 25,
+   "quality": 86,
+   "css": 220,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 13,
+    "shadowCleared": 266,
+    "gapsCleared": 1,
+    "gapsFilled": 12,
+    "trappedCleared": 0,
+    "softEdge": 2044
+   },
+   "key": "89a6eb735f24841cb2ec58c575aa6b102fbc01cd6a6d3e7ffea0b3773da9fc46"
+  },
+  {
    "name": "logo-little-lanterns",
    "file": "assets/art/ui/logo-little-lanterns.webp",
    "category": "logo",
@@ -15337,6 +19534,238 @@
     "front door: open, as a child goes in"
    ],
    "key": "e726993c1f9d4f7ad1dd1f620338f64d4b292d3488b342030c9a9970fa64c3b8"
+  },
+  {
+   "name": "scene-snow-evening",
+   "file": "assets/art/backdrops/scene-snow-evening.webp",
+   "category": "backdrop",
+   "source": "scene-snow-evening.jpg",
+   "sourceSha": "a9a7a09d051af6417c96d3c05186828dde08a8df5e3aa6095cf6eccb17e62106",
+   "fileSha": "55b7c3d64e01b41423ecc1ba87bdd4232fb8ef80f072af49e8f0ce1ac3aac1a8",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 77246,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "c6e34e25b8684052dc6477a2a67598e3cc761738f264115e788d0b443a2b8689"
+  },
+  {
+   "name": "scene-slide-hill",
+   "file": "assets/art/backdrops/scene-slide-hill.webp",
+   "category": "backdrop",
+   "source": "scene-slide-hill.jpg",
+   "sourceSha": "cdaa359a5125688b4a41548e07d6ebb3ba89522cc70d9572808b4a5e1aad9563",
+   "fileSha": "f789573b51078ff321374fc4db748d16380f3da5ac196a5ba9eda6efc9208cbc",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 94200,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "728a7b33e44e4507c4f13175cec81d8d2e57d733e5362d2c44ce3d818bdb6c53"
+  },
+  {
+   "name": "scene-windy-hill",
+   "file": "assets/art/backdrops/scene-windy-hill.webp",
+   "category": "backdrop",
+   "source": "scene-windy-hill.jpg",
+   "sourceSha": "cb68aeb7d82b9567e713e7931fb5cd3a78660a3256e59c480f3cc9f45684481a",
+   "fileSha": "cdc75927bb036ce703a631bf67e73066740da48c6762c4dfbb4ff27b7f7e0d6a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 99604,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "43f3de3aae08c84381a988bf986b6946b64ef2054727ce6826fd8bdc8eb9e426"
+  },
+  {
+   "name": "scene-river",
+   "file": "assets/art/backdrops/scene-river.webp",
+   "category": "backdrop",
+   "source": "scene-river.jpg",
+   "sourceSha": "0c8d2627e7f6a95df181dbe4cb9a97fce83653f0d23311f5010ea2908d1f0c9e",
+   "fileSha": "3f1adb606df344c9fc3381616ce424103b646bc733dcd0f4117b2af171f75004",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 143772,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "bcd4f0888ea0e7c415e4ae0ff2b3f9fe6f3628b9ca838980d1f137bba8326f06"
+  },
+  {
+   "name": "scene-party-garden",
+   "file": "assets/art/backdrops/scene-party-garden.webp",
+   "category": "backdrop",
+   "source": "scene-party-garden.jpg",
+   "sourceSha": "b428b717865c4980af8de5b0dc5b9f1dc2522fb6fe91835e02face5e5b2e7cd2",
+   "fileSha": "f13a5a4784cee1a92d7ce3431f288322fb92dfddbd1d52b89d0366ef773b66c7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 144062,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "2cad64f139e3231c72ee0d43937669d5e5d0a74822d63ac881cfb407b44cf3c1"
+  },
+  {
+   "name": "scene-party-garden-after",
+   "file": "assets/art/backdrops/scene-party-garden-after.webp",
+   "category": "backdrop",
+   "source": "scene-party-garden-after.jpg",
+   "sourceSha": "5f43aba4a2a2d12a7cd41c8a94c7e0a8e23cba1e4cf171510e6f1a8600cc39cb",
+   "fileSha": "0da7caa63634612fb45d4e6471a647727830711acce2e8b621e6134bf6a1aa8d",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 140962,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "2a187aa3a91120624fd567058bb392ef9f3c76277c761a88fc68c8529dabc26b"
+  },
+  {
+   "name": "scene-field",
+   "file": "assets/art/backdrops/scene-field.webp",
+   "category": "backdrop",
+   "source": "scene-field.jpg",
+   "sourceSha": "6f57fc756631e89873512bfdf49ddd0eae32ced21ca1eae84c8802697ce5d422",
+   "fileSha": "8b0d02f7ca8f7ffbbe075be48181e75d1c19b3ebcd441990560639202e647f98",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 107644,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "48b8eb6ff5d8b1c14a4715b2f88965218557db169e7a82442bf2e659bfa15429"
+  },
+  {
+   "name": "scene-nana-shop",
+   "file": "assets/art/backdrops/scene-nana-shop.webp",
+   "category": "backdrop",
+   "source": "scene-nana-shop.jpg",
+   "sourceSha": "ae177cacf407e98e61f4b464ec61e19b22bf7a468a0bac4f75f887bd4f4618dd",
+   "fileSha": "0f14bf1b0498b526c9590a3d87755de4fc254cd66196d02d2a8546251d45fb92",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    0,
+    0,
+    2720,
+    1530
+   ],
+   "width": 1920,
+   "height": 1080,
+   "bytes": 115918,
+   "budgetKB": 150,
+   "quality": 86,
+   "css": 1280,
+   "usedIn": [
+    "the little lessons"
+   ],
+   "key": "59ccbf4091d366c9e14ae3b864554d606c14dec5c44ca1e7f83f8d86ebdb32a0"
   },
   {
    "name": "story-Prophet_Nuh_A.S-build",

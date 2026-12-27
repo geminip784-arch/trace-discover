@@ -24,6 +24,7 @@ import { sniffFormat, baseName, padBox, scaleBox, fitLong, QUALITY_STEPS } from 
 import { findTiles, fitWall, squareOf, skyChroma, chromaGain, squareTile } from './art/landmarks.js';
 import { loadModel } from './art/model.js';
 import { cutOut } from './art/cutout.js';
+import { patchCutout } from './art/patch.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const INCOMING = path.join(ROOT, 'art/incoming');
@@ -52,6 +53,7 @@ const CODE_SHA = sha(['art/grid.js', 'art/matte.js', 'art/color.js', 'art/fit.js
   .map((f) => readFileSync(path.join(ROOT, 'tools', f))).join('\n'));
 // PR K: only the landmark tiles depend on their own code.
 const LANDMARK_SHA = sha(readFileSync(path.join(ROOT, 'tools/art/landmarks.js')));
+const PATCH_SHA = sha(readFileSync(path.join(ROOT, 'tools/art/patch.js'))); // and only the patched cut-outs on theirs
 const LANDMARK_LONG = 1344; // a grid's tiles are looked for at this width
 const kb = (n) => Math.round(n / 102.4) / 10;
 
@@ -247,13 +249,19 @@ async function main() {
       const limit = [Math.max(0, cell[0]), Math.max(0, cell[1]), Math.min(meta.width, cell[0] + cell[2]) - Math.max(0, cell[0]), Math.min(meta.height, cell[1] + cell[3]) - Math.max(0, cell[1])];
       const srcBox = scaleBox(obj.box, s);
       const crop = padBox(srcBox, PAD, limit);
-      const key = keyOf(a, crop);
+      const key = keyOf(a, a.options.patch ? [crop, PATCH_SHA] : crop);
       const prev = prevBy.get(a.name);
       if (!force && prev?.key === key && shippedAsBuilt(prev, a.file)) { results.set(a.name, stamped(prev)); continue; }
 
       const cut = await cutOut({ bytes, crop, workLong: a.px * WORK, session: await model(), options: a.options, color: a.color });
       let { rgba, h: wh } = cut;
       const { w: ww, workScale, report, color: colorCheck } = cut;
+      // The little lessons: a part the model dropped, a loop it filled, a neighbour's piece.
+      if (a.options.patch) {
+        const lab = labPlanes(cut.rgb, ww, wh, 3);
+        rgba = patchCutout({ rgba, rgb: cut.rgb, lab, w: ww, h: wh, bg: borderLab(lab, ww, wh), box: cut.box }, a.options.patch);
+        cut.box = boxOfAlpha(rgba, ww, wh);
+      }
       // Slice A2: a soft contact shadow under the feet (the lion on honey floors).
       if (a.options.contactShadow) {
         const sh = addContactShadow(rgba, ww, wh);

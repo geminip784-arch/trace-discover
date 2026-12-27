@@ -52,7 +52,8 @@ test('every listed asset was made, with the size and budget its category gives',
     assert.ok(bytes.length <= a.kb * 1024, `${a.name}: ${bytes.length} bytes is over ${a.kb} KB`);
     if (a.category === 'backdrop' || a.category === 'board') {
       // Slice A2: whole, never cropped: 1920 wide at the masters' own shape.
-      assert.deepEqual([size.width, size.height], [1920, 1051], a.name);
+      // Kept at its own shape: the 4K paintings are a little wider than the 2K lesson places (16:9).
+      assert.deepEqual([size.width, size.height], [1920, a.name.startsWith('scene-') ? 1080 : 1051], a.name);
       assert.equal(size.alpha, false, a.name);
     } else if (a.category === 'landmark') {
       // PR K: a whole clay tile on a square of plain wall.
@@ -70,7 +71,7 @@ test('every listed asset was made, with the size and budget its category gives',
     total += bytes.length;
   }
   assert.equal(manifest.totalBytes, total);
-  assert.ok(total <= 11 * 1024 * 1024, `art is ${total} bytes, over 11 MB`);
+  assert.ok(total <= 13 * 1024 * 1024, `art is ${total} bytes, over 13 MB`);
   // Slice A2: nothing shipped is over 200 KB.
   assert.deepEqual(list.filter((a) => byName.get(a.name).bytes > 200 * 1024).map((a) => a.name), []);
 });
