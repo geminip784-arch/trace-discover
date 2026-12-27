@@ -275,6 +275,14 @@ export const NOT_YET = {
   'landmarks-saudi-holy.jpg': 'no facts approved; waiting for the scholar',
   'landmarks-egypt.jpg': 'replaced by landmarks-egypt-2.jpg (a stray box on Al-Azhar\'s wall taken away)',
   'landmarks-peru.jpg': 'replaced by landmarks-peru-2.jpg (Machu Picchu\'s stones are gray, not red)',
+  // The story and lesson pictures checked on Dec 27: the slice that builds each one takes it off this list.
+  ...Object.fromEntries(['grid-lesson-things-1', 'grid-lesson-things-2', 'grid-lesson-things-3', 'grid-lesson-things-3-plain', 'grid-lesson-things-4', 'grid-lesson-things-5', 'story-farm-family', 'story-lamb', 'story-monkey-parade', 'story-nana-tortoise', 'story-rabbit-no-scarf', 'story-snake', 'story-wolf-family', 'story-wolf-pup', 'scene-farm-gate', 'scene-field', 'scene-nana-shop', 'scene-party-garden', 'scene-party-garden-after', 'scene-river', 'scene-slide-hill', 'scene-snow-evening', 'scene-windy-hill']
+    .map((n) => [`${n}.jpg`, 'the life lessons (later): cut when the lessons are built'])),
+  'grid-lesson-things-6.jpg': 'the life lessons (later): do not cut its cart, which should have three wheels and is being made again',
+  ...Object.fromEntries(['scene-jungle', 'story-book-yard', 'story-book-yard-tall', 'story-child-boy', 'story-child-girl']
+    .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
+  ...Object.fromEntries(['grid-sports', 'scene-little-bridge', 'scene-mango-tree', 'story-goats', 'story-monkey']
+    .map((n) => [`${n}.jpg`, 'in reserve: a story or lesson not planned yet'])),
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
