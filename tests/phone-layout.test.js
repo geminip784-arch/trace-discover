@@ -12,9 +12,11 @@ import {
   countMats, countPlace, COUNT_PHONE,
 } from '../src/phone-layout.js';
 import {
-  cardsOf, matchPlay, dropCard, startMatch, basketBoxes, thingHome, oddCards, hitOdd, missingPlay, missingRound,
-  checkRound, pieceHome, trayOf, shapeBoxes, gapBox, memoryPlay, roadLine, pathBoard, CARDS, SORT, ODD, MISSING, PATH,
+  cardsOf, matchPlay, dropCard, startMatch, missingPlay, missingRound, checkRound, pieceHome,
+  trayOf, shapeBoxes, gapBox, memoryPlay, roadLine, pathBoard, CARDS, MISSING, PATH,
 } from '../src/games.js';
+import { basketBoxes, thingHome, SORT } from '../src/sort-rules.js';
+import { oddCards, hitOdd, ODD } from '../src/odd-rules.js';
 import { BOARDS } from '../src/session.js';
 import { SHORT_SIZES, shortColumn } from '../src/rooms.js';
 import { numberScene, groupArt, CELL } from '../src/finds.js';

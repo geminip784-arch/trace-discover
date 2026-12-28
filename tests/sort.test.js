@@ -7,10 +7,8 @@ import assert from 'node:assert/strict';
 import { SORT_SETS, sortThingArt, basketArt, MENU } from '../data/games.js';
 import { PICTURES } from '../data/drawings.js';
 import { hsl, chromatic, HUES, colorsOf } from './art-colors.js';
-import {
-  GAME_ROWS, SORT, sortBoard, thingHome, basketBoxes, hitBasket, hitThing, basketSlot, startSort, dropThing,
-  marginUnits, RELEASE_MARGIN_PX, boardFit, BOARD, gameLogEntry,
-} from '../src/games.js';
+import { GAME_ROWS, marginUnits, RELEASE_MARGIN_PX, boardFit, BOARD, gameLogEntry } from '../src/games.js';
+import { SORT, sortBoard, thingHome, basketBoxes, hitBasket, hitThing, basketSlot, startSort, dropThing } from '../src/sort-rules.js';
 
 function seeded(seed) {
   let a = seed >>> 0;

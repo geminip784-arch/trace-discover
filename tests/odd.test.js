@@ -6,10 +6,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ODD_THINGS, PAINTS, oddThingArt, oddRuleArt, MENU } from '../data/games.js';
 import { ODD_NOTES, GAME_NOTES, oddNote } from '../src/notes.js';
+import { GAME_ROWS, marginUnits, boardFit, BOARD, gameLogEntry } from '../src/games.js';
 import {
-  GAME_ROWS, ODD, singledOut, fairRow, kindRow, colorRow, oddPlay, startOdd, tapOdd, oddCards, hitOdd,
-  marginUnits, boardFit, BOARD, gameLogEntry, oddRule, oddRuleColor, ODD_RULES, oddRuleBox, oddBand, oddAlike,
-} from '../src/games.js';
+  ODD, singledOut, fairRow, kindRow, colorRow, oddPlay, startOdd, tapOdd,
+  oddCards, hitOdd, oddRule, oddRuleColor, ODD_RULES, oddRuleBox, oddBand, oddAlike,
+} from '../src/odd-rules.js';
 import { family, biggestColor, hsl } from './art-colors.js';
 
 function seeded(seed) {

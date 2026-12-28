@@ -12,10 +12,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GAME_NOTES, gameNote } from '../src/notes.js';
 import {
-  GAME_KINDS, GAMES, kindOf, makeSet, startMatch, dropCard, cardsOf, partnerCard, pathBoard, sortBoard, startSort, dropThing,
-  oddPlay, startOdd, tapOdd, missingRound, startMissing, dropPiece, shadowsSet, shadowsClash, gameLogEntry,
-  showMeMatch, showMePath, showMeSort, showMeMissing, showMeOdd, showMeLogEntry, ODD_DEMO, oddDemoMs, oddDemoSteps, ODD, MATCH_GAMES,
+  GAME_KINDS, GAMES, kindOf, makeSet, startMatch, dropCard, cardsOf, partnerCard, pathBoard, missingRound,
+  startMissing, dropPiece, shadowsSet, shadowsClash, gameLogEntry, showMeMatch, showMePath, showMeMissing, showMeLogEntry, MATCH_GAMES,
 } from '../src/games.js';
+import { sortBoard, startSort, dropThing, showMeSort } from '../src/sort-rules.js';
+import { oddPlay, startOdd, tapOdd, showMeOdd, ODD_DEMO, oddDemoMs, oddDemoSteps, ODD } from '../src/odd-rules.js';
 import { COLORS, MISSING_PICTURES, SHADOW_LOOKALIKES } from '../data/games.js';
 import { MISSING_CUTS } from '../data/missing-cuts.js';
 import { OBJECTS } from '../data/finds.js';

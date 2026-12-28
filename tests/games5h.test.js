@@ -11,11 +11,11 @@ import {
   gameEmoji,
 } from '../data/games.js';
 import {
-  MATCH_GAMES, PAIRS, SETS_PER_PLAY, makeSet, matchPlay, setKey, freshPlay, numbersSet, colorsSet, lettersSet,
-  shadowsSet, shapesSet, shadowsClash, MAX_COUNT, CARD_GAP, matViewBoxes, CARDS, boardFit,
-  PATH, pathThings, pathPlay, pathKey, pathBoard, sortPlay, sortKey, SORT, oddPlay, oddKey, fairRow, ODD,
-  isPlainTap, TAP_SLOP_PX,
+  MATCH_GAMES, PAIRS, SETS_PER_PLAY, makeSet, matchPlay, setKey, freshPlay, numbersSet, colorsSet, lettersSet, shadowsSet, shapesSet,
+  shadowsClash, MAX_COUNT, CARD_GAP, matViewBoxes, CARDS, boardFit, PATH, pathThings, pathPlay, pathKey, pathBoard, isPlainTap, TAP_SLOP_PX,
 } from '../src/games.js';
+import { sortPlay, sortKey, SORT } from '../src/sort-rules.js';
+import { oddPlay, oddKey, fairRow, ODD } from '../src/odd-rules.js';
 import { makeGroup, CELL } from '../src/finds.js';
 import { LAST_PLAY_KEY, readLastPlay, saveLastPlay } from '../src/storage.js';
 import { colorsOf, family } from './art-colors.js';

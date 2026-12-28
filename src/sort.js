@@ -15,10 +15,8 @@
 // its basket, then it slides back: nothing is sorted, and the log gets a help
 // entry, never one of her moves.
 
-import {
-  SORT, sortPlay, sortKey, isPlainTap, thingHome, hitBasket, hitThing, basketSlot, startSort, dropThing,
-  marginUnits, gameLogEntry, showMeSort, showMeLogEntry,
-} from './games.js';
+import { isPlainTap, marginUnits, gameLogEntry, showMeLogEntry } from './games.js';
+import { SORT, sortPlay, sortKey, thingHome, hitBasket, hitThing, basketSlot, startSort, dropThing, showMeSort } from './sort-rules.js';
 import { sortThingArt, clayArt, clayBasketArt } from '../data/games.js';
 import { mountBoard, replay, JUGNU_IMG } from './match.js';
 import { sortLayout } from './phone-layout.js';

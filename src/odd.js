@@ -22,10 +22,11 @@
 // then he points at the different one. A right answer shows the same band, so
 // she sees why. A wrong tap stays silent, as before.
 
+import { marginUnits, gameLogEntry, showMeLogEntry } from './games.js';
 import {
-  ODD, oddPlay, oddKey, oddCards, hitOdd, startOdd, tapOdd, marginUnits, gameLogEntry,
-  ODD_DEMO, oddDemoSteps, showMeOdd, showMeLogEntry, oddRule, oddRuleColor, oddRuleBox, oddBand,
-} from './games.js';
+  ODD, oddPlay, oddKey, oddCards, hitOdd, startOdd, tapOdd,
+  ODD_DEMO, oddDemoSteps, showMeOdd, oddRule, oddRuleColor, oddRuleBox, oddBand,
+} from './odd-rules.js';
 import { oddThingArt, clayRuleArt, clayArt } from '../data/games.js';
 import { oddNote } from './notes.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
