@@ -6,10 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  COUNT, COUNT_GAMES, MATCH_GAMES, countLevel, countArt, countFit, countBoxes, countBoardBoxes, hitCount,
+  COUNT, countLevel, countArt, countFit, countBoxes, countBoardBoxes, hitCount,
   countChoices, countRound, countKey, countPlay, countTiles, hitCountTile, startPick, pickNumber, showMeCount,
-  gamesOf, kindOf, boardFit, BOARD, gameLogEntry,
-} from '../src/games.js';
+} from '../src/count-rules.js';
+import { COUNT_GAMES, MATCH_GAMES, gamesOf, kindOf, boardFit, BOARD, gameLogEntry } from '../src/games.js';
 import { gameTile } from '../src/game-menu.js';
 import { startCount, tapCount, startCountOn, tapTens } from '../src/finds.js';
 import { THINGS } from '../data/finds.js';

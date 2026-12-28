@@ -22,8 +22,9 @@
 
 import {
   COUNT, countLevel, countPlay, countKey, countArt, countBoardBoxes, hitCount, countTiles, hitCountTile,
-  startPick, pickNumber, showMeCount, marginUnits, gameLogEntry, showMeLogEntry,
-} from './games.js';
+  startPick, pickNumber, showMeCount,
+} from './count-rules.js';
+import { marginUnits, gameLogEntry, showMeLogEntry } from './games.js';
 import { startCount, tapCount, startCountOn, tapTens, nextFrame, countStep } from './finds.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { clayGroup } from '../data/games.js';

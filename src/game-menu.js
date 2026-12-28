@@ -4,7 +4,8 @@
 // src/games-view.js draws it.
 
 import { gamesOf, COUNT_GAMES, kindOf } from './game-list.js';
-import { MISSING, missingLevel, missingLevelOpen, MEMORY, memoryLevel, memoryLevelOpen, COUNT, countLevel, countLevelOpen } from './games.js';
+import { MISSING, missingLevel, missingLevelOpen, MEMORY, memoryLevel, memoryLevelOpen } from './games.js';
+import { COUNT, countLevel, countLevelOpen } from './count-rules.js';
 import { PATTERN, patternLevel, patternLevelOpen } from './pattern.js';
 import { levelLock, glowLevel } from './unlocks.js';
 
