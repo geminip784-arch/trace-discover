@@ -113,6 +113,11 @@ const SCREENS = [
   { id: '5-practice', url: '?practice=A', wait: 3500 },
   { id: '6-game-match', game: ['match', 'numbers'] },
   { id: '7-game-path', game: ['path', 'path'] },
+  // Dec 28: the number scenes after she writes a number: a small one, the most rows, the teens (the first page and while she counts).
+  { id: '8-count-5', url: '?scene=5' },
+  { id: '8-count-9', url: '?scene=9' },
+  { id: '8-count-17', url: '?scene=17' },
+  { id: '8-count-17-counting', url: '?scene=17', wait: 1200, act: (page) => tapWait(page, '.sc-group[aria-label="17"]', 1200) },
   // Slice 5S: every game (one set of each kind and every level) and every board.
   { id: 'g-match-colors', game: ['match', 'colors'] },
   { id: 'g-match-shapes', game: ['match', 'shapes'] },

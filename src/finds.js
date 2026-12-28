@@ -278,7 +278,9 @@ export function makeTenFrames(kind, n, gold = -1, gapY = 32) {
 }
 
 // A group's picture: ten-frames for 10 to 20, a placemat of rows of five below 10.
-export const groupArt = (kind, n, gold = -1) => (n >= 10 ? makeTenFrames(kind, n, gold) : makeGroup(kind, n, gold));
+export const groupArt = (kind, n, gold = -1, gapY = 32) => (n >= 10 ? makeTenFrames(kind, n, gold, gapY) : makeGroup(kind, n, gold, gapY));
+// The clay mat and its shadow inside that picture, in its units: from `top` down, `h` tall (what must stay on screen).
+export const matBox = (H, gapY = 32) => ({ top: gapY - 14, h: H - gapY + 14 });
 
 // Counting on (Slice 9B part 3), for 10 to 20: a full ten-frame counts as ten
 // with one tap (it glows and shows 10, or 20 for the second full frame), then

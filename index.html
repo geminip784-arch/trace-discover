@@ -764,6 +764,11 @@
     @keyframes pulse { 0%, 100% { filter: var(--rest, drop-shadow(0 0 0 rgba(255, 212, 59, 0))); } 50% { transform: scale(1.05); filter: drop-shadow(0 0 14px #FFD43B); } }
     .sc-counting.cheer { animation: cheer 0.6s ease 2; }
     @keyframes cheer { 50% { transform: translateY(-24px) scale(1.04); } }
+    /* A phone has little room above the group: a smaller jump, so its numbers stay on screen. */
+    @media (max-height: 520px) { .sc-counting.cheer { animation-name: cheer-small; } }
+    /* A mat's tap area takes half the gap to the next one (stage units; countMats). */
+    @media (max-height: 520px) { .sc-stage .sc-group::after { content: ''; position: absolute; inset: -8px; } }
+    @keyframes cheer-small { 50% { transform: translateY(-8px) scale(1.01); } }
     .sc-count-word {
       position: absolute; z-index: 6; transform: translateX(-50%); padding: 0 28px 6px; border-radius: 40px;
       background: rgba(255, 255, 255, 0.94); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.08); color: #2A2370;
