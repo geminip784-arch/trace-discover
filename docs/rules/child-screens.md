@@ -17,8 +17,8 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 
 ## The maze adventures ("Find the lost duck" and its sisters)
 - The clay maze on top of the games shelf opens their menu: one tile per maze, all open. Each maze (`WORLDS` in `src/quest-worlds.js`) has its own place, light, walls, lost animal, word and goal: the duck in the jungle, the fish in the sea, the elephant at the zoo, the chick in the morning mist.
-- One story, step by step (`STEPS` in `src/quest.js`): pick a friend, someone is lost, the dark maze, found, pack (one round of Sort it, the duck's only), the way home (the word's letters in order), back to help if she walked past, the end. The ending always comes, whatever she chose, and is the same size of party.
-- A maze tile always leads to a maze (`openQuest`): she carries on in the maze she left, never in the packing or a picture between; a story whose mazes are done starts again.
+- One story, step by step (`STEPS` in `src/quest.js`): pick a friend, someone is lost, the dark maze, found, the way home (the word's letters in order), back to help if she walked past, the end. The ending always comes, whatever she chose, and is the same size of party.
+- A maze tile always leads to a maze (`openQuest`): she carries on in the maze she left, never in a picture between; a story whose mazes are done starts again.
 - Who needs help on the way changes with every play (`helps`: rolled over, or caught in a net). It is a real choice: two pictures, sides at random, no sound or line that favors one. Walking past costs nothing; whoever she helps holds a gate open on the way home, a shortcut.
 - In the maze a dead end is not a mistake: no sound, nothing taken back, and where she has been stays lit. The hero never goes through a hedge. After `MAZE.waitMs` without a move, or `MAZE.lostMs` without getting closer, Jugnu lights the next squares; he never moves the hero.
 - Every maze is made new and always has a way through; a path is never under `MIN_CELL` (56 px) on screen, so small screens get fewer squares (`mazeLayout`). `tests/maze.test.js` makes thousands per level.

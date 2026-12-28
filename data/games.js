@@ -536,14 +536,6 @@ export const SORT_SETS = {
   ],
 };
 
-// The adventure's packing round (src/quest.js packBoard): two of these four kinds, a new pair each time.
-export const PACK_KINDS = [
-  { id: 'fruit', sample: 'apple', things: ['strawberry', 'banana', 'lemon', 'grapes', 'orange'] },
-  { id: 'toys', sample: 'teddy', things: ['ball', 'car', 'balloon', 'yoyo', 'kite'] },
-  { id: 'animals', sample: 'dog', things: ['bee', 'elephant', 'chick', 'frog', 'cow'] },
-  { id: 'clothes', sample: 'tshirt', things: ['cap', 'socks', 'hat', 'scarf', 'jeans'] },
-];
-
 // A basket (150 x 150, from the find scenes) with a white badge on its front
 // showing the sample.
 const sampleIn = (id, x, y, size) => sortThingArt(id).replace('<svg ', `<svg x="${x}" y="${y}" width="${size}" height="${size}" `);
