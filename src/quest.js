@@ -3,9 +3,6 @@
 // friends and how the level follows the child. Each one's place, animals and lines
 // are in src/quest-worlds.js; src/quest-game.js plays them.
 
-import { SORT } from './games.js';
-import { shuffle } from './finds.js';
-import { PACK_KINDS } from '../data/games.js';
 import { WORLDS, QUEST_IDS, helpersOf } from './quest-worlds.js';
 
 // The friends she can take along, and what each does in the maze (src/maze.js).
@@ -14,11 +11,10 @@ export const FRIENDS = ['dragon', 'rabbit'];
 // The steps, in order. She can leave at any of them and carry on there later.
 //   friend  who comes along?       lost    someone is lost (a picture)
 //   search  the dark maze          found   they are found (a picture)
-//   pack    one round of Sort it (only where the world packs)
 //   home    the way home, letter by letter
 //   back    going back to help the stuck animal (only if she walked past)
 //   cheer   everyone is home (a picture)
-export const STEPS = ['friend', 'lost', 'search', 'found', 'pack', 'home', 'back', 'cheer'];
+export const STEPS = ['friend', 'lost', 'search', 'found', 'home', 'back', 'cheer'];
 
 export const QUEST_LEVELS = [1, 2, 3];
 const EASY_PLAYS = 2; // plays in a row with no hint, then the level goes up
@@ -30,10 +26,11 @@ const EASY_PLAYS = 2; // plays in a row with no hint, then the level goes up
 export function cleanQuest(v) {
   const q = v && typeof v === 'object' ? v : {};
   const game = QUEST_IDS.includes(q.game) ? q.game : QUEST_IDS[0];
+  const at = q.step === 'pack' ? 'home' : q.step; // a save from when the duck's story had a sorting round
   return {
     game,
     stuck: helpersOf(game).includes(q.stuck) ? q.stuck : helpersOf(game)[0],
-    step: STEPS.includes(q.step) && (q.step === 'friend' || FRIENDS.includes(q.friend)) ? q.step : 'friend',
+    step: STEPS.includes(at) && (at === 'friend' || FRIENDS.includes(q.friend)) ? at : 'friend',
     friend: FRIENDS.includes(q.friend) ? q.friend : null,
     helped: typeof q.helped === 'boolean' ? q.helped : null,
     level: QUEST_LEVELS.includes(q.level) ? q.level : 1,
@@ -46,7 +43,6 @@ export function cleanQuest(v) {
 export function nextStep(q) {
   if (q.step === 'cheer') return finishPlay(q);
   let step = STEPS[STEPS.indexOf(q.step) + 1];
-  if (step === 'pack' && !WORLDS[q.game].pack) step = 'home';
   if (step === 'back' && q.helped === true) step = 'cheer';
   return { ...q, step };
 }
@@ -58,12 +54,12 @@ export function pickFriend(q, friend, rand = Math.random) {
 }
 
 // She tapped a maze's picture: it always leads to a maze. She carries on in the
-// maze she left, past any picture or packing in between; a story whose mazes are
+// maze she left, past any picture in between; a story whose mazes are
 // done, or another maze's story, starts from the top (her level and friend stay).
 export function openQuest(q, game) {
   if (q.game !== game) return cleanQuest({ friend: q.friend, level: q.level, easy: q.easy, game });
   if (mazesDone(q)) return finishPlay(q);
-  return { ...q, step: { lost: 'search', found: 'home', pack: 'home' }[q.step] ?? q.step };
+  return { ...q, step: { lost: 'search', found: 'home' }[q.step] ?? q.step };
 }
 export const mazesDone = (q) => q.step === 'back' || q.step === 'cheer';
 
@@ -77,17 +73,3 @@ export function finishPlay(q) {
 }
 // A grown-up sets where she starts (the children page): the level counts from there.
 export const setLevel = (q, level) => (QUEST_LEVELS.includes(level) ? { ...q, level, easy: 0 } : q);
-
-// ---- packing: one round of Sort it, two of the four kinds of things ----
-export function packBoard(game, rand = Math.random) {
-  const kinds = shuffle(PACK_KINDS, rand).slice(0, 2);
-  const picked = kinds.flatMap((k, i) => {
-    const things = shuffle(k.things, rand);
-    return things.slice(0, SORT.perBasket).map((id) => ({ id, basket: i }));
-  });
-  return {
-    game,
-    baskets: kinds.map((k) => ({ id: k.id, sample: k.sample })),
-    things: shuffle(picked, rand).map((t, spot) => ({ ...t, spot })),
-  };
-}

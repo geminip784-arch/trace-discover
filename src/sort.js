@@ -41,9 +41,7 @@ const easeOutBack = (f) => 1 + 2.2 * (f - 1) ** 3 + 1.2 * (f - 1) ** 2;
 
 // game: 'sort-colors' or 'sort-kinds'. onDone(): both boards are sorted.
 // Returns { stop, pause, resume }.
-// boards: the boards to play, made by the caller (the adventure's packing round,
-// src/quest.js packBoard); else a play of this set, new since her last one.
-export function playSort(view, { game, boards = null, onDone = () => {}, rand = Math.random }) {
+export function playSort(view, { game, onDone = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
   const board = mountBoard(view, { phone: true });
@@ -53,8 +51,8 @@ export function playSort(view, { game, boards = null, onDone = () => {}, rand = 
   board.el.classList.add('st-board');
 
   // Both boards, drawn now so they can be saved: the next play avoids them.
-  const plan = boards ?? sortPlay(game, readLastPlay(game), rand);
-  if (!boards) saveLastPlay(game, plan.map(sortKey));
+  const plan = sortPlay(game, readLastPlay(game), rand);
+  saveLastPlay(game, plan.map(sortKey));
 
   const opened = performance.now();
   let alive = true;
