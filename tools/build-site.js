@@ -51,9 +51,8 @@ export const SITE = {
     'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore (Slice H2)',
     'assets/art/backdrops/inside-play.webp': 'the old Play room: the rooms use room-play (Slice H2)',
     'assets/art/backdrops/mydeen-base.webp': 'the old My Deen room: the rooms use room-mydeen (Slice H2)',
-    'assets/art/backdrops/week-train.webp': 'the week train: not built yet',
     'assets/art/backdrops/gallery-frames.webp': 'the old gallery behind the Explore room\'s frame: it is the world map now',
-    ...Object.fromEntries(['back', 'body', 'front', 'point', 'side', 'sleep', 'wing-left', 'wing-right']
+    ...Object.fromEntries(['back', 'body', 'point', 'side', 'sleep', 'wing-left', 'wing-right']
       .map((n) => [`assets/art/jugnu/jugnu-${n}.webp`, "a Jugnu pose or rig piece no screen uses (the app draws assets/jugnu.svg; home uses wave, cheer and think)"])),
     'assets/fonts/noto-naskh-arabic-arabic-400-normal.woff2': 'Regular Urdu: index.html declares only the Bold (700) face',
     'assets/fonts/README.md': 'where the fonts came from: a note for the repository, not the app',

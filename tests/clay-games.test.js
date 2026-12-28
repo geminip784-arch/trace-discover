@@ -133,7 +133,7 @@ test('index.html: the games sit on the clay play table; cards are clay; no flat 
   const block = html.slice(html.indexOf('PR D: the games in clay'));
   assert.match(block, /\.view-games:not\(:has\(\.pic\)\), \.view-play \{[^}]*play-table\.webp/);
   assert.match(block, /\.view-play \.gm-board\.gm-board[^{]*\{ background: none; box-shadow: none; \}/);
-  assert.match(block, /\.gm-tile, \.gm-card, \.od-card, \.ct-tile, \.dd-tile, \.od-rule \{[^}]*background: var\(--clay-disc\)/);
+  assert.match(block, /\.gm-tile, \.gm-card, \.od-card, \.dd-tile, \.od-rule \{[^}]*background: var\(--clay-disc\)/);
   assert.match(block, /\.mm-back \{[^}]*card-back\.webp/);
   assert.match(block, /\.mm-face \{[^}]*card-front\.webp/);
   assert.doesNotMatch(read('src/memory.js'), /MEMORY_BACK/, 'the old blue card back is not drawn');

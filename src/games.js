@@ -16,12 +16,12 @@ import {
   COLORS, ROAD_LAYOUTS, LANES, LETTER_WORDS, SHADOW_THINGS, SHADOW_LOOKALIKES, SHAPES, ANIMALS, FURNITURE, SORT_SETS,
   ODD_THINGS, PAINTS,
 } from '../data/games.js';
-import { GAME_ROWS, GAME_KINDS, gamesOf, GAMES, COUNT_GAMES, MATCH_GAMES, ISPY_GAMES, ispyPlace, kindOf } from './game-list.js';
+import { GAME_ROWS, GAME_KINDS, gamesOf, GAMES, MATCH_GAMES, ISPY_GAMES, ispyPlace, kindOf } from './game-list.js';
 import { musicCorner } from './render.js';
 import { shuffle, groupWord, looksAlike, inScenes } from './finds.js';
 
 // The menu's rows, and which kind a game is: src/game-list.js.
-export { GAME_ROWS, GAME_KINDS, gamesOf, GAMES, COUNT_GAMES, MATCH_GAMES, ISPY_GAMES, ispyPlace, kindOf };
+export { GAME_ROWS, GAME_KINDS, gamesOf, GAMES, MATCH_GAMES, ISPY_GAMES, ispyPlace, kindOf };
 
 // Slice 5M: Jugnu never makes a move for her. Every set of every game is hers
 // from the start; the instruction line and "show me" (below) help instead.
@@ -1112,9 +1112,8 @@ export function showMeMemory(board, state) {
 //   memory:      game 'memory-1' to 'memory-3', set 1 (one board), from and to
 //                (the two pictures she turned, in order), ok (a pair), ms.
 //                One entry per two cards turned; the first card alone is not logged.
-//   count, then pick: game 'count-1' or 'count-2', set (group 1..3), from (the
-//                number on the tile she tapped), to (how many there are), ok, ms.
-//                Counting taps are not logged.
+//   the Numbers page: game 'num-feed' and so on (src/numbers.js), set (round 1..5),
+//                from (the number she gave or tapped), to (the right one), ok, ms.
 //   ms: since the game opened. Jugnu's "show me" is logged as help (below), never as hers.
 export function gameLogEntry({ game, set, from, to, road, ok, ms, now = new Date() }) {
   const entry = { type: 'game', time: now.toISOString(), game };

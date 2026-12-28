@@ -2,6 +2,7 @@
 // What is on each board, which characters are bright, the first visit of the
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
+import { isNumberGame } from './numbers.js';
 import { isShort, musicBox } from './render.js';
 import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
@@ -126,6 +127,8 @@ export const hasPencil = (book) => PRACTICE_BOOKS.includes(book);
 export const DETECTIVE_BOOKS = ['urdu'];
 export const hasDetective = (book) => DETECTIVE_BOOKS.includes(book);
 export const DETECTIVE_LEVELS = ['detective-1', 'detective-2', 'detective-3'];
+// The 123 board's rabbit tile, next to the pencil tile, opens the Numbers page (src/numbers.js).
+export const hasNumbers = (book) => book === 'num';
 
 // Slice 5L part 3: her name's book has the same pencil tile, beside her name
 // tile. In practice mode her name tile shows the pencil badge and opens her
@@ -141,7 +144,7 @@ export function nameTile({ ready = false, star = false, practice = false } = {})
 // How many tiles a board page's grid holds: its characters, the page switch
 // (ABC) and the pencil tile (ABC and 123). Every one must be at least 88 px.
 export const boardTileCount = (book, page = pagesOf(book)[0]) =>
-  pageTiles(book, page).length + (pagesOf(book).length > 1 ? 1 : 0) + (hasPencil(book) ? 1 : 0) + (hasDetective(book) ? 1 : 0);
+  pageTiles(book, page).length + (pagesOf(book).length > 1 ? 1 : 0) + (hasPencil(book) ? 1 : 0) + (hasDetective(book) ? 1 : 0) + (hasNumbers(book) ? 1 : 0);
 
 // The switch tile (Slice 9A): the page it turns to, and whether that page holds
 // one of today's due letters (then the switch glows too), or null for a book
@@ -272,7 +275,8 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   board  a letter board: book is 'abc', 'num' or 'urdu'; page is 'lower' on the
 //          ABC book's lowercase page (Slice 9A), otherwise left out (the first page)
 //   games  the games book. Step 1 (no kind): the games shelf, a cubby per kind of game. Step 2
-//          (kind is 'match', 'path', 'sort', 'odd', 'missing', 'memory' or 'count'): that kind's sets
+//          (kind is 'match', 'path', 'sort', 'odd', 'missing', 'memory', ...): that kind's sets
+//   numbers the Numbers page (src/numbers.js), from the 123 board: its six activities
 //   play   one game from the games book: game is a tile's id ('numbers', 'path-rooms', ...);
 //          from: 'learn' when the Learn room's shape sorter opened it (Slice H2)
 //   drawing the Drawing book: its menu of free drawing and dot-to-dot pictures
@@ -327,7 +331,6 @@ export const GAME_KINDS = {
   odd: ['odd-kinds', 'odd-colors'],
   missing: ['missing-1', 'missing-2', 'missing-3', 'missing-4'],
   memory: ['memory-1', 'memory-2', 'memory-3'], // Slice 5N
-  count: ['count-1', 'count-2'], // Slice 5N's count, then pick; its own cubby since Slice H2
   ispy: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'], // PR E (E5)
   pattern: ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4'], // Finish the pattern (src/pattern.js)
   quest: ['quest-duck', 'quest-fish', 'quest-elephant', 'quest-chick'], // the maze adventures (src/quest-worlds.js)
@@ -485,6 +488,7 @@ export function navigate(state, event) {
       return screen === 'games' && (Object.hasOwn(GAME_KINDS, state.kind ?? '') && GAME_KINDS[state.kind].includes(event.game)) ? { screen: 'play', game: event.game } : state;
     case 'gameDone':
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
+      if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
       if (screen === 'play' && state.from === 'learn') return LEARN; // Slice H2: the shape sorter
       return screen === 'play' ? setsOf(state.game) : state;
     // Slice 10F: Dot Detective, from the Urdu board's magnifying-glass tile: its
@@ -493,6 +497,11 @@ export function navigate(state, event) {
       return screen === 'board' && hasDetective(state.book) ? { screen: 'detective' } : state;
     case 'openDetectiveLevel':
       return screen === 'detective' && DETECTIVE_LEVELS.includes(event.game) && event.open === true ? { screen: 'play', game: event.game } : state;
+    // The Numbers page, from the 123 board, then one activity (`open`: it is not locked, src/numbers.js numberLock).
+    case 'openNumbers':
+      return screen === 'board' && hasNumbers(state.book) ? { screen: 'numbers' } : state;
+    case 'openNumberGame':
+      return screen === 'numbers' && isNumberGame(event.game) && event.open === true ? { screen: 'play', game: event.game } : state;
     case 'openPicture':
       return screen === 'drawing' && DRAW_PICTURES[event.level]?.includes(event.picture)
         ? { screen: 'dots', level: event.level, picture: event.picture } : state;
@@ -502,7 +511,9 @@ export function navigate(state, event) {
       return screen === 'dots' ? { screen: 'drawing' } : state;
     case 'back':
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
+      if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
       if (screen === 'detective') return boardState('urdu');
+      if (screen === 'numbers') return boardState('num');
       if (screen === 'play') return state.from === 'learn' ? LEARN : setsOf(state.game);
       if (screen === 'games' && state.kind) return { screen: 'games' };
       if (screen === 'dots' || screen === 'paper') return { screen: 'drawing' };
@@ -537,7 +548,7 @@ export function todayLetter(due, manifest, nameOk) {
 // none in a lesson either, where a grown-up reads aloud.
 export function tuneFor(screen) {
   if (screen === 'shelf' || screen === 'toys' || screen === 'room' || screen === 'lessons') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', ...EXPLORE_SCREENS].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }

@@ -104,7 +104,7 @@ export const CUBBIES = [
   { kind: 'odd', box: px(845, 285, 1010, 415) },    // the ducks and the boat
   { kind: 'missing', box: px(280, 445, 505, 575) }, // the puzzle
   { kind: 'memory', box: px(515, 445, 745, 575) },  // the cards
-  { kind: 'count', box: px(765, 445, 1010, 575) },  // the bears
+  // The bears (765, 445 to 1010, 575) hold no game since Count went to the school's Numbers page.
   // PR E (E5): I spy has no cubby in the painting: a small framed painting and the
   // clay glasses stand on the shelf's top, drawn in code (data/games.js ISPY_SHELF_ART).
   { kind: 'ispy', box: px(553, 113, 753, 260), art: true },

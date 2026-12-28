@@ -62,3 +62,11 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A country's card is its flag in clay with its name under it (`assets/flags/`, `npm run flags`), all 3 wide to 2 high. A flag never moves, bends or changes when tapped, and Saudi Arabia's kalima stays whole.
 - A country with one set of places has one region, so she goes from the countries straight to its places.
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
+
+## The Numbers page (the school)
+- It opens from the 123 board's rabbit tile. Six activities (`src/numbers.js`): give exactly that many, the missing number, who has more, ducks come and go, fireflies seen for a moment, fill the box to five and ten. Five rounds make a play, and a star.
+- Study, not play: it is in the school, and nothing there is locked but Fill the ten, until three of the others are finished.
+- Each activity has three levels, and the level is the child's own. A play with at most one wrong try goes up one; five or more wrong tries go down one. She sees no level.
+- A hint shows the order or the pattern, never the answer: no card glows or wiggles as the right one. It comes after two wrong tries in a row, and from the "?".
+- The right card has no usual place, and the numbers on screen never give it away: no wrong card's number is on the train, and nothing is numbered while she still has to say how many.
+- A wrong try wiggles, with no sound. What she gave or picked is then counted or shown, so she sees what it was.

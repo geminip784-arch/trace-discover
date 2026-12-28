@@ -53,7 +53,6 @@ test('every kind of game has its one short instruction line', () => {
     odd: 'Tap the one that is different',
     missing: 'Drag each piece into its gap',
     memory: 'Find two cards that are the same', // Slice 5N
-    count: 'Count them, then tap the number', // Slice H2: its own kind
     ispy: 'Find what starts with the letter', // PR E (E5)
     pattern: 'Tap what comes next', // Finish the pattern
     quest: 'Find who is lost in the maze', // the maze adventures
