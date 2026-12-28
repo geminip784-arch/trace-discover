@@ -25,7 +25,7 @@ export const HOWTO = {
   missing: 'Jugnu carries the right piece into its gap',
   memory: 'Jugnu turns two cards that are the same, then turns them back',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
-  pattern: 'Jugnu hops along the row to the empty spot, then points at the card that belongs there',
+  pattern: 'Jugnu hops along the row while each group lights up, stops at the empty spot, and all three cards lift (never the right one alone)',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
   // The school's Numbers page: each activity its own. None of them shows the answer.
