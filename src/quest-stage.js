@@ -6,7 +6,7 @@ import { mountBoard, JUGNU_IMG } from './match.js';
 
 // The painting behind a step. night: the place's evening over it.
 // look: the place (src/quest-worlds.js WORLDS).
-export function addBackdrop(view, look, night) {
+function addBackdrop(view, look, night) {
   const back = document.createElement('div');
   back.className = `qs-back${night ? ' night' : ''}`;
   back.dataset.look = look;

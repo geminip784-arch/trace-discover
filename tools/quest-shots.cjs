@@ -174,12 +174,6 @@ async function play(browser, base, run) {
   await page.waitForTimeout(500);
   await shot('found');
   await tap('.qs-go');
-  if (run.game === 'quest-duck') { // the one that packs
-    if (!await until('pack')) return ctx.close();
-    await page.waitForTimeout(500);
-    await shot('pack');
-    await sortAll(page);
-  }
   if (!await until('home')) return ctx.close();
   await page.waitForTimeout(1000);
   await shot('way-home');
@@ -201,24 +195,6 @@ async function play(browser, base, run) {
   if (end.screen !== 'games' || end.quest.step !== 'friend' || !String(end.stars).includes(run.game)) fail(run, `the end: ${JSON.stringify(end)}`);
   console.log(`done ${run.id} (${run.game}, ${run.friend}, ${run.helps ? 'helps' : 'walks past'}, level ${run.level}): ${JSON.stringify(end.quest)}`);
   await ctx.close();
-}
-
-// Drag each thing into the basket that takes its kind.
-async function sortAll(page) {
-  const plan = await page.evaluate(async () => {
-    const { PACK_KINDS } = await import('/data/games.js');
-    const { itemWord } = await import('/src/howto.js');
-    const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
-    const baskets = [...document.querySelectorAll('.st-basket')].map((el) => ({ word: el.dataset.word, at: mid(el) }));
-    return [...document.querySelectorAll('.st-thing')].map((el) => {
-      const kind = PACK_KINDS.find((k) => k.things.some((t) => itemWord(t) === el.dataset.word));
-      return { from: mid(el), to: baskets.find((b) => b.word === itemWord(kind.id)).at };
-    });
-  });
-  for (const { from, to } of plan) {
-    await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(...to, { steps: 5 }); await page.mouse.up();
-    await page.waitForTimeout(450);
-  }
 }
 
 (async () => {

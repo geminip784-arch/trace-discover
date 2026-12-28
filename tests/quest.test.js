@@ -1,11 +1,10 @@
 // Run: node --test tests/quest.test.js
-// The maze adventures: their steps, level, packing round, places and lines, what is saved, and where they open.
+// The maze adventures: their steps, level, places and lines, what is saved, and where they open.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { WORLDS, QUEST_IDS, questNotes, helpersOf } from '../src/quest-worlds.js';
-import { STEPS, FRIENDS, openQuest, cleanQuest, nextStep, pickFriend, finishPlay, setLevel, packBoard } from '../src/quest.js';
-import { PACK_KINDS, clayArt } from '../data/games.js';
+import { STEPS, FRIENDS, openQuest, cleanQuest, nextStep, pickFriend, finishPlay, setLevel } from '../src/quest.js';
 import { POSES, storyArt, castArt, goalArt } from '../src/quest-art.js';
 import { navigate } from '../src/session.js';
 import { readQuest, saveQuest, readChildQuestStart, saveChildQuestStart } from '../src/storage.js';
@@ -42,19 +41,7 @@ test('the level: harder after two plays with no hint, easier after one that need
 test('a broken or old save starts from the top, never stuck', () => {
   for (const bad of [null, 5, 'x', [], { step: 'nowhere' }, { step: 'home' }, { step: 'home', friend: 'shark' }]) assert.equal(cleanQuest(bad).step, 'friend');
   assert.deepEqual(cleanQuest({ step: 'home', friend: 'dragon', helped: true, level: 2, easy: 1, hints: 2 }), { game: 'quest-duck', stuck: 'tortoise', step: 'home', friend: 'dragon', helped: true, level: 2, easy: 1, hints: 2 });
-});
-
-test('packing: 3 + 3 things of two kinds, every pair of kinds turns up, each thing has its clay picture', () => {
-  const pairs = new Set();
-  for (let i = 0; i < 400; i++) {
-    const b = packBoard('quest-duck');
-    assert.equal(b.things.length, 6);
-    assert.equal(new Set(b.things.map((t) => t.id)).size, 6);
-    for (const t of b.things) assert.ok(PACK_KINDS.find((k) => k.id === b.baskets[t.basket].id).things.includes(t.id));
-    pairs.add(b.baskets.map((x) => x.id).sort().join());
-  }
-  assert.equal(pairs.size, 6);
-  for (const k of PACK_KINDS) for (const id of [k.sample, ...k.things]) assert.ok(clayArt(id), id);
+  assert.equal(cleanQuest({ step: 'pack', friend: 'dragon' }).step, 'home', 'left at the sorting round there once was: on to the way home');
 });
 
 test('saved for each child; a grown-up sets where each starts', () => {
@@ -65,8 +52,8 @@ test('saved for each child; a grown-up sets where each starts', () => {
   assert.equal(readChildQuestStart('c1', store), 1);
   assert.deepEqual([...['c1', 'c2']].map((id) => JSON.parse(store.getItem(`td.child.${id}.quest`) ?? '{}').level), [undefined, 3]);
   const one = memoryStore();
-  saveQuest({ ...cleanQuest(null), step: 'pack', friend: 'dragon' }, one);
-  assert.equal(readQuest(one).step, 'pack', 'she carries on where she stopped');
+  saveQuest({ ...cleanQuest(null), step: 'home', friend: 'dragon' }, one);
+  assert.equal(readQuest(one).step, 'home', 'she carries on where she stopped');
 });
 
 test('the shelf opens the menu of mazes, a maze opens from there, and back leads to the menu', () => {
@@ -80,23 +67,23 @@ test('the shelf opens the menu of mazes, a maze opens from there, and back leads
   }
 });
 
-test('a maze tile always leads to a maze: never to packing or to an ending', () => {
+test('a maze tile always leads to a maze: never to a picture or to an ending', () => {
   const saved = (step, more = {}) => cleanQuest({ game: 'quest-duck', stuck: 'frog', friend: 'rabbit', helped: true, level: 2, easy: 1, step, ...more });
   const opens = Object.fromEntries(STEPS.map((s) => [s, openQuest(saved(s), 'quest-duck').step]));
-  assert.deepEqual(opens, { friend: 'friend', lost: 'search', search: 'search', found: 'home', pack: 'home', home: 'home', back: 'friend', cheer: 'friend' });
+  assert.deepEqual(opens, { friend: 'friend', lost: 'search', search: 'search', found: 'home', home: 'home', back: 'friend', cheer: 'friend' });
   assert.equal(openQuest(saved('home'), 'quest-duck').helped, true, 'she carries on with what she chose');
   assert.equal(openQuest(saved('cheer'), 'quest-duck').level, 3, 'mazes done: the play counts');
   const other = openQuest(saved('home', { hints: 1 }), 'quest-fish');
   assert.deepEqual(other, { game: 'quest-fish', stuck: 'octopus', step: 'friend', friend: 'rabbit', helped: null, level: 2, easy: 1, hints: 0 }, 'another maze starts from the top, her level and friend stay');
 });
 
-test('someone else needs help in every play; only the duck packs', () => {
+test('someone else needs help in every play; found leads straight to the way home', () => {
   for (const game of QUEST_IDS) {
     let q = cleanQuest({ game });
     const met = new Set();
     for (let i = 0; i < 60; i++) { const before = q.stuck; q = { ...pickFriend(q, 'dragon'), step: 'friend' }; assert.notEqual(q.stuck, before); met.add(q.stuck); }
     assert.deepEqual([...met].sort(), helpersOf(game).sort());
-    assert.equal(nextStep({ ...q, step: 'found' }).step, game === 'quest-duck' ? 'pack' : 'home');
+    assert.equal(nextStep({ ...q, step: 'found' }).step, 'home');
   }
 });
 

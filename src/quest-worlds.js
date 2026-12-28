@@ -12,32 +12,31 @@
 //   helps   who may need help, and how: 'back' (rolled over) or 'net' (caught in a net)
 //   word    the letters she finds on the way home
 //   goal    where the way home ends; goalName: its name in the line
-//   pack    a round of Sort it before the way home
 
 export const WORLDS = {
   'quest-duck': {
     place: 'garden', look: 'jungle', dark: 'rgba(12, 30, 34, 0.9)', walls: ['#27502F', '#4B8F4A', '#83C274'],
     lost: 'duck', faces: 'left', name: 'Duck', where: 'in the dark jungle',
     helps: { tortoise: 'back', parrot: 'net', frog: 'net' },
-    word: 'DUCK', goal: 'homes/home-pond', goalName: 'the pond', pack: true,
+    word: 'DUCK', goal: 'homes/home-pond', goalName: 'the pond',
   },
   'quest-fish': {
     place: 'sea', look: 'sea', dark: 'rgba(8, 40, 74, 0.86)', walls: ['#8E3F56', '#E0708A', '#FFC0CC'],
     lost: 'fish', faces: 'left', name: 'Fish', where: 'in the deep blue sea',
     helps: { octopus: 'net', jellyfish: 'net' },
-    word: 'FISH', goal: 'objects/whale', goalName: 'Big Whale', pack: false,
+    word: 'FISH', goal: 'objects/whale', goalName: 'Big Whale',
   },
   'quest-elephant': {
     place: 'zoo', look: 'zoo', dark: 'rgba(58, 34, 66, 0.86)', walls: ['#6B4423', '#B07A42', '#DDB07A'],
     lost: 'elephant', faces: 'right', name: 'Elephant', where: 'at the zoo at sunset',
     helps: { lion: 'net', zebra: 'net', tiger: 'net' },
-    word: 'HOME', goal: 'objects/giraffe', goalName: 'Giraffe', pack: false,
+    word: 'HOME', goal: 'objects/giraffe', goalName: 'Giraffe',
   },
   'quest-chick': {
     place: 'garden', look: 'mist', dark: 'rgba(222, 232, 238, 0.93)', walls: ['#6A3A7C', '#A765BC', '#DDB4EA'],
     lost: 'chick', faces: 'left', name: 'Chick', where: 'in the morning mist',
     helps: { butterfly: 'net', bee: 'back', tortoise: 'back' },
-    word: 'BARN', goal: 'homes/home-barn', goalName: 'the barn', pack: false,
+    word: 'BARN', goal: 'homes/home-barn', goalName: 'the barn',
   },
 };
 export const QUEST_IDS = Object.keys(WORLDS);
@@ -51,7 +50,7 @@ const listed = (word) => `${[...word].slice(0, -1).join(', ')} and ${word.at(-1)
 // parts: a small phone, where it does not fit, shows them in turn.
 // stuck: who needs help in this play.
 export function questNotes(game, stuck) {
-  const { name, where, word, goalName, pack } = WORLDS[game];
+  const { name, where, word, goalName } = WORLDS[game];
   const Stuck = capital(stuck);
   const back = stuckHow(game, stuck) === 'back';
   return {
@@ -62,8 +61,7 @@ export function questNotes(game, stuck) {
     meet: [back ? `${Stuck} has rolled over and is stuck.` : `${Stuck} is caught in a net.`, 'Will you stop and help?'],
     rock: back ? `Tap ${Stuck} to rock back up.` : `Tap ${Stuck} to take off the net.`,
     thanks: [`“Thank you!” says ${Stuck}.`, `Now, where is ${name}?`],
-    found: [`“You found me!” says ${name}.`, pack ? '“Let’s pack and go home.”' : '“Let’s go home.”'],
-    pack: ['Pack for the trip.', 'Drag each thing into its basket.'],
+    found: [`“You found me!” says ${name}.`, '“Let’s go home.”'],
     home: [`Take ${name} to ${goalName}.`, `Find ${listed(word)} on the way.`],
     gate: [`${Stuck} holds the gate open.`, '“You helped me, so I came to help you.”'],
     back: [`You made it! Look, ${Stuck} is still stuck.`, 'Let’s go and help together.'],
