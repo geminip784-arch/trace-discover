@@ -7,7 +7,7 @@ import { finishedEarlier } from './progress.js';
 import { flipSaved } from './flip.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
-import { countPlaysFrom, COUNT_GAMES } from './games.js';
+import { isNumberGame, NUMBERS } from './numbers.js';
 import {
   CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, isChildsKey,
   cleanChildren, childById, currentOf, addChild, updateChild, removeChild, firstChild, migratedValue,
@@ -674,6 +674,30 @@ export function saveFlip(saved, store = activeStore()) {
   }
 }
 
+// The Numbers page: her level in each activity, { [game]: 1..3 }, per child
+// (src/numbers.js nextLevel says when it changes). One she has not played is at level 1.
+
+export const NUMBER_LEVELS_KEY = 'td.numbers';
+
+export function readNumberLevels(store = activeStore()) {
+  try {
+    const all = JSON.parse(store.getItem(NUMBER_LEVELS_KEY) ?? '{}');
+    if (!all || typeof all !== 'object' || Array.isArray(all)) return {};
+    return Object.fromEntries(Object.entries(all).filter(([g, n]) => isNumberGame(g) && Number.isInteger(n) && n >= 1 && n <= NUMBERS.levels));
+  } catch {
+    return {};
+  }
+}
+
+export function saveNumberLevel(game, level, store = activeStore()) {
+  try {
+    store.setItem(NUMBER_LEVELS_KEY, JSON.stringify({ ...readNumberLevels(store), [game]: level }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Reviews (Slice 5I): each letter's place in the 1, 3, 7, 21-day schedule and
 // today's due letters (src/review.js), and the practice-more list that Slice 8's
@@ -837,51 +861,6 @@ export function addDetectivePlay(level, store = activeStore()) {
     const all = readDetectivePlays(store);
     all[level] = (all[level] ?? 0) + 1;
     store.setItem(DETECTIVE_KEY, JSON.stringify(all));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Count (Slice 5R): finished plays per level, and the levels kept open,
-// { plays: { [level]: count }, kept: [levels] }, per child. Level 2 opens after
-// 2 finished plays of level 1 (src/games.js countLevelOpen). The first read
-// fills it from her play before Slice 5R (src/games.js countPlaysFrom: the
-// attempt log, her stars and her last plays), so the pips start where her real
-// progress is, and a level she had already played stays open.
-
-export const COUNT_KEY = 'td.count';
-
-const cleanCounts = (v) => {
-  const plays = v && typeof v.plays === 'object' && !Array.isArray(v.plays) ? v.plays : {};
-  return {
-    plays: Object.fromEntries(Object.entries(plays).filter(([, n]) => Number.isInteger(n) && n >= 0)),
-    kept: Array.isArray(v?.kept) ? v.kept.filter((l) => Number.isInteger(l) && l > 1) : [],
-  };
-};
-
-export function readCountPlays(store = activeStore()) {
-  try {
-    const saved = store.getItem(COUNT_KEY);
-    if (saved !== null && saved !== undefined) return cleanCounts(JSON.parse(saved));
-    const seeded = countPlaysFrom({
-      attempts: readAttempts(store),
-      stars: readGameStars(store),
-      lastPlays: Object.fromEntries(COUNT_GAMES.map((g) => [g, readLastPlay(g, store)])),
-    });
-    store.setItem(COUNT_KEY, JSON.stringify(seeded));
-    return seeded;
-  } catch {
-    return { plays: {}, kept: [] };
-  }
-}
-
-export function addCountPlay(level, store = activeStore()) {
-  try {
-    const all = readCountPlays(store);
-    all.plays[level] = (all.plays[level] ?? 0) + 1;
-    store.setItem(COUNT_KEY, JSON.stringify(all));
     return true;
   } catch {
     return false;

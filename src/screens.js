@@ -10,11 +10,11 @@
 import {
   BOARDS, todayLetter, BOARD_BOX, boardTiles, boardSpace, boardGrid, localDay,
   startScreen, navigate, tuneFor, bookOf, tileColorOf, REVIEW_ORDER, booksWithDue, pageNow, pageSwitch, NAME_BOOK,
-  hasPencil, nameTile, hasDetective, DETECTIVE_LEVELS, glyphOf,
+  hasPencil, nameTile, hasDetective, hasNumbers, glyphOf,
 } from './session.js';
 import {
   readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
-  readGameStars, readDrawStars, saveDrawStar, readDetectivePlays, readUnlockAll,
+  readDrawStars, saveDrawStar, readUnlockAll,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
   finishOldPractices, readChildren, chooseChild, readWelcomed,
 } from './storage.js';
@@ -36,7 +36,7 @@ import { startGame, loadChar } from './game.js';
 import { startNameGame } from './name-game.js';
 import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
-import { ICONS, ANIMAL_ART, GEAR, STAR, REWARD_STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, DETECTIVE_TILE, detectiveLevelArt, pipsArt, NEXT_PAGE } from './art.js';
+import { ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { cornerButtons, viewClass } from './screen-parts.js';
 import { boardPageGrid, nextPageOf } from './phone-layout.js';
@@ -45,7 +45,8 @@ import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { kindOf } from './game-list.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
-import { detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
+import { detectiveTile, drawDetective } from './detective-menu.js';
+import { numbersTile, drawNumbers } from './numbers-screen.js';
 import { playDots } from './dots.js';
 import { playPaper } from './paper.js';
 import { pictureId } from './drawing.js';
@@ -295,7 +296,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'board') drawBoard(view, extra.newStar, extra.practised);
     else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar ?? extra.practised);
     else if (screen === 'games') drawGames(view, extra.newGameStar);
-    else if (screen === 'detective') drawDetective(view, extra.newGameStar); // Slice 10F
+    else if (screen === 'detective') drawDetective(view, { newGameStar: extra.newGameStar, pick, onLocked: (el, glowEl) => busy || lockedTap(el, glowEl) }); // Slice 10F
+    else if (screen === 'numbers') drawNumbers(view, { newGameStar: extra.newGameStar, pick, onLocked: (el, glowEls) => busy || lockedTap(el, glowEls) });
     else if (screen === 'play') drawPlay(view);
     else if (screen === 'drawing') drawDrawingMenu(view, extra.newDrawStar);
     else if (screen === 'dots') drawDots(view);
@@ -714,7 +716,9 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     // Slice 5L: the pencil tile, last (in the ABC book, just after the switch).
     if (hasPencil(state.book)) items.push(pencilTile(practice));
     // Slice 10F: the Urdu board's magnifying-glass tile, after the pencil tile, opens Dot Detective.
-    if (hasDetective(state.book)) items.push(detectiveTile());
+    if (hasDetective(state.book)) items.push(detectiveTile((el) => pick(el, { type: 'openDetective' })));
+    // The 123 board's rabbit tile opens the Numbers page.
+    if (hasNumbers(state.book)) items.push(numbersTile((el) => pick(el, { type: 'openNumbers' })));
     // Slice 5S: on a phone the tiles come in pages of 88 px tiles (src/phone-layout.js);
     // the tablet keeps one page with everything, as before.
     // PR I: in src/board-pages.js.
@@ -766,26 +770,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       popSound();
       if (tap && tap() !== false) return;
       go(navigate(state, { type: 'togglePractice' }));
-    });
-    return el;
-  }
-
-  // Slice 10F: Dot Detective's tile on the Urdu board: a magnifying glass over a letter body.
-  function detectiveTile() {
-    const el = document.createElement('div');
-    el.className = 'tile bright detective-tile';
-    el.setAttribute('role', 'button');
-    el.setAttribute('aria-label', 'dot detective');
-    el.innerHTML = DETECTIVE_TILE;
-    el.addEventListener('click', () => {
-      if (busy) return;
-      busy = true;
-      popSound();
-      el.classList.add('picked');
-      setTimeout(() => {
-        busy = false;
-        go(navigate(state, { type: 'openDetective' }));
-      }, TILE_PICK_MS);
     });
     return el;
   }
@@ -951,49 +935,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const { kind } = state;
     if (!kind) return drawGamesShelf(view, { onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }) });
     drawKindMenu(view, { kind, newGameStar, onPick: (el, game) => pick(el, { type: 'openGame', game }), onLocked: (el, glowEl) => busy || lockedTap(el, glowEl) });
-  }
-
-  // ---- Dot Detective's levels (Slice 10F) ----
-  // Three tiles, marked with 1, 2 or 3 pips. A level opens after 3 finished
-  // plays of the one before (td.detective); a locked tile is faint and wiggles.
-  // A finished level wears its star.
-  function drawDetective(view, newGameStar) {
-    view.innerHTML = `${JUGNU_IMG.replace('buddy', 'buddy at-left')}<div class="gm-menu dd-menu"></div>`;
-    const menu = view.querySelector('.gm-menu');
-    menu.style.setProperty('--n', DETECTIVE_LEVELS.length);
-    const stars = readGameStars();
-    const plays = readDetectivePlays();
-    const all = readUnlockAll(); // Slice 5R: the parent's switch
-    for (const id of DETECTIVE_LEVELS) {
-      const level = detectiveLevel(id);
-      const lock = detectiveLock(level, plays, all);
-      const open = lock === null;
-      const el = document.createElement('div');
-      el.className = `gm-tile${open ? '' : ' locked'}`;
-      el.style.setProperty('--c', '#43A047');
-      el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', id);
-      el.dataset.game = id;
-      el.innerHTML = detectiveLevelArt(level) + (open ? '' : pipsArt(lock));
-      if (stars.includes(id)) {
-        const st = document.createElement('span');
-        st.className = `star${id === newGameStar ? ' new' : ''}`;
-        st.innerHTML = REWARD_STAR;
-        el.appendChild(st);
-      }
-      el.addEventListener('click', () => {
-        if (busy) return;
-        if (!open) return lockedTap(el, menu.querySelector(`[data-game="detective-${detectiveGlow(level, plays, all)}"]`));
-        busy = true;
-        popSound();
-        el.classList.add('picked');
-        setTimeout(() => {
-          busy = false;
-          go(navigate(state, { type: 'openDetectiveLevel', game: id, open }));
-        }, TILE_PICK_MS);
-      });
-      menu.appendChild(el);
-    }
   }
 
   // ---- the Drawing book ----

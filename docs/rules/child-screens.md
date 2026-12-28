@@ -26,9 +26,11 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - The lines say "you", never he or she for the hero, so one story fits every child.
 
 ## Finish the pattern
-- A row of clay things on a plank, one spot empty, and three cards; she taps the one that belongs. Four levels, two kinds of pattern each (`PATTERN.types` in `src/pattern.js`): red-blue and two-and-one; one-and-two and three in turn; pairs and a gap in the middle; groups that grow and counting in twos. Five rows make a play; two finished plays open the next level (`td.pattern`, per child).
-- Every row is fair: `checkPattern` is the referee, and exactly one card carries the rule on. The row shows one whole turn of the rule and the start of the next before it asks (two pairs with a gap in six places has more than one answer, so that row is eight long). Things in one round never share a color, unless color or size is what changes.
-- The right card flies into the spot and the row plays, each kind of thing with its own note, so the rule is seen and heard. A wrong card only wiggles, with no sound; after three in a row the right one wiggles. Jugnu hops along the row and points; the tap is hers.
+- A row of clay things on a plank, one or two spots empty, and three cards; she taps the one that belongs. Four levels, two kinds of pattern each (`PATTERN.types` in `src/pattern.js`): two-and-one and one-and-two; three in turn and a gap in the middle; turns of four with the gap anywhere and two empty spots (filled left to right); groups that grow and counting in twos. Five rows make a play; two finished plays open the next level (`td.pattern`, per child).
+- Every row is fair: `checkPattern` is the referee, and exactly one way to fill it carries the rule on. One whole turn of the rule always stands in the row with nothing missing. Things in one row never share a color, unless color or size is what changes.
+- No trick may find the right card without the rule. Red-blue-red-blue is not used: its answer is always "not the one beside the empty spot". A row of two things has a third card that looks like the right one (same color or size), and a row of three has all three cards in it. `tests/pattern.test.js` plays the tricks.
+- The right card flies into the spot and the full row plays, each kind of thing with its own note, so the rule is seen and heard.
+- **A hint shows the pattern, never the answer** (Usman, Dec 28). A wrong card wiggles with no sound; then the row shows its rule: each turn lights up as one group, thing by thing with its notes, the empty spot silent (a counting row: what is new in each group glows). The groups stay lit until the row is full. "?" does the same with Jugnu hopping along; he stops at the empty spot and all three cards lift together.
 
 ## The flip books
 - The toy blocks in the Learn room (c, a, t on them) open two steps, both always open, never locked. First sound: she sees a picture, flips the book's first page to the letter it starts with, then taps the green tick. Read it: the book shows a word and she picks its picture from three with the same ending. Five rounds each, new words every play.
@@ -70,3 +72,11 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A country's card is its flag in clay with its name under it (`assets/flags/`, `npm run flags`), all 3 wide to 2 high. A flag never moves, bends or changes when tapped, and Saudi Arabia's kalima stays whole.
 - A country with one set of places has one region, so she goes from the countries straight to its places.
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
+
+## The Numbers page (the school)
+- It opens from the 123 board's rabbit tile. Six activities (`src/numbers.js`): give exactly that many, the missing number, who has more, ducks come and go, fireflies seen for a moment, fill the box to five and ten. Five rounds make a play, and a star.
+- Study, not play: it is in the school, and nothing there is locked but Fill the ten, until three of the others are finished.
+- Each activity has three levels, and the level is the child's own. A play with at most one wrong try goes up one; five or more wrong tries go down one. She sees no level.
+- A hint shows the order or the pattern, never the answer: no card glows or wiggles as the right one. It comes after two wrong tries in a row, and from the "?".
+- The right card has no usual place, and the numbers on screen never give it away: no wrong card's number is on the train, and nothing is numbered while she still has to say how many.
+- A wrong try wiggles, with no sound. What she gave or picked is then counted or shown, so she sees what it was.

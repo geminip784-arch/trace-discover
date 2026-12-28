@@ -10,7 +10,7 @@ import { isFlip } from './flip.js';
 const NO_HOME = ['door', 'shelf', 'children'];
 const NO_MUSIC = ['door', 'children', 'lesson']; // a grown-up reads a lesson aloud, with no tune
 // Back: one step up; from a room's screen, back to the room (Slice H2). In a room, home is the way out.
-const HAS_BACK = ['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'flip', 'toys', ...LESSON_SCREENS, ...EXPLORE_SCREENS];
+const HAS_BACK = ['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'flip', 'numbers', 'toys', ...LESSON_SCREENS, ...EXPLORE_SCREENS];
 
 // Which of the corner buttons show: { home, back, music, switch, showme }.
 export function cornerButtons(state) {

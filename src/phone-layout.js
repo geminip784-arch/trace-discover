@@ -10,8 +10,9 @@
 // functions take `area` = phoneArea(...).inner.
 // Nothing here is used on the tablet or an iPad: their layouts are unchanged.
 
-import { isShort, musicBox } from './render.js';
+import { isShort, isNarrow, leftRoom, musicBox } from './render.js';
 import { SHORT_SIZES, shortColumn, cutoutWidth } from './rooms.js';
+import { matBox } from './finds.js';
 import { MEMORY_CARD, memoryFaceWidth } from './memory-cards.js';
 
 export const TARGET = 88;
@@ -282,3 +283,62 @@ export function boardPages(items, grid) {
 
 // The page after `page` of `count`: the last page goes back to the first.
 export const nextPageOf = (page, count) => (count > 0 ? (page + 1) % count : 0);
+
+// ---- the number scenes (after she writes 1 to 20) ----
+// On the tablet the three mats stand on fixed spots of the 1280 x 640 painting,
+// which covers the screen: on a phone the painting is cut at the top and bottom,
+// and the mats of 10 to 20 were cut with it. So on a phone the mats are laid out
+// afresh between the two button columns: in rows, in their order, with the split
+// that makes them biggest, all at one scale (so more things always look like more).
+// head: room above the group for its little jump when she is done.
+// gapY: the rows of things stand closer than on the tablet while she picks; the
+// counting numbers need their room (32) only once she counts.
+export const COUNT_PHONE = { gapY: 4, edge: 8, gap: 8, max: 1.7, word: 24, wordH: 35, head: 14, ten: 20, jugnu: 92 };
+// Free on each side: the button column, or Jugnu at the left where he is wider.
+const countSide = (h, c) => (isShort(h) ? Math.max(shortColumn(h), cutoutWidth() + c.jugnu) : leftRoom(h));
+// The small 7-inch tablet gets the phone's rows too: on its narrow painting a mat was under 88 px.
+export const countRows = (w, h) => isShort(h) || isNarrow(w);
+const ROW_SPLITS = [[3], [2, 1], [1, 2], [1, 1, 1]];
+
+// arts: three pictures { W, H } drawn with COUNT_PHONE.gapY. Returns null when the
+// screen keeps the tablet's spots, else { k, mats: [{ left, top, w, h }] } in CSS px: the visible mats.
+export function countMats(w, h, arts, c = COUNT_PHONE) {
+  if (!countRows(w, h)) return null;
+  const col = countSide(h, c);
+  const room = { w: w - 2 * col, h: h - 2 * c.edge };
+  const boxes = arts.map((a) => ({ w: a.W, h: matBox(a.H, c.gapY).h }));
+  let best = null;
+  for (const split of ROW_SPLITS) {
+    let i = 0;
+    const rows = split.map((n) => boxes.slice(i, (i += n)));
+    const high = rows.map((r) => Math.max(...r.map((b) => b.h)));
+    const k = Math.min(c.max, (room.h - c.gap * (rows.length - 1)) / high.reduce((a, b) => a + b, 0),
+      ...rows.map((r) => (room.w - c.gap * (r.length - 1)) / r.reduce((a, b) => a + b.w, 0)));
+    if (!best || k > best.k + 1e-9) best = { k, rows, high };
+  }
+  const { k, rows, high } = best;
+  let y = (h - high.reduce((a, b) => a + b * k, 0) - c.gap * (rows.length - 1)) / 2;
+  const mats = [];
+  rows.forEach((r, j) => {
+    let x = (w - r.reduce((a, b) => a + b.w * k, 0) - c.gap * (r.length - 1)) / 2;
+    for (const b of r) {
+      mats.push({ left: x, top: y + (high[j] - b.h) * k / 2, w: b.w * k, h: b.h * k });
+      x += b.w * k + c.gap;
+    }
+    y += high[j] * k + c.gap;
+  });
+  return { k, mats };
+}
+
+// The group she counts on a phone, { W, H } drawn with its numbers' room: between
+// the columns, its word under it. `teens`: the big 10 stands above the mats.
+// Returns { k, left, top, wordTop } in CSS px, or null when the screen is not short.
+export function countPlace(w, h, { W, H }, teens = false, c = COUNT_PHONE) {
+  if (!isShort(h)) return null;
+  const col = countSide(h, c);
+  const above = teens ? c.ten : 0; // units of the 10 that stick out above the picture
+  const under = c.wordH + 1.5 * c.edge;
+  const k = Math.min(c.max, (w - 2 * col) / W, (h - c.head - under) / (H + above));
+  const top = c.head + above * k + (h - c.head - under - (H + above) * k) / 2;
+  return { k, left: (w - W * k) / 2, top, wordTop: top + H * k + c.edge };
+}

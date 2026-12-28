@@ -11,7 +11,8 @@
 // Which kinds she has seen is saved per child (td.howto, src/storage.js).
 
 import { OBJECTS } from '../data/finds.js';
-import { kindOf, COUNT_GAMES } from './games.js';
+import { kindOf } from './games.js';
+import { isNumberGame } from './numbers.js';
 
 // The kinds of game that show how to play, and what Jugnu's demo shows in each.
 export const HOWTO = {
@@ -23,18 +24,24 @@ export const HOWTO = {
   odd: 'Jugnu hops onto the three that belong together; the one left is the odd one',
   missing: 'Jugnu carries the right piece into its gap',
   memory: 'Jugnu turns two cards that are the same, then turns them back',
-  count: 'Jugnu points at each thing as it is counted, then at the number',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
-  pattern: 'Jugnu hops along the row to the empty spot, then points at the card that belongs there',
   flip: 'Jugnu flips the page once and turns it back, then points at the tick (step 2: at the book, then along the pictures)',
+  pattern: 'Jugnu hops along the row while each group lights up, stops at the empty spot, and all three cards lift (never the right one alone)',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
+  // The school's Numbers page: each activity its own. None of them shows the answer.
+  'num-feed': 'One thing goes onto the plate and back, then the tick glows',
+  'num-train': 'The numbers hop in order, past the empty place',
+  'num-more': 'The things on the two plates hop in pairs, one from each',
+  'num-ducks': 'The ducks hop one by one',
+  'num-look': 'The fireflies light up again',
+  'num-ten': 'The empty places glow one by one',
 };
 export const HOWTO_KINDS = Object.keys(HOWTO);
 
-// The kind whose demo a game shows: 'count-1' -> 'count', 'detective-2' -> 'detective'.
+// The kind whose demo a game shows: 'detective-2' -> 'detective'; a Numbers activity is its own.
 export function howtoKind(game) {
-  if (COUNT_GAMES.includes(game)) return 'count';
+  if (isNumberGame(game)) return game;
   if (String(game).startsWith('detective')) return 'detective';
   if (String(game).startsWith('flip')) return 'flip';
   const family = String(game).split('-')[0]; // on the path page, two more ways to play

@@ -163,6 +163,7 @@ const VISIT = [
   from('9-copy-review', 'review (copy it)'),
   from('1-games-shelf', 'the games shelf'),
   ...SCREENS.filter((s) => s.game && !s.act).map((s) => from(s.id, `game: ${s.game.join(' / ')}`)),
+  from('n-page', 'the Numbers page'), from('n-train-2', 'the number train'), from('n-look-3', 'the fireflies'),
   from('q-menu', 'the maze adventures: their menu'), from('q-friend', 'the maze adventures: her friend'), from('q-maze', 'the maze adventures: a maze'), from('q-home', 'the maze adventures: the way home'),
   from('d-drawing-box', 'free drawing, crayon box open'),
   from('d-dots-picker', 'dot to dot: the menu'), from('d-dots-puzzle', 'dot to dot: a puzzle'), from('d-dots-coloring-box', 'dot to dot: colouring, crayon box open'),
