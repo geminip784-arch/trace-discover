@@ -219,8 +219,8 @@ function buildScript() {
   for (const [rule, words] of Object.entries(ODD_NOTES)) {
     push({ id: `game-odd-${rule}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   }
-  // Finish the pattern: a row with its gap in the middle (the other line is game-pattern).
-  push({ id: 'game-pattern-gap', words: PATTERN_NOTES.gap, hint: 'Calm and clear, so she can follow it.', category: 'games' });
+  // Finish the pattern: a row with its gap in the middle, and one with two (the other line is game-pattern).
+  for (const k of ['gap', 'two']) push({ id: `game-pattern-${k}`, words: PATTERN_NOTES[k], hint: 'Calm and clear, so she can follow it.', category: 'games' });
   clips.push(...noteClips(), ...jugnuClips());
   return clips;
 }
