@@ -14,7 +14,7 @@ import {
   MATCH_GAMES, PAIRS, SETS_PER_PLAY, makeSet, matchPlay, setKey, freshPlay, numbersSet, colorsSet, lettersSet, shadowsSet, shapesSet,
   shadowsClash, MAX_COUNT, CARD_GAP, matViewBoxes, CARDS, boardFit, PATH, pathThings, pathPlay, pathKey, pathBoard, isPlainTap, TAP_SLOP_PX,
 } from '../src/games.js';
-import { sortPlay, sortKey, SORT } from '../src/sort-rules.js';
+import { sortPlay, sortKey } from '../src/sort-rules.js';
 import { oddPlay, oddKey, fairRow, ODD } from '../src/odd-rules.js';
 import { makeGroup, CELL } from '../src/finds.js';
 import { LAST_PLAY_KEY, readLastPlay, saveLastPlay } from '../src/storage.js';
@@ -236,8 +236,13 @@ const PLAYS = {
   ...Object.fromEntries(MATCH_GAMES.map((g) => [g, { play: (last, r) => matchPlay(g, last, r), keys: (p) => p.map(setKey), n: SETS_PER_PLAY }])),
   path: { play: (last, r) => pathPlay('path', last, r), keys: (p) => [pathKey(p)], n: 1 },
   'path-rooms': { play: (last, r) => pathPlay('path-rooms', last, r), keys: (p) => [pathKey(p)], n: 1 },
-  'sort-colors': { play: (last, r) => sortPlay('sort-colors', last, r), keys: (p) => p.map(sortKey), n: SORT.boards },
-  'sort-kinds': { play: (last, r) => sortPlay('sort-kinds', last, r), keys: (p) => p.map(sortKey), n: SORT.boards },
+  'sort-colors': { play: (last, r) => sortPlay('sort-colors', last, r), keys: (p) => p.map(sortKey), n: 2 },
+  'sort-kinds': { play: (last, r) => sortPlay('sort-kinds', last, r), keys: (p) => p.map(sortKey), n: 2 },
+  'sort-three': { play: (last, r) => sortPlay('sort-three', last, r), keys: (p) => p.map(sortKey), n: 3 },
+  'sort-rule': { play: (last, r) => sortPlay('sort-rule', last, r), keys: (p) => p.map(sortKey), n: 3 },
+  'sort-again': { play: (last, r) => sortPlay('sort-again', last, r), keys: (p) => p.map(sortKey), n: 4 },
+  'odd-count': { play: (last, r) => oddPlay('odd-count', r, last), keys: (p) => p.map(oddKey), n: ODD.rows },
+  'odd-small': { play: (last, r) => oddPlay('odd-small', r, last), keys: (p) => p.map(oddKey), n: ODD.rows },
   'odd-kinds': { play: (last, r) => oddPlay('odd-kinds', r, last), keys: (p) => p.map(oddKey), n: ODD.rows },
   'odd-colors': { play: (last, r) => oddPlay('odd-colors', r, last), keys: (p) => p.map(oddKey), n: ODD.rows },
 };

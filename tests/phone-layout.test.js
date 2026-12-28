@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  phoneArea, matchLayout, pathLayout, sortLayout, oddLayout, missingLayout, memoryLayout,
+  phoneArea, matchLayout, pathLayout, sortLayout, sortRowLayout, oddLayout, missingLayout, memoryLayout,
   boardPageGrid, boardPages, nextPageOf, TARGET, MATCH_PHONE, MEMORY_PHONE, MISSING_PHONE,
   countMats, countPlace, COUNT_PHONE,
 } from '../src/phone-layout.js';
@@ -100,6 +100,20 @@ test('Sort on every phone: 2 rows of things and the baskets, every one at least 
     const things = [0, 1, 2, 3, 4, 5].map((spot) => box(...thingHome({ spot }, G), G.size));
     assertPieces(`${dev} sort`, [...things, ...basketBoxes(G)], area);
   }
+  // The one-row board: every browser size too, with 2 or 3 baskets; the narrowest phone falls back to two rows.
+  for (const [dev, [w, h]] of Object.entries(COUNT_PHONES)) {
+    const area = phoneArea(w, h).inner;
+    for (const n of [2, 3]) {
+      const G = sortRowLayout(area, n) ?? sortLayout(area, n);
+      const boxes = [...[0, 1, 2, 3, 4, 5].map((spot) => box(...thingHome({ spot }, G), G.size)), ...basketBoxes(G)];
+      boxes.forEach((b, i) => {
+        assert.ok(b.x1 - b.x0 >= 64 - 1e-6 && b.y1 - b.y0 >= 64 - 1e-6, `${dev} ${n}: ${i} is small`);
+        assert.ok(b.x0 >= -1e-6 && b.y0 >= -1e-6 && b.x1 <= area.w + 1e-6 && b.y1 <= area.h + 1e-6, `${dev} ${n}: ${i} off the board`);
+        boxes.slice(i + 1).forEach((c) => assert.ok(!overlaps(b, c), `${dev} ${n}: ${i} overlaps`));
+      });
+    }
+  }
+  assert.equal(sortRowLayout(phoneArea(560, 320).inner, 3), null);
   assert.deepEqual(thingHome({ spot: 2 }), [SORT.row.xs[2], SORT.row.y]); // the tablet: one row, as before
 });
 

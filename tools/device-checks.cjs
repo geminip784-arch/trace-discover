@@ -148,7 +148,12 @@ const SCREENS = [
   // `seen`: without the first-time demo, whose moving thing passes over a basket.
   { id: 'g-sort-colors', game: ['sort', 'sort-colors'], seen: true },
   { id: 'g-sort-kinds', game: ['sort', 'sort-kinds'], seen: true },
+  { id: 'g-sort-three', game: ['sort', 'sort-three'], seen: true },
+  { id: 'g-sort-again', game: ['sort', 'sort-again'], seen: true },
+  { id: 'g-sort-rule', game: ['sort', 'sort-rule'], seen: true },
   { id: 'g-odd-kinds', game: ['odd', 'odd-kinds'] },
+  { id: 'g-odd-count', game: ['odd', 'odd-count'], seen: true },
+  { id: 'g-odd-small', game: ['odd', 'odd-small'], seen: true },
   { id: 'g-pattern-1', game: ['pattern', 'pattern-1'], seen: true },
   { id: 'g-pattern-3', game: ['pattern', 'pattern-3'], seen: true },
   { id: 'g-pattern-4', game: ['pattern', 'pattern-4'], seen: true },

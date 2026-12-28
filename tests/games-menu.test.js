@@ -28,6 +28,9 @@ function memoryStore(data = {}) {
 }
 
 // Slice 5N: Memory's three levels. Count left the shelf for the school's Numbers page (Dec 28).
+// Three more ways to sort and two more odd-one-outs (Dec 28).
+const SORT_IDS = ['sort-three', 'sort-again', 'sort-rule'];
+const ODD_IDS = ['odd-count', 'odd-small'];
 const NEW_IDS = ['memory-1', 'memory-2', 'memory-3'];
 const PATH_IDS = ['road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors']; // the path page's one road and river games
 const PATTERN_IDS = ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4']; // Finish the pattern
@@ -36,7 +39,7 @@ const ISPY_IDS = ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', '
 
 test('nine kinds (PR E: I spy; Finish the pattern; the jungle adventure), in order, and every game id kept in its kind', () => {
   assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'ispy', 'pattern', 'quest']);
-  assert.deepEqual(GAMES, [...OLD_IDS.slice(0, 7), ...PATH_IDS, ...OLD_IDS.slice(7), ...NEW_IDS, ...ISPY_IDS, ...PATTERN_IDS, ...QUEST_IDS]);
+  assert.deepEqual(GAMES, [...OLD_IDS.slice(0, 7), ...PATH_IDS, ...OLD_IDS.slice(7, 9), ...SORT_IDS, ...OLD_IDS.slice(9, 11), ...ODD_IDS, ...OLD_IDS.slice(11), ...NEW_IDS, ...ISPY_IDS, ...PATTERN_IDS, ...QUEST_IDS]);
   assert.deepEqual(Object.keys(NAV_KINDS), GAME_KINDS, 'src/session.js agrees with src/games.js');
   for (const kind of GAME_KINDS) assert.deepEqual(NAV_KINDS[kind], gamesOf(kind), kind);
   for (const id of OLD_IDS) assert.ok(gamesOf(kindOf(id)).includes(id), id);
@@ -47,7 +50,7 @@ test('every kind has its cubby on the games shelf (Slice H2), and every set its 
   assert.deepEqual(CUBBIES.map((c) => c.kind).sort(), [...GAME_KINDS].sort());
   // PR E (E2): every set's tile shows its clay picture (CLAY_MENU); the flat MENU stays for the older sets.
   for (const id of GAMES) assert.match(CLAY_MENU[id], /^<svg /, id);
-  for (const id of GAMES.filter((g) => ![...ISPY_IDS, ...PATTERN_IDS, ...PATH_IDS, ...QUEST_IDS].includes(g))) assert.match(MENU[id], /^<svg /, id);
+  for (const id of GAMES.filter((g) => ![...ISPY_IDS, ...PATTERN_IDS, ...PATH_IDS, ...QUEST_IDS, ...SORT_IDS, ...ODD_IDS].includes(g))) assert.match(MENU[id], /^<svg /, id);
 });
 
 test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to the Play room', () => {

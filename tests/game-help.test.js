@@ -16,7 +16,7 @@ import {
   startMissing, dropPiece, shadowsSet, shadowsClash, gameLogEntry, showMeMatch, showMePath, showMeMissing, showMeLogEntry, MATCH_GAMES,
 } from '../src/games.js';
 import { sortBoard, startSort, dropThing, showMeSort } from '../src/sort-rules.js';
-import { oddPlay, startOdd, tapOdd, showMeOdd, ODD_DEMO, oddDemoMs, oddDemoSteps, ODD } from '../src/odd-rules.js';
+import { oddPlay, startOdd, tapOdd, ODD_SHOW, oddShowMs, oddBeats } from '../src/odd-rules.js';
 import { COLORS, MISSING_PICTURES, SHADOW_LOOKALIKES } from '../data/games.js';
 import { MISSING_CUTS } from '../data/missing-cuts.js';
 import { OBJECTS } from '../data/finds.js';
@@ -123,18 +123,6 @@ test('sort it: show me picks a thing still on the shelf, and changes nothing', (
   }
 });
 
-test('odd one out: show me points at the different card until she has found it; her tap still decides', () => {
-  for (const game of ['odd-kinds', 'odd-colors']) {
-    for (const row of oddPlay(game, seeded(5))) {
-      const state = freeze(startOdd());
-      assert.equal(showMeOdd(row, state), row.odd);
-      assert.deepEqual(state, startOdd(), 'state unchanged: she still has to tap it');
-      const found = tapOdd(state, row, row.odd).state;
-      assert.equal(showMeOdd(row, found), null);
-    }
-  }
-});
-
 test('missing piece: show me picks the right piece for an empty gap, and changes nothing', () => {
   for (const level of [1, 2, 3, 4]) {
     for (const seed of SEEDS.slice(0, 10)) {
@@ -187,21 +175,18 @@ test('the show me button: picture only, in the left column, at least 88 px, on g
   assert.ok(screens.includes('els.showme.hidden = !shown.showme;')); // src/screen-parts.js (tests/screen-parts.test.js)
 });
 
-// ---- 3. a slower Odd one out demonstration ----
+// ---- 3. Odd one out's demonstration ----
 
-test('odd one out: Jugnu looks at the three that match, the band joins them, he pauses, then goes to the different one, in about 5 s (Slice 5M)', () => {
-  assert.equal(ODD.xs.length, 4);
-  const total = oddDemoMs();
-  assert.ok(total >= 4500 && total <= 5500, `${total} ms`);
-  assert.equal(total, 3 * ODD_DEMO.hopMs + ODD_DEMO.ringMs + ODD_DEMO.pauseMs + ODD_DEMO.flyMs);
-  const row = { odd: 2 };
-  assert.deepEqual(oddDemoSteps(row), [
-    { kind: 'look', place: 0 }, { kind: 'look', place: 1 }, { kind: 'look', place: 3 },
-    { kind: 'ring' }, { kind: 'pause' }, { kind: 'go', place: 2 },
-  ]);
-  for (const odd of [0, 1, 2, 3]) {
-    const looks = oddDemoSteps({ odd }).filter((st) => st.kind === 'look').map((st) => st.place);
-    assert.deepEqual(looks, [0, 1, 2, 3].filter((i) => i !== odd), 'he never looks at the odd one before pointing');
+test('odd one out: what a hint and show me play is the same for all four cards, and never too long', () => {
+  for (const game of ['odd-kinds', 'odd-colors', 'odd-count', 'odd-small']) {
+    for (const seed of SEEDS.slice(0, 10)) {
+      for (const row of oddPlay(game, seeded(seed))) {
+        const ms = oddShowMs(row);
+        assert.ok(ms >= 4 * ODD_SHOW.cardMs && ms <= 7000, `${game}: ${ms} ms`);
+        // A counted card's things hop one by one, all of them; the others lift, all four for as long.
+        row.items.forEach((t, i) => assert.equal(oddBeats(row, i), game === 'odd-count' ? t.n : 0));
+      }
+    }
   }
 });
 

@@ -15,7 +15,7 @@
 
 import { OBJECTS, INSIDE_OBJECTS, THINGS, URDU_OBJECTS } from './finds.js';
 import { GLYPHS, plansOf, URDU_GLYPHS } from './glyphs.js';
-import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, PATTERN_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
+import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, ODD_LOOKS, SORT_NOTES, PATTERN_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
 import { LINES, fillLine } from '../src/audio.js';
 
 // The groups on voice.html, in order.
@@ -219,6 +219,9 @@ function buildScript() {
   for (const [rule, words] of Object.entries(ODD_NOTES)) {
     push({ id: `game-odd-${rule}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   }
+  // Sort it's line for each kind of board, and what Odd one out's hint says to look at.
+  for (const [k, words] of Object.entries(SORT_NOTES)) push({ id: `game-sort-${k}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
+  for (const [k, words] of Object.entries(ODD_LOOKS)) push({ id: `game-look-${k}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   // Finish the pattern: a row with its gap in the middle, and one with two (the other line is game-pattern).
   for (const k of ['gap', 'two']) push({ id: `game-pattern-${k}`, words: PATTERN_NOTES[k], hint: 'Calm and clear, so she can follow it.', category: 'games' });
   clips.push(...noteClips(), ...jugnuClips());

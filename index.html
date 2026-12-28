@@ -934,9 +934,20 @@
     .st-basket > svg, .st-thing > svg { width: 100%; height: 100%; display: block; overflow: visible; pointer-events: none; }
     .st-thing.st-lift { z-index: 6; filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.18)); }
     .st-thing.st-in { pointer-events: none; z-index: 2; } /* in the basket: behind its front */
+    .st-thing.st-in.has-word::after { display: none; }
     .st-basket.st-take { animation: st-take 0.35s ease-out; }
     @keyframes st-take { 50% { transform: scale(1.04, 0.96); } }
     .gm-glow .st-basket, .gm-glow .st-thing { animation: gm-glow 1.2s ease; }
+    /* A basket shows what it takes (a hint: each in turn; show me: all together). */
+    .st-basket::before { content: ''; position: absolute; inset: 6% 2% 0; border-radius: 50%; opacity: 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(closest-side, rgba(255, 224, 102, 0.95) 55%, rgba(255, 224, 102, 0)); }
+    .st-basket.st-show { animation: st-show 0.8s ease; }
+    .st-basket.st-show::before { animation: st-light 0.8s ease; }
+    .st-basket.st-show .st-seed { transform-box: fill-box; transform-origin: 50% 100%; animation: pt-hop 0.5s ease 0.1s; }
+    @keyframes st-show { 35% { transform: scale(1.09); } }
+    @keyframes st-light { 30%, 70% { opacity: 1; } }
+    .st-basket.st-gone { opacity: 0; transition: opacity 0.35s; }
+    .st-thing.pt-hop { animation: pt-hop 0.5s ease; }
 
     /* Odd one out: four cards in a row; five dots along the top fill as the rows are done. */
     .gm-board.od-board { background: #FFF4F8; box-shadow: inset 0 0 0 12px #F8C9DA; }
@@ -956,6 +967,11 @@
       z-index: 3; pointer-events: none; transition: border-color 0.3s, box-shadow 0.3s;
     }
     .od-rule > svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .od-rule.od-hidden { opacity: 0; }
+    .od-rule.od-hint { animation: od-pop 0.5s ease 2; }
+    .od-one.od-hop { transform-box: fill-box; animation: pt-hop 0.4s ease; }
+    .od-number { position: absolute; right: 6%; bottom: 5%; width: 1.5em; height: 1.5em; border-radius: 50%; background: #FFD43B; box-shadow: var(--clay-rim), 0 3px 5px rgba(60, 40, 20, 0.35);
+      display: flex; align-items: center; justify-content: center; font: 700 calc(30px / var(--bs, 1))/1 Fredoka, system-ui, sans-serif; color: #1D2B8F; pointer-events: none; animation: od-pop 0.4s ease; }
     .od-rule.on { border-color: #FFC21A; box-shadow: 0 0 26px rgba(255, 212, 59, 0.9); animation: od-pop 0.5s ease; }
     .od-card.od-group { border-color: #FFC21A; background: #FFF6D0; box-shadow: 0 0 0 5px #FFE58A, 0 6px 0 rgba(0, 0, 0, 0.08); }
     .od-band { fill: none; stroke: #FFC21A; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.5s; }
@@ -1492,8 +1508,11 @@
        at its foot, so it never runs into the next row or off the screen. */
     .gm-board.gm-phone .has-word::after { top: auto; bottom: 0; margin-top: 0; }
     .gm-board.gm-phone .st-thing.has-word > svg, .gm-board.gm-phone .st-thing.has-word > img { height: 78%; }
+    .gm-board.gm-phone.st-row .st-thing.has-word > svg { height: 68%; }
+    .gm-board.gm-phone.st-row .st-basket.has-word > svg { height: 82%; }
     /* PR H: a word on two lines: its picture gives it a little more room. */
-    .gm-board.gm-phone .has-word.wrap > svg, .gm-board.gm-phone .has-word.wrap > img { height: 64%; }
+    .gm-board.gm-phone .has-word.wrap > svg, .gm-board.gm-phone .has-word.wrap > img, .gm-board.gm-phone.st-row .st-thing.has-word.wrap > svg { height: 64%; }
+    .gm-phone .od-number { font-size: 18px; }
     .dd-card { fill: #F6EAD3; stroke: #CFA874; }
 
     /* PR E (E1): clay made in code (src/clay.js) carries its own contact shadow,
