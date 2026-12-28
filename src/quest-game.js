@@ -7,12 +7,11 @@
 // Child-screen rules: no reading, at most two choices, nothing red, no failure
 // sound; walking past the stuck animal costs nothing, and the story comes back to her.
 
-import { FRIENDS, nextStep, pickFriend, packBoard, openQuest, mazesDone } from './quest.js';
+import { FRIENDS, nextStep, pickFriend, openQuest, mazesDone } from './quest.js';
 import { WORLDS, questNotes, stuckHow } from './quest-worlds.js';
 import { storyArt, castArt, goalArt, netArt, POWER_ART, WALK_ART, ARROW } from './quest-art.js';
-import { createStage, addBackdrop, picture } from './quest-stage.js';
+import { createStage, picture } from './quest-stage.js';
 import { playMaze } from './maze-view.js';
-import { playSort } from './sort.js';
 import { replay } from './match.js';
 import { labelItem, pointAt } from './howto-view.js';
 import { shuffle } from './finds.js';
@@ -61,7 +60,7 @@ export function playQuest(view, { game, onDone = () => {}, onNote = () => {}, no
   function show() {
     part?.stop();
     opened = performance.now();
-    part = { friend: friendStep, lost: () => scene('lost'), search: searchStep, found: () => scene('found'), pack: packStep, home: homeStep, back: backStep, cheer: () => scene('cheer') }[quest.step]();
+    part = { friend: friendStep, lost: () => scene('lost'), search: searchStep, found: () => scene('found'), home: homeStep, back: backStep, cheer: () => scene('cheer') }[quest.step]();
     if (paused) part.pause();
   }
   const next = () => {
@@ -261,14 +260,6 @@ export function playQuest(view, { game, onDone = () => {}, onNote = () => {}, no
     wentBack = true;
     rock(stage, tortoise).then((ok) => ok && next());
     return still(stage, () => pointEach(stage, [tortoise]));
-  }
-
-  // ---- packing: one round of Sort it ----
-  function packStep() {
-    say('pack');
-    const round = playSort(view, { game, boards: [packBoard(game, rand)], onDone: next, rand });
-    addBackdrop(view, look, false);
-    return round;
   }
 
   show();

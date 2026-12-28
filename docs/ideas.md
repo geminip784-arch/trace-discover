@@ -411,6 +411,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Finished practice could open the adventure. Voices could read its lines.
 - The maze sizes, hint times and level steps (`MAZE_LEVELS`, `MAZE` in `src/maze.js`, `src/quest.js`) are first guesses: set them after watching the children play.
 - Follow the path could be replaced by the maze if the children like it.
+- Parked at the lowest priority (Dec 28): a lit maze that needs planning. A gate opens with the key of its shape; Rabbit fetches it through one of three tangled burrows, Dragon by lanterns lit in an order she repeats; a net comes off rope by rope, the top one first; a see-saw is balanced with stones to set the rolled-over one right. A wrong try changes the puzzle; a hint shows where to look, never the answer.
 - Found while building it, already on the live app: on the children page a child's picture covers their name (`.pic` of the rooms also catches `.kids .pic`). `.kids .pic { position: static; }` would fix it.
 
 ## From PR J (works with no internet)
