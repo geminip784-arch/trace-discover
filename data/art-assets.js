@@ -175,6 +175,7 @@ export const BACKDROPS = [
   { source: 'gallery-frames.jpg', usedIn: ['her gallery (swap slice)'] },
   // PR B: the whole home in one painting (its five objects are cut out of it by
   // `npm run art:rooms`, against home-empty), and the front door, shut and open.
+  // Its school was made in Blender and laid into the painting (Dec 28); the rest is the first painting.
   { source: 'home-scene.jpg', usedIn: ['home screen (the five objects are cut out of it)'] },
   { source: 'front-door.jpg', usedIn: ['front door: the children\'s tiles on its path'] },
   // The little lessons' bookcase: the books stand on its shelves (src/bookshelf.js).

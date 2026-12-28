@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 12944796,
+ "totalBytes": 12947018,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3643,11 +3643,11 @@
    "file": "assets/art/backdrops/home-scene.webp",
    "category": "backdrop",
    "source": "home-scene.jpg",
-   "sourceSha": "7e4a38ade29f79595b3e8039cfc97f9a75982275925714a5367f14ab07909d29",
-   "fileSha": "d3c5daf814778dfcc5fba612104ed84088340b7f86af32bab74275103ed550b2",
+   "sourceSha": "b5e00e03cf0984a427fc0767babe71275c5f99667b80307f6889c3c1408bed76",
+   "fileSha": "40350c73b0fdbbf07cdea6756ad3752d816f8b5b438bc2299d6b2863f7111877",
    "width": 1920,
    "height": 1051,
-   "bytes": 92994
+   "bytes": 95216
   },
   {
    "name": "front-door",

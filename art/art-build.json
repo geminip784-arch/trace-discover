@@ -9,7 +9,7 @@
  "pipeline": 2,
  "totals": {
   "count": 451,
-  "bytes": 12944796,
+  "bytes": 12947018,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -61,7 +61,7 @@
    },
    "backdrop": {
     "count": 44,
-    "bytes": 3902842
+    "bytes": 3905064
    },
    "board": {
     "count": 3,
@@ -20516,8 +20516,8 @@
    "file": "assets/art/backdrops/home-scene.webp",
    "category": "backdrop",
    "source": "home-scene.jpg",
-   "sourceSha": "7e4a38ade29f79595b3e8039cfc97f9a75982275925714a5367f14ab07909d29",
-   "fileSha": "d3c5daf814778dfcc5fba612104ed84088340b7f86af32bab74275103ed550b2",
+   "sourceSha": "b5e00e03cf0984a427fc0767babe71275c5f99667b80307f6889c3c1408bed76",
+   "fileSha": "40350c73b0fdbbf07cdea6756ad3752d816f8b5b438bc2299d6b2863f7111877",
    "sourceFormat": "jpeg",
    "sourceSize": [
     5376,
@@ -20531,14 +20531,14 @@
    ],
    "width": 1920,
    "height": 1051,
-   "bytes": 92994,
+   "bytes": 95216,
    "budgetKB": 150,
    "quality": 86,
    "css": 1280,
    "usedIn": [
     "home screen (the five objects are cut out of it)"
    ],
-   "key": "f6db54ef6581b140a019eefb027963dbe78b07b13537d1e113cebec08f4dde0f"
+   "key": "c5be9c84ec8f19be85fd91e0ea9dbb9084772c3a08b424213003f54f79eb666d"
   },
   {
    "name": "front-door",
