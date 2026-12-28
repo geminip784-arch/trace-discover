@@ -9,13 +9,15 @@ import assert from 'node:assert/strict';
 import {
   phoneArea, matchLayout, pathLayout, sortLayout, oddLayout, missingLayout, memoryLayout,
   boardPageGrid, boardPages, nextPageOf, TARGET, MATCH_PHONE, MEMORY_PHONE, MISSING_PHONE,
+  countMats, countPlace, COUNT_PHONE,
 } from '../src/phone-layout.js';
 import {
   cardsOf, matchPlay, dropCard, startMatch, basketBoxes, thingHome, oddCards, hitOdd, missingPlay, missingRound,
   checkRound, pieceHome, trayOf, shapeBoxes, gapBox, memoryPlay, roadLine, pathBoard, CARDS, SORT, ODD, MISSING, PATH,
 } from '../src/games.js';
 import { BOARDS } from '../src/session.js';
-import { SHORT_SIZES } from '../src/rooms.js';
+import { SHORT_SIZES, shortColumn } from '../src/rooms.js';
+import { numberScene, groupArt, CELL } from '../src/finds.js';
 import { COLORS, MISSING_PICTURES } from '../data/games.js';
 import { MISSING_CUTS } from '../data/missing-cuts.js';
 
@@ -190,4 +192,52 @@ test('the next-page tile on the last page goes back to page 1', () => {
   assert.equal(nextPageOf(2, 3), 0);
   assert.equal(nextPageOf(0, 1), 0);
   assert.deepEqual(boardPages([1, 2, 3], null), [[1, 2, 3]]); // the tablet: one page
+});
+
+// ---- the number scenes on a phone (1 to 20) ----
+const COUNT_PHONES = { ...PHONES, 's24-browser': [826, 324], 'iphone-safari': [852, 278], 'small-phone-browser': [592, 280] };
+
+test('the three mats of every number are whole on a phone, clear of the buttons, big enough to tap', () => {
+  for (const [name, [w, h]] of Object.entries(COUNT_PHONES)) {
+    const col = shortColumn(h);
+    for (let n = 1; n <= 20; n++) {
+      for (let seed = 0; seed < 12; seed++) {
+        let v = n * 100 + seed;
+        const rand = () => { v = (v * 1103515245 + 12345) % 2147483648; return v / 2147483648; };
+        const arts = numberScene(n, { rand }).groups.map((g) => groupArt(g.kind, g.count, -1, COUNT_PHONE.gapY));
+        const { k, mats } = countMats(w, h, arts);
+        const at = `${n} on ${name}`;
+        assert.ok(CELL * k >= 30, `${at}: things ${(CELL * k).toFixed(0)} px`);
+        // Its tap area takes 3 px or more of the gap on each side (index.html .sc-group::after).
+        mats.forEach((m, i) => {
+          assert.ok(m.left >= col - 1e-6 && m.left + m.w <= w - col + 1e-6, `${at}: mat ${i} on a button column`);
+          assert.ok(m.top >= 0 && m.top + m.h <= h, `${at}: mat ${i} is cut off`);
+          assert.ok(m.w + 6 >= SHORT_SIZES.object && m.h + 6 >= SHORT_SIZES.object, `${at}: mat ${i} is ${m.w.toFixed(0)} x ${m.h.toFixed(0)}`);
+          for (const o of mats.slice(i + 1)) {
+            assert.ok(!overlaps({ x0: m.left, y0: m.top, x1: m.left + m.w, y1: m.top + m.h }, { x0: o.left, y0: o.top, x1: o.left + o.w, y1: o.top + o.h }), `${at}: mats overlap`);
+          }
+        });
+      }
+    }
+  }
+});
+
+test('the group she counts on a phone fits with its numbers and its word', () => {
+  for (const [name, [w, h]] of Object.entries(COUNT_PHONES)) {
+    for (let n = 1; n <= 20; n++) {
+      const art = groupArt('cup', n);
+      const p = countPlace(w, h, art, n >= 10);
+      assert.ok(p.left >= shortColumn(h) - 1e-6 && p.left + art.W * p.k <= w - shortColumn(h) + 1e-6, `${n} on ${name}`);
+      assert.ok(p.top >= COUNT_PHONE.head - 1e-6 && p.wordTop + COUNT_PHONE.wordH <= h, `${n} on ${name}: ${p.top} to ${p.wordTop}`);
+      assert.ok(CELL * p.k >= (n < 10 ? 64 : 36), `${n} on ${name}: ${CELL * p.k} px`);
+    }
+  }
+});
+
+test('the tablet keeps its own number scenes', () => {
+  for (const [w, h] of Object.values(TABLETS)) {
+    const art = groupArt('cup', 17);
+    assert.equal(countMats(w, h, [art, art, art]), null);
+    assert.equal(countPlace(w, h, art, true), null);
+  }
 });

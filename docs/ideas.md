@@ -170,13 +170,9 @@ counting thing), fairy (Jugnu is the only character).
 - **[6B]** The name lines name a letter ("Almost! The r is missing.", "Make the r bigger.", "Here is the next letter."...): for the voice pack they need a clip per letter or a "the r" clip spliced in. Not in `data/voice-script.js` yet.
 - **[8]** The parent zone could show the name's `name` log entries: which letters of her name she copies well, and which need help.
 
-## Slice 5N: two books for later, and a third Count level
+## Slice 5N: two books for later
 
 Notes only: nothing here is built.
-
-### Count, then pick the number: a later level 3
-
-- **[later]** In levels 1 and 2 (Slice 5N part 3) the counting numbers stay on the things while she picks the number tile, so she can match the number she sees. A level 3: once she has counted the last thing, the counting numbers fade before the three number tiles appear, so she has to remember the total. It could open after 3 finished plays of level 2, like Missing piece and Memory. The counts could be 1 to 20, the teens counted on in ten-frames as in level 2.
 
 ### My Deen (an Islamic studies book)
 
@@ -432,3 +428,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Patterns she makes herself: a free row she fills with things, and the row plays her pattern back with its notes.
 - **[later]** Counting back, in fives and in tens, for the older children, if level 4 becomes easy.
 - **The Blue Mosque's picture** (Dec 25): it shows 4 minarets, the real mosque has 6. Usman chose to show it for now; a better picture replaces tile 1 of `landmarks-turkiye.jpg`.
+
+## The Numbers page (Dec 28)
+- **[next]** Sorting: three baskets, sorting the same things a second way, working out the rule. Odd one out: a different number, a small difference. First-sound versions wait for phonics.
+- **[later]** The bears on the games shelf hold no game now: a new kind of game could use their cubby.
+- **[later]** The levels go up after a play with at most one wrong try. Check the attempt log after a week: a level she passes in one play each time is too easy.

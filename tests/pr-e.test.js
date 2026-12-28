@@ -121,7 +121,7 @@ test('E3: the copy round\'s model card moves with its page and still maps into t
 test('E3: the number scenes stand in the number path\'s clay meadow, on cream clay mats', () => {
   const s = read('src/scene.js');
   assert.match(s, /assets\/art\/backdrops\/number-path\.webp/);
-  assert.match(s, /clayGroup\(flat\.svg, g\.kind\)/);
+  assert.match(s, /clayGroup\(flat\.svg, it\.kind\)/);
   assert.ok(fs.existsSync(new URL('../assets/art/backdrops/number-path.webp', import.meta.url)));
   const small = clayGroup(makeGroup('cup', 3).svg, 'cup');
   assert.doesNotMatch(small, /fill="#FFFFFF"/);

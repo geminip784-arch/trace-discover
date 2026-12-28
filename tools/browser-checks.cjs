@@ -369,23 +369,7 @@ async function unlockChecks(browser, base) {
     await page.screenshot({ path: path.join(SHOTS_5R, `memory-${n}-boards.png`) });
     await page.close();
   }
-  // 2. Count's level 2: locked with pips; kept open for a child who had played it before.
-  {
-    const { page } = await openApp(browser, base, '', SCREENS[0], { [c('games')]: JSON.stringify(['count-1']) });
-    await toMenu(page, 'games', 'count');
-    const got = await pipsOf(page, '[data-game^="count-"]');
-    check(`Count tiles with level 1 finished once: ${got.join(' ')}`, got.join() === '-,1/2');
-    await page.screenshot({ path: path.join(SHOTS_5R, 'match-count-1-play.png') });
-    await page.close();
-  }
-  {
-    const { page } = await openApp(browser, base, '', SCREENS[0], { [c('lastPlay')]: JSON.stringify({ 'count-2': ['ball-14', 'cat-17', 'duck-12'] }) });
-    await toMenu(page, 'games', 'count');
-    const got = await pipsOf(page, '[data-game^="count-"]');
-    check(`Count level 2 played before the update stays open: ${got.join(' ')}`, got.join() === '-,-');
-    await page.close();
-  }
-  // 3. The Drawing book and Missing piece wear pips too.
+  // 2. The Drawing book and Missing piece wear pips too.
   {
     const { page } = await openApp(browser, base, '', SCREENS[0], { [c('drawings')]: JSON.stringify(['L1:house']) });
     await toMenu(page, 'drawing');

@@ -54,3 +54,10 @@ test('the iPhone camera cutout: the columns widen by it, corners grow no taller,
   setCutout(0);
   assert.deepEqual(at(278), before);
 });
+
+test('every animation index.html names has its keyframes (without them nothing moves, and nothing fails)', () => {
+  const css = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const made = new Set([...css.matchAll(/@keyframes ([\w-]+)/g)].map((m) => m[1]));
+  const named = new Set([...css.matchAll(/animation(?:-name)?:\s*([\w-]+)/g)].map((m) => m[1]));
+  assert.deepEqual([...named].filter((n) => n !== 'none' && !made.has(n)), []);
+});

@@ -2,7 +2,7 @@
 // src/screens.js). screens.js decides where she is; this file draws the three
 // screens and starts the right game.
 
-import { gamesOf, kindOf, COUNT_GAMES, ispyPlace } from './game-list.js';
+import { gamesOf, kindOf, ispyPlace } from './game-list.js';
 import { kindStars, gameTile, gameGlow, menuRows } from './game-menu.js';
 import { CUBBIES, SHELF_ART } from './rooms.js';
 import { drawPicture } from './room-view.js';
@@ -11,7 +11,7 @@ import { ISPY_SHELF_ART, PATTERN_SHELF_ART, MENU, CLAY_MENU } from '../data/game
 import { QUEST_SHELF_ART } from './quest-art.js';
 import {
   readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds,
-  readMissingRounds, readMemoryBoards, readCountPlays, readPatternPlays, readUnlockAll,
+  readMissingRounds, readMemoryBoards, readPatternPlays, readUnlockAll,
 } from './storage.js';
 import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { setNote } from './notes.js';
@@ -28,7 +28,8 @@ import { playSort } from './sort.js';
 import { playOdd } from './odd.js';
 import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
-import { playCount } from './count.js';
+import { isNumberGame } from './numbers.js';
+import { playNumbers } from './numbers-game.js';
 import { playPattern } from './pattern-game.js';
 import { ROAD_GAMES } from './roads.js';
 import { RIVER_GAMES } from './river.js';
@@ -38,7 +39,6 @@ import { playQuest } from './quest-game.js';
 const GAME_COLORS = {
   'quest-duck': '#2E7D32', 'quest-fish': '#1E88E5', 'quest-elephant': '#E8590C', 'quest-chick': '#8E24AA',
   numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
-  'count-1': '#2E7D32', 'count-2': '#00695C',
   path: '#43A047', 'path-rooms': '#00897B',
   'road-food': '#E8590C', 'road-hops': '#1E88E5', 'road-loops': '#8E24AA', 'river-numbers': '#00897B', 'river-letters': '#3949AB', 'river-colors': '#C2185B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
   'pattern-1': '#E8590C', 'pattern-2': '#1E88E5', 'pattern-3': '#8E24AA', 'pattern-4': '#2E7D32',
@@ -71,8 +71,8 @@ export function drawGamesShelf(view, { onTap }) {
 // ---- a kind's sets (Slices 5D, 5F and 5H; the two-step menu) ----
 // One tile per set, with a gold star on each she has finished. Missing piece
 // has a tile per level: a level opens after 3 finished rounds of the one
-// before; Memory (Slice 5N) too, after 2 finished boards, and Count's level 2
-// after 2 finished plays (Slice 5R), as Finish the pattern's levels. A locked tile is faint and wears progress
+// before; Memory (Slice 5N) too, after 2 finished boards, and Finish the
+// pattern's levels after 2 finished plays. A locked tile is faint and wears progress
 // pips (Slice 5R): tapped, its pips hop and the open level before it glows. The
 // parent's "Unlock all levels" switch opens them all.
 // onPick(tile, game): an open tile was tapped; onLocked(tile, glowTile): a locked one.
@@ -82,7 +82,7 @@ export function drawKindMenu(view, { kind, newGameStar, onPick, onLocked }) {
   const stars = readGameStars();
   const rounds = readMissingRounds();
   const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
-  const levelOpts = { counts: readCountPlays(), patterns: readPatternPlays(), all: readUnlockAll() }; // Slice 5R
+  const levelOpts = { patterns: readPatternPlays(), all: readUnlockAll() }; // Slice 5R
   const ids = gamesOf(kind);
   // PR E (E5): more than five sets take two rows (src/game-menu.js menuRows): a break after the first row.
   const { rows, perRow } = menuRows(innerWidth, innerHeight, ids.length);
@@ -134,12 +134,12 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     saveGameStar(id);
     onDone(fresh);
   };
-  const play = COUNT_GAMES.includes(id) ? playCount // Slice 5N: in Match, but its own screen
+  const play = isNumberGame(id) ? playNumbers // from the school's Numbers page
     : ROAD_GAMES.includes(id) ? playRoads // one road, or one that forks
     : RIVER_GAMES.includes(id) ? playRiver // the stepping stones
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
       : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
-  // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern; Dot Detective's reason, then its own line again (noteLine).
+  // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern, and per round for the Numbers page; Dot Detective's reason, then its own line again (noteLine).
   const game = play(view, { game: id, onDone: finish, onNote, noteLine: setNote(id, kindOf(id)), note });
   setGame(game);
   if (isUpright()) game.pause();
