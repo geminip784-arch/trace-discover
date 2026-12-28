@@ -431,3 +431,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Patterns she makes herself: a free row she fills with things, and the row plays her pattern back with its notes.
 - **[later]** Counting back, in fives and in tens, for the older children, if level 4 becomes easy.
 - **The Blue Mosque's picture** (Dec 25): it shows 4 minarets, the real mosque has 6. Usman chose to show it for now; a better picture replaces tile 1 of `landmarks-turkiye.jpg`.
+
+## After the flip books
+- **[later]** Three more steps, designed and played in the mock-up: the last page flips (cap, cat, can), the middle page flips (pan, pen, pin), then sentences from three flipping cards.
+- **[later]** New pages clip into a book as she learns their letters, in her school's order once it is known.
+- **[voice]** Play the recordings (`flipClips`) as each page hops, and say the asked word when a round starts. The words list on voice.html already has them.

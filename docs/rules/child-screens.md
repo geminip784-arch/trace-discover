@@ -30,6 +30,14 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - Every row is fair: `checkPattern` is the referee, and exactly one card carries the rule on. The row shows one whole turn of the rule and the start of the next before it asks (two pairs with a gap in six places has more than one answer, so that row is eight long). Things in one round never share a color, unless color or size is what changes.
 - The right card flies into the spot and the row plays, each kind of thing with its own note, so the rule is seen and heard. A wrong card only wiggles, with no sound; after three in a row the right one wiggles. Jugnu hops along the row and points; the tap is hers.
 
+## The flip books
+- The toy blocks in the Learn room (c, a, t on them) open two steps, both always open, never locked. First sound: she sees a picture, flips the book's first page to the letter it starts with, then taps the green tick. Read it: the book shows a word and she picks its picture from three with the same ending. Five rounds each, new words every play.
+- Flipping alone must never win: the book opens on an empty page, the tick waits for a flip, and no page says it is the right one.
+- Every page of a book makes a real, child-safe word with a picture in the app (`data/flip-words.js`; the agreed list is in `tests/flip.test.js`). Letters that look or sound alike are never two choices in one round.
+- A wrong word is shown with its own picture beside the asked one, and the part both share glows: the pattern, never the answer. After three misses two pages are left, never one. The asked picture has no word under it (the word is the answer).
+- No voice yet: the line at the top says what the grown-up beside her says (`flipNote`), so no music plays and there is no music button. Each first letter, ending and word already has its clip id (`flipClips`).
+- Two good days (four of five right on the first try), or five of five once, makes the second step glow. It only suggests.
+
 ## The little lessons
 - `docs/little-lessons.md` is the only source of their words: change a line there and in `data/lessons.js` together. Ten pages each, read aloud by a grown-up, then one page of notes for the grown-up.
 - They are apart from the fun stories: no choices, no score, no star. A page is one picture, its words and two buttons, nothing more.

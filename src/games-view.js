@@ -33,6 +33,8 @@ import { playPattern } from './pattern-game.js';
 import { ROAD_GAMES } from './roads.js';
 import { RIVER_GAMES } from './river.js';
 import { playQuest } from './quest-game.js';
+import { isFlip } from './flip.js';
+import { playFlip } from './flip-game.js';
 
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
@@ -137,6 +139,7 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
   const play = COUNT_GAMES.includes(id) ? playCount // Slice 5N: in Match, but its own screen
     : ROAD_GAMES.includes(id) ? playRoads // one road, or one that forks
     : RIVER_GAMES.includes(id) ? playRiver // the stepping stones
+    : isFlip(id) ? playFlip // from the Learn room's toy blocks
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
       : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
   // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern; Dot Detective's reason, then its own line again (noteLine).

@@ -26,6 +26,7 @@ export const HOWTO = {
   count: 'Jugnu points at each thing as it is counted, then at the number',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
   pattern: 'Jugnu hops along the row to the empty spot, then points at the card that belongs there',
+  flip: 'Jugnu flips the page once and turns it back, then points at the tick (step 2: at the book, then along the pictures)',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
 };
@@ -35,6 +36,7 @@ export const HOWTO_KINDS = Object.keys(HOWTO);
 export function howtoKind(game) {
   if (COUNT_GAMES.includes(game)) return 'count';
   if (String(game).startsWith('detective')) return 'detective';
+  if (String(game).startsWith('flip')) return 'flip';
   const family = String(game).split('-')[0]; // on the path page, two more ways to play
   if (family === 'road' || family === 'river') return family;
   return kindOf(game);

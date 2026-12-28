@@ -6,6 +6,7 @@ import { isShort, musicBox } from './render.js';
 import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
 import { LESSON_SCREENS, lessonsNavigate, lessonsShelf } from './lessons.js';
+import { isFlip } from './flip.js';
 import { EXPLORE_SCREENS, exploreStart, exploreOpen, exploreBack, surpriseScreen } from './explore.js';
 
 // ---------------------------------------------------------------------------
@@ -280,6 +281,7 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   paper  the free-drawing page
 //   world, countries, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the world
 //          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
+//   flip              the flip books' two steps (src/flip.js), from the Learn room's toy blocks; play leads back here
 //   lessons, lesson   the little lessons' bookcase, and one page of a lesson (src/lessons.js); from: 'learn' or 'play',
 //          the room whose door opened it
 //   write  the tracing game for char; book is the board she returns to (or null);
@@ -312,6 +314,7 @@ export function startScreen({ lastVisit = null, today, forceDoor = false, char =
 
 const SHELF = { screen: 'shelf' };
 const LEARN = { screen: 'room', room: 'learn' };
+const FLIP_BOOKS_MENU = { screen: 'flip' };
 // A board screen: the first page leaves `page` out, so its state stays { screen, book }.
 const boardState = (book, page, practice = false) => {
   const state = page && page !== pagesOf(book)[0] && pagesOf(book).includes(page)
@@ -418,6 +421,7 @@ export function navigate(state, event) {
       if (go === 'games') return { screen: 'games' };
       if (go === 'drawing') return { screen: 'drawing' };
       if (go === 'finds') return { screen: 'toys' };
+      if (go === 'flip') return FLIP_BOOKS_MENU; // the flip books' two steps
       if (go === 'lessons') return lessonsShelf(state.room); // the little lessons' bookcase
       if (go === 'world') return exploreStart() ?? state; // PR K: the world map
       if (go === 'surprise') return surpriseScreen(event.place) ?? state; // the globe
@@ -485,6 +489,7 @@ export function navigate(state, event) {
       return screen === 'games' && (Object.hasOwn(GAME_KINDS, state.kind ?? '') && GAME_KINDS[state.kind].includes(event.game)) ? { screen: 'play', game: event.game } : state;
     case 'gameDone':
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
+      if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
       if (screen === 'play' && state.from === 'learn') return LEARN; // Slice H2: the shape sorter
       return screen === 'play' ? setsOf(state.game) : state;
     // Slice 10F: Dot Detective, from the Urdu board's magnifying-glass tile: its
@@ -493,6 +498,8 @@ export function navigate(state, event) {
       return screen === 'board' && hasDetective(state.book) ? { screen: 'detective' } : state;
     case 'openDetectiveLevel':
       return screen === 'detective' && DETECTIVE_LEVELS.includes(event.game) && event.open === true ? { screen: 'play', game: event.game } : state;
+    case 'openFlip': // one step of the flip books: both are always open
+      return screen === 'flip' && isFlip(event.game) ? { screen: 'play', game: event.game } : state;
     case 'openPicture':
       return screen === 'drawing' && DRAW_PICTURES[event.level]?.includes(event.picture)
         ? { screen: 'dots', level: event.level, picture: event.picture } : state;
@@ -502,6 +509,8 @@ export function navigate(state, event) {
       return screen === 'dots' ? { screen: 'drawing' } : state;
     case 'back':
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
+      if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
+      if (screen === 'flip') return LEARN;
       if (screen === 'detective') return boardState('urdu');
       if (screen === 'play') return state.from === 'learn' ? LEARN : setsOf(state.game);
       if (screen === 'games' && state.kind) return { screen: 'games' };
@@ -535,9 +544,11 @@ export function todayLetter(due, manifest, nameOk) {
 
 // Which background tune plays on a screen: none at the door; a calm, quiet one while she writes.
 // none in a lesson either, where a grown-up reads aloud.
-export function tuneFor(screen) {
+// Nor in a flip book, where she has to hear the sounds a grown-up says.
+export function tuneFor(screen, game = null) {
+  if (screen === 'play' && isFlip(game)) return null;
   if (screen === 'shelf' || screen === 'toys' || screen === 'room' || screen === 'lessons') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', ...EXPLORE_SCREENS].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', 'flip', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }

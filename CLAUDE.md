@@ -27,6 +27,7 @@ Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/p
   - `assets/icons/` — `npm run icons`;
   - `assets/flags/` — `npm run flags` (from the exact designs in `assets/flags/design/`);
   - `_site/`, with the file list and version in its `sw.js` — `npm run build-site` (the source is `sw.js`);
+  - `assets/flip-words/` — `npm run flip-stand-ins`;
   - `data/explore/files.js` — `npm run explore-files` (after adding a voice file);
   - `data/twemoji.js` — `npm run twemoji`; `data/missing-cuts.js` — `npm run missing-cuts`.
 - Thresholds live in `DEFAULTS.stages`. Do not change them unless I ask.

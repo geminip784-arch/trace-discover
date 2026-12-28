@@ -78,13 +78,14 @@ export function maskToCells(mask, picW, [bx, by, bw, bh], cell, share = 0.25) {
 //   abc, urdu, num   that letter board          shapes   Match's shapes set
 //   name             her name                   games    the games shelf
 //   drawing          the drawing book           world    the world map of Explore (src/explore.js)
+//   flip             the flip books (src/flip.js), from the Learn room's toy blocks
 //   lessons          the little lessons' bookcase (src/bookshelf.js), from the Learn room or the Play room
 //   finds            her collection of finds    surprise a landmark the globe picks (src/explore.js)
 //   soon             not built yet: Jugnu's "coming soon"
 // The order is the order she meets them (and the browser checks tap them).
 export const ROOM_IDS = ['learn', 'play', 'explore', 'deen'];
 export const ROOMS = {
-  learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name', books: 'lessons' },
+  learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name', blocks: 'flip', books: 'lessons' },
   play: { chest: 'games', easel: 'drawing', storybook: 'soon', books: 'lessons' },
   explore: { frame: 'world', globe: 'surprise', map: 'finds' },
   deen: { arch: 'soon', mat: 'soon', rehal: 'soon', lantern: 'soon' },
@@ -163,6 +164,9 @@ export function fitPicture(w, h, [W, H], boxes, { back = false, zoom = 1 } = {})
     if (x !== null || s < 0.01) return { s, x: x ?? 0, y };
   }
 }
+
+// The part of a target that must be whole on screen and clear of the buttons: all of it, unless it says (`keep`).
+export const keepOf = (t) => t.keep ?? t.box;
 
 // A box in picture px to screen px.
 export const toScreen = ({ s, x, y }, [bx, by, bw, bh]) => ({ x: x + bx * s, y: y + by * s, w: bw * s, h: bh * s });
@@ -246,6 +250,9 @@ export const LEARN_LABELS = {
   blackboard: { box: [520, 300, 200, 230], text: 'A', size: 190, color: '#F6F4EA', font: 'latin' },
   takhti: { box: [1088, 530, 160, 190], text: 'آ', size: 150, color: '#3A2A1A', font: 'urdu' },
   // The tag hangs by a string from the frame's top right corner, beside it on the wall.
+  // The toy blocks spell cat, left to right: the blue one, the one on top, the yellow one.
+  blocks: [{ x: 283, y: 944, text: 'c', size: 74 }, { x: 315, y: 838, text: 'a', size: 88 }, { x: 398, y: 936, text: 't', size: 84 }]
+    .map((l) => ({ ...l, color: '#FFF3D6', font: 'latin' })),
   abacus: { box: [1548, 540, 104, 110], tag: { x: 12, y: 40, w: 88, h: 56 }, hook: { x: 8, y: 4 }, text: '123', size: 34, color: '#5A3A1A', font: 'latin' },
 };
 // The desk's name plate: its cream face.

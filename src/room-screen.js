@@ -58,13 +58,13 @@ export function drawRoom(view, room, { manifest, due, isBusy, pick, sparkle, soo
 
 // The Learn room's labels, drawn in code (PR B; where: src/rooms.js
 // LEARN_LABELS): A on the blackboard in chalk, آ on the takhti, 123 on a cream
-// tag hung on the abacus, and her name on the desk's plate (the app font,
+// tag hung on the abacus, c, a, t on the toy blocks, and her name on the desk's plate (the app font,
 // dark honey-brown, fitted) with her avatar badge at its left end if it fits.
 function learnLabels(name) {
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const FONT = { latin: 'Fredoka, system-ui, sans-serif', urdu: "'Noto Naskh Arabic', serif" };
   const text = (l, x, y) => `<text x="${x}" y="${y}" font-family="${FONT[l.font]}" font-weight="${l.font === 'urdu' ? 700 : 600}" font-size="${l.size}" fill="${l.color}" text-anchor="middle" dominant-baseline="central">${esc(l.text)}</text>`;
-  const { blackboard: bb, takhti: tk, abacus: ab } = LEARN_LABELS;
+  const { blackboard: bb, takhti: tk, abacus: ab, blocks } = LEARN_LABELS;
   const mid = (l) => [l.box[0] + l.box[2] / 2, l.box[1] + l.box[3] / 2];
   const [ax, ay] = ab.box, t = ab.tag;
   let out = `<g class="lbl-chalk" opacity="0.92">${text(bb, ...mid(bb))}</g>`
@@ -72,7 +72,8 @@ function learnLabels(name) {
     + `<g class="lbl-tag"><path d="M${ax + ab.hook.x} ${ay + ab.hook.y} L${ax + t.x + t.w / 2} ${ay + t.y + 6}" stroke="#8A6A44" stroke-width="3" fill="none"/>`
     + `<rect x="${ax + t.x}" y="${ay + t.y}" width="${t.w}" height="${t.h}" rx="10" fill="#FFF4DA" stroke="#D9B98A" stroke-width="3"/>`
     + `<circle cx="${ax + t.x + t.w / 2}" cy="${ay + t.y + 8}" r="3.5" fill="#B08A5A"/>`
-    + text(ab, ax + t.x + t.w / 2, ay + t.y + t.h / 2 + 4) + '</g>';
+    + text(ab, ax + t.x + t.w / 2, ay + t.y + t.h / 2 + 4) + '</g>'
+    + `<g class="lbl-blocks">${blocks.map((l) => text(l, l.x, l.y)).join('')}</g>`;
   const word = name.ok ? name.word : readProfile().name;
   if (word) {
     const kid = childById(readChildren(), currentChild());

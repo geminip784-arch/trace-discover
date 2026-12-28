@@ -4,6 +4,7 @@
 import { addFind, cleanFinds, addNameCard, isNameCard, isPageSticker, addPageSticker, cleanPages, addPage } from './finds.js';
 import { cleanReviews, cleanPracticeMore, recordPractice } from './review.js';
 import { finishedEarlier } from './progress.js';
+import { flipSaved } from './flip.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { countPlaysFrom, COUNT_GAMES } from './games.js';
@@ -644,6 +645,29 @@ export function addPatternPlay(level, store = activeStore()) {
     const all = readPatternPlays(store);
     all[level] = (all[level] ?? 0) + 1;
     store.setItem(PATTERN_KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The flip books: the days she did well at the first step, and whether the second
+// is suggested, { days, ready }, per child (src/flip.js flipAfterPlay).
+
+export const FLIP_KEY = 'td.flip';
+
+export function readFlip(store = activeStore()) {
+  try {
+    return flipSaved(JSON.parse(store.getItem(FLIP_KEY) ?? 'null'));
+  } catch {
+    return flipSaved(null);
+  }
+}
+
+export function saveFlip(saved, store = activeStore()) {
+  try {
+    store.setItem(FLIP_KEY, JSON.stringify(saved));
     return true;
   } catch {
     return false;
