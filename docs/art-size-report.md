@@ -2,14 +2,14 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 451 files, 12.35 MB** (12641.4 KB).
+**Total: 455 files, 12.41 MB** (12703.9 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 124 | 1736.4 KB | 200 | 400 | 30 KB |
+| object | 128 | 1798.9 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
@@ -335,6 +335,10 @@ Over 200 KB: none.
 | lesson-red-flower | lesson | 22.2 KB | 264x440 | 86 | grid-lesson-things-6.jpg #4 |
 | lesson-blue-flower | lesson | 22 KB | 263x440 | 86 | grid-lesson-things-6.jpg #5 |
 | lesson-leaf | lesson | 18.7 KB | 437x355 | 86 | grid-lesson-things-6.jpg #6 |
+| tap | object | 13.1 KB | 321x387 | 86 | grid-words-1.jpg #1 |
+| pan | object | 12.9 KB | 400x262 | 86 | grid-words-1.jpg #3 |
+| map | object | 22.1 KB | 400x252 | 86 | grid-words-1.jpg #4 |
+| mat | object | 14.3 KB | 400x218 | 86 | grid-words-1.jpg #5 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
@@ -533,6 +537,5 @@ Over 200 KB: none.
 - landmark-blue-mosque.jpg: the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
 - board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
-- grid-words-1.jpg: the phonics pictures (later): the map has a cream edge, so its cut-out needs the option for ivory paper
 - grid-words-2.jpg: the rhyming pictures (later)
 - home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped

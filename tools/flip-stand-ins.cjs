@@ -18,20 +18,6 @@ const line = (color, width, d) => clay(color, `<path d="${d}" fill="none" stroke
 const SKIN = '#D9A075', HAIR = '#4A3024';
 
 const WORDS = {
-  map: clay('#F3E3BE', '<path d="M40 90 L145 60 L255 95 L360 62 V310 L255 342 L145 305 L40 338Z"/>')
-    + clay('#6BB365', '<path d="M65 130 q50 -45 75 -10 q10 50 -30 70 q-50 0 -45 -60Z"/><path d="M270 210 q60 -30 65 20 q0 50 -50 55 q-40 -20 -15 -75Z"/>')
-    + line('#58A9DE', 20, 'M160 95 q50 60 10 110 q-10 50 60 105')
-    + line('#E8792B', 15, 'M255 130 l36 36 M291 130 l-36 36')
-    + line('#8A5A2C', 15, 'M85 265 h.1 M125 250 h.1 M215 200 h.1 M245 180 h.1'),
-  tap: clay('#A9B6C2', '<path d="M60 150 h180 a75 75 0 0 1 75 75 v45 h-70 v-35 a20 20 0 0 0 -20 -20 h-165Z"/><rect x="30" y="125" width="44" height="115" rx="14"/>')
-    + clay('#8696A5', '<rect x="150" y="95" width="34" height="65"/>')
-    + clay('#4C9BDB', '<rect x="90" y="62" width="155" height="40" rx="20"/>')
-    + clay('#5FB9EE', '<path d="M280 295 q-32 45 0 58 q32 -13 0 -58Z"/>'),
-  pan: line('#8A5A34', 38, 'M255 200 L365 128')
-    + clay('#565B66', '<ellipse cx="160" cy="235" rx="132" ry="98"/>')
-    + clay('#757B88', '<ellipse cx="160" cy="222" rx="103" ry="70"/>')
-    + clay('#FBF6EA', '<path d="M95 220 q10 -48 65 -42 q62 -4 70 40 q-6 48 -66 46 q-62 6 -69 -44Z"/>')
-    + clay('#F5BF2E', '<circle cx="163" cy="216" r="24"/>'),
   can: clay('#B9C3CC', '<path d="M95 85 h210 v240 q-105 45 -210 0Z"/>')
     + clay('#D9553F', '<path d="M92 130 q108 38 216 0 v150 q-108 38 -216 0Z"/>')
     + clay('#DCE3E8', '<ellipse cx="200" cy="86" rx="105" ry="32"/>')
@@ -46,10 +32,6 @@ const WORDS = {
     + clay(SKIN, '<circle cx="129" cy="102" r="13"/><circle cx="271" cy="102" r="13"/><path d="M134 92 a66 64 0 0 1 132 0 q2 74 -66 76 q-68 -2 -66 -76Z"/>')
     + clay(HAIR, '<path d="M130 88 q-6 -66 70 -68 q76 2 70 68 q-14 -8 -20 -28 q-50 16 -100 0 q-6 20 -20 28Z"/><path d="M168 129 q32 -18 64 0 q-32 9 -64 0Z"/>')
     + '<g fill="#33241A"><circle cx="176" cy="100" r="7"/><circle cx="224" cy="100" r="7"/></g><path d="M181 145 q19 14 38 0" fill="none" stroke="#8A4B35" stroke-width="6" stroke-linecap="round"/>',
-  mat: clay('#C98F4C', '<path d="M105 130 H300 L365 290 H35Z"/>')
-    + clay('#8FBF6B', '<path d="M122 154 H284 L300 194 H105Z"/>')
-    + clay('#F1D9A2', '<path d="M99 212 H306 L324 262 H78Z"/>')
-    + line('#A66E34', 10, 'M42 306 v18 M88 306 v18 M134 306 v18 M180 306 v18 M226 306 v18 M272 306 v18 M318 306 v18 M356 306 v18'),
   rat: line('#E3A0A0', 14, 'M312 296 Q388 300 366 226 Q352 182 384 160') // tail
     + clay('#8E8A93', '<path d="M118 304 Q112 184 218 172 Q332 172 336 300 Q300 322 118 304Z"/>') // body
     + clay('#E3A0A0', '<ellipse cx="162" cy="316" rx="26" ry="11"/><ellipse cx="284" cy="318" rx="34" ry="12"/>')

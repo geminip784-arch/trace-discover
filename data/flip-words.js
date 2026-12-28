@@ -7,9 +7,9 @@ const CLAY = 'assets/art/';
 const DRAWN = 'assets/flip-words/';
 
 export const FLIP_BOOKS = [
-  { end: 'ap', pages: { m: `${DRAWN}map.webp`, t: `${DRAWN}tap.webp`, n: `${CLAY}jugnu/jugnu-sleep.webp`, c: `${CLAY}variants/cap-blue.webp` } },
-  { end: 'an', pages: { p: `${DRAWN}pan.webp`, c: `${DRAWN}can.webp`, m: `${DRAWN}man.webp`, f: `${CLAY}objects/fan.webp`, v: `${CLAY}objects/van.webp` } },
-  { end: 'at', pages: { m: `${DRAWN}mat.webp`, c: `${CLAY}objects/cat.webp`, r: `${DRAWN}rat.webp`, h: `${CLAY}objects/hat.webp`, b: `${DRAWN}bat.webp` } },
+  { end: 'ap', pages: { m: `${CLAY}objects/map.webp`, t: `${CLAY}objects/tap.webp`, n: `${CLAY}jugnu/jugnu-sleep.webp`, c: `${CLAY}variants/cap-blue.webp` } },
+  { end: 'an', pages: { p: `${CLAY}objects/pan.webp`, c: `${DRAWN}can.webp`, m: `${DRAWN}man.webp`, f: `${CLAY}objects/fan.webp`, v: `${CLAY}objects/van.webp` } },
+  { end: 'at', pages: { m: `${CLAY}objects/mat.webp`, c: `${CLAY}objects/cat.webp`, r: `${DRAWN}rat.webp`, h: `${CLAY}objects/hat.webp`, b: `${DRAWN}bat.webp` } },
   { end: 'ug', pages: { r: `${DRAWN}rug.webp`, b: `${CLAY}objects/insect.webp`, j: `${CLAY}objects/jug.webp` } },
 ];
 

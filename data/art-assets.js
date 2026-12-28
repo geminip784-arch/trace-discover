@@ -121,6 +121,8 @@ export const SHEETS = [
   { sheet: 'grid-lesson-things-4', names: ['lesson-jar-coins', 'lesson-bag', 'lesson-pot', 'lesson-pot-sprout', 'lesson-yellow-flower', 'lesson-orange-flower'] },
   { sheet: 'grid-lesson-things-5', names: ['lesson-ducklings', 'lesson-duckling', 'lesson-seed', 'lesson-three-jars', 'lesson-whistle', 'lesson-bell'] },
   { sheet: 'grid-lesson-things-6', names: ['lesson-kite-fish', 'lesson-cart-broken', 'lesson-jar-one-coin', 'lesson-red-flower', 'lesson-blue-flower', 'lesson-leaf'] },
+  // The flip books (data/flip-words.js). `extra`: the pin, pot, bag, thumb and moth are for later books.
+  { sheet: 'grid-words-1', source: 'grid-words-1.jpg', extra: [1, 5, 6, 7, 8], usedIn: ['the flip books'], names: ['tap', 'pan', 'map', 'mat'] },
 ].map((s) => (s.sheet.startsWith('grid-lesson-') ? { ...s, source: `${s.sheet}.jpg`, usedIn: LESSONS_USE } : s));
 
 // One object on its own sheet.
@@ -317,7 +319,6 @@ export const NOT_YET = {
   'landmark-blue-mosque.jpg': 'the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg',
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
   'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
-  'grid-words-1.jpg': 'the phonics pictures (later): the map has a cream edge, so its cut-out needs the option for ivory paper',
   'grid-words-2.jpg': 'the rhyming pictures (later)',
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
@@ -343,6 +344,8 @@ export const SCENE_OBJECT_FILTER = 'drop-shadow(0 0 1.5px rgba(255, 250, 240, 0.
 export const OPTIONS = {
   // Ivory paper on cream, shaded in cream: the model's faint outline is the envelope.
   envelope: { unsure: true },
+  map: { holes: 'keep', shadow: 'keep', faint: 0.01, patch: { biggest: true } }, // the flip books: its cream paper edge
+  mat: { faint: 0.005 }, // and the mat's thin orange fringe
   // The model barely sees the cloth's lower corner and the cow's white back: a fainter guess counts.
   flag: { faint: 0.03 },
   cow: { faint: 0.03 },
