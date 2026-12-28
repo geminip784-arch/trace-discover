@@ -1039,9 +1039,9 @@ const patternTile = (level, spots) => svg('0 0 200 160', clayDots(level)
     if (typeof s === 'number') return `<text x="${x + 21}" y="101" font-size="46" ${CLAY_TEXT} fill="#1D2B8F">${s}</text>`;
     return clayPic(s, x, 63, 43);
   }).join(''));
-CLAY_MENU['pattern-1'] = patternTile(1, ['variants/ball-red', 'variants/ball-blue', 'variants/ball-red', null]);
+CLAY_MENU['pattern-1'] = patternTile(1, ['variants/ball-red', 'variants/ball-red', 'variants/ball-blue', null]);
 CLAY_MENU['pattern-2'] = patternTile(2, ['objects/apple', 'objects/banana', 'objects/whale', null]);
-CLAY_MENU['pattern-3'] = patternTile(3, ['objects/star', null, 'objects/frog', 'objects/frog']);
+CLAY_MENU['pattern-3'] = patternTile(3, ['objects/star', null, 'objects/frog', null]);
 CLAY_MENU['pattern-4'] = patternTile(4, [2, 4, 6, null]);
 
 // The path page's other games: one road (src/roads.js) and the stepping stones (src/river.js).
