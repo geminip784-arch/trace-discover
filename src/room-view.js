@@ -15,6 +15,7 @@
 //     kind 'decor':  part of the picture only: taken as an ellipse, no light
 //   onTap(id, kind, { x, y }): a tap on a target (screen px).
 //   back: the back button shows too (src/rooms.js fitPicture keeps it clear).
+//   zoom(w, h): how much closer than filling the screen the picture is (fitPicture).
 //   labels: SVG markup in picture px (PR B: the Learn room's code-drawn labels),
 //     laid over the picture and its cut-outs; it scales with the picture and takes no tap.
 // Returns { fit(), screenBox(id), el(id) }.
@@ -23,7 +24,7 @@ import { fitPicture, toScreen, hitTest, decodeShape } from './rooms.js';
 
 const PULSE_EVERY = 9; // s: how often an object's light comes round (each starts at its own time)
 
-export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap, back = false, labels = '' }) {
+export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap, back = false, labels = '', zoom = () => 1 }) {
   const [W, H] = size;
   const pct = (v, of) => `${(100 * v) / of}%`;
   const fill = img('pic-fill', backdrop);
@@ -56,7 +57,8 @@ export function drawPicture(view, { backdrop, size, cell = 8, targets, onTap, ba
   let fit = null;
   function place() {
     const r = view.getBoundingClientRect();
-    fit = fitPicture(r.width || innerWidth, r.height || innerHeight, size, boxes, { back });
+    const w = r.width || innerWidth, h = r.height || innerHeight;
+    fit = fitPicture(w, h, size, boxes, { back, zoom: zoom(w, h) });
     Object.assign(pic.style, { left: `${fit.x}px`, top: `${fit.y}px`, width: `${W * fit.s}px`, height: `${H * fit.s}px` });
   }
   place();

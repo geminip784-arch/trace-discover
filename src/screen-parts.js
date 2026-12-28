@@ -4,11 +4,12 @@
 
 import { NAME_BOOK } from './session.js';
 import { EXPLORE_SCREENS } from './explore.js';
+import { LESSON_SCREENS } from './lessons.js';
 
 const NO_HOME = ['door', 'shelf', 'children'];
-const NO_MUSIC = ['door', 'children'];
+const NO_MUSIC = ['door', 'children', 'lesson']; // a grown-up reads a lesson aloud, with no tune
 // Back: one step up; from a room's screen, back to the room (Slice H2). In a room, home is the way out.
-const HAS_BACK = ['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'toys', ...EXPLORE_SCREENS];
+const HAS_BACK = ['board', 'games', 'play', 'drawing', 'dots', 'paper', NAME_BOOK, 'practice', 'detective', 'toys', ...LESSON_SCREENS, ...EXPLORE_SCREENS];
 
 // Which of the corner buttons show: { home, back, music, switch, showme }.
 export function cornerButtons(state) {

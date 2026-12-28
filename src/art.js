@@ -18,6 +18,8 @@ export const ICONS = {
   // a gold knob, on a step; in honey clay since PR C.
   door: icon(`<rect x="12" y="52" width="40" height="6" rx="2" fill="#C9A77E"/><path d="M16 52 V24 a16 16 0 0 1 32 0 V52 Z" fill="${HONEY}" stroke="${HONEY_DARK}" stroke-width="3" stroke-linejoin="round"/><path d="M21 30 a11 11 0 0 1 22 0 V34 H21 Z" fill="${HONEY_DARK}" opacity=".45"/><rect x="21" y="38" width="22" height="10" rx="2" fill="${HONEY_DARK}" opacity=".45"/><circle cx="41" cy="44" r="2.8" fill="#FFD43B" stroke="#C99A00" stroke-width="1.2"/>`),
   back: icon(`<path d="M40 14 L20 32 L40 50" fill="none" stroke="${HONEY}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`),
+  // Back to the little lessons' bookcase, from a lesson's page (whose own arrow turns the page back).
+  books: icon(`<g stroke="${HONEY_DARK}" stroke-width="2.5" stroke-linejoin="round"><rect x="12" y="15" width="12" height="35" rx="3" fill="${HONEY}"/><rect x="25" y="21" width="11" height="29" rx="3" fill="#C98A45"/><path d="M38.5 21.5 L48 18.5 L57 46.5 L47.5 49.5 Z" fill="${HONEY}"/></g><rect x="7" y="50" width="51" height="6" rx="3" fill="${HONEY_DARK}"/>`),
   musicOn: icon(`<path d="M14 24 H24 L36 14 V50 L24 40 H14 Z" fill="${HONEY}" stroke="${HONEY}" stroke-width="2" stroke-linejoin="round"/><path d="M44 22 q8 10 0 20 M50 16 q14 16 0 32" stroke="${HONEY}" stroke-width="5" fill="none" stroke-linecap="round"/>`),
   // Slice 5J part 2: "show me" in the games: Jugnu with a play mark (honey clay since PR C).
   showMe: icon('<image href="assets/jugnu.svg" x="2" y="0" width="50" height="50"/>'

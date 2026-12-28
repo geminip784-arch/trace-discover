@@ -35,7 +35,7 @@ test("after writing from the desk: her name's finish screen, and the pencil open
 });
 
 test('the Learn room wires the desk to her name once it can be written', () => {
-  const s = src('src/screens.js');
+  const s = src('src/screens.js') + src('src/room-screen.js');
   assert.match(s, /\{ type: 'openObject', object: id, ready: nameReady, review: due\.includes\(NAME_ID\), place: ROOMS\[room\]\[id\] === 'surprise'/);
   assert.match(s, /nameReady = chars\.every\(Boolean\) && nameFits\(spacedNameWidth\(chars\)\);/);
   assert.match(s, /const finish = state\.finish === true && starred;/);

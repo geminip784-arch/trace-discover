@@ -165,6 +165,11 @@ const SCREENS = [
   { id: 'x-regions', book: 'regions' },
   { id: 'x-landmarks', book: 'regions', act: (page) => tapWait(page, '.ex-tile[data-id="sindh"]', 1200) },
   { id: 'x-landmark', book: 'regions', act: async (page) => (await tapWait(page, '.ex-tile[data-id="sindh"]', 1200)) && tapWait(page, '.ex-tile[data-id="pk-thatta"]', 1200) },
+  // The little lessons: the bookcase from both rooms, a page, and the grown-up's page after the last.
+  { id: 'l-books', book: 'lessons' },
+  { id: 'l-books-play', book: 'lessons-play' },
+  { id: 'l-page', book: 'lessons', act: async (page) => (await tapTarget(page, 'lamb', 1200)) && tapWait(page, '.ls-next', 1200) },
+  { id: 'l-talk', book: 'lessons', act: async (page) => { let ok = await tapTarget(page, 'lamb', 1200); for (let i = 0; i < 10; i++) ok = ok && await tapWait(page, '.ls-next', i === 9 ? 1200 : 150); return ok; } },
   // The maze adventures: their menu, the picker, the hardest maze and the way home (every step of each: tools/quest-shots.cjs).
   { id: 'q-friend', book: 'games', act: (page) => openMaze(page, 'quest-elephant', 4000) },
   { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => openMaze(page, 'quest-duck', 5000) },

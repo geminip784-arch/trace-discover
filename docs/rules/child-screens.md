@@ -30,6 +30,14 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - Every row is fair: `checkPattern` is the referee, and exactly one card carries the rule on. The row shows one whole turn of the rule and the start of the next before it asks (two pairs with a gap in six places has more than one answer, so that row is eight long). Things in one round never share a color, unless color or size is what changes.
 - The right card flies into the spot and the row plays, each kind of thing with its own note, so the rule is seen and heard. A wrong card only wiggles, with no sound; after three in a row the right one wiggles. Jugnu hops along the row and points; the tap is hers.
 
+## The little lessons
+- `docs/little-lessons.md` is the only source of their words: change a line there and in `data/lessons.js` together. Ten pages each, read aloud by a grown-up, then one page of notes for the grown-up.
+- They are apart from the fun stories: no choices, no score, no star. A page is one picture, its words and two buttons, nothing more.
+- The bookcase (`src/bookshelf.js`, the clay reading corner) holds all of them, standing with their backs to her, never a page of front covers. Each back shows who the story is about and one thing from it, so two books about one friend are told apart. Two doors open it, for the family test: the wall shelf in the Learn room and the small bookcase in the Play room; back leads to the room she came from.
+- A lesson is on the shelf only when all ten pages have their picture, so every book she taps opens.
+- All pages of a lesson have words of one size, the largest at which its longest page fits.
+- No tune and no music button on a lesson: a grown-up is reading. The small books button goes back to the bookcase, the arrow at the bottom to the page before.
+
 ## The path page
 - Eight games: Follow the path's two sets, one road at a time (`src/roads.js`: What does it eat, Hops, Loops) and Cross the river (`src/river.js`: numbers, letters, color patterns). The six newer ones play three boards, each harder, and start open.
 - On one road, nothing she traced is taken back: off the road, or when she lifts her finger, the animal waits where it is and she goes on from there. A loop cannot be skipped where the road crosses itself. The loops go the way she writes e, l, c and o.

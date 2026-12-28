@@ -420,7 +420,7 @@
     /* Slice H2: a clay picture screen (src/room-view.js): a room, the games shelf,
        the world map. The picture (.pic) is placed by src/rooms.js fitPicture; any
        strip it leaves shows a soft, blurred copy of it (.pic-fill). */
-    .view-room, .view-world, .view-games:has(.pic) { background: #E9DCC6; touch-action: none; }
+    .view-room, .view-world, .view-lessons, .view-games:has(.pic) { background: #E9DCC6; touch-action: none; }
     .pic-fill { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover;
       filter: blur(24px) saturate(0.9) brightness(1.02); pointer-events: none; user-select: none; }
     .pic { position: absolute; pointer-events: none; }
@@ -1091,6 +1091,65 @@
     .ex-again.picked img { animation: globe-spin 0.22s ease-in-out; }
     @keyframes globe-spin { 50% { transform: rotate(-14deg) scale(1.08); } }
     .ex-next svg { display: block; width: 62%; height: 62%; margin: auto; pointer-events: none; }
+
+    /* ---- The little lessons' bookcase (src/lesson-screens.js): the books stand on the picture's shelves. ---- */
+    .ls-book { position: absolute; pointer-events: none; filter: drop-shadow(5px 2px 5px rgba(50, 25, 8, 0.5)); }
+    .view-lessons .spot.picked { animation: none; }
+    .view-lessons .spot.picked .ls-book { transform: translateY(-9%) scale(1.06); transition: transform 0.18s ease-out; }
+
+    /* ---- The little lessons: one page (src/lesson-view.js). The picture fills the screen; the
+       words lie under it on a clay panel, or beside it on a short screen (.beside). ---- */
+    .ls-page { position: absolute; inset: 0; overflow: hidden; --ls-btn: 96px; --ls-side: calc(var(--ls-btn) + 40px + var(--cut, 0px)); --ls-seen: 100vw; }
+    .ls-pic { --ls-wide: max(var(--ls-seen), min(177.78dvh, calc(var(--ls-seen) / 0.64))); position: absolute; left: calc(var(--ls-seen) / 2); aspect-ratio: 16 / 9; transform: translate(-50%, var(--up, 0%));
+      /* On a wide, low screen it moves up, so the ground (two thirds down) stays above the words. */
+      top: min(0px, 100dvh - 20px - max(30dvh, 200px) - 0.67 * 9 / 16 * var(--ls-wide)); pointer-events: none;
+      width: var(--ls-wide); } /* never closer than its middle 64%, where the things are (data/lesson-scenes.js) */
+    /* The same place, soft, where the picture does not reach; the picture melts into it. */
+    .ls-behind { position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); object-fit: cover; filter: blur(12px); pointer-events: none; }
+    @media (orientation: portrait) { .ls-pic { transform: translateX(-50%); -webkit-mask-image: linear-gradient(#000 88%, transparent); mask-image: linear-gradient(#000 88%, transparent); }
+      .ls-behind { transform: scale(3); transform-origin: 50% 100%; } } /* only its ground */
+    @media (orientation: landscape) { .ls-page.beside .ls-pic { --melt: linear-gradient(to right, #000 88%, transparent), linear-gradient(#000 90%, transparent);
+      -webkit-mask-image: var(--melt); mask-image: var(--melt); -webkit-mask-composite: source-in; mask-composite: intersect; } }
+    .ls-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ls-thing { position: absolute; }
+    .ls-thing::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -4%; height: 11%; border-radius: 50%; background: rgba(50, 60, 30, 0.32); filter: blur(9px); }
+    .ls-thing img { position: relative; display: block; width: 100%; }
+    .ls-thing.air::before { display: none; } /* a moon, a kite: nothing under it */
+    .ls-thing.glow::before { display: block; inset: -90%; height: auto; background: radial-gradient(circle, rgba(255, 226, 130, 0.75), rgba(255, 214, 110, 0.25) 40%, transparent 68%); filter: none; }
+    .ls-pic.night { background: #161D49; }
+    .ls-pic.night .ls-scene { opacity: 0.42; }
+    .ls-pic.night .ls-thing:not(.air) img { filter: brightness(0.8) saturate(0.9); }
+    .ls-page:has(.night) { background: #161D49; }
+    .ls-page:has(.night) .ls-behind { opacity: 0.42; }
+    /* Rain: the place turns gray, and pale clay drops fall over everything in the picture. */
+    .ls-page:has(.rain) :is(.ls-scene, .ls-behind) { filter: brightness(0.8) saturate(0.6); }
+    .ls-page:has(.rain) .ls-behind { filter: blur(12px) brightness(0.8) saturate(0.6); }
+    .ls-pic.rain::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: skewX(-8deg); --drop: rgba(214, 235, 247, 0.85) 80%, transparent;
+      background: radial-gradient(2px 12px at 22% 30%, var(--drop)) 0 0 / 67px 89px, radial-gradient(2.5px 14px at 68% 66%, var(--drop)) 31px 40px / 103px 131px, radial-gradient(1.5px 9px at 40% 80%, var(--drop)) 13px 70px / 79px 113px; }
+    .ls-thing img.flip { transform: scaleX(-1); }
+    .ls-panel { position: absolute; left: var(--ls-side); right: var(--ls-side); bottom: 20px; height: max(30dvh, 200px); box-sizing: border-box; padding: 14px 36px;
+      display: flex; align-items: center; justify-content: center; border-radius: 34px; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); }
+    .ls-words { font-family: Fredoka, system-ui, sans-serif; font-weight: 500; line-height: 1.38; color: #4A3726; text-align: center; text-wrap: pretty; }
+    .ls-page .ls-before, .ls-next { position: absolute; top: auto; width: var(--ls-btn); height: var(--ls-btn); bottom: calc(20px + (max(30dvh, 200px) - var(--ls-btn)) / 2); }
+    .ls-page .ls-before { left: calc(20px + var(--cut, 0px)); }
+    .ls-next { right: calc(20px + var(--cut, 0px)); padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation;
+      background: #3C9A44 url(assets/art/swatches/swatch-green.webp) center / 260%;
+      box-shadow: inset 0 -8px 12px rgba(20, 70, 25, 0.35), inset 0 6px 9px rgba(255, 255, 255, 0.35), var(--clay-shadow); }
+    .ls-next:active { transform: translateY(4px); box-shadow: inset 0 -8px 12px rgba(20, 70, 25, 0.35), inset 0 6px 9px rgba(255, 255, 255, 0.35), var(--clay-shadow-down); }
+    .ls-next svg { display: block; width: 62%; height: 62%; margin: auto; pointer-events: none; }
+    /* The grown-up's page: the last picture, soft, behind a large panel. */
+    .ls-page.talk .ls-pic { filter: blur(7px); }
+    .ls-page.talk .ls-panel { top: 20px; height: auto; align-items: safe center; overflow-y: auto; touch-action: pan-y; } /* the smallest phone scrolls */
+    .ls-page.talk .ls-words { text-align: left; max-width: 34em; }
+    .ls-words p { margin: 0 0 0.5em; }
+    .ls-words b { font-weight: inherit; color: #9A5F28; }
+    .ls-words ul { margin: 0 0 0.6em; padding-left: 1.3em; }
+    .ls-page.beside { --ls-btn: clamp(64px, 21dvh, 88px); --ls-seen: 54vw; }
+    .ls-page.beside .ls-pic { top: 0; transform: translateX(-50%); }
+    .ls-page.beside .ls-panel { left: 54vw; right: calc(10px + var(--cut, 0px)); top: 10px; bottom: calc(var(--ls-btn) + 18px); height: auto; padding: 8px 16px; border-radius: 24px; }
+    .ls-page.beside.talk .ls-panel { left: calc(var(--ls-btn) + 24px + var(--cut, 0px)); }
+    .ls-page.beside .ls-before { left: 54vw; bottom: 8px; }
+    .ls-page.beside .ls-next { right: calc(10px + var(--cut, 0px)); bottom: 8px; }
 
     /* ---- Slice 5E: the Drawing book. The menu: free drawing, then a row per level. ---- */
     .view-drawing { background: radial-gradient(circle at 50% 40%, #E0F7F3, #A7DCD3); touch-action: none; }
