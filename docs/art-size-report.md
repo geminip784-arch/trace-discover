@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 455 files, 12.41 MB** (12703.9 KB).
+**Total: 455 files, 12.41 MB** (12706.1 KB).
 
 Over 200 KB: none.
 
@@ -20,7 +20,7 @@ Over 200 KB: none.
 | lesson | 35 | 720 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
-| backdrop | 44 | 3811.4 KB | 1280 | 1920 | 150 KB |
+| backdrop | 44 | 3813.5 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 | landmark | 84 | 3063.9 KB | 400 | 800 | 60 KB |
@@ -361,7 +361,7 @@ Over 200 KB: none.
 | week-train | backdrop | 69.8 KB | 1920x1051 | 86 | week-train.jpg |
 | number-path | backdrop | 88.3 KB | 1920x1051 | 86 | number-path.jpg |
 | gallery-frames | backdrop | 56 KB | 1920x1051 | 86 | gallery-frames.jpg |
-| home-scene | backdrop | 90.8 KB | 1920x1051 | 86 | home-scene.jpg |
+| home-scene | backdrop | 93 KB | 1920x1051 | 86 | home-scene.jpg |
 | front-door | backdrop | 89.9 KB | 1920x1051 | 86 | front-door.jpg |
 | room-reading-corner | backdrop | 116.4 KB | 1920x1080 | 86 | room-reading-corner.jpg |
 | front-door-open | backdrop | 86 KB | 1920x1051 | 86 | front-door-open.jpg |

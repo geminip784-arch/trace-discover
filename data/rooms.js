@@ -393,15 +393,15 @@ export const HOME_ART = {
    "id": "learn",
    "file": "assets/rooms/home/learn.webp",
    "box": [
-    111,
-    167,
-    380,
-    435
+    151,
+    189,
+    368,
+    391
    ],
    "shape": {
-    "cols": 48,
-    "rows": 55,
-    "bits": "AAAfwAAAAAB/8AAAAAD/+AAAAAH//AAAAAP//wAAAAf//4AAAA///4AAAA///4AAAAf//wAAAAP//gAAAAP//gAAAAP//gAAAAP//gAAAAP//gAAAAP//gAAAAP//gAAAAf//gAAAA///4AAAD///+AAAH////AAAP////gAAf////4AA/////8AB/////+AD//////gH//////wP//////4f//////8///////+///////////////+f//////8H//////gB//////gB//////gB//////gB//////gB//////gB//////gB//////gB//////gA//////gA//////gA//////gA//////gA//////gAP////+AAH////+AAH////+AAH////+AAH////AAAH///wAAAD//gAAAAB/+AAAAAAAgAAAA"
+    "cols": 46,
+    "rows": 49,
+    "bits": "AAAOAAAAAAB+AAAAAAf+AAAAAD/+AAAAAf/4AAAAB//gAAAAD/8AAAAAD/wAAAAAP/AAAAAA/8AAAAAD/wAAAAAP/AAAAAA/8AAAAAD/wAAAAAf/gAAAAB//AAAAAf/+AAAAD//8AAAAP//4AAAB///gEAH/////+P//////5///////3///////f////////////////////////////////////////////////////////////H//////8P//////w///////D//////8P//////w///////D//////8P//////w///////D//////8P/////+A/////wAD/////AAH////8AAf////wAA4CAf8AAAAAAYAAA"
    }
   },
   {
@@ -410,13 +410,13 @@ export const HOME_ART = {
    "box": [
     540,
     325,
-    411,
+    412,
     288
    ],
    "shape": {
     "cols": 52,
     "rows": 36,
-    "bits": "AAAAAAAHAAAAAD//+AAAf////4AAB/////gAAH////+AAAf////4AAB/////gAAH/////AAAf////8AAB/////wAAH/////AAA/////8AAD/////wAH//////D///////8f///////5////////n///////+f///////5////////n///////+f////4A/5////gAD/n///+AAAff///4AAA5////gAAAP///+AAAA////4AAAD////gAAAOA///gAAA4B//+AAAAAD//4AAAAAP//gAAAAAf/+AAAAAA//gAAAAAA/AAAAA"
+    "bits": "AAAAAAAHAAAAAD//+AAAf////4AAB/////gAAH////+AAAf////4AAB/////gAAH/////AAAf////8AAB/////wAAH/////AAA/////8AAD/////wAH//////D///////8f///////5////////n///////+f///////5////////n///////+f////4A/5////gAD/n///+AAAPf///4AAA5////gAAAP///+AAAA////4AAAD////gAAAOA///gAAA4B//+AAAAAD//4AAAAAP//wAAAAAf/+AAAAAA//gAAAAAA/AAAAA"
    }
   },
   {
@@ -431,7 +431,7 @@ export const HOME_ART = {
    "shape": {
     "cols": 40,
     "rows": 48,
-    "bits": "AAAAGAAAAAf+AAAAD/8AAAAP/4AAAP//wAAB///gAAP//+AAA///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAP///AAA///4AAB///gAAH//8AAAf//gAAB//8AAAH//wAAAf//AA4B//8AD////wAP////AA////8AH/////gf/////h/////+P/////4//////j/////8P/////h/////8H/////Af////4B/////gH////+A/////4D//+A/gP/+AD+AP/4AP4AB/AA/gAAYAD+AAAAAP4AAAAA/gAAAAAMA"
+    "bits": "AAAAGAAAAAf+AAAAD/8AAAAP/4AAAP//wAAB///gAAP//+AAA///8AAH///wAAf///AAB///8AAH///wAAf///AAB///8AAH///wAAP///AAA///4AAB///gAAH//8AAAf//gAAB//8AAAH//wAAAf//AA4B//8AD////wAP////AA////8AH/////gf/////h/////+P/////4//////j/////8P/////h/////8H/////Af////4B/////gH////+A/////4D//+A/gP/+AD+AP/4AP4AAHAA/gAAYAD+AAAAAP4AAAAA/gAAAAAMA"
    }
   },
   {
@@ -446,22 +446,22 @@ export const HOME_ART = {
    "shape": {
     "cols": 40,
     "rows": 36,
-    "bits": "BgAAAAAfAAAAAD+AA4AAf8APwAB/wD/wAH/Af/wAf////gB/////AH////+Af////8B/////wH/////gf////+B/////4P/////g/////+B/////4H/////8f/////5//////3//////f/////9///////////////////7//////v/////+//////7//////n/////+f/////5//////AH////4AP////AAH///AAAA//8A"
+    "bits": "BgAAAAAfAAAAAD+AA4AAf8APwAB/wD/wAH/Af/wAf////gB/////AH////+Af////8B/////wH/////gf////+B/////4P/////g/////+B/////4H/////8f/////5//////3//////f/////9///////////////////7//////v/////+//////7//////n/////+f/////5//////gP////4AP////AAH///AAAA//8A"
    }
   },
   {
    "id": "today",
    "file": "assets/rooms/home/today.webp",
    "box": [
-    1568,
+    1569,
     460,
-    278,
+    277,
     505
    ],
    "shape": {
     "cols": 35,
     "rows": 64,
-    "bits": "AAAB/AAAAH/gAAAf/gAAA//AAAB/+AAAD/8AHgH/8Af///8D////4P////wf////A////4B////wD////gH////AP///+Af///8A////4D////wP////g////+H////8P////4f////w/////h/////D////+H////8P////4f////w/////h/////D////+H////4P////wf////g/////B////+D////8H////4D////wH////gH////AH///+AD///4AAAH/wAAAP/gAAAf/AAAA/+AAAB/8AAAD/4AAAH/wAAAf/gAAA//AAAB/+AAAH/8AAAf/4AAA//wAAB//AAAB/+AAAB/gAAAB8AAAAA4AAAAAAAA"
+    "bits": "AAAB/AAAAH/gAAAf/gAAA//AAAB/+AAAD/8AHgH/8Af///8D////4P////wf///+A////4B////wD////gH////AP///+Af///8A////4H////wP////B////+H////8P////4f////w/////h/////D////+H////8P////4f////g/////B////+D////8H////4P////wf////g/////B////+D////8H////4H////wH////gH///+AH///8AD///4AAAP/wAAAf/gAAA//AAAB/+AAAD/8AAAH/4AAAP/wAAAf/gAAA//AAAB/+AAAH/8AAAf/4AAA//gAAB//AAAB/+AAAB/gAAAB8AAAAA4AAAAAAAA"
    }
   }
  ],

@@ -125,7 +125,7 @@ export const ROOM_OUT = { dir: 'assets/rooms', width: 1920, quality: 80, alphaQu
 export const HOME_SCENE = {
   full: 'home-scene.jpg', empty: 'home-empty.jpg', backdrop: 'assets/art/backdrops/home-scene.webp',
   objects: [
-    { id: 'learn', box: [0.05, 0.15, 0.262, 0.585], via: 'both', near: 10 },
+    { id: 'learn', box: [0.055, 0.15, 0.274, 0.585], via: 'both', near: 10 },
     { id: 'play', box: [0.275, 0.3, 0.5, 0.6], via: 'both', near: 6, holes: true },
     { id: 'explore', box: [0.555, 0.33, 0.735, 0.715], via: 'both', near: 10 },
     { id: 'deen', box: [0.735, 0.19, 0.9, 0.475], via: 'both', near: 10 },
