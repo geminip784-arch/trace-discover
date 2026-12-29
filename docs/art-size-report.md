@@ -2,14 +2,14 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 451 files, 12.35 MB** (12641.4 KB).
+**Total: 455 files, 12.41 MB** (12706.1 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 124 | 1736.4 KB | 200 | 400 | 30 KB |
+| object | 128 | 1798.9 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
@@ -20,7 +20,7 @@ Over 200 KB: none.
 | lesson | 35 | 720 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
-| backdrop | 44 | 3811.4 KB | 1280 | 1920 | 150 KB |
+| backdrop | 44 | 3813.5 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 | landmark | 84 | 3063.9 KB | 400 | 800 | 60 KB |
@@ -335,6 +335,10 @@ Over 200 KB: none.
 | lesson-red-flower | lesson | 22.2 KB | 264x440 | 86 | grid-lesson-things-6.jpg #4 |
 | lesson-blue-flower | lesson | 22 KB | 263x440 | 86 | grid-lesson-things-6.jpg #5 |
 | lesson-leaf | lesson | 18.7 KB | 437x355 | 86 | grid-lesson-things-6.jpg #6 |
+| tap | object | 13.1 KB | 321x387 | 86 | grid-words-1.jpg #1 |
+| pan | object | 12.9 KB | 400x262 | 86 | grid-words-1.jpg #3 |
+| map | object | 22.1 KB | 400x252 | 86 | grid-words-1.jpg #4 |
+| mat | object | 14.3 KB | 400x218 | 86 | grid-words-1.jpg #5 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
@@ -357,7 +361,7 @@ Over 200 KB: none.
 | week-train | backdrop | 69.8 KB | 1920x1051 | 86 | week-train.jpg |
 | number-path | backdrop | 88.3 KB | 1920x1051 | 86 | number-path.jpg |
 | gallery-frames | backdrop | 56 KB | 1920x1051 | 86 | gallery-frames.jpg |
-| home-scene | backdrop | 90.8 KB | 1920x1051 | 86 | home-scene.jpg |
+| home-scene | backdrop | 93 KB | 1920x1051 | 86 | home-scene.jpg |
 | front-door | backdrop | 89.9 KB | 1920x1051 | 86 | front-door.jpg |
 | room-reading-corner | backdrop | 116.4 KB | 1920x1080 | 86 | room-reading-corner.jpg |
 | front-door-open | backdrop | 86 KB | 1920x1051 | 86 | front-door-open.jpg |
@@ -533,6 +537,5 @@ Over 200 KB: none.
 - landmark-blue-mosque.jpg: the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
 - board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
-- grid-words-1.jpg: the phonics pictures (later): the map has a cream edge, so its cut-out needs the option for ivory paper
 - grid-words-2.jpg: the rhyming pictures (later)
 - home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped

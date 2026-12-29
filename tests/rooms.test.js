@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, statSync } from 'node:fs';
 import {
   encodeBits, decodeBits, maskToCells, ROOMS, ROOM_IDS, BOARD_OBJECTS, CUBBIES, SHELF_ART, GALLERY_PLACES,
-  fitPicture, toScreen, decodeShape, hitTest, tapPoint, COLUMN, CORNER, EDGE, TARGET, SHORT_SIZES, shortTap, shortColumn,
+  fitPicture, keepOf, toScreen, decodeShape, hitTest, tapPoint, COLUMN, CORNER, EDGE, TARGET, SHORT_SIZES, shortTap, shortColumn,
 } from '../src/rooms.js';
 import { ROOMS_ART, HOME_ART, WORLD_ART } from '../data/rooms.js';
 import { PLACES } from '../data/finds.js';
@@ -30,7 +30,7 @@ test('the shape bits survive the round trip, and a mask becomes its cells', () =
 
 test('every room\'s objects are cut out, their files are there, and each opens something real', () => {
   assert.deepEqual(Object.keys(ROOMS_ART), ROOM_IDS);
-  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'world', 'surprise', 'finds', 'lessons', 'soon']);
+  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'world', 'surprise', 'finds', 'lessons', 'flip', 'soon']);
   for (const room of ROOM_IDS) {
     const art = ROOMS_ART[room];
     // The little lessons' door is no part of the painting: tests/lessons.test.js checks it.
@@ -61,7 +61,7 @@ test('the games shelf has a cubby per kind, inside its picture; I spy\'s places 
 
 test('on every screen the picture keeps its shape, every target is on screen and clear of the corner buttons', () => {
   const pictures = [
-    ...ROOM_IDS.map((r) => [r, ROOMS_ART[r].size, ROOMS_ART[r].objects.map((o) => o.box)]),
+    ...ROOM_IDS.map((r) => [r, ROOMS_ART[r].size, ROOMS_ART[r].objects.map(keepOf)]),
     ['games shelf', SHELF_ART.size, CUBBIES.map((c) => c.box), true],
     ['world map', WORLD_ART.size, WORLD_ART.objects.map((o) => o.box), true],
   ];
@@ -88,7 +88,7 @@ test('on every screen the picture keeps its shape, every target is on screen and
   // than the screen: it is a little smaller (at least 93% of covering), with thin strips.
   for (const r of ROOM_IDS) {
     const [W, H] = ROOMS_ART[r].size;
-    const fit = fitPicture(1280, 800, [W, H], ROOMS_ART[r].objects.map((o) => o.box));
+    const fit = fitPicture(1280, 800, [W, H], ROOMS_ART[r].objects.map(keepOf));
     const covers = fit.x <= 0.01 && fit.y <= 0.01 && fit.x + W * fit.s >= 1279.99 && fit.y + H * fit.s >= 799.99;
     if (r === 'deen') assert.ok(fit.s >= 0.93 * Math.max(1280 / W, 800 / H), JSON.stringify(fit));
     else assert.ok(covers, `${r}: ${JSON.stringify(fit)}`);
@@ -100,7 +100,7 @@ test('a tap on an object\'s own shape opens it, on every screen; a tap beside it
     for (const r of ROOM_IDS) {
       const art = ROOMS_ART[r];
       const targets = art.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
-      const fit = fitPicture(w, h, art.size, art.objects.map((o) => o.box));
+      const fit = fitPicture(w, h, art.size, art.objects.map(keepOf));
       for (const t of targets) {
         const p = tapPoint(t, fit, art.cell);
         assert.equal(hitTest(targets, fit, p.x, p.y, { cell: art.cell }), t.id, `${w}x${h} ${r} ${t.id}`);
@@ -117,7 +117,7 @@ test('a tap on an object\'s own shape opens it, on every screen; a tap beside it
   // far from every shape, a tap there is nothing.
   const art = ROOMS_ART.explore;
   const targets = art.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
-  const fit = fitPicture(1280, 800, art.size, art.objects.map((o) => o.box));
+  const fit = fitPicture(1280, 800, art.size, art.objects.map(keepOf));
   assert.equal(hitTest(targets, fit, 1240, 40, { cell: art.cell }), null);
 });
 
@@ -139,7 +139,7 @@ test('the rolled map in Explore is a tappable cut-out that opens her finds, alon
   const targets = art.objects.map((o) => ({ ...o, shape: decodeShape(o.shape) }));
   const t = targets.find((o) => o.id === 'map');
   for (const [w, h] of SIZES) {
-    const fit = fitPicture(w, h, art.size, art.objects.map((o) => o.box));
+    const fit = fitPicture(w, h, art.size, art.objects.map(keepOf));
     // The middle cell of every 4th row of its shape, top to bottom.
     for (let r = 0; r < t.shape.rows; r += 4) {
       const row = [...Array(t.shape.cols).keys()].filter((c) => t.shape.on[r * t.shape.cols + c]);

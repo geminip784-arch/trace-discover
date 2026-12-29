@@ -201,6 +201,11 @@ const SCREENS = [
   { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => openMaze(page, 'quest-duck', 5000) },
   { id: 'q-home', book: 'games', quest: { game: 'quest-fish', step: 'home', friend: 'dragon', helped: true, level: 3 }, act: (page) => openMaze(page, 'quest-fish', 3000) },
   { id: 'q-menu', book: 'games', act: (page) => tapTarget(page, 'quest', 1500) },
+  // The flip books, from the toy blocks: the two steps, a book, a wrong word beside the asked one, three pictures.
+  { id: 'f-steps', book: 'flip' },
+  { id: 'f-first', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-1"]', 1500) },
+  { id: 'f-first-wrong', book: 'flip', howto: ['flip'], act: (page) => missWord(page) },
+  { id: 'f-read', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-2"]', 1500) },
   // PR H: Memory's level 3 with every card face up: every word inside its clay card.
   { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
@@ -210,6 +215,19 @@ async function tapWait(page, selector, ms) {
   const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); el?.click(); return !!el; }, selector);
   await page.waitForTimeout(ms);
   return ok;
+}
+// A flip book: a page and the tick, until a wrong word stands beside the asked one.
+async function missWord(page) {
+  if (!(await tapWait(page, '[data-game="flip-1"]', 1500))) return false;
+  for (let i = 0; i < 6 && !(await page.$('.fl-made')); i++) {
+    if (await page.$('.fl-right')) { await page.waitForTimeout(2600); continue; }
+    for (const sel of ['.fl-first', '.fl-tick']) {
+      const b = await page.locator(sel).boundingBox();
+      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      await page.waitForTimeout(100);
+    }
+  }
+  return !!(await page.$('.fl-made'));
 }
 // A dot-to-dot puzzle: her finger goes through every dot, part by part, until the crayons come.
 async function joinDots(page) {
@@ -623,6 +641,7 @@ async function main() {
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
       if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
       if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
+      if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
       if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
       if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
       // A page that crashes or never opens fails on its own screen, and the check goes on.

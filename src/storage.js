@@ -4,6 +4,7 @@
 import { addFind, cleanFinds, addNameCard, isNameCard, isPageSticker, addPageSticker, cleanPages, addPage } from './finds.js';
 import { cleanReviews, cleanPracticeMore, recordPractice } from './review.js';
 import { finishedEarlier } from './progress.js';
+import { flipSaved } from './flip.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
@@ -651,6 +652,28 @@ export function addPatternPlay(level, store = activeStore()) {
 }
 
 // ---------------------------------------------------------------------------
+// The flip books: the days she did well at the first step, and whether the second
+// is suggested, { days, ready }, per child (src/flip.js flipAfterPlay).
+
+export const FLIP_KEY = 'td.flip';
+
+export function readFlip(store = activeStore()) {
+  try {
+    return flipSaved(JSON.parse(store.getItem(FLIP_KEY) ?? 'null'));
+  } catch {
+    return flipSaved(null);
+  }
+}
+
+export function saveFlip(saved, store = activeStore()) {
+  try {
+    store.setItem(FLIP_KEY, JSON.stringify(saved));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // The Numbers page: her level in each activity, { [game]: 1..3 }, per child
 // (src/numbers.js nextLevel says when it changes). One she has not played is at level 1.
 

@@ -17,7 +17,8 @@
 // `box`, and is never cut out (a tap gives a sound and a sparkle; it never moves).
 
 // `also`: parts (as `poly`'s, below) added by hand to what the difference found, where
-// the object is the same colour as the wall behind it. `inlay`: a picture laid into the
+// the object is the same colour as the wall behind it. `keep`: [x, y, w, h] px, the part that must be
+// whole on screen and clear of the corner buttons (src/rooms.js keepOf), else all of it. `inlay`: a picture laid into the
 // object's cut-out: { file (art/incoming), box: [x, y, w, h] px of the 1920-wide picture, r }.
 
 import { WORLD_SHAPES } from './world-shapes.js';
@@ -50,9 +51,16 @@ export const ROOM_ART = {
         { poly: [[850, 900], [868, 900], [868, 1028], [851, 1031]] },   // the back legs, peeking
         { poly: [[1156, 900], [1172, 900], [1172, 1030], [1157, 1027]] },
       ] },
+      // The toy blocks: the flip books' door. Traced, front left, back left, back right, and the
+      // one on top. `keep`: only the right-hand pair must stay clear of the music button.
+      { id: 'blocks', via: 'poly', keep: [264, 784, 180, 204], parts: [
+        { poly: [[97, 924], [104, 912], [143, 902], [230, 902], [241, 906], [246, 918], [246, 1000], [236, 1008], [186, 1020], [108, 1018], [99, 1008]] },
+        { poly: [[185, 899], [190, 891], [222, 882], [319, 884], [320, 976], [312, 984], [250, 996], [240, 990]] },
+        { poly: [[318, 888], [372, 880], [394, 876], [434, 884], [443, 895], [443, 971], [436, 979], [358, 986], [320, 974]] },
+        { poly: [[276, 785], [360, 785], [371, 795], [373, 878], [363, 890], [276, 891], [266, 882], [264, 797]] },
+      ] },
     ],
     decor: [
-      { id: 'blocks', box: [0.05, 0.74, 0.235, 0.96] },
       { id: 'flowers', box: [0.82, 0.68, 0.93, 0.94] },
     ],
   },
@@ -117,7 +125,7 @@ export const ROOM_OUT = { dir: 'assets/rooms', width: 1920, quality: 80, alphaQu
 export const HOME_SCENE = {
   full: 'home-scene.jpg', empty: 'home-empty.jpg', backdrop: 'assets/art/backdrops/home-scene.webp',
   objects: [
-    { id: 'learn', box: [0.05, 0.15, 0.262, 0.585], via: 'both', near: 10 },
+    { id: 'learn', box: [0.055, 0.15, 0.274, 0.585], via: 'both', near: 10 },
     { id: 'play', box: [0.275, 0.3, 0.5, 0.6], via: 'both', near: 6, holes: true },
     { id: 'explore', box: [0.555, 0.33, 0.735, 0.715], via: 'both', near: 10 },
     { id: 'deen', box: [0.735, 0.19, 0.9, 0.475], via: 'both', near: 10 },

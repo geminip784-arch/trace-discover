@@ -9,6 +9,7 @@ const WAY = {
   abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'],
   shapes: ['learn', 'shapes'], name: ['learn', 'desk'],
   games: ['play', 'chest'], drawing: ['play', 'easel'], stories: ['play', 'storybook'],
+  flip: ['learn', 'blocks'],
   lessons: ['learn', 'books'], 'lessons-play': ['play', 'books'],
   world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'],
 };

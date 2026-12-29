@@ -8,16 +8,16 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 451,
-  "bytes": 12944796,
+  "count": 455,
+  "bytes": 13011028,
   "byCategory": {
    "avatar": {
     "count": 8,
     "bytes": 106490
    },
    "object": {
-    "count": 124,
-    "bytes": 1778064
+    "count": 128,
+    "bytes": 1842074
    },
    "variant": {
     "count": 32,
@@ -61,7 +61,7 @@
    },
    "backdrop": {
     "count": 44,
-    "bytes": 3902842
+    "bytes": 3905064
    },
    "board": {
     "count": 3,
@@ -114,6 +114,17 @@
     3,
     4,
     5
+   ],
+   "why": "not in the list (known extra)"
+  },
+  {
+   "sheet": "grid-words-1.png.jpg",
+   "slots": [
+    1,
+    5,
+    6,
+    7,
+    8
    ],
    "why": "not in the list (known extra)"
   }
@@ -5599,6 +5610,165 @@
       964,
       653,
       431
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-words-1",
+   "source": "grid-words-1.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     505
+    ],
+    [
+     913,
+     0,
+     894,
+     505
+    ],
+    [
+     1820,
+     0,
+     900,
+     505
+    ],
+    [
+     0,
+     515,
+     902,
+     499
+    ],
+    [
+     913,
+     515,
+     894,
+     499
+    ],
+    [
+     1820,
+     515,
+     900,
+     499
+    ],
+    [
+     0,
+     1025,
+     902,
+     505
+    ],
+    [
+     913,
+     1025,
+     894,
+     505
+    ],
+    [
+     1820,
+     1025,
+     900,
+     505
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "tap",
+     "box": [
+      290,
+      69,
+      323,
+      390
+     ]
+    },
+    {
+     "slot": 1,
+     "name": null,
+     "box": [
+      1150,
+      116,
+      501,
+      295
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "pan",
+     "box": [
+      2026,
+      92,
+      558,
+      372
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "map",
+     "box": [
+      193,
+      602,
+      532,
+      358
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "mat",
+     "box": [
+      1063,
+      610,
+      613,
+      335
+     ]
+    },
+    {
+     "slot": 5,
+     "name": null,
+     "box": [
+      2018,
+      602,
+      605,
+      386
+     ]
+    },
+    {
+     "slot": 6,
+     "name": null,
+     "box": [
+      260,
+      1079,
+      429,
+      445
+     ]
+    },
+    {
+     "slot": 7,
+     "name": null,
+     "box": [
+      1176,
+      1085,
+      360,
+      364
+     ]
+    },
+    {
+     "slot": 8,
+     "name": null,
+     "box": [
+      2002,
+      1120,
+      574,
+      348
      ]
     }
    ]
@@ -19819,6 +19989,186 @@
    "key": "aba2e2626f4c816d4ccec0b5e7306ccf533b7ffbad28a83b0b954972a7bfdb26"
   },
   {
+   "name": "tap",
+   "file": "assets/art/objects/tap.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "cd83b7efb2b7bdddefbb4f2766dac6d8a19a95167ab480330933b54faa2db344",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    292,
+    71,
+    321,
+    387
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    505
+   ],
+   "slot": 0,
+   "width": 321,
+   "height": 387,
+   "bytes": 13416,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1,
+    "gapsCleared": 10,
+    "gapsFilled": 3,
+    "trappedCleared": 0,
+    "softEdge": 1622
+   },
+   "key": "e5c12c87a1d1d7533039d7c3247f8b7cab99c0fe53649dcdac986069e8ff0ff1"
+  },
+  {
+   "name": "pan",
+   "file": "assets/art/objects/pan.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "7e862485e1e74bb96ec6f785e92a82420c4d798a38688a29c79f3d24c59f06a0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2028,
+    94,
+    505,
+    331
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    505
+   ],
+   "slot": 2,
+   "width": 400,
+   "height": 262,
+   "bytes": 13256,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 440,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 893
+   },
+   "key": "683116efaec81e3e8d63a781ba54d9ec9e2e93519e3fecc4a8f1ce6ede1e54d3"
+  },
+  {
+   "name": "map",
+   "file": "assets/art/objects/map.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "e2f0717954903d9b5f7faa3820086309e3a695ff3940d453aa788b1cc660f72a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    191,
+    599,
+    525,
+    331
+   ],
+   "cell": [
+    0,
+    515,
+    902,
+    499
+   ],
+   "slot": 3,
+   "width": 400,
+   "height": 252,
+   "bytes": 22658,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 0,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3878
+   },
+   "key": "4fc4f51bd1f8eefc1dd8e843cc37a1e4dad9b540e6ca8fba307e0dd30018394d"
+  },
+  {
+   "name": "mat",
+   "file": "assets/art/objects/mat.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "0cad4c78cf3bbc48b580c09258bf80ab4b2df9d2255743a462536981a222ef75",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1063,
+    611,
+    608,
+    332
+   ],
+   "cell": [
+    913,
+    515,
+    894,
+    499
+   ],
+   "slot": 4,
+   "width": 400,
+   "height": 218,
+   "bytes": 14680,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 23,
+    "shadowCleared": 945,
+    "gapsCleared": 2,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2647
+   },
+   "key": "bb192abfc0d7f8faa00f8ba808b0ad729914dc0a4cbacf0dd3b7fa95628991d4"
+  },
+  {
    "name": "logo-little-lanterns",
    "file": "assets/art/ui/logo-little-lanterns.webp",
    "category": "logo",
@@ -20516,8 +20866,8 @@
    "file": "assets/art/backdrops/home-scene.webp",
    "category": "backdrop",
    "source": "home-scene.jpg",
-   "sourceSha": "7e4a38ade29f79595b3e8039cfc97f9a75982275925714a5367f14ab07909d29",
-   "fileSha": "d3c5daf814778dfcc5fba612104ed84088340b7f86af32bab74275103ed550b2",
+   "sourceSha": "b5e00e03cf0984a427fc0767babe71275c5f99667b80307f6889c3c1408bed76",
+   "fileSha": "40350c73b0fdbbf07cdea6756ad3752d816f8b5b438bc2299d6b2863f7111877",
    "sourceFormat": "jpeg",
    "sourceSize": [
     5376,
@@ -20531,14 +20881,14 @@
    ],
    "width": 1920,
    "height": 1051,
-   "bytes": 92994,
+   "bytes": 95216,
    "budgetKB": 150,
    "quality": 86,
    "css": 1280,
    "usedIn": [
     "home screen (the five objects are cut out of it)"
    ],
-   "key": "f6db54ef6581b140a019eefb027963dbe78b07b13537d1e113cebec08f4dde0f"
+   "key": "c5be9c84ec8f19be85fd91e0ea9dbb9084772c3a08b424213003f54f79eb666d"
   },
   {
    "name": "front-door",

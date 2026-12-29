@@ -55,6 +55,7 @@ import { EXPLORE_SCREENS } from './explore.js';
 import { drawExplore } from './explore-screens.js';
 import { drawRoom } from './room-screen.js';
 import { LESSON_SCREENS } from './lessons.js';
+import { drawFlipMenu } from './flip-menu.js';
 import { drawLessons } from './lesson-screens.js';
 
 const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
@@ -275,7 +276,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       els.showme.setAttribute('aria-label', screen === 'play' ? 'How to play' : 'Show me');
     }
     showGameNote(screen === 'play' ? setNote(state.game, kindOf(state.game)) : null); // Slice 5N: a set may have its own line
-    setTune(tuneFor(screen));
+    setTune(tuneFor(screen, state.game));
 
     const writing = screen === 'write' || screen === 'practice';
     watchUndo();
@@ -303,6 +304,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'paper') drawPaper(view);
     else if (screen === 'find') drawFind(view, extra.newStar);
     else if (screen === 'toys') drawToys(view);
+    else if (screen === 'flip') drawFlipMenu(view, { newGameStar: extra.newGameStar, pick });
     else if (LESSON_SCREENS.includes(screen)) game = drawLessons(view, state, { pick, open: (event) => { popSound(); go(navigate(state, event)); } });
     else if (EXPLORE_SCREENS.includes(screen)) {
       game = drawExplore(view, state, {

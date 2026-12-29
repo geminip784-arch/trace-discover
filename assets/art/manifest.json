@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 12944796,
+ "totalBytes": 13011028,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3369,6 +3369,50 @@
    "bytes": 19172
   },
   {
+   "name": "tap",
+   "file": "assets/art/objects/tap.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "cd83b7efb2b7bdddefbb4f2766dac6d8a19a95167ab480330933b54faa2db344",
+   "width": 321,
+   "height": 387,
+   "bytes": 13416
+  },
+  {
+   "name": "pan",
+   "file": "assets/art/objects/pan.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "7e862485e1e74bb96ec6f785e92a82420c4d798a38688a29c79f3d24c59f06a0",
+   "width": 400,
+   "height": 262,
+   "bytes": 13256
+  },
+  {
+   "name": "map",
+   "file": "assets/art/objects/map.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "e2f0717954903d9b5f7faa3820086309e3a695ff3940d453aa788b1cc660f72a",
+   "width": 400,
+   "height": 252,
+   "bytes": 22658
+  },
+  {
+   "name": "mat",
+   "file": "assets/art/objects/mat.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "0cad4c78cf3bbc48b580c09258bf80ab4b2df9d2255743a462536981a222ef75",
+   "width": 400,
+   "height": 218,
+   "bytes": 14680
+  },
+  {
    "name": "logo-little-lanterns",
    "file": "assets/art/ui/logo-little-lanterns.webp",
    "category": "logo",
@@ -3643,11 +3687,11 @@
    "file": "assets/art/backdrops/home-scene.webp",
    "category": "backdrop",
    "source": "home-scene.jpg",
-   "sourceSha": "7e4a38ade29f79595b3e8039cfc97f9a75982275925714a5367f14ab07909d29",
-   "fileSha": "d3c5daf814778dfcc5fba612104ed84088340b7f86af32bab74275103ed550b2",
+   "sourceSha": "b5e00e03cf0984a427fc0767babe71275c5f99667b80307f6889c3c1408bed76",
+   "fileSha": "40350c73b0fdbbf07cdea6756ad3752d816f8b5b438bc2299d6b2863f7111877",
    "width": 1920,
    "height": 1051,
-   "bytes": 92994
+   "bytes": 95216
   },
   {
    "name": "front-door",
