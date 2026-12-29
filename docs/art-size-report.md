@@ -2,14 +2,14 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 460 files, 12.49 MB** (12789.3 KB).
+**Total: 472 files, 12.70 MB** (13006.2 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 133 | 1882.1 KB | 200 | 400 | 30 KB |
+| object | 145 | 2099 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
@@ -336,14 +336,26 @@ Over 200 KB: none.
 | lesson-blue-flower | lesson | 22 KB | 263x440 | 86 | grid-lesson-things-6.jpg #5 |
 | lesson-leaf | lesson | 18.7 KB | 437x355 | 86 | grid-lesson-things-6.jpg #6 |
 | tap | object | 13.1 KB | 321x387 | 86 | grid-words-1.jpg #1 |
+| pin | object | 11.8 KB | 400x281 | 86 | grid-words-1.jpg #2 |
 | pan | object | 12.9 KB | 400x262 | 86 | grid-words-1.jpg #3 |
 | map | object | 22.1 KB | 400x252 | 86 | grid-words-1.jpg #4 |
 | mat | object | 14.3 KB | 400x218 | 86 | grid-words-1.jpg #5 |
+| pot | object | 13.5 KB | 400x269 | 86 | grid-words-1.jpg #6 |
+| bag | object | 18.2 KB | 380x382 | 86 | grid-words-1.jpg #7 |
+| log | object | 16.9 KB | 400x260 | 86 | grid-words-2.jpg #1 |
+| bun | object | 16 KB | 400x306 | 86 | grid-words-2.jpg #2 |
+| hut | object | 23.7 KB | 384x382 | 86 | grid-words-2.jpg #3 |
+| wig | object | 20.6 KB | 346x395 | 86 | grid-words-2.jpg #4 |
+| jet | object | 17.3 KB | 400x266 | 86 | grid-words-2.jpg #5 |
+| bin | object | 11.2 KB | 304x365 | 86 | grid-words-2.jpg #8 |
+| cot | object | 26.2 KB | 400x317 | 86 | grid-words-2.jpg #9 |
 | can | object | 17.5 KB | 280x400 | 86 | grid-flip-words.jpg #1 |
 | man | object | 16.8 KB | 168x400 | 86 | grid-flip-words.jpg #2 |
 | rat | object | 17.4 KB | 400x247 | 86 | grid-flip-words.jpg #3 |
 | bat | object | 16.9 KB | 400x335 | 86 | grid-flip-words.jpg #4 |
 | rug | object | 14.6 KB | 400x231 | 86 | grid-flip-words.jpg #5 |
+| hen | object | 21.8 KB | 329x400 | 86 | grid-flip-words.jpg #6 |
+| toybox-shut | object | 19.7 KB | 400x323 | 86 | grid-treasure-things.jpg #1 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
@@ -530,7 +542,6 @@ Over 200 KB: none.
 - scene-mango-tree.jpg: in reserve: a story or lesson not planned yet
 - story-goats.jpg: in reserve: a story or lesson not planned yet
 - story-monkey.jpg: in reserve: a story or lesson not planned yet
-- grid-treasure-things.jpg: the treasure hunt story (later)
 - scene-cave.jpg: the treasure hunt story (later)
 - scene-heart-lake.jpg: the treasure hunt story (later)
 - scene-market.jpg: the treasure hunt story (later)
@@ -542,7 +553,6 @@ Over 200 KB: none.
 - landmark-blue-mosque.jpg: the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
 - board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
-- grid-words-2.jpg: the rhyming pictures (later)
 - deen-pray-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy-2.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-1.jpg: My Deen (later): waiting for the scholar

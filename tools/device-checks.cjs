@@ -201,11 +201,13 @@ const SCREENS = [
   { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => openMaze(page, 'quest-duck', 5000) },
   { id: 'q-home', book: 'games', quest: { game: 'quest-fish', step: 'home', friend: 'dragon', helped: true, level: 3 }, act: (page) => openMaze(page, 'quest-fish', 3000) },
   { id: 'q-menu', book: 'games', act: (page) => tapTarget(page, 'quest', 1500) },
-  // The flip books, from the toy blocks: the two steps, a book, a wrong word beside the asked one, three pictures.
+  // The flip books, from the toy blocks: the five steps, a book, a wrong word beside the asked one, three pictures, a sentence.
   { id: 'f-steps', book: 'flip' },
   { id: 'f-first', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-1"]', 1500) },
   { id: 'f-first-wrong', book: 'flip', howto: ['flip'], act: (page) => missWord(page) },
   { id: 'f-read', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-2"]', 1500) },
+  { id: 'f-middle-wrong', book: 'flip', howto: ['flip'], act: (page) => missWord(page, 4) },
+  { id: 'f-sentence-wrong', book: 'flip', howto: ['flip'], act: (page) => missWord(page, 5) },
   // PR H: Memory's level 3 with every card face up: every word inside its clay card.
   { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
@@ -216,13 +218,13 @@ async function tapWait(page, selector, ms) {
   await page.waitForTimeout(ms);
   return ok;
 }
-// A flip book: a page and the tick, until a wrong word stands beside the asked one.
-async function missWord(page) {
-  if (!(await tapWait(page, '[data-game="flip-1"]', 1500))) return false;
+// A flip book: every page and the tick, until a wrong word stands beside the asked one.
+async function missWord(page, step = 1) {
+  if (!(await tapWait(page, `[data-game="flip-${step}"]`, 1500))) return false;
   for (let i = 0; i < 6 && !(await page.$('.fl-made')); i++) {
-    if (await page.$('.fl-right')) { await page.waitForTimeout(2600); continue; }
-    for (const sel of ['.fl-first', '.fl-tick']) {
-      const b = await page.locator(sel).boundingBox();
+    if (await page.$('.fl-right')) { await page.waitForTimeout(4200); continue; }
+    for (const el of [...await page.$$('.fl-page.turns'), await page.$('.fl-tick')]) {
+      const b = await el.boundingBox();
       await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
       await page.waitForTimeout(100);
     }

@@ -285,7 +285,7 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   paper  the free-drawing page
 //   world, countries, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the world
 //          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
-//   flip              the flip books' two steps (src/flip.js), from the Learn room's toy blocks; play leads back here
+//   flip              the flip books' five steps (src/flip.js), from the Learn room's toy blocks; play leads back here
 //   lessons, lesson   the little lessons' bookcase, and one page of a lesson (src/lessons.js); from: 'learn' or 'play',
 //          the room whose door opened it
 //   write  the tracing game for char; book is the board she returns to (or null);
@@ -424,7 +424,7 @@ export function navigate(state, event) {
       if (go === 'games') return { screen: 'games' };
       if (go === 'drawing') return { screen: 'drawing' };
       if (go === 'finds') return { screen: 'toys' };
-      if (go === 'flip') return FLIP_BOOKS_MENU; // the flip books' two steps
+      if (go === 'flip') return FLIP_BOOKS_MENU; // the flip books' five steps
       if (go === 'lessons') return lessonsShelf(state.room); // the little lessons' bookcase
       if (go === 'world') return exploreStart() ?? state; // PR K: the world map
       if (go === 'surprise') return surpriseScreen(event.place) ?? state; // the globe
@@ -502,7 +502,7 @@ export function navigate(state, event) {
       return screen === 'board' && hasDetective(state.book) ? { screen: 'detective' } : state;
     case 'openDetectiveLevel':
       return screen === 'detective' && DETECTIVE_LEVELS.includes(event.game) && event.open === true ? { screen: 'play', game: event.game } : state;
-    case 'openFlip': // one step of the flip books: both are always open
+    case 'openFlip': // one step of the flip books: all are always open
       return screen === 'flip' && isFlip(event.game) ? { screen: 'play', game: event.game } : state;
     // The Numbers page, from the 123 board, then one activity (`open`: it is not locked, src/numbers.js numberLock).
     case 'openNumbers':

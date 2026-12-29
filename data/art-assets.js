@@ -61,6 +61,7 @@ export const FULL_SCREEN = ['scene', 'backdrop', 'board'];
 export const APP_ALIASES = { cap: 'cap-blue', 'home-nest': 'nest', 'furniture-sofa': 'sofa' };
 
 const LESSONS_USE = ['the little lessons'];
+const FLIP_USE = ['the flip books'];
 // Grid and free-layout sheets. Names in reading order (top row first, left to right).
 // `extra`: object numbers (0-based, reading order) that are on the sheet but not wanted.
 export const SHEETS = [
@@ -121,10 +122,12 @@ export const SHEETS = [
   { sheet: 'grid-lesson-things-4', names: ['lesson-jar-coins', 'lesson-bag', 'lesson-pot', 'lesson-pot-sprout', 'lesson-yellow-flower', 'lesson-orange-flower'] },
   { sheet: 'grid-lesson-things-5', names: ['lesson-ducklings', 'lesson-duckling', 'lesson-seed', 'lesson-three-jars', 'lesson-whistle', 'lesson-bell'] },
   { sheet: 'grid-lesson-things-6', names: ['lesson-kite-fish', 'lesson-cart-broken', 'lesson-jar-one-coin', 'lesson-red-flower', 'lesson-blue-flower', 'lesson-leaf'] },
-  // The flip books (data/flip-words.js). `extra`: the pin, pot, bag, thumb and moth are for later books.
-  { sheet: 'grid-words-1', source: 'grid-words-1.jpg', extra: [1, 5, 6, 7, 8], usedIn: ['the flip books'], names: ['tap', 'pan', 'map', 'mat'] },
-  // `extra`: the hen is for a later book.
-  { sheet: 'grid-flip-words', source: 'grid-flip-words.jpg', extra: [5], usedIn: ['the flip books'], names: ['can', 'man', 'rat', 'bat', 'rug'] },
+  // The flip books (data/flip-words.js, data/flip-scenes.js). `extra`: the thumb, the moth, the ship and the cardboard box are for later books.
+  { sheet: 'grid-words-1', source: 'grid-words-1.jpg', extra: [7, 8], usedIn: FLIP_USE, names: ['tap', 'pin', 'pan', 'map', 'mat', 'pot', 'bag'] },
+  { sheet: 'grid-words-2', source: 'grid-words-2.jpg', extra: [5, 6], usedIn: FLIP_USE, names: ['log', 'bun', 'hut', 'wig', 'jet', 'bin', 'cot'] },
+  { sheet: 'grid-flip-words', source: 'grid-flip-words.jpg', usedIn: FLIP_USE, names: ['can', 'man', 'rat', 'bat', 'rug', 'hen'] },
+  // The toy box shut, for something to sit on; the other five things are the treasure hunt's.
+  { sheet: 'grid-treasure-things', source: 'grid-treasure-things.jpg', extra: [1, 2, 3, 4, 5], usedIn: FLIP_USE, names: ['toybox-shut'] },
 ].map((s) => (s.sheet.startsWith('grid-lesson-') ? { ...s, source: `${s.sheet}.jpg`, usedIn: LESSONS_USE } : s));
 
 // One object on its own sheet.
@@ -314,7 +317,7 @@ export const NOT_YET = {
   ...Object.fromEntries(['grid-sports', 'scene-little-bridge', 'scene-mango-tree', 'story-goats', 'story-monkey']
     .map((n) => [`${n}.jpg`, 'in reserve: a story or lesson not planned yet'])),
   // The pictures checked on Dec 28.
-  ...Object.fromEntries(['grid-treasure-things', 'scene-cave', 'scene-heart-lake', 'scene-market', 'scene-old-gate', 'scene-sky']
+  ...Object.fromEntries(['scene-cave', 'scene-heart-lake', 'scene-market', 'scene-old-gate', 'scene-sky']
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
   'room-explore-shelf-2.jpg': 'the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added',
   ...Object.fromEntries(['body-boy', 'body-girl']
@@ -322,7 +325,6 @@ export const NOT_YET = {
   'landmark-blue-mosque.jpg': 'the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg',
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
   'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
-  'grid-words-2.jpg': 'the rhyming pictures (later)',
   // The pictures checked on Dec 29. The children in them have no faces: small noses that Flow added were smoothed away.
   // Position 4 (the bow) is wrong in deen-pray-boy, deen-pray-boy-2 and deen-pray-girl-2: the back must be level.
   // Positions 5 and 8 are wrong in deen-pray-girl-1. Never cut those; new pictures replace them.
@@ -357,6 +359,7 @@ export const OPTIONS = {
   // Ivory paper on cream, shaded in cream: the model's faint outline is the envelope.
   envelope: { unsure: true },
   map: { holes: 'keep', shadow: 'keep', faint: 0.01, patch: { biggest: true } }, // the flip books: its cream paper edge
+  bag: { patch: { open: [[0.155, 0.45, 43, 0.8], [0.85, 0.42, 47, 0.8], [0.88, 0.66, 40, 0.8]] } }, // inside its straps
   mat: { faint: 0.005 }, // and the mat's thin orange fringe
   // The model barely sees the cloth's lower corner and the cow's white back: a fainter guess counts.
   flag: { faint: 0.03 },

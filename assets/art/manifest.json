@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 13096206,
+ "totalBytes": 13318376,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3380,6 +3380,17 @@
    "bytes": 13416
   },
   {
+   "name": "pin",
+   "file": "assets/art/objects/pin.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "a02ac397d7e181417ad190f601c256774c2b81db7e02fcdac9e8c0d3ee7da8ba",
+   "width": 400,
+   "height": 281,
+   "bytes": 12042
+  },
+  {
    "name": "pan",
    "file": "assets/art/objects/pan.webp",
    "category": "object",
@@ -3411,6 +3422,105 @@
    "width": 400,
    "height": 218,
    "bytes": 14680
+  },
+  {
+   "name": "pot",
+   "file": "assets/art/objects/pot.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "3bf384e73246098cbb7acfa6d507b55795070b8e4bf36b434a7725fdafdaa3ec",
+   "width": 400,
+   "height": 269,
+   "bytes": 13858
+  },
+  {
+   "name": "bag",
+   "file": "assets/art/objects/bag.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "6f39af6595f87948c3958db4235775fec4faf5865d032a7ef6e1f132012024b2",
+   "width": 380,
+   "height": 382,
+   "bytes": 18608
+  },
+  {
+   "name": "log",
+   "file": "assets/art/objects/log.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "c2a9901babd149f9ed0a5be154f46648468541f3273f7b77b3dfe221e35c8588",
+   "width": 400,
+   "height": 260,
+   "bytes": 17306
+  },
+  {
+   "name": "bun",
+   "file": "assets/art/objects/bun.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "5924e43053fc92828312d2ca8bcb84904291a819ae699da8f649a8cf6f53115b",
+   "width": 400,
+   "height": 306,
+   "bytes": 16376
+  },
+  {
+   "name": "hut",
+   "file": "assets/art/objects/hut.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "1ae15d7d3a4d5f0891baf4bdf5b29841cd555be4809aae6a256ea44e22ebc2ae",
+   "width": 384,
+   "height": 382,
+   "bytes": 24238
+  },
+  {
+   "name": "wig",
+   "file": "assets/art/objects/wig.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "2a2c148316bfaeda2313571ca0c63fe69f519d5de848635193ef45d1eb81fec0",
+   "width": 346,
+   "height": 395,
+   "bytes": 21132
+  },
+  {
+   "name": "jet",
+   "file": "assets/art/objects/jet.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "a5c05d1246ead4280c635514395ba8763ac9ac2cd0e50055b48f11f7bd7c4a73",
+   "width": 400,
+   "height": 266,
+   "bytes": 17758
+  },
+  {
+   "name": "bin",
+   "file": "assets/art/objects/bin.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "d2b6af711d2f90e2630a6c9fdc31a8014e4de47411dffebd7fd99dfec9456b96",
+   "width": 304,
+   "height": 365,
+   "bytes": 11508
+  },
+  {
+   "name": "cot",
+   "file": "assets/art/objects/cot.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "cdbb7f830b508b12053bfe8ef8607c27b8f7046cd182f93a1eb2412788e39bd7",
+   "width": 400,
+   "height": 317,
+   "bytes": 26800
   },
   {
    "name": "can",
@@ -3466,6 +3576,28 @@
    "width": 400,
    "height": 231,
    "bytes": 14938
+  },
+  {
+   "name": "hen",
+   "file": "assets/art/objects/hen.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "45a4d5861ca388690e3c3fa715eade5e3f840d8a41ff11e7ced169724f705e87",
+   "width": 329,
+   "height": 400,
+   "bytes": 22360
+  },
+  {
+   "name": "toybox-shut",
+   "file": "assets/art/objects/toybox-shut.webp",
+   "category": "object",
+   "source": "grid-treasure-things.jpg",
+   "sourceSha": "dff481f7fe6e4cfd4e3b7c6a9fd4a86a01e9cd5b6dc9896fc60ef46947f1a5ff",
+   "fileSha": "2dd3aa5d2532ab179652f7b219db1e39f39c592ba62168c9ec584667a525c02e",
+   "width": 400,
+   "height": 323,
+   "bytes": 20184
   },
   {
    "name": "logo-little-lanterns",

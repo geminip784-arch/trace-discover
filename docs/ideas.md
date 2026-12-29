@@ -430,9 +430,10 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **The Blue Mosque's picture** (Dec 25): it shows 4 minarets, the real mosque has 6. Usman chose to show it for now; a better picture replaces tile 1 of `landmarks-turkiye.jpg`.
 
 ## After the flip books
-- **[later]** Three more steps, designed and played in the mock-up: the last page flips (cap, cat, can), the middle page flips (pan, pen, pin), then sentences from three flipping cards.
+- **[art]** Nine more words wait for the sheet `grid-flip-words-2` (number 41 on the art list): pen, top, men, dig, dot, run, hug, cut, mop. Each is one line in `data/flip-words.js`. They fill the books -ig, -en, -ot and -un, and give the middle-sound step rounds with three vowels and with two pages that flip.
+- **[later]** Words that start or end with two letters (ship, moth, sock), once she knows sh, th and ck.
 - **[later]** New pages clip into a book as she learns their letters, in her school's order once it is known.
-- **[voice]** Play the recordings (`flipClips`) as each page hops, and say the asked word when a round starts. The words list on voice.html already has them.
+- **[voice]** Play the recordings (`partClips`, `wordClip`) as each page hops, and say the asked word when a round starts. The words list on voice.html already has them.
 ## The Numbers page (Dec 28)
 - ✅ (Dec 28) Sorting: three baskets, sorting the same things a second way, working out the rule. Odd one out: a different number, a small difference.
 - **[later]** First-sound versions of Sort it and Odd one out: they wait for phonics (she must know the sounds first).

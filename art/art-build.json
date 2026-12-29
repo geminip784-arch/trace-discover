@@ -8,16 +8,16 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 460,
-  "bytes": 13096206,
+  "count": 472,
+  "bytes": 13318376,
   "byCategory": {
    "avatar": {
     "count": 8,
     "bytes": 106490
    },
    "object": {
-    "count": 133,
-    "bytes": 1927252
+    "count": 145,
+    "bytes": 2149422
    },
    "variant": {
     "count": 32,
@@ -120,17 +120,26 @@
   {
    "sheet": "grid-words-1.png.jpg",
    "slots": [
-    1,
-    5,
-    6,
     7,
     8
    ],
    "why": "not in the list (known extra)"
   },
   {
-   "sheet": "grid-flip-words.png.jpg",
+   "sheet": "grid-words-2.png.jpg",
    "slots": [
+    5,
+    6
+   ],
+   "why": "not in the list (known extra)"
+  },
+  {
+   "sheet": "grid-treasure-things.png.jpg",
+   "slots": [
+    1,
+    2,
+    3,
+    4,
     5
    ],
    "why": "not in the list (known extra)"
@@ -5700,7 +5709,7 @@
     },
     {
      "slot": 1,
-     "name": null,
+     "name": "pin",
      "box": [
       1150,
       116,
@@ -5740,7 +5749,7 @@
     },
     {
      "slot": 5,
-     "name": null,
+     "name": "pot",
      "box": [
       2018,
       602,
@@ -5750,7 +5759,7 @@
     },
     {
      "slot": 6,
-     "name": null,
+     "name": "bag",
      "box": [
       260,
       1079,
@@ -5776,6 +5785,165 @@
       1120,
       574,
       348
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-words-2",
+   "source": "grid-words-2.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     505
+    ],
+    [
+     913,
+     0,
+     894,
+     505
+    ],
+    [
+     1818,
+     0,
+     902,
+     505
+    ],
+    [
+     0,
+     515,
+     902,
+     499
+    ],
+    [
+     913,
+     515,
+     894,
+     499
+    ],
+    [
+     1818,
+     515,
+     902,
+     499
+    ],
+    [
+     0,
+     1025,
+     902,
+     505
+    ],
+    [
+     913,
+     1025,
+     894,
+     505
+    ],
+    [
+     1818,
+     1025,
+     902,
+     505
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "log",
+     "box": [
+      229,
+      122,
+      548,
+      319
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "bun",
+     "box": [
+      1160,
+      110,
+      505,
+      333
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "hut",
+     "box": [
+      2077,
+      67,
+      526,
+      396
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "wig",
+     "box": [
+      280,
+      573,
+      503,
+      402
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "jet",
+     "box": [
+      1120,
+      596,
+      542,
+      362
+     ]
+    },
+    {
+     "slot": 5,
+     "name": null,
+     "box": [
+      2069,
+      600,
+      526,
+      350
+     ]
+    },
+    {
+     "slot": 6,
+     "name": null,
+     "box": [
+      217,
+      1124,
+      578,
+      329
+     ]
+    },
+    {
+     "slot": 7,
+     "name": "bin",
+     "box": [
+      1207,
+      1095,
+      479,
+      378
+     ]
+    },
+    {
+     "slot": 8,
+     "name": "cot",
+     "box": [
+      2026,
+      1091,
+      595,
+      388
      ]
     }
    ]
@@ -5881,12 +6049,123 @@
     },
     {
      "slot": 5,
-     "name": null,
+     "name": "hen",
      "box": [
       2043,
       861,
       595,
       576
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-treasure-things",
+   "source": "grid-treasure-things.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     900,
+     760
+    ],
+    [
+     913,
+     0,
+     894,
+     760
+    ],
+    [
+     1820,
+     0,
+     900,
+     760
+    ],
+    [
+     0,
+     770,
+     900,
+     760
+    ],
+    [
+     913,
+     770,
+     894,
+     760
+    ],
+    [
+     1820,
+     770,
+     900,
+     760
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "toybox-shut",
+     "box": [
+      146,
+      164,
+      744,
+      507
+     ]
+    },
+    {
+     "slot": 1,
+     "name": null,
+     "box": [
+      1021,
+      140,
+      724,
+      544
+     ]
+    },
+    {
+     "slot": 2,
+     "name": null,
+     "box": [
+      1990,
+      126,
+      720,
+      552
+     ]
+    },
+    {
+     "slot": 3,
+     "name": null,
+     "box": [
+      114,
+      988,
+      718,
+      386
+     ]
+    },
+    {
+     "slot": 4,
+     "name": null,
+     "box": [
+      1146,
+      848,
+      592,
+      623
+     ]
+    },
+    {
+     "slot": 5,
+     "name": null,
+     "box": [
+      1913,
+      948,
+      797,
+      453
      ]
     }
    ]
@@ -16594,7 +16873,7 @@
     "trappedCleared": 0,
     "softEdge": 1401
    },
-   "key": "48436f6c61324eb1bb34cb114d0477031d6db2903ef85cbcd1dd40cb20ee35d0"
+   "key": "e3144c348b250d4f3e7ae093c2f297be070ef08032788b4a60cf4a59a529adcf"
   },
   {
    "name": "story-nana-tortoise-4",
@@ -16684,7 +16963,7 @@
     "trappedCleared": 0,
     "softEdge": 1602
    },
-   "key": "2b06e5c16a8f580d19e37d4316006706662f3e7037f065a6ffa1b817e83c5c2c"
+   "key": "eb2a8f2347801d1dbdff56baaf315fac31cd87e61a487c2afb2076e5a05e0c90"
   },
   {
    "name": "story-rabbit-no-scarf-1",
@@ -17539,7 +17818,7 @@
     "trappedCleared": 0,
     "softEdge": 1866
    },
-   "key": "4b88a91c914c7ad445f3173b0ce60156c4f6fb84128134fa237b2f4717cdd0e7"
+   "key": "6d0bb907fa61d1976e1130a221764598c6cefbd56a1faccc5a14bfd81503b41d"
   },
   {
    "name": "story-monkey-parade-3",
@@ -18844,7 +19123,7 @@
     "trappedCleared": 0,
     "softEdge": 2604
    },
-   "key": "d516c370201585c391628316c9863424e220db1908748c690ca94451a4eb732d"
+   "key": "a75ad3d5a18fa1e3678be27b140198197a859d4dd60b42721be2a8c76894c1fa"
   },
   {
    "name": "lesson-honey-cake",
@@ -18934,7 +19213,7 @@
     "trappedCleared": 0,
     "softEdge": 1392
    },
-   "key": "69a3edc9e4e78d338f8925a957d07ba84c1b383a2e604daab1ec6154d55eab80"
+   "key": "ef845816414b7aea92920afe114ed01c4a458dad18ff9d61dc2556e64903f2cd"
   },
   {
    "name": "lesson-picnic",
@@ -18979,7 +19258,7 @@
     "trappedCleared": 0,
     "softEdge": 1233
    },
-   "key": "ba20d4c5a828692df459dc9c332221929b8c44b5c86ed7dcf3e0aed1fe0a88ca"
+   "key": "834f7de470f2852b277f368fc27e70492d48756d91bf4c1e44eab0d71f142aa3"
   },
   {
    "name": "lesson-cart",
@@ -19114,7 +19393,7 @@
     "trappedCleared": 0,
     "softEdge": 3015
    },
-   "key": "a495e6a03fc1889c260ad4a6b5f7ab6f49aaf364bc62fc5546376942f811bea5"
+   "key": "769aeaacec7cc7dd69613f20be2a66702c155ca0b3e749aaea38c4aa0e82a6fb"
   },
   {
    "name": "lesson-kite-shiny",
@@ -19159,7 +19438,7 @@
     "trappedCleared": 0,
     "softEdge": 2485
    },
-   "key": "7b40d3a548a680ecff65fb0d6e8d1a99f5238c336b7661e87bfa9e105f031677"
+   "key": "164c2bccf07a64b830702dba3f9d9606b7f1a0f973bcd45d9509ea72779d5d14"
   },
   {
    "name": "lesson-tower-leaning",
@@ -19204,7 +19483,7 @@
     "trappedCleared": 0,
     "softEdge": 2168
    },
-   "key": "b68766c97d2b20a2ebdb9674f296526416b159d2c1b011d169e837fd98605ce6"
+   "key": "660c2598f58dfa96af4b42c7a3153f73e19b72fbfc14ef990afce97061e6a736"
   },
   {
    "name": "lesson-tower",
@@ -19249,7 +19528,7 @@
     "trappedCleared": 0,
     "softEdge": 2298
    },
-   "key": "67e3519481fe7528cd62aba3a88dcf6080c52a00cc6ea0b6bda4ac3103933b9f"
+   "key": "56e2bee42d653ad1453eaf2c5eee89a3fc1ade33fce3dea7fa9b5b8bb6783836"
   },
   {
    "name": "lesson-kite-sun",
@@ -19384,7 +19663,7 @@
     "trappedCleared": 0,
     "softEdge": 1351
    },
-   "key": "8a90700b7048dbd331b1c8b239ec3e30aabc9a78d27c93589cbe9b95271e01b7"
+   "key": "0c03cb9151d5c4dea1d5bca174ab4fb8886930a667a49b532edda60d58466daa"
   },
   {
    "name": "lesson-pot",
@@ -20152,6 +20431,51 @@
    "key": "e5c12c87a1d1d7533039d7c3247f8b7cab99c0fe53649dcdac986069e8ff0ff1"
   },
   {
+   "name": "pin",
+   "file": "assets/art/objects/pin.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "a02ac397d7e181417ad190f601c256774c2b81db7e02fcdac9e8c0d3ee7da8ba",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1151,
+    116,
+    411,
+    289
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    505
+   ],
+   "slot": 1,
+   "width": 400,
+   "height": 281,
+   "bytes": 12042,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 205,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 717
+   },
+   "key": "08d73c9b8e7ac97b706da5b9b1c533171b17afba79665c2dc0bd270220f68d11"
+  },
+  {
    "name": "pan",
    "file": "assets/art/objects/pan.webp",
    "category": "object",
@@ -20194,7 +20518,7 @@
     "trappedCleared": 0,
     "softEdge": 893
    },
-   "key": "683116efaec81e3e8d63a781ba54d9ec9e2e93519e3fecc4a8f1ce6ede1e54d3"
+   "key": "511e2c5afefd0b00acfc117f5b23e3b916dfc7fbb081743626203151712edf5d"
   },
   {
    "name": "map",
@@ -20239,7 +20563,7 @@
     "trappedCleared": 0,
     "softEdge": 3878
    },
-   "key": "4fc4f51bd1f8eefc1dd8e843cc37a1e4dad9b540e6ca8fba307e0dd30018394d"
+   "key": "a77b44cc0b9aa922145f325856f528b7817baba6823e8fb54bf7025b2d2fc44c"
   },
   {
    "name": "mat",
@@ -20284,7 +20608,412 @@
     "trappedCleared": 0,
     "softEdge": 2647
    },
-   "key": "bb192abfc0d7f8faa00f8ba808b0ad729914dc0a4cbacf0dd3b7fa95628991d4"
+   "key": "77e744ca55b0bacf070290e9b2b89c38a912df1cddfd3bf792d2aa0ba703c3f0"
+  },
+  {
+   "name": "pot",
+   "file": "assets/art/objects/pot.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "3bf384e73246098cbb7acfa6d507b55795070b8e4bf36b434a7725fdafdaa3ec",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2018,
+    603,
+    500,
+    336
+   ],
+   "cell": [
+    1820,
+    515,
+    900,
+    499
+   ],
+   "slot": 5,
+   "width": 400,
+   "height": 269,
+   "bytes": 13858,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 44,
+    "gapsCleared": 857,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1203
+   },
+   "key": "ecf52036cfe4ac3c9cf1031531c0b650b53c9afc467afa0d1a41f4491ed51cf7"
+  },
+  {
+   "name": "bag",
+   "file": "assets/art/objects/bag.webp",
+   "category": "object",
+   "source": "grid-words-1.jpg",
+   "sourceSha": "f00249ba986b2aacef82d251d75e46d7be48a374f92e6ae8aa53e8925438ab17",
+   "fileSha": "6f39af6595f87948c3958db4235775fec4faf5865d032a7ef6e1f132012024b2",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    263,
+    1080,
+    380,
+    382
+   ],
+   "cell": [
+    0,
+    1025,
+    902,
+    505
+   ],
+   "slot": 6,
+   "width": 380,
+   "height": 382,
+   "bytes": 18608,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 34,
+    "gapsCleared": 1552,
+    "gapsFilled": 4476,
+    "trappedCleared": 0,
+    "softEdge": 1672
+   },
+   "key": "b68e5448e1468b1cf0dd04a8c4abc0dafc04d0837ed81d3d29203f36db27508a"
+  },
+  {
+   "name": "log",
+   "file": "assets/art/objects/log.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "c2a9901babd149f9ed0a5be154f46648468541f3273f7b77b3dfe221e35c8588",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    230,
+    124,
+    444,
+    289
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    505
+   ],
+   "slot": 0,
+   "width": 400,
+   "height": 260,
+   "bytes": 17306,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 8,
+    "shadowCleared": 595,
+    "gapsCleared": 0,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 947
+   },
+   "key": "c976ce17656a4895735d9b9c26f947e1e00f7cf939fe98c36080c2ad18a6673c"
+  },
+  {
+   "name": "bun",
+   "file": "assets/art/objects/bun.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "5924e43053fc92828312d2ca8bcb84904291a819ae699da8f649a8cf6f53115b",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1160,
+    110,
+    400,
+    306
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    505
+   ],
+   "slot": 1,
+   "width": 400,
+   "height": 306,
+   "bytes": 16376,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 7,
+    "shadowCleared": 245,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1214
+   },
+   "key": "822354782769b7909d479932f646abf29a527b92a79f5975aa768580eecc30f5"
+  },
+  {
+   "name": "hut",
+   "file": "assets/art/objects/hut.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "1ae15d7d3a4d5f0891baf4bdf5b29841cd555be4809aae6a256ea44e22ebc2ae",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2077,
+    67,
+    384,
+    382
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    505
+   ],
+   "slot": 2,
+   "width": 384,
+   "height": 382,
+   "bytes": 24238,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 21,
+    "shadowCleared": 343,
+    "gapsCleared": 0,
+    "gapsFilled": 3,
+    "trappedCleared": 0,
+    "softEdge": 1236
+   },
+   "key": "45b2c2c259ea3af9502c54cfe8f698ad65855a5be16aa7ab2425f8703c8db231"
+  },
+  {
+   "name": "wig",
+   "file": "assets/art/objects/wig.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "2a2c148316bfaeda2313571ca0c63fe69f519d5de848635193ef45d1eb81fec0",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    282,
+    575,
+    346,
+    395
+   ],
+   "cell": [
+    0,
+    515,
+    902,
+    499
+   ],
+   "slot": 3,
+   "width": 346,
+   "height": 395,
+   "bytes": 21132,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 97,
+    "gapsCleared": 59,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1722
+   },
+   "key": "7788595d03fafd52a93a1455406e29ae7490fccb39789e27777895e50b653237"
+  },
+  {
+   "name": "jet",
+   "file": "assets/art/objects/jet.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "a5c05d1246ead4280c635514395ba8763ac9ac2cd0e50055b48f11f7bd7c4a73",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1121,
+    596,
+    490,
+    326
+   ],
+   "cell": [
+    913,
+    515,
+    894,
+    499
+   ],
+   "slot": 4,
+   "width": 400,
+   "height": 266,
+   "bytes": 17758,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 77,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1502
+   },
+   "key": "009711510bc0c388a14ecfa0dc2bede21eebc6a0988be9835d4acb202f5794a4"
+  },
+  {
+   "name": "bin",
+   "file": "assets/art/objects/bin.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "d2b6af711d2f90e2630a6c9fdc31a8014e4de47411dffebd7fd99dfec9456b96",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1208,
+    1095,
+    304,
+    365
+   ],
+   "cell": [
+    913,
+    1025,
+    894,
+    505
+   ],
+   "slot": 7,
+   "width": 304,
+   "height": 365,
+   "bytes": 11508,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 118,
+    "gapsCleared": 159,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1318
+   },
+   "key": "bc5bfc8517ad2ea31a32b7596efee3280fda23cce590a2f62c9afd2a87b4b860"
+  },
+  {
+   "name": "cot",
+   "file": "assets/art/objects/cot.webp",
+   "category": "object",
+   "source": "grid-words-2.jpg",
+   "sourceSha": "d93f76806015fb7c31b685421bcfd20173505c0d49dfe2712407d0727cf2e701",
+   "fileSha": "cdbb7f830b508b12053bfe8ef8607c27b8f7046cd182f93a1eb2412788e39bd7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2027,
+    1092,
+    485,
+    385
+   ],
+   "cell": [
+    1818,
+    1025,
+    902,
+    505
+   ],
+   "slot": 8,
+   "width": 400,
+   "height": 317,
+   "bytes": 26800,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 264,
+    "gapsCleared": 5710,
+    "gapsFilled": 32,
+    "trappedCleared": 0,
+    "softEdge": 2287
+   },
+   "key": "9fe43b3fc98013107a4d4a425cd5e198528f8094e860e3fe4590caeccfdf48fc"
   },
   {
    "name": "can",
@@ -20510,6 +21239,96 @@
     "softEdge": 1604
    },
    "key": "830be665db53ced7ba7e981996227cf18ecd7d165df7d268169a3b6fddccd8a8"
+  },
+  {
+   "name": "hen",
+   "file": "assets/art/objects/hen.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "45a4d5861ca388690e3c3fa715eade5e3f840d8a41ff11e7ced169724f705e87",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2045,
+    863,
+    472,
+    574
+   ],
+   "cell": [
+    1818,
+    768,
+    902,
+    762
+   ],
+   "slot": 5,
+   "width": 329,
+   "height": 400,
+   "bytes": 22360,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 241,
+    "gapsCleared": 0,
+    "gapsFilled": 4,
+    "trappedCleared": 0,
+    "softEdge": 1675
+   },
+   "key": "3b033ba9ed5db96776e7b7588c0d9cff57647bf675e34c37e3c53070bd848514"
+  },
+  {
+   "name": "toybox-shut",
+   "file": "assets/art/objects/toybox-shut.webp",
+   "category": "object",
+   "source": "grid-treasure-things.jpg",
+   "sourceSha": "dff481f7fe6e4cfd4e3b7c6a9fd4a86a01e9cd5b6dc9896fc60ef46947f1a5ff",
+   "fileSha": "2dd3aa5d2532ab179652f7b219db1e39f39c592ba62168c9ec584667a525c02e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    146,
+    163,
+    617,
+    498
+   ],
+   "cell": [
+    0,
+    0,
+    900,
+    760
+   ],
+   "slot": 0,
+   "width": 400,
+   "height": 323,
+   "bytes": 20184,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 62,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1976
+   },
+   "key": "3dc8ff18567d3fa1a97b38559d63d765975f0ae2082188285d846a46e551ab16"
   },
   {
    "name": "logo-little-lanterns",

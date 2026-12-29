@@ -4,9 +4,10 @@
 //                     shadow, but that the model dropped (the picnic blanket). { darker, within }
 //                     also takes parts that much darker than the paper, whatever their hue, in
 //                     one box (shares of the crop): the monkey's gray wall
-//   open: [[x, y, d]] clear the paper seen through a loop, from these points (shares of the
+//   open: [[x, y, d, hue]] clear the paper seen through a loop, from these points (shares of the
 //                     trimmed cut-out: a bag's strap, a lantern's handle); d: how far from the
-//                     paper's colour it may be, where PATCH.paperDelta is too much or too little
+//                     paper's colour it may be, where PATCH.paperDelta is too much or too little;
+//                     hue: how far from its hue (the paper glows orange beside an orange strap)
 //   biggest: true     keep only the biggest piece (a neighbour's glasses beside Nana Tortoise)
 // rgba, rgb: 8-bit; lab: { L, a, b } planes; bg: the paper's Lab colour; box: the trimmed cut-out.
 
@@ -28,7 +29,7 @@ export function patchCutout({ rgba, rgb, lab, w, h, bg, box }, { grow = false, o
   const out = Uint8ClampedArray.from(rgba);
   const paper = Math.hypot(bg[1], bg[2]);
   const delta = (i) => Math.hypot(lab.L[i] - bg[0], lab.a[i] - bg[1], lab.b[i] - bg[2]);
-  const paperHued = (i) => Math.hypot(lab.a[i], lab.b[i]) >= paper * PATCH.grayShare && hueGap(lab, i, bg) < PATCH.hueApart;
+  const paperHued = (i, apart = PATCH.hueApart) => Math.hypot(lab.a[i], lab.b[i]) >= paper * PATCH.grayShare && hueGap(lab, i, bg) < apart;
   const flood = (seeds, may) => {
     const seen = new Uint8Array(w * h);
     const stack = seeds.filter((i) => may(i));
@@ -60,8 +61,8 @@ export function patchCutout({ rgba, rgb, lab, w, h, bg, box }, { grow = false, o
       out[i * 4 + 3] = 255;
     }
   }
-  for (const [x, y, d = PATCH.paperDelta] of open) {
-    const seen = flood([Math.round(box[1] + y * box[3]) * w + Math.round(box[0] + x * box[2])], (i) => paperHued(i) && delta(i) < d);
+  for (const [x, y, d = PATCH.paperDelta, apart] of open) {
+    const seen = flood([Math.round(box[1] + y * box[3]) * w + Math.round(box[0] + x * box[2])], (i) => paperHued(i, apart) && delta(i) < d);
     for (let i = 0; i < w * h; i++) if (seen[i]) out[i * 4 + 3] = 0;
   }
   if (biggest) {
