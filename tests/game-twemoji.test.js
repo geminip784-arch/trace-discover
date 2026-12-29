@@ -12,7 +12,7 @@ import {
   SORT_SETS, sortThingArt, basketArt, ODD_THINGS, oddThingArt, MENU,
 } from '../data/games.js';
 import { codesUsed } from '../tools/twemoji.js';
-import { oddPlay, ODD } from '../src/games.js';
+import { oddPlay, ODD } from '../src/odd-rules.js';
 
 function seeded(seed) {
   let a = seed >>> 0;

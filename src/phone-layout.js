@@ -117,26 +117,50 @@ export function pathLayout(area, p = PATH_PHONE, g = PHONE_AREA.gap) {
 
 // ---------------------------------------------------------------------------
 // Sort it: 3 rows. The 6 things in 2 rows of 3 (left of the music corner),
-// the 2 baskets side by side in the bottom row. `spots`: each thing's place.
+// the baskets (2, or `n`) side by side in the bottom row. `spots`: each thing's place.
 export const SORT_PHONE = { maxThing: 130, colGap: 16, basketAspect: 2.2 };
-export function sortLayout(area, sp = SORT_PHONE, g = PHONE_AREA.gap) {
+export function sortLayout(area, n = 2, sp = SORT_PHONE, g = PHONE_AREA.gap) {
   const size = Math.min(sp.maxThing, (area.h - 2 * g) / 3);
   const rowW = 3 * size + 2 * sp.colGap;
   const x0 = Math.max(0, (Math.min(area.w, area.corner.x0) - rowW) / 2);
   const xs = centres(3, size, sp.colGap, x0);
   const ys = [size / 2, size * 1.5 + g];
   const spots = [...xs.map((x) => [x, ys[0]]), ...xs.map((x) => [x, ys[1]])];
-  const bw = Math.min(sp.basketAspect * size, (area.w - 3 * sp.colGap) / 2);
+  const bw = Math.min(sp.basketAspect * size, (area.w - (n + 1) * sp.colGap) / n);
   const bh = size;
   const by = area.h - bh / 2;
   return {
     size,
     spots,
-    baskets: [{ x: area.w / 2 - sp.colGap / 2 - bw / 2, y: by }, { x: area.w / 2 + sp.colGap / 2 + bw / 2, y: by }],
+    baskets: Array.from({ length: n }, (_, i) => ({ x: area.w / 2 + (i - (n - 1) / 2) * (bw + sp.colGap), y: by })),
     basket: { w: bw, h: bh },
-    inSize: 0.5 * size,
-    slot: { dx: bw / 4, dy: -0.1 * bh },
+    inSize: 0.28 * size,
+    slot: { dx: 0.19 * bh, dy: -0.22 * bh },
     jugnu: 0.85 * size,
+  };
+}
+
+// The 6 things in one row, so the baskets under them (2 or 3) are big enough to
+// show what goes in them. Where the row would make a thing too small to pick up
+// (null), the two rows above. worded: the baskets have a word under them.
+export const SORT_ROW = { maxThing: 112, colGap: 14, thingShare: 0.4, basketGap: 14, maxBasket: 220, shown: 0.82 };
+export function sortRowLayout(area, n, worded = true, sp = SORT_ROW, g = PHONE_AREA.gap) {
+  const room = Math.min(area.w, area.corner.x0);
+  const gap = Math.min(sp.colGap, Math.max(4, (room - 6 * PIECE_MIN) / 5));
+  const size = Math.min(sp.maxThing, sp.thingShare * area.h, (room - 5 * gap) / 6);
+  if (size < PIECE_MIN) return null;
+  const x0 = (room - (6 * size + 5 * gap)) / 2;
+  const b = Math.min(sp.maxBasket, area.h - size - g, (area.w - (n - 1) * sp.basketGap) / n);
+  const k = worded ? sp.shown : 1; // a basket with its word under it is drawn this much smaller (index.html .st-row)
+  const step = Math.min((area.w - b) / (n - 1), b + 5 * sp.basketGap);
+  return {
+    size,
+    spots: centres(6, size, gap, x0).map((x) => [x, size / 2]),
+    baskets: Array.from({ length: n }, (_, i) => ({ x: area.w / 2 + (i - (n - 1) / 2) * step, y: area.h - b / 2 })),
+    basket: { w: b, h: b },
+    inSize: 0.28 * b * k,
+    slot: { dx: 0.19 * b * k, dy: (0.28 * k - 0.5) * b },
+    jugnu: 0.8 * size,
   };
 }
 

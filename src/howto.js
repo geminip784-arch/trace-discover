@@ -20,8 +20,8 @@ export const HOWTO = {
   path: 'Jugnu flies one animal along its road to its home',
   road: 'Jugnu flies along the road to its end (What does it eat: to the fork, and each food glows)',
   river: 'Jugnu flies over the lit stones to the next right one, and it glows',
-  sort: 'Jugnu picks up one thing and carries it into its basket',
-  odd: 'Jugnu hops onto the three that belong together; the one left is the odd one',
+  sort: 'Jugnu flies along the baskets as each shows what it takes, then lifts a thing in front of them all (never into the right one)',
+  odd: 'Jugnu hops along all four cards as they show what to look at, and all four lift (never the odd one alone)',
   missing: 'Jugnu carries the right piece into its gap',
   memory: 'Jugnu turns two cards that are the same, then turns them back',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
@@ -69,7 +69,8 @@ export const GAME_WORDS = {
   'quest-help': 'help', 'quest-walk': 'walk on',
   slice: 'slice', tent: 'tent', door: 'door', phone: 'phone', fridge: 'fridge',
   // The baskets of Sort it, by what they take.
-  fruit: 'fruit', toys: 'toys',
+  fruit: 'fruit', toys: 'toys', clothes: 'clothes', animals: 'animals', school: 'school',
+  sky: 'they fly', water: 'they swim', land: 'they walk',
   // Colors and shapes.
   red: 'red', blue: 'blue', yellow: 'yellow', green: 'green', purple: 'purple', pink: 'pink', orange: 'orange',
   circle: 'circle', square: 'square', triangle: 'triangle', rectangle: 'rectangle',

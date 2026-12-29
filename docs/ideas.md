@@ -434,6 +434,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** New pages clip into a book as she learns their letters, in her school's order once it is known.
 - **[voice]** Play the recordings (`flipClips`) as each page hops, and say the asked word when a round starts. The words list on voice.html already has them.
 ## The Numbers page (Dec 28)
-- **[next]** Sorting: three baskets, sorting the same things a second way, working out the rule. Odd one out: a different number, a small difference. First-sound versions wait for phonics.
+- ✅ (Dec 28) Sorting: three baskets, sorting the same things a second way, working out the rule. Odd one out: a different number, a small difference.
+- **[later]** First-sound versions of Sort it and Odd one out: they wait for phonics (she must know the sounds first).
+- **[later]** Sort it's "find the rule" uses clay pictures that show what a thing is, not its parts. Rules such as "has wheels" or "has a handle" need more pictures of each.
 - **[later]** The bears on the games shelf hold no game now: a new kind of game could use their cubby.
 - **[later]** The levels go up after a play with at most one wrong try. Check the attempt log after a week: a level she passes in one play each time is too easy.

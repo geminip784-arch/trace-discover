@@ -4,12 +4,16 @@
 // colors are read from their own pictures; taps, the hint, the layout and the log.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { ODD_THINGS, PAINTS, oddThingArt, oddRuleArt, MENU } from '../data/games.js';
-import { ODD_NOTES, GAME_NOTES, oddNote } from '../src/notes.js';
+import { ODD_NOTES, ODD_LOOKS, GAME_NOTES, oddNote } from '../src/notes.js';
+import { GAME_ROWS, marginUnits, boardFit, BOARD, gameLogEntry } from '../src/games.js';
 import {
-  GAME_ROWS, ODD, singledOut, fairRow, kindRow, colorRow, oddPlay, startOdd, tapOdd, oddCards, hitOdd,
-  marginUnits, boardFit, BOARD, gameLogEntry, oddRule, oddRuleColor, ODD_RULES, oddRuleBox, oddBand, oddAlike,
-} from '../src/games.js';
+  ODD, singledOut, fairRow, kindRow, colorRow, oddPlay, startOdd, tapOdd,
+  oddCards, hitOdd, oddRule, oddRuleColor, ODD_RULES, oddRuleBox, oddBand, oddAlike,
+} from '../src/odd-rules.js';
+import { ODD_COUNT, ODD_SMALL, ODD_SMALL_TYPES, ODD_LOOK_RULES, aloneIn, countRow, smallRow, oddRuleHidden } from '../src/odd-rules.js';
+import { oddCardArt, oddRulePicture, countBoxes } from '../src/odd-art.js';
 import { family, biggestColor, hsl } from './art-colors.js';
 
 function seeded(seed) {
@@ -29,8 +33,8 @@ const alikeOf = (row) => row.items.filter((_, i) => i !== row.odd);
 
 // ---- the menu and the things ----
 
-test('Odd one out has its own menu row: by kind, by color', () => {
-  assert.deepEqual(GAME_ROWS.find((r) => r.kind === 'odd').games, ['odd-kinds', 'odd-colors']);
+test('Odd one out has its own menu row: by kind, by color, a different number, a small difference', () => {
+  assert.deepEqual(GAME_ROWS.find((r) => r.kind === 'odd').games, ['odd-kinds', 'odd-colors', 'odd-count', 'odd-small']);
   assert.equal(GAME_ROWS.length, 9, 'match, path, sort, odd, missing, memory, ispy (PR E), pattern, quest');
   for (const g of ['odd-kinds', 'odd-colors']) assert.ok(isInlineSvg(MENU[g]), g);
 });
@@ -186,19 +190,15 @@ test('a tap lands on a card inside it or just beside it; in a gap, the nearer ca
 
 // ---- tapping ----
 
-test('a right tap finds it; a wrong tap does not; after 3 wrong taps in a row the odd one wiggles once', () => {
+test('a right tap finds it; a wrong tap does not, and brings the hint, which never says which card', () => {
   const row = kindRow(seeded(3));
   const wrong = [0, 1, 2, 3].filter((i) => i !== row.odd);
   let r = tapOdd(startOdd(), row, wrong[0]);
-  assert.deepEqual([r.ok, r.hint, r.done], [false, null, false]);
+  assert.deepEqual([r.ok, r.hint, r.done], [false, true, false]);
   r = tapOdd(r.state, row, wrong[1]);
-  assert.equal(r.hint, null);
-  r = tapOdd(r.state, row, wrong[0]);
-  assert.equal(r.hint, row.odd, 'the third wrong tap: the odd one wiggles');
-  r = tapOdd(r.state, row, wrong[2]);
-  assert.equal(r.hint, null, 'once: the count starts again');
+  assert.equal(r.hint, true);
   r = tapOdd(r.state, row, row.odd);
-  assert.deepEqual([r.ok, r.done], [true, true]);
+  assert.deepEqual([r.ok, r.hint, r.done], [true, false, true]);
   assert.equal(tapOdd(r.state, row, row.odd).ok, false, 'a found row takes no more taps');
 });
 
@@ -307,15 +307,88 @@ test('the band drops to the three that match and never to the odd one, and rises
   }
 });
 
-test('the screen: each row sets its line, show me rings the three, a right answer shows the band, a wrong tap stays silent', async () => {
+test('the screen: each row sets its line, show me favors no card, a right answer shows the band, a wrong tap stays silent', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/odd.js', import.meta.url), 'utf8');
   const screens = readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8');
-  assert.match(src, /onNote\(oddNote\(rule\)\)/, 'each row sends its line');
+  assert.match(src, /oddNote\(rule\)\)/, 'each row sends its line');
   assert.match(screens, /onNote: showGameNote/, 'the shell shows it');
-  assert.match(src, /step\.kind === 'ring'[\s\S]*?showGroup\(\)/, 'show me: the band joins the three');
+  const shows = src.slice(src.indexOf('async function showRule'), src.indexOf('async function showMe()'));
+  assert.doesNotMatch(shows, /showGroup|row\.odd/, 'the hint and show me: the same for all four cards');
   assert.match(src, /function found\(\) \{[\s\S]*?showGroup\(\);/, 'a right answer: the band shows why');
   const tap = src.match(/function tap\(place\) \{[\s\S]*?\n {2}\}/)[0];
   const wrong = tap.slice(tap.indexOf('if (r.ok) return found();'));
   assert.doesNotMatch(wrong, /chime|showGroup|Sound/, 'a wrong tap: a wiggle, no sound, no band');
+});
+
+// ---- a different number, a small difference ----
+
+const rowsOf = (game) => SEEDS.flatMap((seed) => oddPlay(game, seeded(seed)));
+const share = (list, test) => list.filter(test).length / list.length;
+
+test('a different number: three cards have as many, one has one more or less (two in the warm-up); nothing else stands alone', () => {
+  for (const seed of SEEDS) {
+    oddPlay('odd-count', seeded(seed)).forEach((row, i) => {
+      const n = alikeOf(row).map((t) => t.n);
+      assert.equal(new Set(n).size, 1);
+      assert.equal(Math.abs(row.items[row.odd].n - n[0]), i === 0 ? 2 : 1);
+      assert.deepEqual(aloneIn(row.items, ['n', 'kind', 'color']), [{ index: row.odd, by: 'n' }]);
+      for (const t of row.items) assert.equal(t.lines.reduce((a, b) => a + b, 0), t.n);
+    });
+  }
+});
+
+test('a different number: no trick finds it without counting', () => {
+  const rows = rowsOf('odd-count');
+  const most = (f) => (r) => { const v = r.items.map(f); return v.indexOf(Math.max(...v)) === r.odd; };
+  const full = (t) => t.n * t.size ** 2;
+  assert.ok(share(rows, most(full)) < 0.42, 'the fullest card');
+  assert.ok(share(rows, most((t) => -full(t))) < 0.42, 'the emptiest card');
+  assert.ok(share(rows, most((t) => t.size)) < 0.32, 'the biggest things');
+  assert.ok(share(rows, most((t) => -t.size)) < 0.32, 'the smallest things');
+  const more = share(rows, (r) => r.items[r.odd].n > alikeOf(r)[0].n);
+  assert.ok(more > 0.44 && more < 0.56, `the odd one has more in ${more}`);
+  // The three with as many do not stand alike, so the group's shape gives nothing away.
+  assert.ok(share(rows, (r) => new Set(alikeOf(r).map((t) => t.lines.join())).size === 3) > 0.99);
+  for (let k = 0; k < 4; k++) assert.ok(Math.abs(share(rows, (r) => r.odd === k) - 0.25) < 0.04, `place ${k}`);
+});
+
+test('a small difference: exactly one thing sets exactly one card apart', () => {
+  const dims = ['thing', 'color', 'flip', 'small', 'with', 'order'];
+  for (const type of ODD_SMALL_TYPES) {
+    const rand = seeded(5);
+    const rows = Array.from({ length: 300 }, () => smallRow(type, rand));
+    for (const row of rows) {
+      const s = aloneIn(row.items, dims);
+      assert.equal(s.length, 1, `${type}: ${row.items.map((t) => t.id)}`);
+      assert.equal(s[0].index, row.odd);
+    }
+    for (let k = 0; k < 4; k++) assert.ok(Math.abs(share(rows, (r) => r.odd === k) - 0.25) < 0.1, `${type} place ${k}`);
+    // The odd one is not always the turned one, or the small one.
+    if (type === 'size') assert.ok(Math.abs(share(rows, (r) => r.items[r.odd].small) - 0.5) < 0.1);
+    if (type === 'way' || type === 'ways') assert.ok(Math.abs(share(rows, (r) => r.items[r.odd].flip) - 0.5) < 0.1);
+  }
+  for (const seed of SEEDS.slice(0, 50)) {
+    const types = oddPlay('odd-small', seeded(seed)).map((r) => r.type);
+    assert.deepEqual([...types.slice(0, 2)].sort(), [...ODD_SMALL.first].sort());
+    assert.deepEqual([...types.slice(2)].sort(), [...ODD_SMALL.then].sort());
+  }
+});
+
+test('the newer sets: every picture is there, groups stay on their cards, the rule stays hidden and has its line and picture', () => {
+  const seen = new Set();
+  for (const row of [...rowsOf('odd-count'), ...rowsOf('odd-small')]) {
+    assert.equal(oddRuleHidden(row), true);
+    seen.add(oddRule(row));
+    row.items.forEach((t, i) => { for (const [, file] of oddCardArt(row, i).matchAll(/href="([^"]+)"/g)) seen.add(file); });
+  }
+  for (const file of [...seen].filter((f) => f.startsWith('assets/'))) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
+  assert.deepEqual([...seen].filter((f) => !f.startsWith('assets/')).sort(), [...ODD_LOOK_RULES].sort());
+  assert.deepEqual(Object.keys(ODD_LOOKS).sort(), [...ODD_LOOK_RULES].sort());
+  for (const rule of ODD_LOOK_RULES) assert.match(oddRulePicture(rule), /^<svg/);
+  for (const lines of Object.values(ODD_COUNT.lines).flat()) {
+    for (const size of ODD_COUNT.sizes) for (const b of countBoxes({ lines, size })) assert.ok(b.x >= 0 && b.y >= 0 && b.x + size <= 100 && b.y + size <= 100, `${lines} at ${size}`);
+  }
+  assert.equal(oddRuleHidden(kindRow(seeded(1))), false);
+  assert.ok(countRow(seeded(2)));
 });

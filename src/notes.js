@@ -123,6 +123,13 @@ export const SET_NOTES = {
   'num-ducks': 'Watch the ducks. How many now?',
   'num-look': 'How many fireflies did you see?',
   'num-ten': 'How many more to fill the box?',
+  // Sort it's newer sets; each board has its own line: sortNote.
+  'sort-three': 'Three baskets: where does each thing go?',
+  'sort-again': 'Sort them, then sort them another way',
+  'sort-rule': 'What belongs together in each basket?',
+  // Odd one out's; each row has its own line: oddNote, and after a hint ODD_LOOKS.
+  'odd-count': 'Which card has a different number of things?',
+  'odd-small': 'One is a little different. Which one?',
   // The path page's other games; What does it eat and the river have a line per board (roadNote, riverNote).
   'road-food': 'Trace the road to its food',
   'road-hops': 'Trace every hop',
@@ -136,6 +143,19 @@ export const riverNote = (game, type) => (type === 'back' ? 'Cross the river: co
 // The line for one set: its own (by its whole id, then by the part before the level), or its kind's.
 export const setNote = (game, kind) => SET_NOTES[String(game)] ?? SET_NOTES[String(game).split('-')[0]] ?? gameNote(kind);
 
+// Sort it: a board's line.
+export const SORT_NOTES = {
+  home: 'Does it fly, swim or walk?',
+  color: 'Sort them by color',
+  thing: 'Sort them by what they are',
+  'again-color': 'The same things again: now by color',
+  'again-thing': 'The same things again: now by what they are',
+};
+export function sortNote(game, board) {
+  if (game === 'sort-again') return SORT_NOTES[board.again ? `again-${board.by}` : board.by];
+  return (game === 'sort-three' && SORT_NOTES[board.by]) || (SET_NOTES[game] ?? GAME_NOTES.sort);
+}
+
 // Odd one out (Slice 5M): one line per row, by its rule (src/games.js oddRule).
 // The kind line names what the three share; the odd one is what is not.
 export const ODD_NOTES = {
@@ -146,6 +166,15 @@ export const ODD_NOTES = {
   clothes: 'Find the one that is not something to wear',
 };
 export const oddNote = (rule) => ODD_NOTES[rule] ?? GAME_NOTES.odd;
+// The two sets where the rule is hers to find: after a hint, the line says what to look at.
+export const ODD_LOOKS = {
+  count: 'Count the things on each card',
+  way: 'Look which way each one faces',
+  size: 'Look how big each one is',
+  paint: 'Look at the color of the small thing',
+  order: 'Look which one comes first',
+};
+export const oddLook = (rule) => ODD_LOOKS[rule] ?? oddNote(rule);
 
 // Finish the pattern: the line for a row, by where its empty spots are (src/pattern.js).
 export const PATTERN_NOTES = {

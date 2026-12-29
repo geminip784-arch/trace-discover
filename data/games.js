@@ -953,6 +953,21 @@ export const CLAY_MENU = {
     + `${at(clayRoomArt('bedroom'), 5, 5, 72, 48)}</g>`),
   'sort-colors': svg('0 0 200 160', clayBasketTile('apple', -4) + clayBasketTile('tshirt', 100)),
   'sort-kinds': svg('0 0 200 160', clayBasketTile('apple', -4) + clayBasketTile('teddy', 100)),
+  // The newer sets of Sort it (src/sort-rules.js) and Odd one out (src/odd-rules.js).
+  'sort-three': svg('0 0 200 160', at(clayBasketArt('apple'), -4, -4, 94) + at(clayBasketArt('teddy'), 110, -4, 94) + at(clayBasketArt('tshirt'), 53, 66, 94)),
+  'sort-again': svg('0 0 200 160', [['car', 'red'], ['cup', 'red'], ['car', 'blue'], ['cup', 'blue']].map(([t, c], i) => clayPic(`variants/${t}-${c}`, [4, 4, 138, 138][i], [8, 88][i % 2], 60)).join('')
+    + clayWrap(svg('0 0 200 160', '<path d="M68 62 Q100 34 124 54 L132 44 L138 76 L106 74 L115 65 Q100 54 80 72 Z" fill="#C98A3E"/><path d="M132 98 Q100 126 76 106 L68 116 L62 84 L94 86 L85 95 Q100 106 120 88 Z" fill="#C98A3E"/>'), { paint: '#C98A3E', swatch: 'honey' })),
+  'sort-rule': svg('0 0 200 160', ['elephant', 'giraffe', 'bee', 'chick'].map((t, i) => clayPic(`objects/${t}`, [2, 46, 112, 154][i], [0, 0, 14, 14][i], [50, 50, 36, 36][i])).join('')
+    + clayPic('props/basket', 0, 54, 98) + clayPic('props/basket', 102, 54, 98)),
+  'odd-count': svg('0 0 200 160', [['apple', 3], ['star', 3], ['fish', 4], ['button', 3]].map(([t, n], i) => {
+    const [x, y] = [[6, 0], [106, 0], [6, 82], [106, 82]][i];
+    return clayWrap(svg('0 0 200 160', `<rect x="${x}" y="${y}" width="88" height="76" rx="14" fill="#F6EAD3" stroke="#D2AE7C" stroke-width="3"/>`), { swatch: 'cream' })
+      + (n === 4 ? [[14, 8], [46, 8], [14, 40], [46, 40]] : [[30, 8], [14, 40], [46, 40]]).map(([a, b]) => clayPic(`objects/${t}`, x + a, y + b, 28)).join('');
+  }).join('')),
+  'odd-small': svg('0 0 200 160', [0, 1, 2, 3].map((i) => {
+    const [x, y] = [[10, 0], [108, 0], [10, 82], [108, 82]][i];
+    return i === 2 ? `<g transform="translate(${2 * x + 80} 0) scale(-1 1)">${clayPic('objects/fish', x, y, 80)}</g>` : clayPic('objects/fish', x, y, 80);
+  }).join('')),
   'odd-kinds': clayOddGrid(['apple', 'banana', 'grapes', 'ball']),
   'odd-colors': clayOddGrid(['ball-red', 'car-red', 'cup-red', 'cup-blue']),
   'missing-1': missingTile(1), 'missing-2': missingTile(2), 'missing-3': missingTile(3), 'missing-4': missingTile(4),

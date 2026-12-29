@@ -73,8 +73,8 @@ test('every set starts ready for her: taps open at once, nothing is scheduled', 
   assert.doesNotMatch(top, /\n {2}later\(/, 'path: no move is scheduled at the start');
 });
 
-test('Odd one out: show me points, never taps', () => {
+test('Odd one out: show me never taps or points at the different card', () => {
   const b = body(src('odd'), 'demo');
   assert.doesNotMatch(b, /tapOdd\(|found\(\)/, 'the demonstration never answers the row');
-  assert.match(b, /gm-point/, 'he points at the different card');
+  assert.doesNotMatch(b, /row\.odd/, 'nor knows which one it is: he visits all four cards, and all four lift');
 });

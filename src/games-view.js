@@ -43,8 +43,9 @@ const GAME_COLORS = {
   numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
   path: '#43A047', 'path-rooms': '#00897B',
   'road-food': '#E8590C', 'road-hops': '#1E88E5', 'road-loops': '#8E24AA', 'river-numbers': '#00897B', 'river-letters': '#3949AB', 'river-colors': '#C2185B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
+  'sort-three': '#00897B', 'sort-again': '#1E88E5', 'sort-rule': '#8E24AA',
   'pattern-1': '#E8590C', 'pattern-2': '#1E88E5', 'pattern-3': '#8E24AA', 'pattern-4': '#2E7D32',
-  'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1',
+  'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1', 'odd-count': '#00897B', 'odd-small': '#E8590C',
   'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
   'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
   // PR E (E5): I spy's places.
@@ -142,7 +143,7 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     : isFlip(id) ? playFlip // from the Learn room's toy blocks
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
       : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
-  // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern, and per round for the Numbers page; Dot Detective's reason, then its own line again (noteLine).
+  // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern, per board for Sort it, and per round for the Numbers page; Dot Detective's reason, then its own line again (noteLine).
   const game = play(view, { game: id, onDone: finish, onNote, noteLine: setNote(id, kindOf(id)), note });
   setGame(game);
   if (isUpright()) game.pause();

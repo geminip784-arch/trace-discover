@@ -15,7 +15,7 @@
 
 import { OBJECTS, INSIDE_OBJECTS, THINGS, URDU_OBJECTS } from './finds.js';
 import { GLYPHS, plansOf, URDU_GLYPHS } from './glyphs.js';
-import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, PATTERN_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
+import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, ODD_LOOKS, SORT_NOTES, PATTERN_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
 import { FLIP_BOOKS } from './flip-words.js';
 import { FLIP_WORDS } from '../src/flip.js';
 import { LINES, fillLine } from '../src/audio.js';
@@ -221,6 +221,9 @@ function buildScript() {
   for (const [rule, words] of Object.entries(ODD_NOTES)) {
     push({ id: `game-odd-${rule}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   }
+  // Sort it's line for each kind of board, and what Odd one out's hint says to look at.
+  for (const [k, words] of Object.entries(SORT_NOTES)) push({ id: `game-sort-${k}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
+  for (const [k, words] of Object.entries(ODD_LOOKS)) push({ id: `game-look-${k}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   // The flip books: each ending and each whole word (the first letters are the letter sounds above).
   for (const { end } of FLIP_BOOKS) push({ id: `flip-end-${end}`, words: end, hint: `Joined up, as at the end of "${Object.keys(FLIP_BOOKS.find((b) => b.end === end).pages)[0]}${end}".`, category: 'games' });
   for (const { word } of FLIP_WORDS) push({ id: `flip-word-${word}`, words: word, hint: 'Just the word, calm and clear.', category: 'games' });
