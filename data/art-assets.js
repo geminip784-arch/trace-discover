@@ -126,6 +126,7 @@ export const SHEETS = [
   { sheet: 'grid-words-1', source: 'grid-words-1.jpg', extra: [7, 8], usedIn: FLIP_USE, names: ['tap', 'pin', 'pan', 'map', 'mat', 'pot', 'bag'] },
   { sheet: 'grid-words-2', source: 'grid-words-2.jpg', extra: [5, 6], usedIn: FLIP_USE, names: ['log', 'bun', 'hut', 'wig', 'jet', 'bin', 'cot'] },
   { sheet: 'grid-flip-words', source: 'grid-flip-words.jpg', usedIn: FLIP_USE, names: ['can', 'man', 'rat', 'bat', 'rug', 'hen'] },
+  { sheet: 'grid-flip-words-2', source: 'grid-flip-words-2.jpg', usedIn: FLIP_USE, names: ['pen', 'top', 'men', 'dig', 'dot', 'run', 'hug', 'cut', 'mop'] },
   // The toy box shut, for something to sit on; the other five things are the treasure hunt's.
   { sheet: 'grid-treasure-things', source: 'grid-treasure-things.jpg', extra: [1, 2, 3, 4, 5], usedIn: FLIP_USE, names: ['toybox-shut'] },
 ].map((s) => (s.sheet.startsWith('grid-lesson-') ? { ...s, source: `${s.sheet}.jpg`, usedIn: LESSONS_USE } : s));

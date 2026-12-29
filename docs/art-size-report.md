@@ -2,14 +2,14 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 472 files, 12.70 MB** (13006.2 KB).
+**Total: 481 files, 12.86 MB** (13167.6 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 145 | 2099 KB | 200 | 400 | 30 KB |
+| object | 154 | 2260.4 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
@@ -355,6 +355,15 @@ Over 200 KB: none.
 | bat | object | 16.9 KB | 400x335 | 86 | grid-flip-words.jpg #4 |
 | rug | object | 14.6 KB | 400x231 | 86 | grid-flip-words.jpg #5 |
 | hen | object | 21.8 KB | 329x400 | 86 | grid-flip-words.jpg #6 |
+| pen | object | 11.8 KB | 400x285 | 86 | grid-flip-words-2.jpg #1 |
+| top | object | 10.3 KB | 257x376 | 86 | grid-flip-words-2.jpg #2 |
+| men | object | 29.8 KB | 335x400 | 86 | grid-flip-words-2.jpg #3 |
+| dig | object | 22.6 KB | 378x400 | 86 | grid-flip-words-2.jpg #4 |
+| dot | object | 13.6 KB | 349x350 | 86 | grid-flip-words-2.jpg #5 |
+| run | object | 20.7 KB | 305x400 | 86 | grid-flip-words-2.jpg #6 |
+| hug | object | 19.7 KB | 268x400 | 86 | grid-flip-words-2.jpg #7 |
+| cut | object | 19 KB | 400x299 | 86 | grid-flip-words-2.jpg #8 |
+| mop | object | 13.9 KB | 269x400 | 86 | grid-flip-words-2.jpg #9 |
 | toybox-shut | object | 19.7 KB | 400x323 | 86 | grid-treasure-things.jpg #1 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |

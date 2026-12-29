@@ -25,7 +25,8 @@ import { openFromHome } from './rooms-nav.js';
 const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
 // The words a grown-up has read and agreed: real, child-safe, and easy to draw. A new page is added here too.
 const AGREED = `map tap nap cap pan can man fan van mat cat rat hat bat bag hen net jet bed pig wig pin bin zip
-  pot cot dog log box rug bug jug sun bun nut hut bus cup`.split(/\s+/);
+  pot cot dog log box rug bug jug sun bun nut hut bus cup
+  pen men dig fox dot top mop run hug cut`.split(/\s+/);
 const MAKING = [1, 3, 4, 5]; // the steps where she flips and taps the tick; in step 2 she picks a picture
 // Everything the pages of a round can make, part by part.
 const mixes = (r) => r.slots.reduce((all, s) => all.flatMap((m) => s.options.map((t) => [...m, t])), [[]]);

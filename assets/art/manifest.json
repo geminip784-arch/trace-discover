@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 13318376,
+ "totalBytes": 13483590,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3587,6 +3587,105 @@
    "width": 329,
    "height": 400,
    "bytes": 22360
+  },
+  {
+   "name": "pen",
+   "file": "assets/art/objects/pen.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "e9fa142e47d3eb4b43b1f6a5d579689e8cb6c33832965b29cb363d4a3c916ff2",
+   "width": 400,
+   "height": 285,
+   "bytes": 12058
+  },
+  {
+   "name": "top",
+   "file": "assets/art/objects/top.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "b3484276dac42c64536a44313326aa239efdc16d2d467768b3a3976dbd157d6d",
+   "width": 257,
+   "height": 376,
+   "bytes": 10504
+  },
+  {
+   "name": "men",
+   "file": "assets/art/objects/men.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "5054f590d232408f6624e4b7b812bdc279dd59e12f7ddd037dd215846561159a",
+   "width": 335,
+   "height": 400,
+   "bytes": 30474
+  },
+  {
+   "name": "dig",
+   "file": "assets/art/objects/dig.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "4f6189f89f8fab06eec6859e7ef42feee6fbf5f4a6c05955462edc6382796a70",
+   "width": 378,
+   "height": 400,
+   "bytes": 23120
+  },
+  {
+   "name": "dot",
+   "file": "assets/art/objects/dot.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "4c057e29cc281be5ca760d1616a0c83bff2c0f9fb4333d7aa28fa95653f6a534",
+   "width": 349,
+   "height": 350,
+   "bytes": 13944
+  },
+  {
+   "name": "run",
+   "file": "assets/art/objects/run.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "a7776111fe8f8959f5e7364028e92eea8d6df754a43264d0906a4d23faa9aaba",
+   "width": 305,
+   "height": 400,
+   "bytes": 21216
+  },
+  {
+   "name": "hug",
+   "file": "assets/art/objects/hug.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "e5e8b5c4ed9b46a339592d138ecd54c5e01837e57f3cb0f0749c485b0d6162b9",
+   "width": 268,
+   "height": 400,
+   "bytes": 20156
+  },
+  {
+   "name": "cut",
+   "file": "assets/art/objects/cut.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "75654393472784f9220279dc09932a61d3c7142da4a76d9e5369b583fc9b614f",
+   "width": 400,
+   "height": 299,
+   "bytes": 19472
+  },
+  {
+   "name": "mop",
+   "file": "assets/art/objects/mop.webp",
+   "category": "object",
+   "source": "grid-flip-words-2.jpg",
+   "sourceSha": "8486c5649fd21703739d68264728068b96a9b35b8b81c093c3a5c6491df44449",
+   "fileSha": "a573c3f88e7fd8ff8a610dcf6702c8f38b6dc7be6cf8b935b4ffce2f600764b7",
+   "width": 269,
+   "height": 400,
+   "bytes": 14270
   },
   {
    "name": "toybox-shut",

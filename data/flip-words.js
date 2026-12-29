@@ -10,14 +10,16 @@ export const FLIP_ART = {
   mat: 'objects/mat', cat: 'objects/cat', rat: 'objects/rat', hat: 'objects/hat', bat: 'objects/bat',
   bag: 'objects/bag',
   // e
-  hen: 'objects/hen', net: 'objects/net', jet: 'objects/jet', bed: 'furniture/furniture-bed',
+  hen: 'objects/hen', net: 'objects/net', jet: 'objects/jet', bed: 'furniture/furniture-bed', pen: 'objects/pen', men: 'objects/men',
   // i
-  pig: 'objects/pig', wig: 'objects/wig', pin: 'objects/pin', bin: 'objects/bin', zip: 'objects/zip',
+  pig: 'objects/pig', wig: 'objects/wig', pin: 'objects/pin', bin: 'objects/bin', zip: 'objects/zip', dig: 'objects/dig',
   // o
   pot: 'objects/pot', cot: 'objects/cot', dog: 'objects/dog', log: 'objects/log', box: 'objects/toybox-shut',
+  fox: 'story/story-fox-1', dot: 'objects/dot', top: 'objects/top', mop: 'objects/mop',
   // u
   rug: 'objects/rug', bug: 'objects/insect', jug: 'objects/jug', sun: 'objects/sun', bun: 'objects/bun',
   nut: 'objects/nut', hut: 'objects/hut', bus: 'objects/bus', cup: 'objects/cup',
+  run: 'objects/run', hug: 'objects/hug', cut: 'objects/cut',
 };
 
 // Letters that look or sound alike in each place of a word (first, middle, last): never two of them to

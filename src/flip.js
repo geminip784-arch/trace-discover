@@ -122,14 +122,16 @@ function wordPlay(level, { last, isNew }, rand) {
     const cost = (w) => (wide(w) ? 2 : 0) + (last.includes(w.word) ? 4 : 0) + (used.at(-1) === stem(level, w) ? 8 : 0) + (used.includes(stem(level, w)) ? 1 : 0);
     const words = shuffled(FLIP_WORDS.filter((w) => !rounds.some((r) => r.word === w.word) && (!easy || level > 2 || FLIP_EARLY.includes(w.letter))), rand)
       .map((w) => [cost(w), w]).sort((a, b) => a[0] - b[0]);
-    const make = (shape) => {
+    // Letters that already stayed in this play only come again when nothing else can be made.
+    const make = (shape, again) => {
       for (const [, w] of words) {
+        if (!again && used.includes(stem(level, w))) continue;
         const r = level === 2 ? readRound(w.word, rand) : letterRound(level, w.word, shape, rand);
         if (r) return r;
       }
       return null;
     };
-    const r = shapes.reduce((found, shape) => found ?? make(shape), null);
+    const r = [false, true].reduce((first, again) => first ?? shapes.reduce((found, shape) => found ?? make(shape, again), null), null);
     rounds.push(r);
     used.push(stem(level, flipWord(r.word)));
   }

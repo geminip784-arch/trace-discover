@@ -59,7 +59,7 @@ async function play(page, name, level, shot) {
     await page.waitForTimeout(100);
     let s = await state(page);
     
-    const big = round === 5 && (level === 3 || level === 5); // the last round has the most pages that flip
+    const big = round === 5 && level > 2; // the last round has the most pages that flip
     const wrongFirst = round < 3 || round === 5; // a wrong word first, or right at once
     if (round === 1 || big) await shot(`step-${level}-start${big ? '-last' : ''}`);
     if (level !== 2) {
