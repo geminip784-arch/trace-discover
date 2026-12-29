@@ -251,7 +251,7 @@ async function doRoom(id, spec, session, record, rooms) {
     writeFileSync(path.join(ROOT, file), buf);
     sheet.push(await sharp(rgba, { raw: { width: cw, height: ch, channels: 4 } }).png().toBuffer());
     const box = [x0 + cx, y0 + cy, cw, ch];
-    objects.push({ id: o.id, file, box, shape: tapShape(mask, w, box) });
+    objects.push({ id: o.id, file, box, ...(o.keep ? { keep: o.keep } : {}), shape: tapShape(mask, w, box) });
     record.objects.push({ room: id, id: o.id, via: o.via, file, box, area, bytes: buf.length });
   }
   const decor = spec.decor.map((d) => { const [x0, y0, x1, y1] = boxPx(d.box, w, h); return { id: d.id, box: [x0, y0, x1 - x0, y1 - y0] }; });

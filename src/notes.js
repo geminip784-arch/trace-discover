@@ -101,7 +101,6 @@ export const GAME_NOTES = {
   odd: 'Tap the one that is different',
   missing: 'Drag each piece into its gap',
   memory: 'Find two cards that are the same', // Slice 5N
-  count: 'Count them, then tap the number', // Slice 5N; its own kind since Slice H2
   ispy: 'Find what starts with the letter', // PR E (E5)
   pattern: 'Tap what comes next', // a row with its gap in the middle has its own line: PATTERN_NOTES
   quest: 'Find who is lost in the maze', // each step has its own line: src/quest-worlds.js questNotes
@@ -114,6 +113,16 @@ export const SET_NOTES = {
   // Slice 10F: Dot Detective (from the Urdu board), levels 1 and 2, and level 3 (its own line).
   detective: 'Pick the dots that finish the letter',
   'detective-3': 'Tap the dots onto the letter',
+  // The flip books, before a round's own line (flipNote).
+  'flip-1': 'Flip to the first sound, then tap the tick',
+  'flip-2': 'Read the word, then tap its picture',
+  // The Numbers page (src/numbers.js); each round has its own line: numberNote.
+  'num-feed': 'Give exactly as many as the number, then tap the tick',
+  'num-train': 'Which number is missing?',
+  'num-more': 'Who has more?',
+  'num-ducks': 'Watch the ducks. How many now?',
+  'num-look': 'How many fireflies did you see?',
+  'num-ten': 'How many more to fill the box?',
   // The path page's other games; What does it eat and the river have a line per board (roadNote, riverNote).
   'road-food': 'Trace the road to its food',
   'road-hops': 'Trace every hop',
@@ -138,12 +147,23 @@ export const ODD_NOTES = {
 };
 export const oddNote = (rule) => ODD_NOTES[rule] ?? GAME_NOTES.odd;
 
-// Finish the pattern: the line for a row, by where its empty spot is (src/pattern.js).
+// Finish the pattern: the line for a row, by where its empty spots are (src/pattern.js).
 export const PATTERN_NOTES = {
   next: GAME_NOTES.pattern,
   gap: 'Tap what goes in the empty spot',
+  two: 'Fill the two empty spots',
 };
-export const patternNote = (round) => PATTERN_NOTES[round.blank === round.row.length - 1 ? 'next' : 'gap'];
+export const patternNote = (round) => PATTERN_NOTES[round.blanks.length > 1 ? 'two' : round.blanks[0] === round.row.length - 1 ? 'next' : 'gap'];
+
+// The flip books: what the grown-up beside her says, round by round (src/flip.js), until the sounds are
+// recorded. A sound that can be held is written long, so it is not said "muh".
+const LONG_SOUNDS = { m: 'mmm', n: 'nnn', f: 'fff', v: 'vvv', s: 'sss', r: 'rrr', l: 'lll' };
+export const soundsOut = ({ letter, end }) => `${LONG_SOUNDS[letter] ?? letter} … ${end}`;
+export function flipNote(level, round, { won = false, made = null } = {}) {
+  if (won) return `Say it together: “${round.word}”`;
+  if (level === 1) return made ? `That is “${made}”. We want “${round.word}”` : `Say “${round.word}”. What sound is first?`;
+  return made ? `That is “${made}”. Say “${soundsOut(round)}”` : `Say “${soundsOut(round)}”. Which one is it?`;
+}
 
 // Her name's book (Slice 9C): one grey line on the name page when there is no
 // name to write yet (src/name.js nameOf reasons, and 'too-long'). For a grown-up.

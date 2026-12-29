@@ -96,6 +96,15 @@ const DEVICES = [
   { id: 'small-tablet', o: 'landscape-browser', w: 1024, h: 530, engine: 'chromium', note: 'estimate: the same tablet in a browser tab, just above SHORT_SCREEN (520)' },
 ];
 
+// From the 123 board: the rabbit tile (on a small phone, on the board's next page), then one activity.
+function openNumbers(game, wait = 1200) {
+  return async (page) => {
+    for (let t = 0; t < 4 && !(await page.$('.numbers-tile')); t++) await tapWait(page, '.next-page', 900);
+    const ok = await tapWait(page, '.numbers-tile', 1000);
+    return ok && (!game || tapWait(page, `.nm-tile[data-game="${game}"]`, wait));
+  };
+}
+
 const SCREENS = [
   { id: '0-door', url: '?door=1' }, // PR B: the clay front door, its tiles on the path
   { id: '1-home', url: '' },
@@ -113,10 +122,22 @@ const SCREENS = [
   { id: '5-practice', url: '?practice=A', wait: 3500 },
   { id: '6-game-match', game: ['match', 'numbers'] },
   { id: '7-game-path', game: ['path', 'path'] },
+  // Dec 28: the number scenes after she writes a number: a small one, the most rows, the teens (the first page and while she counts).
+  { id: '8-count-5', url: '?scene=5' },
+  { id: '8-count-9', url: '?scene=9' },
+  { id: '8-count-17', url: '?scene=17' },
+  { id: '8-count-17-counting', url: '?scene=17', wait: 1200, act: (page) => tapWait(page, '.sc-group[aria-label="17"]', 1200) },
   // Slice 5S: every game (one set of each kind and every level) and every board.
   { id: 'g-match-colors', game: ['match', 'colors'] },
   { id: 'g-match-shapes', game: ['match', 'shapes'] },
-  { id: 'g-count-1', game: ['count', 'count-1'] },
+  // The school's Numbers page and its six activities, each at the level with the most on screen.
+  { id: 'n-page', book: 'num', act: openNumbers() },
+  { id: 'n-feed-3', book: 'num', number: ['num-feed', 3], act: openNumbers('num-feed') },
+  { id: 'n-train-2', book: 'num', number: ['num-train', 2], act: openNumbers('num-train') },
+  { id: 'n-more-2', book: 'num', number: ['num-more', 2], act: openNumbers('num-more') },
+  { id: 'n-ducks-3', book: 'num', number: ['num-ducks', 3], act: openNumbers('num-ducks', 3600) },
+  { id: 'n-look-3', book: 'num', number: ['num-look', 3], act: openNumbers('num-look', 4200) },
+  { id: 'n-ten-3', book: 'num', number: ['num-ten', 3], act: openNumbers('num-ten') },
   { id: 'g-path-rooms', game: ['path', 'path-rooms'] },
   { id: 'g-road-food', game: ['path', 'road-food'], seen: true },
   { id: 'g-road-hops', game: ['path', 'road-hops'], seen: true },
@@ -175,6 +196,11 @@ const SCREENS = [
   { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => openMaze(page, 'quest-duck', 5000) },
   { id: 'q-home', book: 'games', quest: { game: 'quest-fish', step: 'home', friend: 'dragon', helped: true, level: 3 }, act: (page) => openMaze(page, 'quest-fish', 3000) },
   { id: 'q-menu', book: 'games', act: (page) => tapTarget(page, 'quest', 1500) },
+  // The flip books, from the toy blocks: the two steps, a book, a wrong word beside the asked one, three pictures.
+  { id: 'f-steps', book: 'flip' },
+  { id: 'f-first', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-1"]', 1500) },
+  { id: 'f-first-wrong', book: 'flip', howto: ['flip'], act: (page) => missWord(page) },
+  { id: 'f-read', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-2"]', 1500) },
   // PR H: Memory's level 3 with every card face up: every word inside its clay card.
   { id: 'g-memory-3-up', game: ['memory', 'memory-3'], act: (page) => allFaceUp(page) },
 ];
@@ -184,6 +210,19 @@ async function tapWait(page, selector, ms) {
   const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); el?.click(); return !!el; }, selector);
   await page.waitForTimeout(ms);
   return ok;
+}
+// A flip book: a page and the tick, until a wrong word stands beside the asked one.
+async function missWord(page) {
+  if (!(await tapWait(page, '[data-game="flip-1"]', 1500))) return false;
+  for (let i = 0; i < 6 && !(await page.$('.fl-made')); i++) {
+    if (await page.$('.fl-right')) { await page.waitForTimeout(2600); continue; }
+    for (const sel of ['.fl-first', '.fl-tick']) {
+      const b = await page.locator(sel).boundingBox();
+      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+      await page.waitForTimeout(100);
+    }
+  }
+  return !!(await page.$('.fl-made'));
 }
 // A dot-to-dot puzzle: her finger goes through every dot, part by part, until the crayons come.
 async function joinDots(page) {
@@ -374,7 +413,7 @@ function measure(page) {
     const upright = turn && vis(turn);
     // Buttons and tiles she can tap: real buttons, role=button, and the menus' tiles.
     // Slice 5S: and the games' pieces she taps or drags.
-    const tapSel = 'button, [role="button"], .tile, .next-tile, .gm-card, .gm-animal, .st-thing, .od-card, .mp-piece, .mm-card, .ct-tile';
+    const tapSel = 'button, [role="button"], .tile, .next-tile, .gm-card, .gm-animal, .st-thing, .od-card, .mp-piece, .mm-card';
     const taps = upright ? [] : [...document.querySelectorAll(tapSel)]
       .filter((el) => vis(el) && !el.parentElement.closest(tapSel) && getComputedStyle(el).pointerEvents !== 'none')
       .filter((el) => !el.closest('[style*="z-index: 10"]')) // ?debug=1's grown-up panels
@@ -595,7 +634,9 @@ async function main() {
     for (const s of screens) {
       const extra = {};
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
+      if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
       if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
+      if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
       if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
       if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
       // A page that crashes or never opens fails on its own screen, and the check goes on.

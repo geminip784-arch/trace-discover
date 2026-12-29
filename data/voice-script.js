@@ -16,6 +16,8 @@
 import { OBJECTS, INSIDE_OBJECTS, THINGS, URDU_OBJECTS } from './finds.js';
 import { GLYPHS, plansOf, URDU_GLYPHS } from './glyphs.js';
 import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, PATTERN_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
+import { FLIP_BOOKS } from './flip-words.js';
+import { FLIP_WORDS } from '../src/flip.js';
 import { LINES, fillLine } from '../src/audio.js';
 
 // The groups on voice.html, in order.
@@ -219,8 +221,11 @@ function buildScript() {
   for (const [rule, words] of Object.entries(ODD_NOTES)) {
     push({ id: `game-odd-${rule}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   }
-  // Finish the pattern: a row with its gap in the middle (the other line is game-pattern).
-  push({ id: 'game-pattern-gap', words: PATTERN_NOTES.gap, hint: 'Calm and clear, so she can follow it.', category: 'games' });
+  // The flip books: each ending and each whole word (the first letters are the letter sounds above).
+  for (const { end } of FLIP_BOOKS) push({ id: `flip-end-${end}`, words: end, hint: `Joined up, as at the end of "${Object.keys(FLIP_BOOKS.find((b) => b.end === end).pages)[0]}${end}".`, category: 'games' });
+  for (const { word } of FLIP_WORDS) push({ id: `flip-word-${word}`, words: word, hint: 'Just the word, calm and clear.', category: 'games' });
+  // Finish the pattern: a row with its gap in the middle, and one with two (the other line is game-pattern).
+  for (const k of ['gap', 'two']) push({ id: `game-pattern-${k}`, words: PATTERN_NOTES[k], hint: 'Calm and clear, so she can follow it.', category: 'games' });
   clips.push(...noteClips(), ...jugnuClips());
   return clips;
 }

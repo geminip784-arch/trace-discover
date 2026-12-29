@@ -87,18 +87,30 @@ export const ROOMS_ART = {
      "rows": 47,
      "bits": "AAB////8AAAAAAf////wAAAAAD////+AAAAAAf////wAAAAAD////+AAAAAAf////wAAAAAD////+AAAAAAf////wAAAAAD////+AAAAAAf////wAAAAAD////+AAAAAAf////wAAAAAD////+AAAAAAf////wAAAAAD////+AAAAf/////////wP//////////j//////////+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////f//////////wP/wAAAAAf/gB/+AAAAAD/8AP/wAAAAAf/gB/+AAAAAD/8AP/wAAAAAf/gB/+AAAAAD/8AP/wAAAAAf/gB/+AAAAAD/8AP/wAAAAAf/gB/+AAAAAD/8AP/wAAAAAf/gB/+AAAAAD/8AP/wAAAAAf/gB/+AAAAAD/8AP/wAAAAAf/gB/+AAAAAB/8AP/AAAAAAH/gB/4AAAAAA/8A"
     }
+   },
+   {
+    "id": "blocks",
+    "file": "assets/rooms/learn/blocks.webp",
+    "box": [
+     97,
+     785,
+     346,
+     235
+    ],
+    "keep": [
+     264,
+     784,
+     180,
+     204
+    ],
+    "shape": {
+     "cols": 44,
+     "rows": 30,
+     "bits": "AAAD/8AAAAB//gAAAAf/4AAAAH/+AAAAB//gAAAAf/4AAAAH/+AAAAB//gAAAAf/4AAAAH/+AAAAB//gAAAAf//gAAf////gAf////8H//////f////////////////////////////////////////////////////////////////////////P///4AAD///AAAA///AAAAP//AAAAB/+AAAAA"
+    }
    }
   ],
   "decor": [
-   {
-    "id": "blocks",
-    "box": [
-     96,
-     778,
-     355,
-     231
-    ]
-   },
    {
     "id": "flowers",
     "box": [

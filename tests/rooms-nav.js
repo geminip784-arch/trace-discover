@@ -4,7 +4,7 @@ import { navigate } from '../src/session.js';
 
 export const OBJECT_OF = {
   abc: ['learn', 'blackboard'], urdu: ['learn', 'takhti'], num: ['learn', 'abacus'], name: ['learn', 'desk'],
-  shapes: ['learn', 'shapes'], games: ['play', 'chest'], drawing: ['play', 'easel'],
+  shapes: ['learn', 'shapes'], flip: ['learn', 'blocks'], games: ['play', 'chest'], drawing: ['play', 'easel'],
   world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'],
 };
 // The room's state, then the book's (extra: e.g. { ready: true } for her name).

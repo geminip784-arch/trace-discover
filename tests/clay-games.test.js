@@ -122,7 +122,7 @@ test('the Memory menu tiles show the clay cards; the stars are the clay reward s
     assert.match(MENU[id], /ui\/card-front\.webp/, id);
   }
   assert.match(REWARD_STAR, /assets\/art\/ui\/reward-star\.webp/);
-  const screens = read('src/screens.js') + read('src/games-view.js');
+  const screens = read('src/detective-menu.js') + read('src/games-view.js');
   assert.match(read('src/games-view.js'), /gm-stars">\$\{REWARD_STAR\.repeat\(n\)\}/, 'the games shelf');
   assert.equal((screens.match(/innerHTML = REWARD_STAR;/g) ?? []).length, 2, 'the games menus and Dot Detective');
   assert.match(read('src/match.js'), /innerHTML = REWARD_STAR;/, 'the sparkle on a pair');
@@ -133,7 +133,7 @@ test('index.html: the games sit on the clay play table; cards are clay; no flat 
   const block = html.slice(html.indexOf('PR D: the games in clay'));
   assert.match(block, /\.view-games:not\(:has\(\.pic\)\), \.view-play \{[^}]*play-table\.webp/);
   assert.match(block, /\.view-play \.gm-board\.gm-board[^{]*\{ background: none; box-shadow: none; \}/);
-  assert.match(block, /\.gm-tile, \.gm-card, \.od-card, \.ct-tile, \.dd-tile, \.od-rule \{[^}]*background: var\(--clay-disc\)/);
+  assert.match(block, /\.gm-tile, \.gm-card, \.od-card, \.dd-tile, \.od-rule \{[^}]*background: var\(--clay-disc\)/);
   assert.match(block, /\.mm-back \{[^}]*card-back\.webp/);
   assert.match(block, /\.mm-face \{[^}]*card-front\.webp/);
   assert.doesNotMatch(read('src/memory.js'), /MEMORY_BACK/, 'the old blue card back is not drawn');

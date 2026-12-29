@@ -93,6 +93,7 @@ const EXPECT = {
   drawing: { screen: 'drawing', sel: '.view-drawing' },
   finds: { screen: 'toys', sel: '.finds' },
   world: { screen: 'world', sel: '.pic [data-target="as"].due' }, // the world map
+  flip: { screen: 'flip', sel: '.gm-tile[data-game="flip-2"]' }, // the flip books
   lessons: { screen: 'lessons', sel: '.pic [data-target="wolf-pup"] .ls-book' }, // the little lessons' bookcase
   surprise: { screen: 'landmark', sel: '.ex-again' }, // the globe
 };

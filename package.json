@@ -11,6 +11,7 @@
     "art": "node tools/art.js",
     "art:setup": "node tools/art-setup.js",
     "build-site": "node tools/build-site.js",
+    "flip-stand-ins": "node tools/flip-stand-ins.cjs",
     "art:rooms": "node tools/art-rooms.js",
     "explore-files": "node tools/explore-files.js",
     "lesson-books": "node tools/lesson-books.js",

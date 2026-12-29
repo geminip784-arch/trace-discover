@@ -15,7 +15,7 @@
      -12.2
     ]
    ],
-   "ms": 8201
+   "ms": 10395
   },
   "play": {
    "tone": [
@@ -83,7 +83,7 @@
      -1.5
     ]
    ],
-   "ms": 9478
+   "ms": 9749
   },
   "world": {
    "tone": [
@@ -173,6 +173,20 @@
    ],
    "area": 112952,
    "bytes": 6902
+  },
+  {
+   "room": "learn",
+   "id": "blocks",
+   "via": "poly",
+   "file": "assets/rooms/learn/blocks.webp",
+   "box": [
+    97,
+    785,
+    346,
+    235
+   ],
+   "area": 48511,
+   "bytes": 2878
   },
   {
    "room": "play",
@@ -484,6 +498,6 @@
   }
  ],
  "totals": {
-  "bytes": 319740
+  "bytes": 322618
  }
 }

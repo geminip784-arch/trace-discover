@@ -9,7 +9,7 @@ import { clayGroup } from '../data/games.js';
 import { glyphOf } from './session.js';
 import {
   HINT_MS, WORD_MS, letterScene, numberScene, groupArt, groupWord, startCount, tapCount,
-  startCountOn, tapTens, nextFrame, countStep, sceneFit, groupScale, countScale, COUNT_BOX, findLogEntry,
+  startCountOn, tapTens, nextFrame, countStep, sceneFit, groupScale, countScale, COUNT_BOX, matBox, findLogEntry,
   TILE_FINDS, wordTileLayout, hasClay, objectPicture,
 } from './finds.js';
 import { HOME_ART } from './home-layout.js';
@@ -17,6 +17,7 @@ import { logAttempt, saveFind } from './storage.js';
 import { pointAt } from './howto-view.js';
 import { chime, letterChime, popSound, countTone, goldTone } from './audio.js';
 import { isShort } from './render.js';
+import { countMats, countPlace, countRows, COUNT_PHONE } from './phone-layout.js';
 import { fitLabel, WORD_MIN } from './word-fit.js';
 import { wordInto, cardInto, cardSize } from './word-card.js';
 
@@ -121,11 +122,13 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
   const stage = view.querySelector('.sc-stage');
   if (isNumber) stage.firstElementChild.classList.add('sc-backdrop');
   let placeTiles = null; // set by playLetter
+  let placeGroups = null; // set by playNumber
 
   function fit() {
     if (!isNumber) return placeTiles?.();
     const { s, left, top } = sceneFit(view.clientWidth || innerWidth, view.clientHeight || innerHeight);
     stage.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
+    placeGroups?.();
   }
   fit();
   const listening = new AbortController();
@@ -311,22 +314,48 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
   function playNumber() {
     let chosen = false;
     const groups = scene.groups.map((g, i) => {
-      const flat = groupArt(g.kind, g.count, g.gold); // 10 to 20: ten-frames
-      const art = { ...flat, svg: clayGroup(flat.svg, g.kind) }; // PR E (E3): clay things on a cream clay mat
-      const k = Math.min(groupScale(art.W, g.spot.maxW), g.spot.maxH ? g.spot.maxH / art.H : Infinity);
       const el = document.createElement('div');
       el.className = 'sc-group';
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', String(g.count));
-      const w = art.W * k;
-      const h = art.H * k;
-      Object.assign(el.style, { left: `${g.spot.x - w / 2}px`, top: `${g.spot.bottom - h}px`, width: `${w}px` });
-      el.innerHTML = art.svg;
       stage.appendChild(el);
-      const it = { ...g, el, art, index: i };
+      const it = { ...g, el, art: null, gapY: null, index: i };
       onTap(el, () => tapGroup(it));
       return it;
     });
+
+    // Its picture (10 to 20: ten-frames), as clay things on a cream clay mat (PR E, E3).
+    function draw(it, gapY = 32) {
+      if (it.gapY === gapY) return;
+      it.gapY = gapY;
+      const flat = groupArt(it.kind, it.count, it.gold, gapY);
+      it.art = { ...flat, svg: clayGroup(flat.svg, it.kind) };
+      it.el.innerHTML = it.art.svg;
+    }
+
+    // Where the mats wait: their spots on the painting, or on a phone held
+    // sideways between the buttons, whole and as big as fits (phone-layout.js countMats).
+    placeGroups = () => {
+      if (chosen) return;
+      const w = view.clientWidth || innerWidth;
+      const h = view.clientHeight || innerHeight;
+      const phone = countRows(w, h);
+      for (const it of groups) draw(it, phone ? COUNT_PHONE.gapY : undefined);
+      const spots = countMats(w, h, groups.map((it) => it.art));
+      const { s, left, top } = sceneFit(w, h); // the stage's own scale: phone px back into its units
+      groups.forEach((it, i) => {
+        const { art, spot } = it;
+        if (spots) {
+          const m = spots.mats[i];
+          const y = m.top - matBox(art.H, it.gapY).top * spots.k;
+          Object.assign(it.el.style, { left: `${(m.left - left) / s}px`, top: `${(y - top) / s}px`, width: `${m.w / s}px` });
+          return;
+        }
+        const k = Math.min(groupScale(art.W, spot.maxW), spot.maxH ? spot.maxH / art.H : Infinity);
+        Object.assign(it.el.style, { left: `${spot.x - (art.W * k) / 2}px`, top: `${spot.bottom - art.H * k}px`, width: `${art.W * k}px` });
+      });
+    };
+    placeGroups();
 
     function tapGroup(it) {
       if (chosen) return;
@@ -346,6 +375,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       const from = it.el.getBoundingClientRect();
       const el = it.el;
       el.classList.add('sc-counting');
+      draw(it); // the counting numbers need their room above each row
       const veil = document.createElement('div');
       veil.className = 'sc-veil'; // the room fades back a little, so the group stands out
       view.appendChild(veil);
@@ -357,6 +387,13 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       placeCount = () => {
         const w = view.clientWidth || innerWidth;
         const h = view.clientHeight || innerHeight;
+        const p = countPlace(w, h, it.art, !!scene.frames);
+        word.style.fontSize = p ? `${COUNT_PHONE.word}px` : '';
+        if (p) {
+          Object.assign(el.style, { left: `${p.left}px`, top: `${p.top}px`, width: `${it.art.W * p.k}px` });
+          Object.assign(word.style, { left: `${w / 2}px`, top: `${p.wordTop}px` });
+          return;
+        }
         const k = countScale(it.art.W, it.art.H, w, h);
         const gw = it.art.W * k;
         const gh = it.art.H * k;

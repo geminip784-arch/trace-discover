@@ -1,8 +1,8 @@
 // pattern.js — pure functions only. No DOM, no storage, no audio.
-// Finish the pattern: a row of clay pictures with one empty spot; she taps the
-// one of three that belongs in it. Eight kinds of pattern over four levels
-// (PATTERN.types). src/pattern-game.js puts it on screen, src/pattern-art.js
-// draws a thing.
+// Finish the pattern: a row of clay pictures with an empty spot (or two); she
+// taps the one of three that belongs in it. Eight kinds of pattern over four
+// levels (PATTERN.types). src/pattern-game.js puts it on screen,
+// src/pattern-art.js draws a thing.
 //
 // A thing in the row or on a card is { id, art, n?, small? }: id is its name
 // (its word, and what the log keeps), art the clay picture under assets/art/.
@@ -10,8 +10,9 @@
 //   colors) or the size (one thing, big and small);
 //   a counting row ('grow', 'twos') has groups: n is how many.
 //
-// Every round is fair: checkPattern() is the referee. Exactly one of the three
-// choices carries the row's rule on, and it is the right one.
+// Every round is fair: checkPattern() is the referee. Exactly one way to fill
+// the row carries its rule on. And no trick finds the right card without the
+// rule: tests/pattern.test.js plays "the one that is not beside the empty spot".
 
 import { shuffle } from './finds.js';
 import { freshPlay } from './games.js';
@@ -19,15 +20,23 @@ import { freshPlay } from './games.js';
 export const PATTERN = {
   rounds: 5,         // five rows make a play; a play earns the level's star
   unlockAfter: 2,    // finished plays of a level that open the next one
-  hintAfter: 3,      // wrong taps in a row, then the right card wiggles
+  hintAfter: 1,      // wrong taps in a row, then the row shows its rule (never a card)
   choices: 3,
   // Each level's two kinds of pattern, the easier first.
-  types: { 1: ['AB', 'AAB'], 2: ['ABB', 'ABC'], 3: ['AABB', 'gap'], 4: ['grow', 'twos'] },
+  types: { 1: ['AAB', 'ABB'], 2: ['ABC', 'gap'], 3: ['four', 'two'], 4: ['grow', 'twos'] },
   // Which of its two kinds each row of a play is: the first, a warm-up, is the easier one.
-  order: [0, 0, 1, 0, 1],
-  // How long a row may be, its empty spot counted in. Never shorter than one
-  // whole turn of the rule and the start of the next, so the rule can be seen.
-  lengths: { AB: [5, 6], AAB: [6, 7], ABB: [6, 7], ABC: [6, 7], AABB: [7, 8] },
+  order: [0, 1, 0, 1, 1],
+  // A row that ends in its empty spot: how long it may be, the spot counted in.
+  // AAB and ABB: as often the same as the thing beside the spot as not.
+  lengths: { AAB: [6, 8], ABB: [6, 7], ABC: [6, 7, 8] },
+  // The kinds with an empty spot elsewhere, all `long` places: which turns they
+  // may have, and the spots that may be empty. One whole turn is always there to see.
+  long: 8,
+  gaps: {
+    gap: { units: ['AAB', 'ABB', 'ABC'], from: 1, to: 6, empty: 1 },
+    four: { units: ['AABB', 'AABC', 'ABBC', 'ABCB'], from: 1, to: 7, empty: 1 },
+    two: { units: ['AAB', 'ABB', 'ABC', 'AABB', 'AABC', 'ABBC', 'ABCB'], from: 1, to: 7, empty: 2 },
+  },
   ways: ['object', 'color', 'size'], // what changes in a repeating row
 };
 export const PATTERN_LEVELS = Object.keys(PATTERN.types).map(Number);
@@ -36,7 +45,8 @@ export const patternLevel = (game) => Number(String(game).split('-')[1]);
 export const patternLevelOpen = (level, plays = {}) => level === 1 || (plays[level - 1] ?? 0) >= PATTERN.unlockAfter;
 
 // The things of the object and size rows, by the color they are at a glance:
-// two things in one round never share a color, so they are easy to tell apart.
+// two things in one row never share a color, so they are easy to tell apart. The
+// card that is in no row shares its color with the right one, so she has to look.
 export const PATTERN_THINGS = {
   red: ['apple', 'heart', 'bird', 'car', 'strawberry'],
   yellow: ['banana', 'star', 'moon', 'sun', 'duck', 'bus'],
@@ -55,8 +65,8 @@ export const PATTERN_COLORS = ['red', 'blue', 'yellow', 'green'];
 export const PATTERN_COUNTED = ['apple', 'star', 'fish', 'heart', 'cookie', 'strawberry', 'duck', 'button', 'frog', 'flower'];
 // How far the counting rows go.
 export const PATTERN_COUNTS = {
-  grow: { step: 1, starts: [1, 2, 3, 4], blanks: [3, 4], length: 5 },
-  twos: { step: 2, starts: [2, 4, 6, 8, 10, 12], blanks: [3, 4], length: 5 },
+  grow: { step: 1, starts: [1, 2, 3, 4], blanks: [2, 3, 4], length: 5 },
+  twos: { step: 2, starts: [2, 4, 6, 8, 10, 12], blanks: [2, 3, 4], length: 5 },
 };
 
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
@@ -64,32 +74,57 @@ const object = (id) => ({ id, art: `objects/${id}` });
 const painted = (thing, color) => ({ id: `${thing}-${color}`, art: `variants/${thing}-${color}` });
 const differentThings = (n, rand) => shuffle(Object.keys(PATTERN_THINGS), rand).slice(0, n).map((color) => object(pick(PATTERN_THINGS[color], rand)));
 
-// Three things to choose from, all different in the one way this row changes
-// (the first ones make the row; what is left over is the choice that is in no row).
-function threeThings(way, rand) {
+const colorOf = (id) => Object.keys(PATTERN_THINGS).find((c) => PATTERN_THINGS[c].includes(id));
+const sized = (t, small) => ({ ...t, id: `${small ? 'small' : 'big'}-${t.id}`, ...(small ? { small } : {}) });
+// Another thing of the same color.
+const lookalike = (id, rand) => object(pick(PATTERN_THINGS[colorOf(id)].filter((t) => t !== id), rand));
+
+// The things of a row: `n` (2 or 3) that differ in the one way this row changes.
+// Three of a size row: a thing big and small, and another as big.
+function rowThings(way, n, rand) {
   if (way === 'color') {
     const thing = pick(PATTERN_PAINTED, rand);
-    return shuffle(PATTERN_COLORS, rand).slice(0, 3).map((color) => painted(thing, color));
+    return shuffle(PATTERN_COLORS, rand).slice(0, n).map((color) => painted(thing, color));
   }
-  const things = differentThings(way === 'size' ? 2 : 3, rand);
-  if (way === 'object') return things;
-  const [a, b] = things;
-  const sizes = shuffle([{ ...a, id: `big-${a.id}` }, { ...a, id: `small-${a.id}`, small: true }], rand);
-  return [...sizes, { ...b, id: `big-${b.id}` }];
+  if (way === 'object') return differentThings(n, rand);
+  const [a, b] = differentThings(2, rand);
+  return shuffle([sized(a, false), sized(a, true), sized(b, false)].slice(0, n), rand);
+}
+// The third card of a row of two things: like the right one, but not it.
+function decoy(way, right, rand) {
+  if (way === 'color') {
+    const [thing, color] = right.id.split('-');
+    return painted(pick(PATTERN_PAINTED.filter((t) => t !== thing), rand), color);
+  }
+  if (way === 'object') return lookalike(right.id, rand);
+  return sized(lookalike(right.id.slice(right.id.indexOf('-') + 1), rand), Boolean(right.small));
 }
 
-// One row whose rule repeats. type: 'AB'... or 'gap' (any of them, the empty
-// spot in the middle, once the rule has been seen whole).
+// Where the row's turns are: [first place, last place] each, the last one maybe
+// cut off by the end of the row. A counting row has none.
+export function patternTurns({ unit, row }) {
+  if (!unit) return [];
+  return Array.from({ length: Math.ceil(row.length / unit.length) }, (_, k) => [k * unit.length, Math.min(row.length, (k + 1) * unit.length) - 1]);
+}
+// Whether one whole turn stands in the row with no empty spot in it.
+export const wholeTurn = (round) => patternTurns(round).some(([a, b]) => b - a + 1 === round.unit.length && !round.blanks.some((i) => i >= a && i <= b));
+
+// One row whose rule repeats: its empty spot at the end (a unit's own type), or
+// one or two of them elsewhere (PATTERN.gaps).
 function repeatRound(type, way, rand) {
-  const gap = type === 'gap';
-  const unit = gap ? pick(Object.keys(PATTERN.lengths), rand) : type;
-  const use = way === 'size' && unit === 'ABC' ? 'object' : way; // three in turn needs three things
-  const things = threeThings(use, rand);
-  const length = gap ? Math.max(...PATTERN.lengths[unit]) : pick(PATTERN.lengths[unit], rand);
+  const gaps = PATTERN.gaps[type];
+  const unit = gaps ? pick(gaps.units, rand) : type;
+  const kinds = new Set(unit).size;
+  const things = rowThings(way, kinds, rand);
+  const length = gaps ? PATTERN.long : pick(PATTERN.lengths[unit], rand);
   const row = Array.from({ length }, (_, i) => things['ABC'.indexOf(unit[i % unit.length])]);
-  const from = unit.length;
-  const blank = gap ? from + Math.floor(rand() * (length - 1 - from)) : length - 1;
-  return { type, unit, way: use, row, blank, choices: shuffle(things, rand) };
+  let blanks = [length - 1];
+  if (gaps) {
+    const spots = Array.from({ length: gaps.to - gaps.from + 1 }, (_, i) => gaps.from + i);
+    do blanks = shuffle(spots, rand).slice(0, gaps.empty).sort((a, b) => a - b); while (!wholeTurn({ unit, row, blanks }));
+  }
+  const cards = kinds === 2 ? [...things, decoy(way, row[blanks[0]], rand)] : things;
+  return { type, unit, way, row, blanks, choices: shuffle(cards, rand) };
 }
 
 // One counting row: groups that grow by one, or the numbers in twos.
@@ -104,15 +139,16 @@ function countRound(type, rand) {
   // The others are near it: one or a whole step before or after.
   const near = [...new Set([right - 1, right + 1, right - step, right + step, right + step + 1])].filter((n) => n > 0);
   const others = shuffle(near, rand).slice(0, PATTERN.choices - 1);
-  return { type, step, way: 'count', row, blank, choices: shuffle([row[blank], ...others.map(thing)], rand) };
+  return { type, step, way: 'count', row, blanks: [blank], choices: shuffle([row[blank], ...others.map(thing)], rand) };
 }
 
 export const isCounting = (type) => type in PATTERN_COUNTS;
 
-// One round of a kind. way: what changes in a repeating row.
+// One round of a kind. way: what changes in a repeating row. blanks: its empty
+// spots, left to right, the order she fills them in; rights: the card of each.
 export function patternRound(type, way = 'object', rand = Math.random) {
   const round = isCounting(type) ? countRound(type, rand) : repeatRound(type, way, rand);
-  round.right = round.choices.findIndex((c) => c.id === round.row[round.blank].id);
+  round.rights = round.blanks.map((b) => round.choices.findIndex((c) => c.id === round.row[b].id));
   return round;
 }
 
@@ -122,22 +158,24 @@ export function turnOf(ids) {
   for (let p = 1; p < ids.length; p++) if (ids.every((id, i) => i < p || id === ids[i - p])) return p;
   return ids.length;
 }
-// Whether choice `index` in the empty spot carries the row's rule on.
-export function fitsPattern(round, index) {
-  const row = round.row.map((t, i) => (i === round.blank ? round.choices[index] : t));
+// Whether the cards `picks`, one for each empty spot, carry the row's rule on.
+export function fitsPattern(round, picks) {
+  const row = [...round.row];
+  round.blanks.forEach((b, k) => { row[b] = round.choices[picks[k]]; });
   if (isCounting(round.type)) return row.every((t, i) => i === 0 || t.n - row[i - 1].n === round.step);
   return turnOf(row.map((t) => t.id)) <= round.unit.length;
 }
 export function checkPattern(round) {
   const ids = round.choices.map((c) => c.id);
   if (ids.length !== PATTERN.choices || new Set(ids).size !== ids.length) return false;
-  const fits = ids.map((_, i) => i).filter((i) => fitsPattern(round, i));
-  return fits.length === 1 && fits[0] === round.right;
+  const all = round.blanks.reduce((ways) => ways.flatMap((w) => ids.map((_, i) => [...w, i])), [[]]);
+  const fits = all.filter((picks) => fitsPattern(round, picks));
+  return fits.length === 1 && String(fits[0]) === String(round.rights);
 }
 
 // ---- a play ----
-// What makes two rounds the same: the row and its empty spot (not the cards' order).
-export const patternKey = (r) => `${r.type}:${r.row.map((t) => t.id).join(',')}:${r.row[0].art ?? ''}:${r.blank}`;
+// What makes two rounds the same: the row and its empty spots (not the cards' order).
+export const patternKey = (r) => `${r.type}:${r.row.map((t) => t.id).join(',')}:${r.row[0].art ?? ''}:${r.blanks}`;
 
 // The five rounds of a play: none the same as another, or as one of her last
 // play (`last`: their keys). Object, color and size take turns, in a new order each play.
@@ -148,15 +186,20 @@ export function patternPlay(level, last = [], rand = Math.random) {
 }
 
 // ---- playing a round ----
-// tapPattern: she tapped card `index`. Returns { state, ok, hint }: hint is the
-// right card after PATTERN.hintAfter wrong taps in a row, else null.
-export const startPattern = () => ({ wrongInRow: 0, found: false });
+// tapPattern: she tapped card `index` for the first spot still empty (state.at
+// counts the filled ones). Returns { state, ok, hint }: hint says that the row
+// should show its rule now, after PATTERN.hintAfter wrong taps in a row. It
+// never says which card is right.
+export const startPattern = () => ({ at: 0, wrongInRow: 0, found: false });
 export function tapPattern(state, round, index) {
-  if (state.found) return { state, ok: false, hint: null };
-  if (index === round.right) return { state: { wrongInRow: 0, found: true }, ok: true, hint: null };
+  if (state.found) return { state, ok: false, hint: false };
+  if (index === round.rights[state.at]) {
+    const at = state.at + 1;
+    return { state: { at, wrongInRow: 0, found: at === round.blanks.length }, ok: true, hint: false };
+  }
   const wrongInRow = state.wrongInRow + 1;
-  const hint = wrongInRow >= PATTERN.hintAfter ? round.right : null;
-  return { state: { wrongInRow: hint === null ? wrongInRow : 0, found: false }, ok: false, hint };
+  const hint = wrongInRow >= PATTERN.hintAfter;
+  return { state: { ...state, wrongInRow: hint ? 0 : wrongInRow }, ok: false, hint };
 }
 
 // The note each place of the row sounds: the same thing, the same note, so the

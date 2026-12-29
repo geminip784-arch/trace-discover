@@ -55,7 +55,7 @@ test('every game screen runs the demo on the first open and has the "?" button t
   assert.ok(ICONS.help.includes('<path') && !ICONS.help.includes('<text'), 'the "?" is drawn, not typed');
   // The button is one place on every game screen (index.html #showme).
   assert.match(html, /<button id="showme" class="btn"/);
-  for (const f of ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'count', 'detective-game', 'scene']) {
+  for (const f of ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'numbers-game', 'detective-game', 'scene']) {
     assert.match(read(`src/${f}.js`), /showMe[,:(]/, `${f} has a demo`);
   }
 });
