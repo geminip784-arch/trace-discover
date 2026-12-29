@@ -1084,6 +1084,55 @@
     @keyframes globe-spin { 50% { transform: rotate(-14deg) scale(1.08); } }
     .ex-next svg { display: block; width: 62%; height: 62%; margin: auto; pointer-events: none; }
 
+    /* ---- The flip books (src/flip-game.js): --u is 1% of a thing's height. ---- */
+    .fl-book { position: absolute; z-index: 1; border-radius: calc(9 * var(--u)); pointer-events: none;
+      background: #D9A04A url(assets/art/swatches/swatch-honey.webp) center / 200%;
+      box-shadow: inset 0 -9px 12px rgba(98, 58, 14, 0.35), inset 0 6px 9px rgba(255, 255, 255, 0.4), 0 14px 18px -6px rgba(72, 44, 14, 0.5); }
+    .fl-page { position: absolute; z-index: 3; perspective: calc(340 * var(--u)); }
+    .fl-leaf { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; border-radius: calc(6 * var(--u)); padding-bottom: calc(6 * var(--u)); box-sizing: border-box;
+      background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); color: #4A2F1B;
+      font: 600 calc(62 * var(--u))/1 Fredoka, system-ui, sans-serif; transform-origin: 50% 0; }
+    .fl-end .fl-leaf { color: #1F6FB0; }
+    /* The pages waiting under the first one, and its arrow: it flips. */
+    .fl-first.turns::before, .fl-first.turns::after { content: ''; position: absolute; left: calc(2 * var(--u)); right: calc(2 * var(--u)); bottom: calc(-2.4 * var(--u)); height: 50%; border-radius: calc(6 * var(--u)); background: #E3CFA6; box-shadow: 0 2px 3px rgba(80, 50, 20, 0.4); }
+    .fl-first.turns::after { left: calc(1 * var(--u)); right: calc(1 * var(--u)); bottom: calc(-1.2 * var(--u)); background: #EFDFBD; }
+    .fl-turn { position: absolute; right: calc(5 * var(--u)); bottom: calc(4 * var(--u)); width: calc(15 * var(--u)); opacity: 0.65; }
+    .fl-first.blank .fl-turn { right: 50%; bottom: 50%; width: calc(40 * var(--u)); transform: translate(50%, 50%); animation: fl-lift 1.6s ease-in-out infinite; }
+    @keyframes fl-lift { 0%, 100% { transform: translate(50%, 56%); } 50% { transform: translate(50%, 38%); } }
+    .fl-over { z-index: 2; backface-visibility: hidden; -webkit-backface-visibility: hidden; animation: fl-over 0.42s ease-in forwards; }
+    @keyframes fl-over { to { transform: rotateX(178deg); } }
+    .fl-rings { position: absolute; z-index: 4; left: 12%; right: 12%; top: calc(-11 * var(--u)); height: calc(18 * var(--u)); display: flex; justify-content: space-between; pointer-events: none; }
+    .fl-rings i { box-sizing: border-box; width: calc(6 * var(--u)); border: calc(1.9 * var(--u)) solid #8D93A6; border-radius: calc(4 * var(--u)); box-shadow: 0 2px 2px rgba(60, 40, 20, 0.4); }
+    .fl-card { position: absolute; z-index: 3; box-sizing: border-box; border-radius: calc(9 * var(--u)); background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); }
+    .fl-card img { position: absolute; left: 11%; top: 11%; width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
+    .fl-card.worded img { top: 6%; left: 18%; width: 64%; height: 64%; }
+    .fl-word { position: absolute; left: 0; right: 0; bottom: 4%; text-align: center; font: 600 max(calc(20 * var(--u)), calc(22px / var(--bs, 1)))/1.2 Fredoka, system-ui, sans-serif; color: #4A2F1B; pointer-events: none; }
+    .fl-word b, .fl-word i { font: inherit; }
+    .fl-word i { color: #1F6FB0; }
+    .fl-word i.glow { background: #FFE27A; border-radius: 0.2em; box-shadow: 0 0 0 0.08em #FFE27A; }
+    .fl-made { box-shadow: var(--clay-rim), inset 0 0 0 5px #B9A2E6, var(--clay-shadow); animation: gm-pop-in 0.3s ease-out; }
+    @keyframes gm-pop-in { from { transform: scale(0.7); opacity: 0; } }
+    .fl-pick.off { opacity: 0.6; }
+    .fl-page.glow .fl-leaf, .fl-look .fl-leaf { box-shadow: var(--clay-rim), 0 0 0 calc(2.4 * var(--u)) #FFD84D, 0 0 calc(13 * var(--u)) calc(4 * var(--u)) #FFE88A; }
+    .fl-pick.fl-look { box-shadow: var(--clay-rim), 0 0 0 5px #FFE58A, var(--clay-shadow); }
+    .fl-tick { position: absolute; z-index: 3; display: grid; place-items: center; border-radius: 50%;
+      background: #4FA653 url(assets/art/swatches/swatch-green.webp) center / 200%;
+      box-shadow: inset 0 -8px 12px rgba(20, 70, 25, 0.35), inset 0 6px 9px rgba(255, 255, 255, 0.35), var(--clay-shadow); transition: opacity 0.2s; }
+    .fl-tick svg { width: 60%; pointer-events: none; }
+    .fl-tick.off { opacity: 0.4; }
+    .fl-tick.fl-look { opacity: 1; animation: pick 0.5s ease-out 2; }
+    .fl-card.fl-right { box-shadow: var(--clay-rim), 0 0 0 6px #FFD43B, 0 0 30px rgba(255, 212, 59, 0.85), var(--clay-shadow); }
+    .fl-hop { animation: fl-hop 0.45s ease-out; }
+    @keyframes fl-hop { 40% { transform: translateY(-12%); } }
+    .fl-nudge .fl-leaf { animation: fl-nudge 0.4s ease; }
+    @keyframes fl-nudge { 50% { transform: perspective(600px) rotateX(24deg); } }
+    .gm-phone.fl-board .od-dot { stroke-width: 2.5; }
+    /* Its two steps: the one that suits her glows. */
+    .view-flip { touch-action: none; background: #E7C48C url(assets/art/backdrops/play-table.webp) center / cover no-repeat; }
+    .gm-tile.fl-next::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 7px #FFD84D, 0 0 30px 10px rgba(255, 216, 90, 0.8); animation: fl-next 2.2s ease-in-out infinite; }
+    @media (max-height: 520px) { .view-flip .buddy { display: none; } }
+    @keyframes fl-next { 50% { opacity: 0.35; } }
+
     /* ---- The little lessons' bookcase (src/lesson-screens.js): the books stand on the picture's shelves. ---- */
     .ls-book { position: absolute; pointer-events: none; filter: drop-shadow(5px 2px 5px rgba(50, 25, 8, 0.5)); }
     .view-lessons .spot.picked { animation: none; }
