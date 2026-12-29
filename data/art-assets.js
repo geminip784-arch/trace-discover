@@ -321,6 +321,16 @@ export const NOT_YET = {
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
   'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
   'grid-words-2.jpg': 'the rhyming pictures (later)',
+  // The pictures checked on Dec 29. The children in them have no faces: small noses that Flow added were smoothed away.
+  // Position 4 (the bow) is wrong in deen-pray-boy, deen-pray-boy-2 and deen-pray-girl-2: the back must be level.
+  // Positions 5 and 8 are wrong in deen-pray-girl-1. Never cut those; new pictures replace them.
+  ...Object.fromEntries(['deen-pray-boy', 'deen-pray-boy-2', 'deen-pray-girl-1', 'deen-pray-girl-2', 'deen-wudu-boy', 'grid-deen-wudu', 'landmark-kaaba']
+    .map((n) => [`${n}.jpg`, 'My Deen (later): waiting for the scholar'])),
+  ...Object.fromEntries(['grid-deen-hajj', 'grid-deen-manners', 'grid-deen-ramadan', 'landmarks-hajj', 'scene-eid-morning', 'scene-iftar', 'scene-mosque-inside', 'scene-wudu-place']
+    .map((n) => [`${n}.jpg`, 'My Deen (later)'])),
+  ...Object.fromEntries(['scene-old-well', 'scene-river-basket', 'scene-zamzam-valley']
+    .map((n) => [`${n}.jpg`, 'a My Deen story (later): not written yet, and waiting for the scholar'])),
+  'grid-flip-words.jpg': 'the flip book words (later): can, man, rat, bat, rug, hen',
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
