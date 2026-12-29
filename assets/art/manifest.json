@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 13011028,
+ "totalBytes": 13096206,
  "assets": [
   {
    "name": "avatar-cat",
@@ -3411,6 +3411,61 @@
    "width": 400,
    "height": 218,
    "bytes": 14680
+  },
+  {
+   "name": "can",
+   "file": "assets/art/objects/can.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "3d8e677823cdc25ef809ea222d830ef5dee25f3e1f467dc94eef1ef412c45bea",
+   "width": 280,
+   "height": 400,
+   "bytes": 17890
+  },
+  {
+   "name": "man",
+   "file": "assets/art/objects/man.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "0c2dc9e0e7f7c72cb279b7648bffd5e33030b1347b33a45d5ff3483b3d124fb2",
+   "width": 168,
+   "height": 400,
+   "bytes": 17210
+  },
+  {
+   "name": "rat",
+   "file": "assets/art/objects/rat.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "5b464fb1e3979be05aec177a4c87f6311cc73c39892ae9f661b4a6864e345fe9",
+   "width": 400,
+   "height": 247,
+   "bytes": 17792
+  },
+  {
+   "name": "bat",
+   "file": "assets/art/objects/bat.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "35876940e309ed6379fd1cea96ef9c48fffc6e87760f1fa02ad768978b2a9843",
+   "width": 400,
+   "height": 335,
+   "bytes": 17348
+  },
+  {
+   "name": "rug",
+   "file": "assets/art/objects/rug.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "d2ddf8cdf697ac60ff109561f1f811b303fd892f91b92394e4c3e09b62e63c8a",
+   "width": 400,
+   "height": 231,
+   "bytes": 14938
   },
   {
    "name": "logo-little-lanterns",

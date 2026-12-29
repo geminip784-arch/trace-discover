@@ -2,14 +2,14 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 455 files, 12.41 MB** (12706.1 KB).
+**Total: 460 files, 12.49 MB** (12789.3 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 128 | 1798.9 KB | 200 | 400 | 30 KB |
+| object | 133 | 1882.1 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
@@ -339,6 +339,11 @@ Over 200 KB: none.
 | pan | object | 12.9 KB | 400x262 | 86 | grid-words-1.jpg #3 |
 | map | object | 22.1 KB | 400x252 | 86 | grid-words-1.jpg #4 |
 | mat | object | 14.3 KB | 400x218 | 86 | grid-words-1.jpg #5 |
+| can | object | 17.5 KB | 280x400 | 86 | grid-flip-words.jpg #1 |
+| man | object | 16.8 KB | 168x400 | 86 | grid-flip-words.jpg #2 |
+| rat | object | 17.4 KB | 400x247 | 86 | grid-flip-words.jpg #3 |
+| bat | object | 16.9 KB | 400x335 | 86 | grid-flip-words.jpg #4 |
+| rug | object | 14.6 KB | 400x231 | 86 | grid-flip-words.jpg #5 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
@@ -538,4 +543,22 @@ Over 200 KB: none.
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
 - board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
 - grid-words-2.jpg: the rhyming pictures (later)
+- deen-pray-boy.jpg: My Deen (later): waiting for the scholar
+- deen-pray-boy-2.jpg: My Deen (later): waiting for the scholar
+- deen-pray-girl-1.jpg: My Deen (later): waiting for the scholar
+- deen-pray-girl-2.jpg: My Deen (later): waiting for the scholar
+- deen-wudu-boy.jpg: My Deen (later): waiting for the scholar
+- grid-deen-wudu.jpg: My Deen (later): waiting for the scholar
+- landmark-kaaba.jpg: My Deen (later): waiting for the scholar
+- grid-deen-hajj.jpg: My Deen (later)
+- grid-deen-manners.jpg: My Deen (later)
+- grid-deen-ramadan.jpg: My Deen (later)
+- landmarks-hajj.jpg: My Deen (later)
+- scene-eid-morning.jpg: My Deen (later)
+- scene-iftar.jpg: My Deen (later)
+- scene-mosque-inside.jpg: My Deen (later)
+- scene-wudu-place.jpg: My Deen (later)
+- scene-old-well.jpg: a My Deen story (later): not written yet, and waiting for the scholar
+- scene-river-basket.jpg: a My Deen story (later): not written yet, and waiting for the scholar
+- scene-zamzam-valley.jpg: a My Deen story (later): not written yet, and waiting for the scholar
 - home-empty.jpg: the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped
