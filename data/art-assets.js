@@ -324,9 +324,10 @@ export const NOT_YET = {
   'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
   'grid-words-2.jpg': 'the rhyming pictures (later)',
   // The pictures checked on Dec 29. The children in them have no faces: small noses that Flow added were smoothed away.
-  // Position 4 (the bow) is wrong in deen-pray-boy, deen-pray-boy-2 and deen-pray-girl-2: the back must be level.
-  // Positions 5 and 8 are wrong in deen-pray-girl-1. Never cut those; new pictures replace them.
-  ...Object.fromEntries(['deen-pray-boy', 'deen-pray-boy-2', 'deen-pray-girl-1', 'deen-pray-girl-2', 'deen-wudu-boy', 'grid-deen-wudu', 'landmark-kaaba']
+  // Never cut the bow (position 4) from deen-pray-boy, deen-pray-boy-2 or deen-pray-girl-2: its back slopes. Use
+  // deen-pray-bow-boy and deen-pray-bow-girl. In deen-pray-girl-2, deen-pray-girl-3 replaces positions 5 and 8.
+  // Positions 5 and 8 in deen-pray-girl-1 (the way Hanafi women are taught) are wrong too, with no replacement yet.
+  ...Object.fromEntries(['deen-pray-bow-boy', 'deen-pray-bow-girl', 'deen-pray-girl-3', 'deen-pray-boy', 'deen-pray-boy-2', 'deen-pray-girl-1', 'deen-pray-girl-2', 'deen-wudu-boy', 'grid-deen-wudu', 'landmark-kaaba']
     .map((n) => [`${n}.jpg`, 'My Deen (later): waiting for the scholar'])),
   ...Object.fromEntries(['grid-deen-hajj', 'grid-deen-manners', 'grid-deen-ramadan', 'landmarks-hajj', 'scene-eid-morning', 'scene-iftar', 'scene-mosque-inside', 'scene-wudu-place']
     .map((n) => [`${n}.jpg`, 'My Deen (later)'])),
