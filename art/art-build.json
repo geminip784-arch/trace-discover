@@ -8,16 +8,16 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 455,
-  "bytes": 13011028,
+  "count": 460,
+  "bytes": 13096206,
   "byCategory": {
    "avatar": {
     "count": 8,
     "bytes": 106490
    },
    "object": {
-    "count": 128,
-    "bytes": 1842074
+    "count": 133,
+    "bytes": 1927252
    },
    "variant": {
     "count": 32,
@@ -125,6 +125,13 @@
     6,
     7,
     8
+   ],
+   "why": "not in the list (known extra)"
+  },
+  {
+   "sheet": "grid-flip-words.png.jpg",
+   "slots": [
+    5
    ],
    "why": "not in the list (known extra)"
   }
@@ -5769,6 +5776,117 @@
       1120,
       574,
       348
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-flip-words",
+   "source": "grid-flip-words.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     762
+    ],
+    [
+     911,
+     0,
+     898,
+     762
+    ],
+    [
+     1818,
+     0,
+     902,
+     762
+    ],
+    [
+     0,
+     768,
+     902,
+     762
+    ],
+    [
+     911,
+     768,
+     898,
+     762
+    ],
+    [
+     1818,
+     768,
+     902,
+     762
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "can",
+     "box": [
+      280,
+      158,
+      566,
+      495
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "man",
+     "box": [
+      1225,
+      71,
+      386,
+      641
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "rat",
+     "box": [
+      1953,
+      221,
+      686,
+      412
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "bat",
+     "box": [
+      150,
+      883,
+      645,
+      534
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "rug",
+     "box": [
+      1004,
+      956,
+      736,
+      424
+     ]
+    },
+    {
+     "slot": 5,
+     "name": null,
+     "box": [
+      2043,
+      861,
+      595,
+      576
      ]
     }
    ]
@@ -20167,6 +20285,231 @@
     "softEdge": 2647
    },
    "key": "bb192abfc0d7f8faa00f8ba808b0ad729914dc0a4cbacf0dd3b7fa95628991d4"
+  },
+  {
+   "name": "can",
+   "file": "assets/art/objects/can.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "3d8e677823cdc25ef809ea222d830ef5dee25f3e1f467dc94eef1ef412c45bea",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    281,
+    159,
+    344,
+    492
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    762
+   ],
+   "slot": 0,
+   "width": 280,
+   "height": 400,
+   "bytes": 17890,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 5,
+    "shadowCleared": 748,
+    "gapsCleared": 0,
+    "gapsFilled": 13,
+    "trappedCleared": 0,
+    "softEdge": 1203
+   },
+   "key": "a12724bb02337f50fcb8ae5ef5ab3bfa371126be96e889fa89f69fe3ceb05965"
+  },
+  {
+   "name": "man",
+   "file": "assets/art/objects/man.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "0c2dc9e0e7f7c72cb279b7648bffd5e33030b1347b33a45d5ff3483b3d124fb2",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1226,
+    70,
+    269,
+    639
+   ],
+   "cell": [
+    911,
+    0,
+    898,
+    762
+   ],
+   "slot": 1,
+   "width": 168,
+   "height": 400,
+   "bytes": 17210,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 644,
+    "gapsCleared": 3,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1396
+   },
+   "key": "9ea9e671b80c9a18baddcafe0ad2bc9bebefc4daef4ebfb338bbda5a2ae65253"
+  },
+  {
+   "name": "rat",
+   "file": "assets/art/objects/rat.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "5b464fb1e3979be05aec177a4c87f6311cc73c39892ae9f661b4a6864e345fe9",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1953,
+    221,
+    664,
+    411
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    762
+   ],
+   "slot": 2,
+   "width": 400,
+   "height": 247,
+   "bytes": 17792,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 473,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1449
+   },
+   "key": "ff1e3244098b1caa6efe1bc816dc0bfd975d1b11cec1563c73d5244e89f0ece4"
+  },
+  {
+   "name": "bat",
+   "file": "assets/art/objects/bat.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "35876940e309ed6379fd1cea96ef9c48fffc6e87760f1fa02ad768978b2a9843",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    151,
+    884,
+    606,
+    507
+   ],
+   "cell": [
+    0,
+    768,
+    902,
+    762
+   ],
+   "slot": 3,
+   "width": 400,
+   "height": 335,
+   "bytes": 17348,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 18,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1432
+   },
+   "key": "479aa375ad546ca3fa5810c2ebd4b73a5ed324a35b1064a999e436abc7ed844a"
+  },
+  {
+   "name": "rug",
+   "file": "assets/art/objects/rug.webp",
+   "category": "object",
+   "source": "grid-flip-words.jpg",
+   "sourceSha": "52766db198ec807693d7d57d451b2bdacbad1a98cb13b9e29b86be154328ebfa",
+   "fileSha": "d2ddf8cdf697ac60ff109561f1f811b303fd892f91b92394e4c3e09b62e63c8a",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1004,
+    957,
+    714,
+    412
+   ],
+   "cell": [
+    911,
+    768,
+    898,
+    762
+   ],
+   "slot": 4,
+   "width": 400,
+   "height": 231,
+   "bytes": 14938,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 27,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1604
+   },
+   "key": "830be665db53ced7ba7e981996227cf18ecd7d165df7d268169a3b6fddccd8a8"
   },
   {
    "name": "logo-little-lanterns",

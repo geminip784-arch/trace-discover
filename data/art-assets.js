@@ -123,6 +123,8 @@ export const SHEETS = [
   { sheet: 'grid-lesson-things-6', names: ['lesson-kite-fish', 'lesson-cart-broken', 'lesson-jar-one-coin', 'lesson-red-flower', 'lesson-blue-flower', 'lesson-leaf'] },
   // The flip books (data/flip-words.js). `extra`: the pin, pot, bag, thumb and moth are for later books.
   { sheet: 'grid-words-1', source: 'grid-words-1.jpg', extra: [1, 5, 6, 7, 8], usedIn: ['the flip books'], names: ['tap', 'pan', 'map', 'mat'] },
+  // `extra`: the hen is for a later book.
+  { sheet: 'grid-flip-words', source: 'grid-flip-words.jpg', extra: [5], usedIn: ['the flip books'], names: ['can', 'man', 'rat', 'bat', 'rug'] },
 ].map((s) => (s.sheet.startsWith('grid-lesson-') ? { ...s, source: `${s.sheet}.jpg`, usedIn: LESSONS_USE } : s));
 
 // One object on its own sheet.
@@ -330,7 +332,6 @@ export const NOT_YET = {
     .map((n) => [`${n}.jpg`, 'My Deen (later)'])),
   ...Object.fromEntries(['scene-old-well', 'scene-river-basket', 'scene-zamzam-valley']
     .map((n) => [`${n}.jpg`, 'a My Deen story (later): not written yet, and waiting for the scholar'])),
-  'grid-flip-words.jpg': 'the flip book words (later): can, man, rat, bat, rug, hen',
   'home-empty.jpg': 'the home without its five objects: only `npm run art:rooms` reads it (the difference that cuts them out), never shipped',
 };
 
