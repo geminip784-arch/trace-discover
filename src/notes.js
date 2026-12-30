@@ -4,6 +4,8 @@
 // them: everything she needs is still shown by Jugnu and the pictures. They
 // tell a grown-up watching what the app saw. Never a diagnostic word.
 
+import { flips, flipWord, madeWord, sentence } from './flip.js';
+
 // The tracing rounds (1 and 2): one line per scoreStroke reason.
 // A stroke too short to count gets no line.
 export const TRACE_NOTES = {
@@ -116,6 +118,9 @@ export const SET_NOTES = {
   // The flip books, before a round's own line (flipNote).
   'flip-1': 'Flip to the first sound, then tap the tick',
   'flip-2': 'Read the word, then tap its picture',
+  'flip-3': 'Flip to the last sound, then tap the tick',
+  'flip-4': 'Flip to the middle sound, then tap the tick',
+  'flip-5': 'Make the sentence, then tap the tick',
   // The Numbers page (src/numbers.js); each round has its own line: numberNote.
   'num-feed': 'Give exactly as many as the number, then tap the tick',
   'num-train': 'Which number is missing?',
@@ -188,10 +193,19 @@ export const patternNote = (round) => PATTERN_NOTES[round.blanks.length > 1 ? 't
 // recorded. A sound that can be held is written long, so it is not said "muh".
 const LONG_SOUNDS = { m: 'mmm', n: 'nnn', f: 'fff', v: 'vvv', s: 'sss', r: 'rrr', l: 'lll' };
 export const soundsOut = ({ letter, end }) => `${LONG_SOUNDS[letter] ?? letter} … ${end}`;
+const partsOf = (round) => round.slots.map((s) => s.text);
+const FLIP_ASKS = { 1: 'What sound is first?', 3: 'What sound is last?', 4: 'What sound is in the middle?' };
+// state: the round so far (src/flip.js startFlip). A round of steps 3 and 4 where two pages flip asks for the whole word.
 export function flipNote(level, round, { won = false, made = null } = {}) {
+  if (level === 5) {
+    if (won) return `Read it together: “${sentence(partsOf(round))}”`;
+    if (made) return `That is “${sentence(made)}”. Look again`;
+    return `Say “${sentence(partsOf(round))}”`;
+  }
   if (won) return `Say it together: “${round.word}”`;
-  if (level === 1) return made ? `That is “${made}”. We want “${round.word}”` : `Say “${round.word}”. What sound is first?`;
-  return made ? `That is “${made}”. Say “${soundsOut(round)}”` : `Say “${soundsOut(round)}”. Which one is it?`;
+  if (level === 2) return made ? `That is “${made}”. Say “${soundsOut(flipWord(round.word))}”` : `Say “${soundsOut(flipWord(round.word))}”. Which one is it?`;
+  if (made) return `That is “${madeWord(level, made)}”. We want “${round.word}”`;
+  return `Say “${round.word}”. ${round.slots.filter(flips).length > 1 ? 'What sounds are in it?' : FLIP_ASKS[level]}`;
 }
 
 // Her name's book (Slice 9C): one grey line on the name page when there is no

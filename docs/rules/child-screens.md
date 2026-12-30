@@ -40,12 +40,12 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - **A hint shows the pattern, never the answer** (Usman, Dec 28). A wrong card wiggles with no sound; then the row shows its rule: each turn lights up as one group, thing by thing with its notes, the empty spot silent (a counting row: what is new in each group glows). The groups stay lit until the row is full. "?" does the same with Jugnu hopping along; he stops at the empty spot and all three cards lift together.
 
 ## The flip books
-- The toy blocks in the Learn room (c, a, t on them) open two steps, both always open, never locked. First sound: she sees a picture, flips the book's first page to the letter it starts with, then taps the green tick. Read it: the book shows a word and she picks its picture from three with the same ending. Five rounds each, new words every play.
-- Flipping alone must never win: the book opens on an empty page, the tick waits for a flip, and no page says it is the right one.
-- Every page of a book makes a real, child-safe word with a picture in the app (`data/flip-words.js`; the agreed list is in `tests/flip.test.js`). Letters that look or sound alike are never two choices in one round.
-- A wrong word is shown with its own picture beside the asked one, and the part both share glows: the pattern, never the answer. After three misses two pages are left, never one. The asked picture has no word under it (the word is the answer).
-- No voice yet: the line at the top says what the grown-up beside her says (`flipNote`), so no music plays and there is no music button. Each first letter, ending and word already has its clip id (`flipClips`).
-- Two good days (four of five right on the first try), or five of five once, makes the second step glow. It only suggests.
+- The toy blocks in the Learn room (c, a, t on them) open five steps, all always open, never locked. First sound, last sound and middle sound: she sees a picture, flips that page of the book, then taps the green tick; in the last rounds of the last two, two pages flip. Read it (step 2): the book shows a word and she picks its picture from three with the same ending. Sentences: "The cat is on the box", three pages flip and a scene shows what they say. Five rounds each, new words every play where the word list allows it.
+- Flipping alone must never win: every flipping page opens empty, the tick waits until all are filled, and no page says it is the right one.
+- Everything the pages can make is a real, child-safe word with a picture, or a scene that is drawn (`data/flip-words.js`, `data/flip-scenes.js`; the agreed list is in `tests/flip.test.js`). The pages come from the word list, so a new word is one line. Letters that look or sound alike, and places that look alike, are never two choices in one round; short e and short i never are. An animal is never in a pan, a pot or the bin.
+- A wrong word or sentence is shown with its own picture beside the asked one, and the parts both share glow: the pattern, never the answer. After three misses every page has two choices left, never one. The asked picture has no word under it (the word is the answer).
+- No voice yet: the line at the top says what the grown-up beside her says (`flipNote`), so no music plays and there is no music button. Each letter, ending and word already has its clip id (`partClips`, `wordClip`).
+- Two good days (four of five right on the first try), or five of five once, makes the next step glow. It only suggests.
 
 ## The little lessons
 - `docs/little-lessons.md` is the only source of their words: change a line there and in `data/lessons.js` together. Ten pages each, read aloud by a grown-up, then one page of notes for the grown-up.

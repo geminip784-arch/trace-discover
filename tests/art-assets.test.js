@@ -71,7 +71,7 @@ test('every listed asset was made, with the size and budget its category gives',
     total += bytes.length;
   }
   assert.equal(manifest.totalBytes, total);
-  assert.ok(total <= 13 * 1024 * 1024, `art is ${total} bytes, over 13 MB`);
+  assert.ok(total <= 14 * 1024 * 1024, `art is ${total} bytes, over 14 MB`);
   // Slice A2: nothing shipped is over 200 KB.
   assert.deepEqual(list.filter((a) => byName.get(a.name).bytes > 200 * 1024).map((a) => a.name), []);
 });

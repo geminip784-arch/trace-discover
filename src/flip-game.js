@@ -1,17 +1,20 @@
 // flip-game.js — a flip book, on screen (rules: src/flip.js; places: src/flip-layout.js).
-// Step 1, flip-1: a clay picture card, a ring-bound book whose first page flips over its rings, and a
-// green tick for when she is sure. Step 2, flip-2: the book shows a word above three picture cards.
-// Right: the pages hop in turn, a chime, a dot fills, the next round. Wrong: no sound; the word she made
-// stands there with its own picture, and the part both words share glows. The asked picture has no word
-// under it, unlike the other games' things: here the word is the answer.
+// Steps 1, 3 and 4: a clay picture card, a ring-bound book with a page or two that flip over its rings, and a
+// green tick for when she is sure. Step 5: the same with a scene, and a sentence of three pages. Step 2: the
+// book shows a word above three picture cards.
+// Right: the pages hop in turn, a chime, a dot fills, the next round. Wrong: no sound; what she made stands
+// there with its own picture, and the parts both share glow. The asked picture has no word under it, unlike
+// the other games' things: here the word is the answer.
 // No voice yet: the line at the top says what the grown-up beside her says. The ids of the recordings to
 // come are on the pages and the pictures (data-clip).
 // Everything is in board units (src/match.js mountBoard).
 
 import {
-  FLIP, flipLevel, flipPlay, startFlip, flipPage, canCheck, checkFlip, pickPicture, flipWord, flipClips, flipAfterPlay, flipIsNew,
+  FLIP, flipLevel, flipPlay, startFlip, flipPage, canCheck, checkFlip, pickPicture, sharedParts, madeWord, flips, flipWord,
+  partClips, wordClip, flipAfterPlay, flipIsNew,
 } from './flip.js';
-import { flipBoard1, flipBoard2 } from './flip-layout.js';
+import { flipBoard1, flipBoard2, flipBoard5 } from './flip-layout.js';
+import { sceneSvg } from '../data/flip-scenes.js';
 import { hitCard, marginUnits, gameLogEntry, showMeLogEntry } from './games.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { HOME_ART } from './home-layout.js';
@@ -23,6 +26,7 @@ import { chime, letterChime, countTone, popSound } from './audio.js';
 
 const FLIP_MS = 420;   // a page goes over the rings (index.html .fl-over)
 const HOP_MS = 420;    // the word is said: one page each beat
+const WORD_MS = 300;   // (a sentence is said a little faster: six words)
 const NEXT_MS = 1500;  // then the next round
 const DONE_MS = 1600;  // the last round: everything glows, then back to the two steps
 const FLY_MS = 600;    // show me: Jugnu's flight
@@ -34,10 +38,11 @@ const RINGS = `<div class="fl-rings">${'<i></i>'.repeat(5)}</div>`;
 const TURN = '<svg class="fl-turn" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 34V8M9 18 20 7l11 11" fill="none" stroke="#9A5F28" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const TICK = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 34 27 48 53 17" fill="none" stroke="#FFF6E0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const picture = (w) => `<img src="${w.art}" alt="" draggable="false">`;
-// A word under its picture, in its two parts; `glow`: the ending is what it shares with the asked word.
-const label = (w, glow = false) => `<span class="fl-word"><b>${w.letter}</b><i${glow ? ' class="glow"' : ''}>${w.end}</i></span>`;
+// A word under its picture, part by part; glow: the parts it shares with the asked word.
+const label = (parts, glow = []) => `<span class="fl-word">${parts.map((t, i) => `<b class="${i % 2 ? 'odd' : ''}${glow[i] ? ' glow' : ''}">${t}</b>`).join('')}</span>`;
+const partsOf = (r) => r.slots.map((s) => s.text);
 
-// game: 'flip-1' or 'flip-2'. onDone(): five rounds are done. onNote(text): the grown-up's line.
+// game: 'flip-1' to 'flip-5'. onDone(): five rounds are done. onNote(text): the grown-up's line.
 // Returns { showMe, stop, pause, resume }.
 export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
@@ -45,9 +50,10 @@ export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, ran
   const board = mountBoard(view, { phone: true });
   board.el.classList.add('fl-board');
   const level = flipLevel(game);
-  const L = (level === 1 ? flipBoard1 : flipBoard2)(board.phone ?? { w: board.w, h: board.h });
-  const saved = readFlip();
-  const rounds = flipPlay(level, { last: readLastPlay(game), isNew: flipIsNew(saved) }, rand);
+  const picks = level === 2; // she picks a picture; in the other steps she flips, then taps the tick
+  const area = board.phone ?? { w: board.w, h: board.h };
+  const rounds = flipPlay(level, { last: readLastPlay(game), isNew: flipIsNew(readFlip(), level) }, rand);
+  const layout = (r) => (level === 5 ? flipBoard5(area) : picks ? flipBoard2(area) : flipBoard1(area, partsOf(r)));
   saveLastPlay(game, rounds.map((r) => r.word));
 
   const opened = performance.now();
@@ -58,8 +64,12 @@ export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, ran
   let round = null;
   let state = null;
   let busy = true;    // the word is said, or Jugnu shows: taps wait
+  let L = layout(rounds[0]); // where this round's things stand
+  let targets = [];   // and which of them she can tap
   let parts = [];     // this round's elements
-  let asked = null, made = null, firstPage = null, endPage = null, tick = null, cards = [];
+  let pages = [];     // the book's pages
+  let said = [];      // what hops as it is said, in reading order
+  let asked = null, made = null, tick = null, cards = [];
 
   // Everything timed runs on this clock, which holds still while paused. Resolves false if the game stopped.
   function tween(ms, onFrame = () => {}) {
@@ -96,72 +106,91 @@ export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, ran
   const pose = (src) => { if (buddy.getAttribute('src') !== src) buddy.src = src; };
   const say = () => onNote(flipNote(level, round, state));
 
-  // What the first page shows: its letter, or nothing yet.
-  const pageHtml = (word) => `<div class="fl-leaf">${word ? flipWord(word).letter : ''}${level === 1 ? TURN : ''}</div>${RINGS}`;
-  function showPage(word) {
-    firstPage.innerHTML = pageHtml(word);
-    firstPage.classList.toggle('blank', !word);
-    if (word) firstPage.dataset.clip = flipClips(flipWord(word))[0];
+  // A page: its letters or its word (in the first sentences with its small picture), or nothing yet.
+  function showPage(i, text) {
+    const el = pages[i];
+    const small = text && round.pictures && flipWord(text);
+    el.innerHTML = `<div class="fl-leaf">${text ? `<span>${text}</span>` : ''}${small ? picture(small) : ''}${el.classList.contains('turns') ? TURN : ''}</div>${RINGS}`;
+    el.classList.toggle('blank', !text);
+    if (text) el.dataset.clip = partClips(level, text).join(' ');
   }
 
   function nextRound() {
     no += 1;
     round = rounds[no - 1];
     state = startFlip(round);
+    L = layout(round);
     for (const el of parts) el.remove();
     parts = [];
     made = null;
-    const [, endClip, wordClip] = flipClips(round);
     add('fl-book', L.book);
-    firstPage = add(`fl-page fl-first${level === 1 ? ' turns' : ''}`, L.pages[0]);
-    endPage = add('fl-page fl-end', L.pages[1], `<div class="fl-leaf">${round.end}</div>${RINGS}`, endClip);
-    if (level === 1) {
-      showPage(null);
-      firstPage.setAttribute('role', 'button');
-      firstPage.setAttribute('aria-label', 'flip the page');
-      asked = add('fl-card fl-asked', L.one, picture(round), wordClip);
-      tick = add('fl-tick', L.tick, TICK);
-      tick.setAttribute('role', 'button');
-      tick.setAttribute('aria-label', 'I am sure');
-    } else {
-      showPage(round.word);
-      cards = round.pages.map((w, i) => {
-        const el = add('fl-card fl-pick', L.cards[i], picture(w), flipClips(w)[2]);
+    pages = round.slots.map((s, i) => {
+      const turns = flips(s);
+      const el = add(`fl-page${turns ? ' turns' : ''}${i % 2 ? ' odd' : ''}${level === 5 ? ' fl-words' : ''}${round.pictures && flipWord(s.text) ? ' pictured' : ''}`, L.pages[i]);
+      if (turns) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('aria-label', 'flip the page');
+      }
+      return el;
+    });
+    round.slots.forEach((s, i) => showPage(i, state.at[i]));
+    said = pages;
+    if (level === 5) {
+      const [the, is, then] = ['The', 'is', 'the'].map((w) => add('fl-print', L.words[w], `<span>${w}</span>`, wordClip(w.toLowerCase())));
+      said = [the, pages[0], is, pages[1], then, pages[2]];
+    }
+    if (picks) {
+      cards = round.cards.map((w, i) => {
+        const el = add('fl-card fl-pick', L.cards[i], picture(w), wordClip(w.word));
         el.setAttribute('role', 'button');
         return el;
       });
+      targets = L.cards.map((b, id) => ({ ...b, id }));
+    } else {
+      asked = level === 5 ? add('fl-card fl-asked fl-shows', L.one, sceneSvg(partsOf(round))) : add('fl-card fl-asked', L.one, picture(round), wordClip(round.word));
+      asked.dataset.word = round.word;
+      tick = add('fl-tick', L.tick, TICK);
+      tick.setAttribute('role', 'button');
+      tick.setAttribute('aria-label', 'I am sure');
+      targets = [...round.slots.flatMap((s, i) => (flips(s) ? [{ ...L.pages[i], id: `page-${i}`, page: i }] : [])), { ...L.tick, id: 'tick' }];
     }
     draw();
     busy = false;
   }
 
-  // The screen after a tap: the tick, the word she made, what glows, Jugnu and the grown-up's line.
+  // The screen after a tap: the tick, what she made, what glows, Jugnu and the grown-up's line.
   function draw() {
-    const wrong = state.made && flipWord(state.made);
-    endPage.classList.toggle('glow', !!wrong);
+    const wrong = state.made !== null;
+    const shared = picks ? round.slots.map((s, i) => wrong && i > 0) : sharedParts(state, round);
+    pages.forEach((el, i) => el.classList.toggle('glow', !!shared[i]));
     pose(state.won ? HOME_ART.jugnuCheer : wrong ? HOME_ART.jugnuThink : 'assets/jugnu.svg');
-    if (level === 1) {
+    if (picks) {
+      cards.forEach((el, i) => {
+        const w = round.cards[i];
+        if (!state.off.includes(w.word) || el.classList.contains('off')) return;
+        el.classList.add('off', 'worded');
+        el.insertAdjacentHTML('beforeend', label([w.letter, w.end], [false, true]));
+      });
+    } else {
       tick.classList.toggle('off', !canCheck(state));
       put(asked, wrong ? L.two[0] : L.one);
       if (!wrong) { made?.remove(); made = null; }
-      else if (!made) made = add('fl-card fl-made worded', L.two[1], picture(wrong) + label(wrong, true), flipClips(wrong)[2]);
-    } else {
-      cards.forEach((el, i) => {
-        const w = round.pages[i];
-        if (!state.off.includes(w.word) || el.classList.contains('off')) return;
-        el.classList.add('off', 'worded');
-        el.insertAdjacentHTML('beforeend', label(w, true));
-      });
+      else if (!made) {
+        const word = madeWord(level, state.made);
+        made = level === 5 ? add('fl-card fl-made fl-shows', L.two[1], sceneSvg(state.made))
+          : add('fl-card fl-made worded', L.two[1], picture(flipWord(word)) + label(state.made, shared), wordClip(word));
+        made.dataset.word = word;
+      }
     }
     say();
   }
 
   // The page goes up over the rings; the next one is already under it.
-  function turnPage(word) {
-    const over = firstPage.querySelector('.fl-leaf').cloneNode(true);
-    showPage(word);
+  function turnPage(i, text) {
+    const over = pages[i].querySelector('.fl-leaf').cloneNode(true);
+    showPage(i, text);
     over.classList.add('fl-over');
-    firstPage.appendChild(over);
+    pages[i].appendChild(over);
     setTimeout(() => over.remove(), FLIP_MS + 60);
     popSound();
   }
@@ -170,16 +199,19 @@ export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, ran
     busy = true;
     if (state.misses === 0) first += 1;
     draw();
-    const right = level === 1 ? asked : cards[round.pages.findIndex((w) => w.word === round.word)];
-    right.classList.add('fl-right', 'worded');
-    right.insertAdjacentHTML('beforeend', label(round));
-    // The word, part by part, then whole: where its three recordings will play.
-    for (const [i, page] of [firstPage, endPage].entries()) {
-      replay(page, 'fl-hop');
-      countTone(2 * i);
-      if (!(await tween(HOP_MS))) return;
+    const right = picks ? cards[round.cards.findIndex((w) => w.word === round.word)] : asked;
+    right.classList.add('fl-right');
+    if (level !== 5) { // (a sentence is under its scene already)
+      right.classList.add('worded');
+      right.insertAdjacentHTML('beforeend', label(partsOf(round)));
     }
-    for (const el of [firstPage, endPage, right]) replay(el, 'fl-hop');
+    // The word, part by part, then whole; or the sentence, word by word: where the recordings will play.
+    for (const [i, el] of said.entries()) {
+      replay(el, 'fl-hop');
+      countTone(level === 5 ? i : 2 * i);
+      if (!(await tween(level === 5 ? WORD_MS : HOP_MS))) return;
+    }
+    for (const el of [...said, right]) replay(el, 'fl-hop');
     dots[no - 1].classList.add('on');
     chime();
     if (no < FLIP.rounds) {
@@ -195,28 +227,32 @@ export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, ran
 
   const log = (word) => logAttempt(gameLogEntry({ game, set: no, from: word, to: round.word, ok: word === round.word, ms: performance.now() - opened }));
 
-  function tap(id) {
-    if (id === 'page') {
-      state = flipPage(state);
-      turnPage(state.at);
+  function tap({ id, page }) {
+    if (page !== undefined) {
+      state = flipPage(state, page);
+      turnPage(page, state.at[page]);
       draw();
       return;
     }
     if (id === 'tick') {
-      if (!canCheck(state)) return replay(firstPage, 'fl-nudge'); // flip first
-      log(state.at);
+      if (!canCheck(state)) { // flip first: the pages that are still empty lift, or all of them
+        const empty = state.at.map((t, i) => (t === null ? i : -1)).filter((i) => i >= 0);
+        for (const i of empty.length ? empty : round.slots.map((s, k) => (flips(s) ? k : -1)).filter((k) => k >= 0)) replay(pages[i], 'fl-nudge');
+        return;
+      }
+      log(madeWord(level, state.at));
       state = checkFlip(state, round);
     } else {
-      const { word } = round.pages[id];
+      const { word } = round.cards[id];
       if (state.off.includes(word)) return;
       log(word);
       state = pickPicture(state, round, word);
     }
-    if (state.won) return found();
+    if (state.won) { found(); return; }
     draw();
   }
 
-  // Jugnu's demonstration; her round is untouched. Step 1: he flips the page once, turns it back and
+  // Jugnu's demonstration; her round is untouched. He flips each page once, turns it back and
   // points at the tick. Step 2: he looks at the word, part by part, then along all three pictures.
   async function demo() {
     const j = document.createElement('img');
@@ -242,14 +278,18 @@ export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, ran
       el.classList.remove('fl-look');
       return ok;
     };
-    if (level === 1) {
-      if (!(await fly(L.pages[0]))) return false;
-      turnPage(flipPage(state).at);
-      if (!(await tween(LOOK_MS + FLIP_MS))) return false;
-      turnPage(state.at);
-      if (!(await tween(FLIP_MS)) || !(await look(tick, L.tick, 1100))) return false;
+    if (!picks) {
+      for (const [i, s] of round.slots.entries()) {
+        if (!flips(s)) continue;
+        if (!(await fly(L.pages[i]))) return false;
+        turnPage(i, flipPage(state, i).at[i]);
+        if (!(await tween(LOOK_MS + FLIP_MS))) return false;
+        turnPage(i, state.at[i]);
+        if (!(await tween(FLIP_MS))) return false;
+      }
+      if (!(await look(tick, L.tick, 1100))) return false;
     } else {
-      for (const [i, el] of [firstPage, endPage].entries()) if (!(await look(el, L.pages[i]))) return false;
+      for (const [i, el] of pages.entries()) if (!(await look(el, L.pages[i]))) return false;
       for (const [i, el] of cards.entries()) if (!(await look(el, L.cards[i], 500))) return false;
     }
     j.classList.add('gm-fading');
@@ -266,14 +306,11 @@ export function playFlip(view, { game, onDone = () => {}, onNote = () => {}, ran
     return ok;
   }
 
-  const targets = level === 1
-    ? [{ ...L.pages[0], id: 'page' }, { ...L.tick, id: 'tick' }]
-    : L.cards.map((b, id) => ({ ...b, id }));
   const stopTracking = trackSinglePointer(board.el, {
     onStart: (p) => {
       if (paused || busy) return;
       const hit = hitCard(board.toUnits(p), targets, marginUnits(board.s, TAP_PX));
-      if (hit) tap(hit.id);
+      if (hit) tap(hit);
     },
     onMove: () => {},
     onEnd: () => {},

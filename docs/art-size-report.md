@@ -2,14 +2,14 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 460 files, 12.49 MB** (12789.3 KB).
+**Total: 517 files, 13.55 MB** (13879.5 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 133 | 1882.1 KB | 200 | 400 | 30 KB |
+| object | 190 | 2972.3 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
@@ -336,14 +336,71 @@ Over 200 KB: none.
 | lesson-blue-flower | lesson | 22 KB | 263x440 | 86 | grid-lesson-things-6.jpg #5 |
 | lesson-leaf | lesson | 18.7 KB | 437x355 | 86 | grid-lesson-things-6.jpg #6 |
 | tap | object | 13.1 KB | 321x387 | 86 | grid-words-1.jpg #1 |
+| pin | object | 11.8 KB | 400x281 | 86 | grid-words-1.jpg #2 |
 | pan | object | 12.9 KB | 400x262 | 86 | grid-words-1.jpg #3 |
 | map | object | 22.1 KB | 400x252 | 86 | grid-words-1.jpg #4 |
 | mat | object | 14.3 KB | 400x218 | 86 | grid-words-1.jpg #5 |
+| pot | object | 13.5 KB | 400x269 | 86 | grid-words-1.jpg #6 |
+| bag | object | 18.2 KB | 380x382 | 86 | grid-words-1.jpg #7 |
+| log | object | 16.9 KB | 400x260 | 86 | grid-words-2.jpg #1 |
+| bun | object | 16 KB | 400x306 | 86 | grid-words-2.jpg #2 |
+| hut | object | 23.7 KB | 384x382 | 86 | grid-words-2.jpg #3 |
+| wig | object | 20.6 KB | 346x395 | 86 | grid-words-2.jpg #4 |
+| jet | object | 17.3 KB | 400x266 | 86 | grid-words-2.jpg #5 |
+| bin | object | 11.2 KB | 304x365 | 86 | grid-words-2.jpg #8 |
+| cot | object | 26.2 KB | 400x317 | 86 | grid-words-2.jpg #9 |
 | can | object | 17.5 KB | 280x400 | 86 | grid-flip-words.jpg #1 |
 | man | object | 16.8 KB | 168x400 | 86 | grid-flip-words.jpg #2 |
 | rat | object | 17.4 KB | 400x247 | 86 | grid-flip-words.jpg #3 |
 | bat | object | 16.9 KB | 400x335 | 86 | grid-flip-words.jpg #4 |
 | rug | object | 14.6 KB | 400x231 | 86 | grid-flip-words.jpg #5 |
+| hen | object | 21.8 KB | 329x400 | 86 | grid-flip-words.jpg #6 |
+| pen | object | 11.8 KB | 400x285 | 86 | grid-flip-words-2.jpg #1 |
+| top | object | 10.3 KB | 257x376 | 86 | grid-flip-words-2.jpg #2 |
+| men | object | 29.8 KB | 335x400 | 86 | grid-flip-words-2.jpg #3 |
+| dig | object | 22.6 KB | 378x400 | 86 | grid-flip-words-2.jpg #4 |
+| dot | object | 13.6 KB | 349x350 | 86 | grid-flip-words-2.jpg #5 |
+| run | object | 20.7 KB | 305x400 | 86 | grid-flip-words-2.jpg #6 |
+| hug | object | 19.7 KB | 268x400 | 86 | grid-flip-words-2.jpg #7 |
+| cut | object | 19 KB | 400x299 | 86 | grid-flip-words-2.jpg #8 |
+| mop | object | 13.9 KB | 269x400 | 86 | grid-flip-words-2.jpg #9 |
+| ram | object | 27.3 KB | 400x355 | 86 | grid-flip-words-3.jpg #1 |
+| pat | object | 25.3 KB | 400x375 | 86 | grid-flip-words-3.jpg #2 |
+| rag | object | 15.6 KB | 400x218 | 86 | grid-flip-words-3.jpg #3 |
+| fin | object | 12.9 KB | 400x251 | 86 | grid-flip-words-3.jpg #4 |
+| win | object | 26.9 KB | 329x400 | 86 | grid-flip-words-3.jpg #5 |
+| fig | object | 23.1 KB | 400x327 | 86 | grid-flip-words-3.jpg #6 |
+| fix | object | 28 KB | 400x382 | 86 | grid-flip-words-3.jpg #7 |
+| hop | object | 19.3 KB | 301x400 | 86 | grid-flip-words-3.jpg #8 |
+| hot | object | 12.8 KB | 331x379 | 86 | grid-flip-words-3.jpg #9 |
+| pop | object | 28.5 KB | 400x386 | 86 | grid-flip-words-4.jpg #1 |
+| tag | object | 14.1 KB | 400x255 | 86 | grid-flip-words-4.jpg #2 |
+| tug | object | 18.9 KB | 400x248 | 86 | grid-flip-words-4.jpg #3 |
+| wet | object | 24.8 KB | 271x400 | 86 | grid-flip-words-4.jpg #4 |
+| hit | object | 22 KB | 367x400 | 86 | grid-flip-words-4.jpg #5 |
+| bud | object | 12.5 KB | 260x396 | 86 | grid-flip-words-4.jpg #6 |
+| cab | object | 17.3 KB | 400x239 | 86 | grid-flip-words-4.jpg #7 |
+| cob | object | 18.3 KB | 377x353 | 86 | grid-flip-words-4.jpg #8 |
+| cub | object | 15.8 KB | 294x377 | 86 | grid-flip-words-4.jpg #9 |
+| lip | object | 18.6 KB | 400x391 | 86 | grid-flip-words-5.jpg #1 |
+| rip | object | 20.1 KB | 400x331 | 86 | grid-flip-words-5.jpg #2 |
+| mix | object | 26.9 KB | 355x400 | 86 | grid-flip-words-5.jpg #3 |
+| sip | object | 17.1 KB | 206x400 | 86 | grid-flip-words-5.jpg #4 |
+| sit | object | 17.4 KB | 214x400 | 86 | grid-flip-words-5.jpg #5 |
+| six | object | 12.2 KB | 260x367 | 86 | grid-flip-words-5.jpg #6 |
+| ten | object | 21.1 KB | 400x310 | 86 | grid-flip-words-5.jpg #7 |
+| mud | object | 26.9 KB | 400x265 | 86 | grid-flip-words-5.jpg #8 |
+| sad | object | 15.1 KB | 183x400 | 86 | grid-flip-words-5.jpg #9 |
+| peg | object | 14.6 KB | 400x220 | 86 | grid-flip-words-6.jpg #1 |
+| web | object | 25.4 KB | 380x376 | 86 | grid-flip-words-6.jpg #2 |
+| lid | object | 14.7 KB | 400x240 | 86 | grid-flip-words-6.jpg #3 |
+| bib | object | 24.9 KB | 364x400 | 86 | grid-flip-words-6.jpg #4 |
+| pad | object | 19.9 KB | 389x400 | 86 | grid-flip-words-6.jpg #5 |
+| pod | object | 12.4 KB | 400x201 | 86 | grid-flip-words-6.jpg #6 |
+| red | object | 24.8 KB | 400x360 | 86 | grid-flip-words-6.jpg #7 |
+| rod | object | 17.8 KB | 400x358 | 86 | grid-flip-words-6.jpg #8 |
+| jam | object | 19 KB | 391x385 | 86 | grid-flip-words-6.jpg #9 |
+| toybox-shut | object | 19.7 KB | 400x323 | 86 | grid-treasure-things.jpg #1 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
@@ -530,7 +587,6 @@ Over 200 KB: none.
 - scene-mango-tree.jpg: in reserve: a story or lesson not planned yet
 - story-goats.jpg: in reserve: a story or lesson not planned yet
 - story-monkey.jpg: in reserve: a story or lesson not planned yet
-- grid-treasure-things.jpg: the treasure hunt story (later)
 - scene-cave.jpg: the treasure hunt story (later)
 - scene-heart-lake.jpg: the treasure hunt story (later)
 - scene-market.jpg: the treasure hunt story (later)
@@ -542,7 +598,7 @@ Over 200 KB: none.
 - landmark-blue-mosque.jpg: the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
 - board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
-- grid-words-2.jpg: the rhyming pictures (later)
+- grid-flip-words-7.jpg: flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king
 - deen-pray-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy-2.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-1.jpg: My Deen (later): waiting for the scholar

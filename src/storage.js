@@ -652,8 +652,8 @@ export function addPatternPlay(level, store = activeStore()) {
 }
 
 // ---------------------------------------------------------------------------
-// The flip books: the days she did well at the first step, and whether the second
-// is suggested, { days, ready }, per child (src/flip.js flipAfterPlay).
+// The flip books: the step that suits her now and the days she did well at it,
+// { step, days }, per child (src/flip.js flipSaved, flipAfterPlay).
 
 export const FLIP_KEY = 'td.flip';
 

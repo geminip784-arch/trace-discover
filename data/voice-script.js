@@ -16,8 +16,7 @@
 import { OBJECTS, INSIDE_OBJECTS, THINGS, URDU_OBJECTS } from './finds.js';
 import { GLYPHS, plansOf, URDU_GLYPHS } from './glyphs.js';
 import { TRACE_NOTES, COPY_NOTES, GAME_NOTES, ODD_NOTES, ODD_LOOKS, SORT_NOTES, PATTERN_NOTES, SET_NOTES, copyNote } from '../src/notes.js';
-import { FLIP_BOOKS } from './flip-words.js';
-import { FLIP_WORDS } from '../src/flip.js';
+import { FLIP_WORDS, FLIP_ENDS, wordClip } from '../src/flip.js';
 import { LINES, fillLine } from '../src/audio.js';
 
 // The groups on voice.html, in order.
@@ -224,9 +223,11 @@ function buildScript() {
   // Sort it's line for each kind of board, and what Odd one out's hint says to look at.
   for (const [k, words] of Object.entries(SORT_NOTES)) push({ id: `game-sort-${k}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
   for (const [k, words] of Object.entries(ODD_LOOKS)) push({ id: `game-look-${k}`, words, hint: 'Calm and clear, so she can follow it.', category: 'games' });
-  // The flip books: each ending and each whole word (the first letters are the letter sounds above).
-  for (const { end } of FLIP_BOOKS) push({ id: `flip-end-${end}`, words: end, hint: `Joined up, as at the end of "${Object.keys(FLIP_BOOKS.find((b) => b.end === end).pages)[0]}${end}".`, category: 'games' });
-  for (const { word } of FLIP_WORDS) push({ id: `flip-word-${word}`, words: word, hint: 'Just the word, calm and clear.', category: 'games' });
+  // The flip books: each ending, each whole word, and the small words of the sentences (the letters are the
+  // letter sounds above).
+  for (const end of FLIP_ENDS) push({ id: `flip-end-${end}`, words: end, hint: `Joined up, as at the end of "${FLIP_WORDS.find((w) => w.end === end).word}".`, category: 'games' });
+  for (const { word } of FLIP_WORDS) push({ id: wordClip(word), words: word, hint: 'Just the word, calm and clear.', category: 'games' });
+  for (const word of ['the', 'is', 'in', 'on']) push({ id: wordClip(word), words: word, hint: 'As in "The cat is on the box". Just the word.', category: 'games' });
   // Finish the pattern: a row with its gap in the middle, and one with two (the other line is game-pattern).
   for (const k of ['gap', 'two']) push({ id: `game-pattern-${k}`, words: PATTERN_NOTES[k], hint: 'Calm and clear, so she can follow it.', category: 'games' });
   clips.push(...noteClips(), ...jugnuClips());
