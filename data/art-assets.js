@@ -127,6 +127,10 @@ export const SHEETS = [
   { sheet: 'grid-words-2', source: 'grid-words-2.jpg', extra: [5, 6], usedIn: FLIP_USE, names: ['log', 'bun', 'hut', 'wig', 'jet', 'bin', 'cot'] },
   { sheet: 'grid-flip-words', source: 'grid-flip-words.jpg', usedIn: FLIP_USE, names: ['can', 'man', 'rat', 'bat', 'rug', 'hen'] },
   { sheet: 'grid-flip-words-2', source: 'grid-flip-words-2.jpg', usedIn: FLIP_USE, names: ['pen', 'top', 'men', 'dig', 'dot', 'run', 'hug', 'cut', 'mop'] },
+  { sheet: 'grid-flip-words-3', source: 'grid-flip-words-3.jpg', usedIn: FLIP_USE, names: ['ram', 'pat', 'rag', 'fin', 'win', 'fig', 'fix', 'hop', 'hot'] },
+  { sheet: 'grid-flip-words-4', source: 'grid-flip-words-4.jpg', usedIn: FLIP_USE, names: ['pop', 'tag', 'tug', 'wet', 'hit', 'bud', 'cab', 'cob', 'cub'] },
+  { sheet: 'grid-flip-words-5', source: 'grid-flip-words-5.jpg', usedIn: FLIP_USE, names: ['lip', 'rip', 'mix', 'sip', 'sit', 'six', 'ten', 'mud', 'sad'] },
+  { sheet: 'grid-flip-words-6', source: 'grid-flip-words-6.jpg', usedIn: FLIP_USE, names: ['peg', 'web', 'lid', 'bib', 'pad', 'pod', 'red', 'rod', 'jam'] },
   // The toy box shut, for something to sit on; the other five things are the treasure hunt's.
   { sheet: 'grid-treasure-things', source: 'grid-treasure-things.jpg', extra: [1, 2, 3, 4, 5], usedIn: FLIP_USE, names: ['toybox-shut'] },
 ].map((s) => (s.sheet.startsWith('grid-lesson-') ? { ...s, source: `${s.sheet}.jpg`, usedIn: LESSONS_USE } : s));
@@ -326,6 +330,7 @@ export const NOT_YET = {
   'landmark-blue-mosque.jpg': 'the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg',
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
   'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
+  'grid-flip-words-7.jpg': 'flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king',
   // The pictures checked on Dec 29. The children in them have no faces: small noses that Flow added were smoothed away.
   // Position 4 (the bow) is wrong in deen-pray-boy, deen-pray-boy-2 and deen-pray-girl-2: the back must be level.
   // Positions 5 and 8 are wrong in deen-pray-girl-1. Never cut those; new pictures replace them.
@@ -361,6 +366,7 @@ export const OPTIONS = {
   envelope: { unsure: true },
   map: { holes: 'keep', shadow: 'keep', faint: 0.01, patch: { biggest: true } }, // the flip books: its cream paper edge
   bag: { patch: { open: [[0.155, 0.45, 43, 0.8], [0.85, 0.42, 47, 0.8], [0.88, 0.66, 40, 0.8]] } }, // inside its straps
+  web: { patch: { grow: true } }, // its tile's right edge
   mat: { faint: 0.005 }, // and the mat's thin orange fringe
   // The model barely sees the cloth's lower corner and the cow's white back: a fainter guess counts.
   flag: { faint: 0.03 },

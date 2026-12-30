@@ -9,17 +9,22 @@ export const FLIP_ART = {
   pan: 'objects/pan', can: 'objects/can', man: 'objects/man', fan: 'objects/fan', van: 'objects/van',
   mat: 'objects/mat', cat: 'objects/cat', rat: 'objects/rat', hat: 'objects/hat', bat: 'objects/bat',
   bag: 'objects/bag',
+  tag: 'objects/tag', rag: 'objects/rag', ram: 'objects/ram', jam: 'objects/jam', sad: 'objects/sad', pad: 'objects/pad', pat: 'objects/pat', cab: 'objects/cab',
   // e
   hen: 'objects/hen', net: 'objects/net', jet: 'objects/jet', bed: 'furniture/furniture-bed', pen: 'objects/pen', men: 'objects/men',
+  wet: 'objects/wet', web: 'objects/web', red: 'objects/red', ten: 'objects/ten', peg: 'objects/peg',
   // i
   pig: 'objects/pig', wig: 'objects/wig', pin: 'objects/pin', bin: 'objects/bin', zip: 'objects/zip', dig: 'objects/dig',
+  fin: 'objects/fin', win: 'objects/win', fig: 'objects/fig', fix: 'objects/fix', six: 'objects/six', mix: 'objects/mix', lip: 'objects/lip', rip: 'objects/rip', sip: 'objects/sip', sit: 'objects/sit', hit: 'objects/hit', lid: 'objects/lid', bib: 'objects/bib',
   // o
   pot: 'objects/pot', cot: 'objects/cot', dog: 'objects/dog', log: 'objects/log', box: 'objects/toybox-shut',
   fox: 'story/story-fox-1', dot: 'objects/dot', top: 'objects/top', mop: 'objects/mop',
+  hot: 'objects/hot', hop: 'objects/hop', pop: 'objects/pop', pod: 'objects/pod', rod: 'objects/rod', cob: 'objects/cob',
   // u
   rug: 'objects/rug', bug: 'objects/insect', jug: 'objects/jug', sun: 'objects/sun', bun: 'objects/bun',
   nut: 'objects/nut', hut: 'objects/hut', bus: 'objects/bus', cup: 'objects/cup',
   run: 'objects/run', hug: 'objects/hug', cut: 'objects/cut',
+  cub: 'objects/cub', tub: 'furniture/furniture-bathtub', tug: 'objects/tug', mud: 'objects/mud', bud: 'objects/bud',
 };
 
 // Letters that look or sound alike in each place of a word (first, middle, last): never two of them to

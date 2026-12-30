@@ -430,8 +430,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **The Blue Mosque's picture** (Dec 25): it shows 4 minarets, the real mosque has 6. Usman chose to show it for now; a better picture replaces tile 1 of `landmarks-turkiye.jpg`.
 
 ## After the flip books
-- **[art]** 36 more words wait for the sheets `grid-flip-words-3` to `-6` (42 to 45 on the art list); each is one line in `data/flip-words.js`, and the books and the pages that can flip come from that list. `tub` has a picture already (`furniture/furniture-bathtub`) and joins with cub, cab and tug.
-- **[later]** Words that start or end with two letters (ship, moth, sock), once she knows sh, th and ck (`grid-flip-words-7`, 46 on the art list).
+- **[later]** Words that start or end with two letters (ship, moth, sock), once she knows sh, th and ck (`grid-flip-words-7.jpg` is in `art/incoming`, not cut yet: shop, chop, chip, rock, lock, kick, sack, wing, king).
 - **[later]** New pages clip into a book as she learns their letters, in her school's order once it is known.
 - **[voice]** Play the recordings (`partClips`, `wordClip`) as each page hops, and say the asked word when a round starts. The words list on voice.html already has them.
 ## The Numbers page (Dec 28)

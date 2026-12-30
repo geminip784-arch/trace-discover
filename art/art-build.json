@@ -8,16 +8,16 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 481,
-  "bytes": 13483590,
+  "count": 517,
+  "bytes": 14212564,
   "byCategory": {
    "avatar": {
     "count": 8,
     "bytes": 106490
    },
    "object": {
-    "count": 154,
-    "bytes": 2314636
+    "count": 190,
+    "bytes": 3043610
    },
    "variant": {
     "count": 32,
@@ -6214,6 +6214,642 @@
       1063,
       285,
       427
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-flip-words-3",
+   "source": "grid-flip-words-3.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     507
+    ],
+    [
+     909,
+     0,
+     902,
+     507
+    ],
+    [
+     1818,
+     0,
+     902,
+     507
+    ],
+    [
+     0,
+     513,
+     902,
+     503
+    ],
+    [
+     909,
+     513,
+     902,
+     503
+    ],
+    [
+     1818,
+     513,
+     902,
+     503
+    ],
+    [
+     0,
+     1023,
+     902,
+     507
+    ],
+    [
+     909,
+     1023,
+     902,
+     507
+    ],
+    [
+     1818,
+     1023,
+     902,
+     507
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "ram",
+     "box": [
+      114,
+      71,
+      572,
+      392
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "pat",
+     "box": [
+      1045,
+      65,
+      528,
+      394
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "rag",
+     "box": [
+      1986,
+      140,
+      566,
+      305
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "fin",
+     "box": [
+      195,
+      618,
+      507,
+      313
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "win",
+     "box": [
+      1075,
+      551,
+      455,
+      437
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "fig",
+     "box": [
+      2061,
+      596,
+      479,
+      364
+     ]
+    },
+    {
+     "slot": 6,
+     "name": "fix",
+     "box": [
+      164,
+      1079,
+      509,
+      406
+     ]
+    },
+    {
+     "slot": 7,
+     "name": "hop",
+     "box": [
+      1158,
+      1063,
+      352,
+      439
+     ]
+    },
+    {
+     "slot": 8,
+     "name": "hot",
+     "box": [
+      2099,
+      1083,
+      441,
+      408
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-flip-words-4",
+   "source": "grid-flip-words-4.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     902,
+     505
+    ],
+    [
+     913,
+     0,
+     894,
+     505
+    ],
+    [
+     1818,
+     0,
+     902,
+     505
+    ],
+    [
+     0,
+     515,
+     902,
+     499
+    ],
+    [
+     913,
+     515,
+     894,
+     499
+    ],
+    [
+     1818,
+     515,
+     902,
+     499
+    ],
+    [
+     0,
+     1025,
+     902,
+     505
+    ],
+    [
+     913,
+     1025,
+     894,
+     505
+    ],
+    [
+     1818,
+     1025,
+     902,
+     505
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "pop",
+     "box": [
+      233,
+      53,
+      431,
+      424
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "tag",
+     "box": [
+      1114,
+      88,
+      562,
+      366
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "tug",
+     "box": [
+      1866,
+      77,
+      712,
+      384
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "wet",
+     "box": [
+      304,
+      555,
+      368,
+      431
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "hit",
+     "box": [
+      1140,
+      553,
+      473,
+      422
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "bud",
+     "box": [
+      2144,
+      577,
+      346,
+      396
+     ]
+    },
+    {
+     "slot": 6,
+     "name": "cab",
+     "box": [
+      175,
+      1116,
+      607,
+      344
+     ]
+    },
+    {
+     "slot": 7,
+     "name": "cob",
+     "box": [
+      1176,
+      1105,
+      475,
+      364
+     ]
+    },
+    {
+     "slot": 8,
+     "name": "cub",
+     "box": [
+      2121,
+      1093,
+      412,
+      380
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-flip-words-5",
+   "source": "grid-flip-words-5.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     900,
+     503
+    ],
+    [
+     913,
+     0,
+     894,
+     503
+    ],
+    [
+     1820,
+     0,
+     900,
+     503
+    ],
+    [
+     0,
+     515,
+     900,
+     499
+    ],
+    [
+     913,
+     515,
+     894,
+     499
+    ],
+    [
+     1820,
+     515,
+     900,
+     499
+    ],
+    [
+     0,
+     1025,
+     900,
+     505
+    ],
+    [
+     913,
+     1025,
+     894,
+     505
+    ],
+    [
+     1820,
+     1025,
+     900,
+     505
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "lip",
+     "box": [
+      241,
+      49,
+      461,
+      447
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "rip",
+     "box": [
+      1130,
+      69,
+      475,
+      406
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "mix",
+     "box": [
+      1945,
+      37,
+      538,
+      445
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "sip",
+     "box": [
+      211,
+      549,
+      364,
+      443
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "sit",
+     "box": [
+      1099,
+      547,
+      384,
+      443
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "six",
+     "box": [
+      2018,
+      583,
+      378,
+      374
+     ]
+    },
+    {
+     "slot": 6,
+     "name": "ten",
+     "box": [
+      247,
+      1116,
+      520,
+      333
+     ]
+    },
+    {
+     "slot": 7,
+     "name": "mud",
+     "box": [
+      1059,
+      1101,
+      578,
+      386
+     ]
+    },
+    {
+     "slot": 8,
+     "name": "sad",
+     "box": [
+      2063,
+      1061,
+      297,
+      435
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-flip-words-6",
+   "source": "grid-flip-words-6.jpg",
+   "format": "jpeg",
+   "size": [
+    2720,
+    1530
+   ],
+   "gutters": true,
+   "layout": "3x3",
+   "cells": [
+    [
+     0,
+     0,
+     900,
+     503
+    ],
+    [
+     913,
+     0,
+     894,
+     503
+    ],
+    [
+     1820,
+     0,
+     900,
+     503
+    ],
+    [
+     0,
+     515,
+     900,
+     499
+    ],
+    [
+     913,
+     515,
+     894,
+     499
+    ],
+    [
+     1820,
+     515,
+     900,
+     499
+    ],
+    [
+     0,
+     1025,
+     900,
+     505
+    ],
+    [
+     913,
+     1025,
+     894,
+     505
+    ],
+    [
+     1820,
+     1025,
+     900,
+     505
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "peg",
+     "box": [
+      191,
+      116,
+      592,
+      295
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "web",
+     "box": [
+      1170,
+      71,
+      414,
+      412
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "lid",
+     "box": [
+      2030,
+      120,
+      511,
+      309
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "bib",
+     "box": [
+      272,
+      559,
+      378,
+      429
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "pad",
+     "box": [
+      1166,
+      565,
+      453,
+      441
+     ]
+    },
+    {
+     "slot": 5,
+     "name": "pod",
+     "box": [
+      1974,
+      626,
+      623,
+      342
+     ]
+    },
+    {
+     "slot": 6,
+     "name": "red",
+     "box": [
+      221,
+      1085,
+      451,
+      414
+     ]
+    },
+    {
+     "slot": 7,
+     "name": "rod",
+     "box": [
+      1136,
+      1077,
+      479,
+      424
+     ]
+    },
+    {
+     "slot": 8,
+     "name": "jam",
+     "box": [
+      2107,
+      1095,
+      455,
+      400
      ]
     }
    ]
@@ -21848,6 +22484,1626 @@
     "softEdge": 874
    },
    "key": "e2292a499d547e11e49978340c5187c03d3995dfafa25b97202e0ddff012518e"
+  },
+  {
+   "name": "ram",
+   "file": "assets/art/objects/ram.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "975b0c8d4465011c6b9a71e8269b330c95daf943b7fb58b5da4be7d663d857b7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    249,
+    71,
+    438,
+    389
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    507
+   ],
+   "slot": 0,
+   "width": 400,
+   "height": 355,
+   "bytes": 27906,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 866,
+    "gapsCleared": 258,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 817
+   },
+   "key": "d2474a01b6038d513c6c881677da9bb18104779386b01f86ea489e80b4304488"
+  },
+  {
+   "name": "pat",
+   "file": "assets/art/objects/pat.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "41d2d7b50d802ddbd3123a5cbffa14e39cdbb72787fc820a100f33cea8681fe5",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1156,
+    65,
+    418,
+    392
+   ],
+   "cell": [
+    909,
+    0,
+    902,
+    507
+   ],
+   "slot": 1,
+   "width": 400,
+   "height": 375,
+   "bytes": 25858,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 416,
+    "gapsCleared": 1,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1356
+   },
+   "key": "2bf45da20c312db2bb6165e62dcc101189d56b020b4bc22b6dd09617bc674be2"
+  },
+  {
+   "name": "rag",
+   "file": "assets/art/objects/rag.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "8aec81cac0c9c0cb31b55e22bde70a1768fc1a7dd3f611fdabb968a58a0125e7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1988,
+    141,
+    549,
+    300
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    507
+   ],
+   "slot": 2,
+   "width": 400,
+   "height": 218,
+   "bytes": 15938,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 32,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1490
+   },
+   "key": "e4c6a838b8539b999cf84c4b0ff0f46d8380a3d3fee8cef7d29147b52ebb8418"
+  },
+  {
+   "name": "fin",
+   "file": "assets/art/objects/fin.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "13358e623991b5bf6718e4ba0d3747e28023816f2bfd79ebcaf66d54ac31fb93",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    208,
+    619,
+    494,
+    310
+   ],
+   "cell": [
+    0,
+    513,
+    902,
+    503
+   ],
+   "slot": 3,
+   "width": 400,
+   "height": 251,
+   "bytes": 13240,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 237,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1275
+   },
+   "key": "895acaff02541a99c4c8c8f7ee47a4cb4424c64bee367f69803e5bd5ea3a699a"
+  },
+  {
+   "name": "win",
+   "file": "assets/art/objects/win.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "ee0967af6f36e86cb562b98d3c66d48282da40d946dda553b9a2677c1f51eb54",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1173,
+    553,
+    358,
+    435
+   ],
+   "cell": [
+    909,
+    513,
+    902,
+    503
+   ],
+   "slot": 4,
+   "width": 329,
+   "height": 400,
+   "bytes": 27508,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 4,
+    "shadowCleared": 344,
+    "gapsCleared": 4541,
+    "gapsFilled": 9,
+    "trappedCleared": 0,
+    "softEdge": 1951
+   },
+   "key": "c0ebbfd5982626afdbe34cc537e1ef34b9ef19f4b51dba9d2ac06838edf0ecdc"
+  },
+  {
+   "name": "fig",
+   "file": "assets/art/objects/fig.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "2ab867cea094c7bbf34850082d2eeaeb5dd724616a6b2126be3184d030abb0a8",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2061,
+    598,
+    413,
+    338
+   ],
+   "cell": [
+    1818,
+    513,
+    902,
+    503
+   ],
+   "slot": 5,
+   "width": 400,
+   "height": 327,
+   "bytes": 23612,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 125,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1224
+   },
+   "key": "25943f0aefb4051acacd02a445294d8ebfd680ab0ec38a948a8d292d040d6903"
+  },
+  {
+   "name": "fix",
+   "file": "assets/art/objects/fix.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "1c0dc36755f6bf0106b51a56009a86484b12b062aa4be5ae06f12ee15c6ae25d",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    250,
+    1079,
+    422,
+    403
+   ],
+   "cell": [
+    0,
+    1023,
+    902,
+    507
+   ],
+   "slot": 6,
+   "width": 400,
+   "height": 382,
+   "bytes": 28704,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 417,
+    "gapsCleared": 1219,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1563
+   },
+   "key": "e0386c791cf0c811440430bc516dc8fe8dbb54bfb1ae655974883eb86723dcad"
+  },
+  {
+   "name": "hop",
+   "file": "assets/art/objects/hop.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "d5a62199b69113988794c7ca14c03a4d0cbdd66e95e4eaefcd3783fa3000ebbd",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1209,
+    1064,
+    303,
+    402
+   ],
+   "cell": [
+    909,
+    1023,
+    902,
+    507
+   ],
+   "slot": 7,
+   "width": 301,
+   "height": 400,
+   "bytes": 19756,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 365,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1188
+   },
+   "key": "70675f576375784a50f1932a83b31b1432717b52aa6c5901795b1bee40d757a2"
+  },
+  {
+   "name": "hot",
+   "file": "assets/art/objects/hot.webp",
+   "category": "object",
+   "source": "grid-flip-words-3.jpg",
+   "sourceSha": "6ea21558eec9db198b6d6c02a777cb98cd24441801a2a9259082ed38975bd4c6",
+   "fileSha": "e73ed65aaf02aca9c62884e2f3ddb42b28320e4ebf960e93efa7c6224c5ecdd3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2100,
+    1081,
+    331,
+    379
+   ],
+   "cell": [
+    1818,
+    1023,
+    902,
+    507
+   ],
+   "slot": 8,
+   "width": 331,
+   "height": 379,
+   "bytes": 13086,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 2,
+    "shadowCleared": 474,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1163
+   },
+   "key": "e214b86d943c0568270dadc495fca2bf186131fdb05f1cd4a395f340cc627d63"
+  },
+  {
+   "name": "pop",
+   "file": "assets/art/objects/pop.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "ef9531a4d8af30b49c774a667ac1bee0db84dfd314bd134cf92f690647201a8c",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    233,
+    62,
+    430,
+    415
+   ],
+   "cell": [
+    0,
+    0,
+    902,
+    505
+   ],
+   "slot": 0,
+   "width": 400,
+   "height": 386,
+   "bytes": 29200,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 147,
+    "shadowCleared": 131,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 3798
+   },
+   "key": "1a17c5750f9f8cabe0a3debf2b3c7ad75e1d0acfa239eae267dafb6a0e9bfa62"
+  },
+  {
+   "name": "tag",
+   "file": "assets/art/objects/tag.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "b005c66bd4354a213cb48d260c2f7fd5ec0a70b8cf276d1c91059477a58c2133",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1115,
+    89,
+    550,
+    351
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    505
+   ],
+   "slot": 1,
+   "width": 400,
+   "height": 255,
+   "bytes": 14406,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 5,
+    "gapsCleared": 5265,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1297
+   },
+   "key": "2e5e1243610d57fe34fa7698ff2ee02ec718c8b3e0855e73cbc1b19f4842f922"
+  },
+  {
+   "name": "tug",
+   "file": "assets/art/objects/tug.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "18c7ce5b5f6708856cb8d71c90112db7994744695e4dc2549edeb9403e40c2e4",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1965,
+    78,
+    614,
+    382
+   ],
+   "cell": [
+    1818,
+    0,
+    902,
+    505
+   ],
+   "slot": 2,
+   "width": 400,
+   "height": 248,
+   "bytes": 19312,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 642,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 849
+   },
+   "key": "171c31b5766875106da6d2ce4199d8228dd0957e4135505375d190985949c179"
+  },
+  {
+   "name": "wet",
+   "file": "assets/art/objects/wet.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "95a28767cd3607268a87e1c54197b5e4d1c7d8d8a79f15bdad1081c866b5aa04",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    307,
+    555,
+    291,
+    430
+   ],
+   "cell": [
+    0,
+    515,
+    902,
+    499
+   ],
+   "slot": 3,
+   "width": 271,
+   "height": 400,
+   "bytes": 25358,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 14,
+    "shadowCleared": 625,
+    "gapsCleared": 829,
+    "gapsFilled": 8,
+    "trappedCleared": 0,
+    "softEdge": 2354
+   },
+   "key": "70868ac78dc3d002ff8c5a350d50af484c638e589abccc75371d2be2527f786f"
+  },
+  {
+   "name": "hit",
+   "file": "assets/art/objects/hit.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "ba07cf14ca3be7bdabf271fd912905d18ad1ca33bcfc4194a2bd64265c3fe7f7",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1141,
+    555,
+    382,
+    416
+   ],
+   "cell": [
+    913,
+    515,
+    894,
+    499
+   ],
+   "slot": 4,
+   "width": 367,
+   "height": 400,
+   "bytes": 22516,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 384,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1165
+   },
+   "key": "7b2c5df3a259f5220a58006bb8f35109c568e962916a528d052ba94e6ea60c79"
+  },
+  {
+   "name": "bud",
+   "file": "assets/art/objects/bud.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "0e886682b233d0d904814afc46e6b32a4cb769c5d97cd6ec27c62fbb6327bd24",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2145,
+    576,
+    260,
+    396
+   ],
+   "cell": [
+    1818,
+    515,
+    902,
+    499
+   ],
+   "slot": 5,
+   "width": 260,
+   "height": 396,
+   "bytes": 12804,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 6,
+    "shadowCleared": 214,
+    "gapsCleared": 0,
+    "gapsFilled": 3,
+    "trappedCleared": 0,
+    "softEdge": 1442
+   },
+   "key": "2429ad876ae71acdb8f6e4dc818b90efcb7061eb3734e50a721fd95a55876ef3"
+  },
+  {
+   "name": "cab",
+   "file": "assets/art/objects/cab.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "d2cbaf70f20999d834253e91b5dd65b8769a1c52f64ff803218211ea7a1797cb",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    176,
+    1117,
+    550,
+    328
+   ],
+   "cell": [
+    0,
+    1025,
+    902,
+    505
+   ],
+   "slot": 6,
+   "width": 400,
+   "height": 239,
+   "bytes": 17692,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 161,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1390
+   },
+   "key": "f4ffb0aa4439157104fd28bc1db3c3402ff46bb4ba9cf3479eca661e80f7ddd9"
+  },
+  {
+   "name": "cob",
+   "file": "assets/art/objects/cob.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "14b67df3589b00c755415cbb59e2923ea1a3a4db642db04c60d1cba0b9a2502d",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1177,
+    1105,
+    377,
+    353
+   ],
+   "cell": [
+    913,
+    1025,
+    894,
+    505
+   ],
+   "slot": 7,
+   "width": 377,
+   "height": 353,
+   "bytes": 18788,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 90,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1243
+   },
+   "key": "c2cca9f0369fc4cf6cb80e2665097511bda18eee10279c25eb1646ece78c0cc8"
+  },
+  {
+   "name": "cub",
+   "file": "assets/art/objects/cub.webp",
+   "category": "object",
+   "source": "grid-flip-words-4.jpg",
+   "sourceSha": "c149552ee037445e9c2e33c020ef1855b28e56e3b518f66039518a5258954cf5",
+   "fileSha": "f1d155389c0ad5c3dc47fcf9d1552b5e246f717202b9e11d8b7fc908349b747b",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2122,
+    1094,
+    294,
+    377
+   ],
+   "cell": [
+    1818,
+    1025,
+    902,
+    505
+   ],
+   "slot": 8,
+   "width": 294,
+   "height": 377,
+   "bytes": 16194,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 70,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1648
+   },
+   "key": "3ab8a0110100b8ba7756f947adbcb5e2e4cc43dd943bcd23481d2c86811d6e2c"
+  },
+  {
+   "name": "lip",
+   "file": "assets/art/objects/lip.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "08c23d8be01ea05fc9a115c730ab99619d39ffbff34dfb6ae499d8f9e1de9dab",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    242,
+    50,
+    422,
+    412
+   ],
+   "cell": [
+    0,
+    0,
+    900,
+    503
+   ],
+   "slot": 0,
+   "width": 400,
+   "height": 391,
+   "bytes": 19068,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 111,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1425
+   },
+   "key": "3142ebc4a8ec96893397477b59f985a88b159e8cd8b2c706cd56180272028e43"
+  },
+  {
+   "name": "rip",
+   "file": "assets/art/objects/rip.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "94391fdfc48cfc372765b3e4f1a44bc5c93dab9ccd81451cbb62213857e50ada",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1132,
+    70,
+    459,
+    380
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    503
+   ],
+   "slot": 1,
+   "width": 400,
+   "height": 331,
+   "bytes": 20610,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 0,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2883
+   },
+   "key": "ea391f295a100acaf007f123de64b66684104bb51bded59f9b414831d5dbc506"
+  },
+  {
+   "name": "mix",
+   "file": "assets/art/objects/mix.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "4b128133365f35ab5ed696a8eef6c3f467bfb1287b4dc9f7e1058a06d0a513ae",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2091,
+    37,
+    394,
+    444
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    503
+   ],
+   "slot": 2,
+   "width": 355,
+   "height": 400,
+   "bytes": 27540,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 4,
+    "shadowCleared": 818,
+    "gapsCleared": 2194,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 1674
+   },
+   "key": "23cfa1a56766c5f301a08e34a150b4b0d299299cd0767d860f950829aa895fb3"
+  },
+  {
+   "name": "sip",
+   "file": "assets/art/objects/sip.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "0a9405f1557a1e25726c07287164a860f5fbb01cc2f773efdba425cb87b7f952",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    349,
+    551,
+    226,
+    438
+   ],
+   "cell": [
+    0,
+    515,
+    900,
+    499
+   ],
+   "slot": 3,
+   "width": 206,
+   "height": 400,
+   "bytes": 17508,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 5,
+    "shadowCleared": 551,
+    "gapsCleared": 235,
+    "gapsFilled": 4,
+    "trappedCleared": 0,
+    "softEdge": 1089
+   },
+   "key": "e0973f92dc00898dad1a15b6ed61b3de257f74b5e80ce52f9a299857db6824fa"
+  },
+  {
+   "name": "sit",
+   "file": "assets/art/objects/sit.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "a605475a62694324ad4d0fbee4c0284f44ea4198c69fe49d14e668f11f775606",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1248,
+    548,
+    235,
+    440
+   ],
+   "cell": [
+    913,
+    515,
+    894,
+    499
+   ],
+   "slot": 4,
+   "width": 214,
+   "height": 400,
+   "bytes": 17786,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 14,
+    "shadowCleared": 316,
+    "gapsCleared": 1,
+    "gapsFilled": 6,
+    "trappedCleared": 0,
+    "softEdge": 1367
+   },
+   "key": "e6d69dd0da2ef39211bf68bddd01ab5655f10bca10e98675fa285dc78b52d4af"
+  },
+  {
+   "name": "six",
+   "file": "assets/art/objects/six.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "52ea87e9856e98676cd31d3357f1656f47e41a614a50df843682162667581d7b",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2135,
+    584,
+    260,
+    367
+   ],
+   "cell": [
+    1820,
+    515,
+    900,
+    499
+   ],
+   "slot": 5,
+   "width": 260,
+   "height": 367,
+   "bytes": 12464,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 95,
+    "gapsCleared": 6318,
+    "gapsFilled": 24,
+    "trappedCleared": 0,
+    "softEdge": 1714
+   },
+   "key": "3e75b6651851359472bc61b2371fa0e389243fd71b230495c0e08cf040db1051"
+  },
+  {
+   "name": "ten",
+   "file": "assets/art/objects/ten.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "f930ccc6c2f83d96543c18345dfe2d102a98e7720a1474dbdba5f301b5e44e75",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    247,
+    1118,
+    416,
+    322
+   ],
+   "cell": [
+    0,
+    1025,
+    900,
+    505
+   ],
+   "slot": 6,
+   "width": 400,
+   "height": 310,
+   "bytes": 21562,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 40,
+    "gapsCleared": 13199,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 2370
+   },
+   "key": "ba5c730a4d179cb64741901666c99e868475533dec79ea1af4075fd83137d5da"
+  },
+  {
+   "name": "mud",
+   "file": "assets/art/objects/mud.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "a8efc0734aeeaff053ea6deed9c50053b1fde1511cb2e47eb1296a364e800700",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1060,
+    1103,
+    578,
+    382
+   ],
+   "cell": [
+    913,
+    1025,
+    894,
+    505
+   ],
+   "slot": 7,
+   "width": 400,
+   "height": 265,
+   "bytes": 27564,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 177,
+    "shadowCleared": 1250,
+    "gapsCleared": 0,
+    "gapsFilled": 224,
+    "trappedCleared": 0,
+    "softEdge": 1909
+   },
+   "key": "a081058674ec0dc5abf04d4dd70fe3d5bb3b9f8df6644a49bb3d1cd43e8bfaaa"
+  },
+  {
+   "name": "sad",
+   "file": "assets/art/objects/sad.webp",
+   "category": "object",
+   "source": "grid-flip-words-5.jpg",
+   "sourceSha": "0a1769c74ae656bd458eb496d73a69ceea47f8103d234ffc5c15c716607f8900",
+   "fileSha": "0b08a41ccea36de5212c9e2801049c0d52c6c40327a3c2bd823629a77d4adbb3",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2161,
+    1061,
+    199,
+    434
+   ],
+   "cell": [
+    1820,
+    1025,
+    900,
+    505
+   ],
+   "slot": 8,
+   "width": 183,
+   "height": 400,
+   "bytes": 15418,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 2,
+    "shadowCleared": 544,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 822
+   },
+   "key": "fd9bc3b64c6d2fffa81948ecbc01d60ac8a9a6abfb9090ae87744182341d23b6"
+  },
+  {
+   "name": "peg",
+   "file": "assets/art/objects/peg.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "2e5ca23ac89369b0b11186725f531660e6ada01f798462b0a23c37bb509a194e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    190,
+    118,
+    520,
+    286
+   ],
+   "cell": [
+    0,
+    0,
+    900,
+    503
+   ],
+   "slot": 0,
+   "width": 400,
+   "height": 220,
+   "bytes": 14926,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 323,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 965
+   },
+   "key": "07207bc47698a2b0c9c47a8ba845fbd7d46a54de5c8bafa084d1feedf02a0cb7"
+  },
+  {
+   "name": "web",
+   "file": "assets/art/objects/web.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "d5287650fd92fbc49cf57d649b89299de6074237418ba1a759babf3c7e7bb969",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1170,
+    71,
+    380,
+    376
+   ],
+   "cell": [
+    913,
+    0,
+    894,
+    503
+   ],
+   "slot": 1,
+   "width": 380,
+   "height": 376,
+   "bytes": 26032,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 2,
+    "shadowCleared": 57,
+    "gapsCleared": 0,
+    "gapsFilled": 18896,
+    "trappedCleared": 0,
+    "softEdge": 2878
+   },
+   "key": "f647b02312da734719d774499e947228d36f7bd3c82b4913a6139527123c0379"
+  },
+  {
+   "name": "lid",
+   "file": "assets/art/objects/lid.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "00efd82252aa5d7ad083ca35c7c0d600ceb4bedd62c3041184652cc8bf5ea777",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2032,
+    121,
+    473,
+    284
+   ],
+   "cell": [
+    1820,
+    0,
+    900,
+    503
+   ],
+   "slot": 2,
+   "width": 400,
+   "height": 240,
+   "bytes": 15066,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 105,
+    "gapsCleared": 0,
+    "gapsFilled": 3,
+    "trappedCleared": 0,
+    "softEdge": 1640
+   },
+   "key": "31e1a75640997b8afab84e9eceb4179fe32e693b8706a02d8c66077a9963d307"
+  },
+  {
+   "name": "bib",
+   "file": "assets/art/objects/bib.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "b0293e9e6c25bf2b47cf333281ed9f8b29ae0be656657fcd942cd6ec98ba898f",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    273,
+    561,
+    370,
+    407
+   ],
+   "cell": [
+    0,
+    515,
+    900,
+    499
+   ],
+   "slot": 3,
+   "width": 364,
+   "height": 400,
+   "bytes": 25448,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 120,
+    "shadowCleared": 8,
+    "gapsCleared": 0,
+    "gapsFilled": 7462,
+    "trappedCleared": 0,
+    "softEdge": 1981
+   },
+   "key": "bc2a594c39b51f49a1de3b4d8aca09617d6059c426b00e8188888cfea14870f8"
+  },
+  {
+   "name": "pad",
+   "file": "assets/art/objects/pad.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "41ff96e754b231d5d9e92e340047b3febf75e6f0c74fa6348cc6e5bdbf138607",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1166,
+    565,
+    397,
+    408
+   ],
+   "cell": [
+    913,
+    515,
+    894,
+    499
+   ],
+   "slot": 4,
+   "width": 389,
+   "height": 400,
+   "bytes": 20344,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 101,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1432
+   },
+   "key": "71c6f664dfebd9183e71bc8f20143861cf3a4d65dd54ee740c0897d26a3e722c"
+  },
+  {
+   "name": "pod",
+   "file": "assets/art/objects/pod.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "c9aa9b0003ca36ced0656884425d15b5ebe77bc6efa886ee33ba5cea6484e912",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1976,
+    627,
+    574,
+    288
+   ],
+   "cell": [
+    1820,
+    515,
+    900,
+    499
+   ],
+   "slot": 5,
+   "width": 400,
+   "height": 201,
+   "bytes": 12720,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 157,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 939
+   },
+   "key": "d5ee2bb3181d26ce74269af3e9d3dafcca32bfa72a1522d2062826b4b3b7e437"
+  },
+  {
+   "name": "red",
+   "file": "assets/art/objects/red.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "a2ae63287e670e33762058979f0d6be911af0f16b68803d9437e8a4ae3b73330",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    222,
+    1086,
+    446,
+    401
+   ],
+   "cell": [
+    0,
+    1025,
+    900,
+    505
+   ],
+   "slot": 6,
+   "width": 400,
+   "height": 360,
+   "bytes": 25410,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 0,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2490
+   },
+   "key": "9019508d0a49188833f4a93312ffb6776de55b56c452a95aa27a37822dd5bcb2"
+  },
+  {
+   "name": "rod",
+   "file": "assets/art/objects/rod.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "46dac95ca60a1a190157c169cfae4f18daa2f0b9664493f6dc43d28f38c2ba35",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    1138,
+    1078,
+    447,
+    400
+   ],
+   "cell": [
+    913,
+    1025,
+    894,
+    505
+   ],
+   "slot": 7,
+   "width": 400,
+   "height": 358,
+   "bytes": 18210,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 773,
+    "gapsCleared": 0,
+    "gapsFilled": 5608,
+    "trappedCleared": 0,
+    "softEdge": 717
+   },
+   "key": "687dcf4ed5f9e9ae3598038a72138ea93a65ec9e91ed28941da3058e4b2e0f6c"
+  },
+  {
+   "name": "jam",
+   "file": "assets/art/objects/jam.webp",
+   "category": "object",
+   "source": "grid-flip-words-6.jpg",
+   "sourceSha": "0af037ae1825c86b14edca05d0032ca704ad669f6bebc929f2bb02eda6b8c578",
+   "fileSha": "469737639249c4cb9b599dbe5d00ba555cc71d5f2e03c08de669166c3bd6cf4d",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    2720,
+    1530
+   ],
+   "box": [
+    2106,
+    1095,
+    391,
+    385
+   ],
+   "cell": [
+    1820,
+    1025,
+    900,
+    505
+   ],
+   "slot": 8,
+   "width": 391,
+   "height": 385,
+   "bytes": 19420,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "the flip books"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 30,
+    "shadowCleared": 517,
+    "gapsCleared": 0,
+    "gapsFilled": 1,
+    "trappedCleared": 0,
+    "softEdge": 1503
+   },
+   "key": "518b017018e66897792604085c1e26feaaa5eafdfe501db3753ba25e98f39c33"
   },
   {
    "name": "toybox-shut",

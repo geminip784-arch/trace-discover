@@ -26,7 +26,9 @@ const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) % 42949672
 // The words a grown-up has read and agreed: real, child-safe, and easy to draw. A new page is added here too.
 const AGREED = `map tap nap cap pan can man fan van mat cat rat hat bat bag hen net jet bed pig wig pin bin zip
   pot cot dog log box rug bug jug sun bun nut hut bus cup
-  pen men dig fox dot top mop run hug cut`.split(/\s+/);
+  pen men dig fox dot top mop run hug cut
+  tag rag ram jam sad pad pat cab wet web red ten peg fin win fig fix six mix lip rip sip sit hit lid bib
+  hot hop pop pod rod cob cub tub tug mud bud`.split(/\s+/);
 const MAKING = [1, 3, 4, 5]; // the steps where she flips and taps the tick; in step 2 she picks a picture
 // Everything the pages of a round can make, part by part.
 const mixes = (r) => r.slots.reduce((all, s) => all.flatMap((m) => s.options.map((t) => [...m, t])), [[]]);
@@ -75,7 +77,7 @@ test('each step flips its own page: first, last, middle, then words', () => {
   assert.equal(turning(letterRound(3, 'cat', [2, 1, 2])), 'c . t');
   assert.equal(turning(letterRound(4, 'hut', [1, 2, 1])), '. u .');
   assert.equal(letterRound(4, 'dog', [1, 3, 1]), null, 'no such pages in the list');
-  assert.equal(letterPages('zip', [2, 1, 1]), null);
+  assert.equal(letterPages('bus', [2, 1, 1]), null);
   for (let seed = 1; seed < 60; seed++) {
     for (const [level, own] of [[1, 0], [3, -1]]) for (const r of flipPlay(level, {}, seeded(seed))) assert.ok(flips(r.slots.at(own)), r.word);
     for (const r of flipPlay(4, {}, seeded(seed))) assert.ok(flips(r.slots[1]) && r.slots.length === 3, r.word);
