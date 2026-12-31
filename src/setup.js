@@ -4,6 +4,7 @@
 //   - from the front door's gear, after its 3-second press-and-hold lock;
 //   - once after the Slice 8A update, so a parent can add more children;
 //   - at index.html?setup=1.
+// Under the children: saving and restoring a backup (src/backup-view.js).
 // A parent can add a child (up to 6), change a child's name, how to say it,
 // picture and color, or remove a child (asked twice; only that child's
 // progress is deleted). A changed name restarts only that child's name book.
@@ -26,6 +27,7 @@ import {
 } from './children.js';
 import { ANIMAL_ART } from './art.js';
 import { askToKeep, KEEP_LINES } from './keep-storage.js';
+import { createBackup } from './backup-view.js';
 
 import { QUEST_LEVELS } from './quest.js';
 
@@ -84,6 +86,19 @@ const CSS = `
   .kids .credits dt { font-weight: 700; color: #fff; margin-top: 12px; }
   .kids .credits dd { margin: 4px 0 0; color: #b8bdd6; font-size: 17px; overflow-wrap: anywhere; }
   .kids .note { margin: -8px 0 16px; font-size: 17px; }
+  .kids h2 + p, .kids .backup .row { margin-bottom: 12px; }
+  .kids .done ~ .backup { margin-top: 40px; }
+  .kids .said:empty { display: none; }
+  .kids .backup li p { margin: 0 0 4px; font-size: 17px; }
+  .kids .backup li .row { margin-bottom: 8px; }
+  .kids .backup button[aria-pressed=true] { background: #FFD43B; }
+  /* A phone held upright: a child's buttons go under the name, and the settings use the whole width. */
+  @media (max-width: 560px) {
+    .kids main { padding: 24px 16px 48px; }
+    .kids li .row { flex-wrap: wrap; }
+    .kids .who { flex: 1 1 calc(100% - 84px); }
+    .kids .unlock, .kids .start { padding-left: 0; }
+  }
   .kids .status { min-height: 1.4em; color: #fff; }
   .kids .done { margin-top: 32px; }
   .kids .keep { margin: 24px 0 0; font-size: 17px; }
@@ -112,14 +127,15 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
   page.innerHTML = `<main>
     <h1>${first ? 'Welcome! Who will play?' : 'Children'}</h1>
     <p>${first
-      ? 'Add each child who will play on this tablet (up to 6). Each one gets their own stars, finds and name book. Names stay on this tablet only.'
-      : 'Each child has their own stars, finds and name book. Names stay on this tablet only.'}</p>
+      ? 'Add each child who will play on this tablet (up to 6). Each one gets their own stars, finds and name book. Names stay on this device, and in any backup you save.'
+      : 'Each child has their own stars, finds and name book. Names stay on this device, and in any backup you save.'}</p>
+    ${first ? '<section class="backup"></section>' : ''}
     <ul></ul>
     <div class="row"><button type="button" class="add">Add a child</button><span class="full"></span></div>
     <form hidden autocomplete="off"></form>
     <p class="status" role="status"></p>
     <div class="row done"><button type="button" class="main finish">${doneLabel ?? (first ? 'Start' : 'Done')}</button><span class="why"></span></div>
-    <p class="keep" hidden></p>
+${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hidden></p>
     <details class="rescued" hidden><summary></summary><ul></ul></details>
     <div class="row credits-link"><button type="button" class="show-credits" aria-expanded="false">Credits</button></div>
     <section class="credits" hidden><h2>Credits</h2><dl>${CREDITS.map((c) => `<dt>${esc(c.name)}</dt><dd>${esc(c.text)}</dd>`).join('')}</dl>
@@ -127,7 +143,7 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
   </main>`;
   root.appendChild(page);
   const $ = (sel) => page.querySelector(sel);
-  const list = $('ul');
+  const list = $('main > ul');
   const form = $('form');
   const status = $('.status');
   let editing = null; // null: the form is closed; 'new'; or a child's id
@@ -149,8 +165,11 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
     return li;
   }));
 
+  const backup = createBackup($('.backup'), { first, onRestored }, doc);
+
   function draw() {
     const state = readChildren();
+    backup.refresh({ busy: editing !== null && !first });
     // A child with no name yet, open in the form, is only shown there (as "Add a child").
     const shown = state.list.filter((c) => !(c.id === editing && c.name === ''));
     list.replaceChildren(...shown.map((c) => childRow(c, state.list.length)));
@@ -160,6 +179,15 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
     const ready = !needsSetup(state);
     $('.finish').disabled = !ready || editing !== null;
     $('.why').textContent = ready ? '' : state.list.length === 0 ? 'Add a child to start.' : 'Every child needs a name first.';
+  }
+
+  // Children came back from a backup: the first run may be over.
+  function onRestored() {
+    openProfiles();
+    status.textContent = '';
+    closeForm();
+    const unnamed = readChildren().list.find((c) => c.name === '');
+    if (unnamed) openForm(unnamed.id);
   }
 
   function childRow(c, count) {
