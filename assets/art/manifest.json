@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 14212564,
+ "totalBytes": 14237658,
  "assets": [
   {
    "name": "avatar-cat",
@@ -5185,12 +5185,12 @@
    "name": "tr-bluemosque",
    "file": "assets/art/landmarks/tr-bluemosque.webp",
    "category": "landmark",
-   "source": "landmarks-turkiye.jpg",
-   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
-   "fileSha": "d19dff7004c542a24e9b8b59554061e09bf0cc7ace594d676717972d4d3e2ee9",
+   "source": "landmark-blue-mosque.jpg",
+   "sourceSha": "fb006fd31b5bcd6e495da15bff4d14c67cc35da5b50129b5784af19de05d58ff",
+   "fileSha": "efc615ff52e7339e33435e571258790488e8581b86e008378942a6c66d22fc37",
    "width": 800,
    "height": 800,
-   "bytes": 30884
+   "bytes": 55978
   },
   {
    "name": "tr-cappadocia",
