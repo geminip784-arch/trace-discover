@@ -225,6 +225,9 @@ const SCREENS = [
   { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => openMaze(page, 'quest-duck', 5000) },
   { id: 'q-home', book: 'games', quest: { game: 'quest-fish', step: 'home', friend: 'dragon', helped: true, level: 3 }, act: (page) => openMaze(page, 'quest-fish', 3000) },
   { id: 'q-menu', book: 'games', act: (page) => tapTarget(page, 'quest', 1500) },
+  // The shape sorter's page, and a shape to trace.
+  { id: 's-shapes', book: 'shapes' },
+  { id: 's-triangle', book: 'shapes', act: (page) => tapWait(page, '[data-game="shape-triangle"]', 3500) },
   // The flip books, from the toy blocks: the five steps, a book, a wrong word beside the asked one, three pictures, a sentence.
   { id: 'f-steps', book: 'flip' },
   { id: 'f-first', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-1"]', 1500) },

@@ -39,6 +39,12 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - The right card flies into the spot and the full row plays, each kind of thing with its own note, so the rule is seen and heard.
 - **A hint shows the pattern, never the answer** (Usman, Dec 28). A wrong card wiggles with no sound; then the row shows its rule: each turn lights up as one group, thing by thing with its notes, the empty spot silent (a counting row: what is new in each group glows). The groups stay lit until the row is full. "?" does the same with Jugnu hopping along; he stops at the empty spot and all three cards lift together.
 
+## Shapes to trace
+- The shape sorter in the Learn room opens a page of four tiles: a circle, a square, a triangle, and Match's shapes set. All always open: it is study.
+- A shape is traced in the letters' two rounds, with their start dots, arrows, checks and star. It stands on the bare blackboard: no writing lines, because it is no letter.
+- The sides of a square or a triangle count in any order and either way, and so does the whole shape in one go. Jugnu shows them down and across, as the letters' sticks.
+- A shape is never due for review; its star is a game's star.
+
 ## The flip books
 - The toy blocks in the Learn room (c, a, t on them) open five steps, all always open, never locked. First sound, last sound and middle sound: she sees a picture, flips that page of the book, then taps the green tick; in the last rounds of the last two, two pages flip. Read it (step 2): the book shows a word and she picks its picture from three with the same ending. Sentences: "The cat is on the box", three pages flip and a scene shows what they say. Five rounds each, new words every play where the word list allows it.
 - Flipping alone must never win: every flipping page opens empty, the tick waits until all are filled, and no page says it is the right one.

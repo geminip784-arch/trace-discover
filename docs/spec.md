@@ -58,7 +58,7 @@ In a room the objects are the buttons. Each is cut out of the room picture itsel
 | Room | Object | Opens |
 | --- | --- | --- |
 | Learn | blackboard · takhti · abacus | the ABC · Urdu · 123 board |
-| Learn | shape sorter | Match's shapes set; back returns to the room |
+| Learn | shape sorter | its page: a circle, a square and a triangle to trace, and Match's shapes set; back returns to the page, then the room |
 | Learn | parrot | her name to write in one tap (as the badge did since Slice 5U), or her name book when it cannot be written |
 | Learn | blocks, flower pot | decor |
 | Play | toy chest | the games shelf (below) |
@@ -514,7 +514,7 @@ The full order, with goals and checks, is in `09-build-sequence.md`.
 | 10 | Urdu: dot strokes, the Urdu font, recorder support, Dot Detective |
 | 8 | Parent zone: lock, settings, progress, last attempts, weekly wrong starts, reset |
 | 7 | Install as an app: full screen, offline, pinned |
-| 11 | The Shapes book |
+| 11 | The Shapes book (built: tracing a circle, a square and a triangle, from the shape sorter) |
 | 12 | Stories and the daily rhythm: goodnight, a time limit, Jugnu's light, a warm-up |
 | Trial | Two weeks of daily use |
 

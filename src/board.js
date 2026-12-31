@@ -384,13 +384,14 @@ export function pieceStyle(p, art) {
 // PR C (C6): the takhti page's letter card, a small cream clay card left of the
 // takhti (between the button column, `left`, and the takhti's frame): the
 // letter and one picture. `max`/`min`: its width (px); `ratio`: height / width;
-// `at`: its top, as a share of the frame's height. null where it has no room.
-export const LETTER_CARD = { max: 190, min: 96, gap: 14, ratio: 1.3, at: 0.18 };
+// `at`: its top, as a share of the frame's height; `top`: the least px from the screen's top (on a phone
+// the frame starts above the screen, src/board.js fillBoard). null where it has no room.
+export const LETTER_CARD = { max: 190, min: 96, gap: 14, ratio: 1.3, at: 0.18, top: 8 };
 export function letterCardBox(board, left, c = LETTER_CARD) {
   const f = board.frame;
   const room = f.x - c.gap - (left + c.gap);
   const w = Math.min(c.max, room);
   if (w < c.min) return null;
   const h = Math.min(w * c.ratio, f.h * 0.5);
-  return { x: left + c.gap + (room - w) / 2, y: f.y + f.h * c.at, w, h };
+  return { x: left + c.gap + (room - w) / 2, y: Math.max(c.top, f.y + f.h * c.at), w, h };
 }

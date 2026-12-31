@@ -1155,9 +1155,12 @@
     @keyframes fl-nudge { 50% { transform: perspective(600px) rotateX(24deg); } }
     .gm-phone.fl-board .od-dot { stroke-width: 2.5; }
     /* Its five steps: the one that suits her glows. */
-    .view-flip { touch-action: none; background: #E7C48C url(assets/art/backdrops/play-table.webp) center / cover no-repeat; }
+    .view-flip, .view-shapes { touch-action: none; background: #E7C48C url(assets/art/backdrops/play-table.webp) center / cover no-repeat; }
     .gm-tile.fl-next::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 7px #FFD84D, 0 0 30px 10px rgba(255, 216, 90, 0.8); animation: fl-next 2.2s ease-in-out infinite; }
-    @media (max-height: 520px) { .view-flip .buddy { display: none; } }
+    @media (max-height: 520px) { .view-flip .buddy, .view-shapes .buddy { display: none; } }
+    .view-shapes .gm-tile { flex-direction: column; }
+    .view-shapes .gm-tile:has(.sh-word) > svg { width: auto; height: 82%; }
+    .sh-word { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; font-size: max(16px, calc(var(--t) * 0.13)); line-height: 1; color: #6B4423; pointer-events: none; }
     @keyframes fl-next { 50% { opacity: 0.35; } }
 
     /* ---- The little lessons' bookcase (src/lesson-screens.js): the books stand on the picture's shelves. ---- */

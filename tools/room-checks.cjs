@@ -87,7 +87,7 @@ const EXPECT = {
   abc: { screen: 'board', sel: '.tile[aria-label="A"]' },
   urdu: { screen: 'board', sel: '.tile[aria-label="ur-be"]' },
   num: { screen: 'board', sel: '.tile[aria-label="7"]' },
-  shapes: { screen: 'play', sel: '.view-play-shapes' },
+  shapes: { screen: 'shapes', sel: '.gm-tile[data-game="shape-circle"]' }, // the shapes to trace, and the matching game
   name: { screen: ['write', 'name'] },
   games: { screen: 'games', sel: '.pic [data-target="match"]' },
   drawing: { screen: 'drawing', sel: '.view-drawing' },
