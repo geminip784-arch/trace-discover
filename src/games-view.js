@@ -31,6 +31,7 @@ import { playMemory } from './memory.js';
 import { isNumberGame } from './numbers.js';
 import { playNumbers } from './numbers-game.js';
 import { playCases } from './cases-game.js';
+import { playTelling } from './telling-game.js';
 import { playPattern } from './pattern-game.js';
 import { ROAD_GAMES } from './roads.js';
 import { RIVER_GAMES } from './river.js';
@@ -140,6 +141,7 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
   };
   const play = isNumberGame(id) ? playNumbers // from the school's Numbers page
     : id === 'cases' ? playCases // from the ABC board
+    : id === 'telling' ? playTelling // from the 123 board
     : ROAD_GAMES.includes(id) ? playRoads // one road, or one that forks
     : RIVER_GAMES.includes(id) ? playRiver // the stepping stones
     : isFlip(id) ? playFlip // from the Learn room's toy blocks

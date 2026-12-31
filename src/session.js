@@ -133,6 +133,9 @@ export const hasNumbers = (book) => book === 'num';
 // The ABC board's duck tile, last on both its pages, opens Big and small letters (src/cases.js).
 export const hasCases = (book) => book === 'abc';
 export const CASES_GAME = 'cases';
+// The 123 board's clock tile, after the rabbit, opens Telling the time (src/telling.js).
+export const hasTelling = (book) => book === 'num';
+export const TELLING_GAME = 'telling';
 
 // Slice 5L part 3: her name's book has the same pencil tile, beside her name
 // tile. In practice mode her name tile shows the pencil badge and opens her
@@ -148,7 +151,7 @@ export function nameTile({ ready = false, star = false, practice = false } = {})
 // How many tiles a board page's grid holds: its characters, the page switch
 // (ABC) and the pencil tile (ABC and 123). Every one must be at least 88 px.
 export const boardTileCount = (book, page = pagesOf(book)[0]) =>
-  pageTiles(book, page).length + (pagesOf(book).length > 1 ? 1 : 0) + (hasPencil(book) ? 1 : 0) + (hasDetective(book) ? 1 : 0) + (hasNumbers(book) ? 1 : 0) + (hasCases(book) ? 1 : 0);
+  pageTiles(book, page).length + (pagesOf(book).length > 1 ? 1 : 0) + (hasPencil(book) ? 1 : 0) + (hasDetective(book) ? 1 : 0) + (hasNumbers(book) ? 1 : 0) + (hasCases(book) ? 1 : 0) + (hasTelling(book) ? 1 : 0);
 
 // The switch tile (Slice 9A): the page it turns to, and whether that page holds
 // one of today's due letters (then the switch glows too), or null for a book
@@ -501,6 +504,7 @@ export function navigate(state, event) {
       if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
       if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
       if (screen === 'play' && state.game === CASES_GAME) return boardState('abc', state.page);
+      if (screen === 'play' && state.game === TELLING_GAME) return boardState('num');
       if (screen === 'play' && state.from === 'learn') return LEARN; // Slice H2: the shape sorter
       return screen === 'play' ? setsOf(state.game) : state;
     // Slice 10F: Dot Detective, from the Urdu board's magnifying-glass tile: its
@@ -514,6 +518,9 @@ export function navigate(state, event) {
     // Big and small letters, from the ABC board: page is the board's page to come back to.
     case 'openCases':
       return screen === 'board' && hasCases(state.book) ? { screen: 'play', game: CASES_GAME, ...(state.page ? { page: state.page } : {}) } : state;
+    // Telling the time, from the 123 board.
+    case 'openTelling':
+      return screen === 'board' && hasTelling(state.book) ? { screen: 'play', game: TELLING_GAME } : state;
     // The Numbers page, from the 123 board, then one activity (`open`: it is not locked, src/numbers.js numberLock).
     case 'openNumbers':
       return screen === 'board' && hasNumbers(state.book) ? { screen: 'numbers' } : state;
@@ -536,6 +543,7 @@ export function navigate(state, event) {
       if (screen === 'flip') return LEARN;
       if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
       if (screen === 'play' && state.game === CASES_GAME) return boardState('abc', state.page);
+      if (screen === 'play' && state.game === TELLING_GAME) return boardState('num');
       if (screen === 'detective') return boardState('urdu');
       if (screen === 'numbers') return boardState('num');
       if (screen === 'play') return state.from === 'learn' ? LEARN : setsOf(state.game);

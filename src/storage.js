@@ -10,6 +10,7 @@ import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
 import { casesSaved } from './cases.js';
+import { tellingSaved } from './telling.js';
 import {
   CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, isChildsKey,
   cleanChildren, childById, currentOf, addChild, updateChild, removeChild, firstChild, migratedValue,
@@ -725,6 +726,27 @@ export function readCases(store = activeStore()) {
 export function saveCases(saved, store = activeStore()) {
   try {
     store.setItem(CASES_KEY, JSON.stringify(saved));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Telling the time: her level and the hours she missed last time, per child (src/telling.js tellingSaved).
+
+export const TELLING_KEY = 'td.telling';
+
+export function readTelling(store = activeStore()) {
+  try {
+    return tellingSaved(JSON.parse(store.getItem(TELLING_KEY) ?? 'null'));
+  } catch {
+    return tellingSaved(null);
+  }
+}
+
+export function saveTelling(saved, store = activeStore()) {
+  try {
+    store.setItem(TELLING_KEY, JSON.stringify(saved));
     return true;
   } catch {
     return false;

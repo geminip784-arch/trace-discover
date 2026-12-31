@@ -186,7 +186,7 @@ test('the way: the 123 board, the Numbers page, one activity, and back the same 
   assert.deepEqual(navigate(page, { type: 'back' }), board);
   assert.equal(cornerButtons(page).back, true);
   assert.equal(tuneFor('numbers'), 'board');
-  assert.equal(boardTileCount('num'), pageTiles('num', pagesOf('num')[0]).length + 2, 'the pencil and the rabbit');
+  assert.equal(boardTileCount('num'), pageTiles('num', pagesOf('num')[0]).length + 3, 'the pencil, the rabbit and the clock');
 });
 
 test('each activity has its line for a grown-up and its own first-time demo', () => {

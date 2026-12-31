@@ -113,6 +113,12 @@ async function openCases(page) {
   return tapWait(page, '.cases-tile', 1500);
 }
 
+// From the 123 board: the clock tile (on a small phone, on the board's next page).
+async function openTelling(page) {
+  for (let t = 0; t < 4 && !(await page.$('.telling-tile')); t++) await tapWait(page, '.next-page', 900);
+  return tapWait(page, '.telling-tile', 1800);
+}
+
 const SCREENS = [
   { id: '0-door', url: '?door=1' }, // PR B: the clay front door, its tiles on the path
   { id: '1-home', url: '' },
@@ -146,6 +152,16 @@ const SCREENS = [
   { id: 'n-ducks-3', book: 'num', number: ['num-ducks', 3], act: openNumbers('num-ducks', 3600) },
   { id: 'n-look-3', book: 'num', number: ['num-look', 3], act: openNumbers('num-look', 4200) },
   { id: 'n-ten-3', book: 'num', number: ['num-ten', 3], act: openNumbers('num-ten') },
+  // Telling the time: a clock and three hours, the hand to turn, three clocks.
+  { id: 't-read', book: 'num', telling: 1, act: openTelling },
+  { id: 't-set', book: 'num', telling: 2, act: async (page) => {
+    if (!(await openTelling(page))) return false;
+    await page.evaluate(() => document.querySelectorAll('.np-card')[document.querySelector('.tt').dataset.right].click());
+    await page.waitForSelector('.tt-turn', { timeout: 9000 });
+    await page.waitForTimeout(1500);
+    return true;
+  } },
+  { id: 't-pick', book: 'num', telling: 4, act: openTelling },
   // Big and small letters: one letter, and words (the third question of level 4).
   { id: 'c-letters', book: 'abc', cases: 2, act: openCases },
   { id: 'c-words', book: 'abc', cases: 4, act: async (page) => {
@@ -677,6 +693,7 @@ async function main() {
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
       if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
       if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
+      if (s.telling) { extra['td.child.c1.howto'] = '["telling"]'; extra['td.child.c1.telling'] = JSON.stringify({ level: s.telling }); }
       if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
       if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
       if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);

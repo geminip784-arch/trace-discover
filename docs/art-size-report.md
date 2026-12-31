@@ -2,20 +2,21 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 517 files, 13.58 MB** (13904 KB).
+**Total: 520 files, 13.63 MB** (13960 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 190 | 2972.3 KB | 200 | 400 | 30 KB |
+| object | 192 | 2989.6 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
 | kit | 3 | 41.2 KB | 240 | 480 | 30 KB |
+| home-art | 1 | 38.7 KB | 400 | 800 | 80 KB |
 | story | 81 | 1724.7 KB | 220 | 440 | 25 KB |
 | lesson | 35 | 720 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
@@ -213,6 +214,9 @@ Over 200 KB: none.
 | reward-star | kit | 17.7 KB | 480x454 | 86 | grid-ui-kit.jpg #1 |
 | card-back | kit | 12.7 KB | 352x480 | 86 | grid-ui-kit.jpg #2 |
 | card-front | kit | 10.9 KB | 351x480 | 86 | grid-ui-kit.jpg #3 |
+| clock-face | home-art | 38.7 KB | 800x787 | 86 | clock-kit.jpg #1 |
+| clock-hand-short | object | 9.7 KB | 139x400 | 86 | clock-kit.jpg #2 |
+| clock-hand-long | object | 7.6 KB | 98x400 | 86 | clock-kit.jpg #3 |
 | jugnu-front | jugnu | 21.6 KB | 349x480 | 86 | jugnu-master.png.jpg #1 |
 | jugnu-side | jugnu | 20.5 KB | 318x480 | 86 | jugnu-master.png.jpg #2 |
 | jugnu-back | jugnu | 19.2 KB | 350x480 | 86 | jugnu-master.png.jpg #3 |
@@ -555,7 +559,6 @@ Over 200 KB: none.
 - grid-skies-5.jpg: an object sheet: the room-objects slice
 - grid-weather.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - grid-seasons.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
-- clock-kit.jpg: an object sheet: the room-objects slice
 - home-background.png.jpg: the old meadow home: replaced by home-scene (PR B)
 - home-sun.png.jpg: the old meadow home: replaced by home-scene (PR B)
 - home-tree.png.jpg: the old meadow home: replaced by home-scene (PR B)
@@ -601,8 +604,11 @@ Over 200 KB: none.
 - deen-pray-bow-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-bow-girl.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-3.jpg: My Deen (later): waiting for the scholar
+- deen-pray-girl-low.jpg: My Deen (later): waiting for the scholar
+- deen-pray-girl-low-2.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy-2.jpg: My Deen (later): waiting for the scholar
+- deen-pray-boy-3.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-1.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-2.jpg: My Deen (later): waiting for the scholar
 - deen-wudu-boy.jpg: My Deen (later): waiting for the scholar
