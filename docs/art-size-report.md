@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 517 files, 13.55 MB** (13879.5 KB).
+**Total: 517 files, 13.58 MB** (13904 KB).
 
 Over 200 KB: none.
 
@@ -23,7 +23,7 @@ Over 200 KB: none.
 | backdrop | 44 | 3813.5 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
-| landmark | 84 | 3063.9 KB | 400 | 800 | 60 KB |
+| landmark | 84 | 3088.4 KB | 400 | 800 | 60 KB |
 
 ## Every asset
 
@@ -494,7 +494,7 @@ Over 200 KB: none.
 | sa-edge | landmark | 42.5 KB | 800x800 | 86 | landmarks-saudi.jpg #2 |
 | sa-masmak | landmark | 30.3 KB | 800x800 | 86 | landmarks-saudi.jpg #3 |
 | sa-balad | landmark | 41 KB | 800x800 | 86 | landmarks-saudi.jpg #4 |
-| tr-bluemosque | landmark | 30.2 KB | 800x800 | 86 | landmarks-turkiye.jpg #1 |
+| tr-bluemosque | landmark | 54.7 KB | 800x800 | 86 | landmark-blue-mosque.jpg #1 |
 | tr-cappadocia | landmark | 27.6 KB | 800x800 | 86 | landmarks-turkiye.jpg #2 |
 | tr-pamukkale | landmark | 22.5 KB | 800x800 | 86 | landmarks-turkiye.jpg #3 |
 | tr-galata | landmark | 24.8 KB | 800x800 | 86 | landmarks-turkiye.jpg #4 |
@@ -595,10 +595,12 @@ Over 200 KB: none.
 - room-explore-shelf-2.jpg: the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added
 - body-boy.jpg: the body topic in Explore (later)
 - body-girl.jpg: the body topic in Explore (later)
-- landmark-blue-mosque.jpg: the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
 - board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
 - grid-flip-words-7.jpg: flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king
+- deen-pray-bow-boy.jpg: My Deen (later): waiting for the scholar
+- deen-pray-bow-girl.jpg: My Deen (later): waiting for the scholar
+- deen-pray-girl-3.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy-2.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-1.jpg: My Deen (later): waiting for the scholar

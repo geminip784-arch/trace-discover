@@ -16,12 +16,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, BUTTONS_RIGHT, SHORT_SCREEN, MUSIC_CORNER, isShort, musicCorner, TAIL_LINE, leftRoom, rightRoom,
+  writingLayout, letterToPx, roundLightsBox, ROUND_LIGHTS, BUTTONS_RIGHT, SHORT_SCREEN, MUSIC_CORNER, isShort, musicCorner, TAIL_LINE, URDU_EXTENT, penOf, leftRoom, rightRoom,
 } from '../src/render.js';
 import { boardFor, virtualScreen, pageOnBoard, writingRoom, JUGNU_LEAD } from '../src/board.js';
 import { nameLayout, nameCopyLayout, spaceLetters, placeLetters, nameWidth, nameRows, wrapName, NAME_ROWS, NAME_CARD, fitFor } from '../src/name.js';
 import { boardFit, BOARD } from '../src/games.js';
-import { SHORT_SIZES, shortButton, shortTap, shortColumn } from '../src/rooms.js';
+import { SHORT_SIZES, shortButton, shortTap, shortColumn, setCutout } from '../src/rooms.js';
 import { charFile, boardSpace } from '../src/session.js';
 
 const read = (rel) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
@@ -167,9 +167,8 @@ test('every character, on every size: on screen, clear of the buttons, the light
 });
 
 // The practice pages' show me and done buttons (index.html): under undo, in
-// the button column, on a tall screen. On a short screen (a phone) they sit at
-// the bottom beside undo, where a phone's letter can reach: there is no room
-// left on a phone (docs/ideas.md), so only tall screens are checked here.
+// the button column, on a tall screen. On a short screen (a phone) they stand in
+// the two slim columns (PR G): the next test checks those.
 const pageButtons = (w, h) => (isShort(h) ? [] : [{ x0: 8, x1: 120, y0: 352, y1: 352 + 112 }]);
 
 test('the practice pages, on every size: the letter on screen, clear of the buttons, the lights and music', () => {
@@ -195,6 +194,65 @@ test('the practice pages, on every size: the letter on screen, clear of the butt
 
 // Made-up names: the widest 8-letter one the setup page takes, and others.
 const NAMES = ['Ali', 'Mina', 'Sara', 'Rosamund', 'Mmmmmmmm', 'Wilhelmo', 'Ilij'];
+
+// On a phone the buttons stand in two slim columns: home, back, undo and show me
+// on the left; music, the check, the eraser and the stars on the right. Nothing
+// she writes, no model card and no writing line may reach under them, on the
+// page as the app really puts it on the board (pageOnBoard): every character
+// and her name, the tracing rounds, the copy round and the practice pages.
+// [w, h, the camera cutout]: the phones above, and iPhones held sideways.
+const PHONES = [
+  ...Object.values(DEVICES).filter(([, h]) => isShort(h)).map(([w, h]) => [w, h, 0]),
+  [932, 430, 59], [932, 370, 59], [852, 393, 59], [852, 278, 59], [844, 390, 47], [812, 375, 44], [568, 320, 0], [568, 256, 0],
+];
+const HALF_TRACK = 0.13; // the drawn track or her ink reaches this far past the letter's middle line, in pen units
+
+test('on every phone, iPhones included: no button over a letter, a number or her name', () => {
+  const page = (chars, isName, kind, w, h, screen) => {
+    const flat = isName ? spaceLetters(chars) : placeLetters(chars);
+    const v = virtualScreen(kind, w, h, leftRoom(h));
+    const wrapped = wrapName(flat, isName ? nameRows(v.w, v.h, flat) : 1);
+    const pts = wrapped.letters.flatMap((c) => c.strokes.flatMap((st) => st.points));
+    const xs = pts.map((q) => q[0]), all = pts.map((q) => q[1]);
+    const letters = [Math.min(0, ...xs), Math.min(...all), Math.max(wrapped.width, ...xs), Math.max(...all)];
+    const ys = chars[0].script === 'urdu' ? [URDU_EXTENT.top, URDU_EXTENT.bottom] : [0, TAIL_LINE + (wrapped.rows - 1) * NAME_ROWS.step];
+    const raw = (vw, vh) => {
+      if (screen === 'page 3' || isName) {
+        const L = screen === 'page 3' ? nameCopyLayout(vw, vh, wrapped.width, fitFor(vh), NAME_CARD, wrapped.rows) : nameLayout(vw, vh, wrapped.width, fitFor(vh), wrapped.rows);
+        return { layout: L, offset: L.offset };
+      }
+      const r = writingLayout(vw, vh, chars[0], screen === 'copy');
+      return { layout: r.card ? { ...r.layout, card: r.card } : r.layout, offset: r.offset };
+    };
+    return { ...pageOnBoard(kind, w, h, raw, { letters, ys, ...writingRoom(h) }), pts };
+  };
+  try {
+    for (const [w, h, cut] of PHONES) {
+      setCutout(cut);
+      const left = 8 + cut + shortTap(h), right = w - 8 - cut - shortTap(h); // the columns' inner edges (tap areas)
+      for (const id of [...MANIFEST, ...NAMES]) {
+        const isName = NAMES.includes(id);
+        const chars = isName ? [...id].map(load) : [load(id)];
+        for (const screen of isName ? ['trace', 'page 3'] : ['trace', 'copy', 'page 3']) {
+          const { layout: L, offset, pts } = page(chars, isName, boardFor(chars[0].script === 'urdu' ? 'urdu' : 'latin'), w, h, screen);
+          const box = boxOf(pts.map(letterToPx(L, offset)));
+          const wide = HALF_TRACK * penOf(L);
+          const label = `${w}x${h} cutout ${cut}, ${id}, ${screen}`;
+          assert.ok(box.x0 - wide >= left && box.x1 + wide <= right, `${label}: a button over the letter`);
+          assert.ok(L.originX >= left && L.lineEnd <= right, `${label}: a button over the writing lines`);
+          if (L.card) assert.ok(L.card.x >= left && L.card.x + L.card.w <= right, `${label}: a button over the model card`);
+        }
+      }
+    }
+  } finally { setCutout(0); }
+});
+
+test('index.html: on a phone the practice pages\' buttons stand in the two columns, not beside undo', () => {
+  const short = HTML.slice(HTML.indexOf('PR G: a short screen'));
+  const rule = (sel) => { const at = short.indexOf(`\n      ${sel} {`); assert.ok(at > 0, sel); return short.slice(at, short.indexOf('}', at)); };
+  for (const sel of ['body[data-sheet] #showme']) assert.match(rule(sel), /left: calc\(8px \+ var\(--cut, 0px\) \+ var\(--in\)\); width: var\(--btn\)/, sel);
+  for (const sel of ['#done', '#erase', '#music']) assert.match(rule(sel), /left: auto; right: calc\(8px \+ var\(--cut, 0px\) \+ var\(--in\)\)/, sel);
+});
 
 // PR G: on a short screen her name is written on the board as src/name-game.js
 // puts it there (pageOnBoard with writingRoom): its real sky-to-grass unit,

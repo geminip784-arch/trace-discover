@@ -267,7 +267,9 @@ export const LANDMARK_GRIDS = [
   { source: 'landmarks-pk-ajk.jpg', names: ['pk-redfort', 'pk-neelum', 'pk-arangkel', 'pk-mangla'] },
   { source: 'landmarks-qatar-1.jpg', names: ['qa-mia', 'qa-nmoq', 'qa-souq', 'qa-aspire'] },
   { source: 'landmarks-saudi.jpg', names: ['sa-elephant', 'sa-edge', 'sa-masmak', 'sa-balad'] },
-  { source: 'landmarks-turkiye.jpg', names: ['tr-bluemosque', 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] },
+  // The mosque in the Türkiye grid has 4 minarets, the real one 6: it has a picture of its own.
+  { source: 'landmark-blue-mosque.jpg', names: ['tr-bluemosque'] },
+  { source: 'landmarks-turkiye.jpg', names: [null, 'tr-cappadocia', 'tr-pamukkale', 'tr-galata'] },
   { source: 'landmarks-australia-1.jpg', names: ['au-opera', 'au-uluru', 'au-reef', 'au-bridge'] },
   { source: 'landmarks-australia-2.jpg', names: ['au-apostles', 'au-daintree', 'au-sisters', 'au-outback'] },
   { source: 'landmarks-brazil.jpg', names: ['br-amazon', 'br-iguazu', 'br-sugarloaf', 'br-copacabana'] },
@@ -327,15 +329,16 @@ export const NOT_YET = {
   'room-explore-shelf-2.jpg': 'the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added',
   ...Object.fromEntries(['body-boy', 'body-girl']
     .map((n) => [`${n}.jpg`, 'the body topic in Explore (later)'])),
-  'landmark-blue-mosque.jpg': 'the Blue Mosque with its six minarets (later): to replace the tile in landmarks-turkiye.jpg',
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
   'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
   'grid-flip-words-7.jpg': 'flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king',
   // The pictures checked on Dec 29. The children in them have no faces: small noses that Flow added were smoothed away.
   // Never cut the bow (position 4) from deen-pray-boy, deen-pray-boy-2 or deen-pray-girl-2: its back slopes. Use
   // deen-pray-bow-boy and deen-pray-bow-girl. In deen-pray-girl-2, deen-pray-girl-3 replaces positions 5 and 8.
-  // Positions 5 and 8 in deen-pray-girl-1 (the way Hanafi women are taught) are wrong too, with no replacement yet.
-  ...Object.fromEntries(['deen-pray-bow-boy', 'deen-pray-bow-girl', 'deen-pray-girl-3', 'deen-pray-boy', 'deen-pray-boy-2', 'deen-pray-girl-1', 'deen-pray-girl-2', 'deen-wudu-boy', 'grid-deen-wudu', 'landmark-kaaba']
+  // deen-pray-boy-3 replaces position 8 (looking right) in deen-pray-boy and deen-pray-boy-2: the right foot is upright.
+  // Positions 5 and 8 in deen-pray-girl-1 (the way Hanafi women are taught) are wrong too: deen-pray-girl-low replaces 5,
+  // and 8 has no replacement yet.
+  ...Object.fromEntries(['deen-pray-bow-boy', 'deen-pray-bow-girl', 'deen-pray-girl-3', 'deen-pray-girl-low', 'deen-pray-boy', 'deen-pray-boy-2', 'deen-pray-boy-3', 'deen-pray-girl-1', 'deen-pray-girl-2', 'deen-wudu-boy', 'grid-deen-wudu', 'landmark-kaaba']
     .map((n) => [`${n}.jpg`, 'My Deen (later): waiting for the scholar'])),
   ...Object.fromEntries(['grid-deen-hajj', 'grid-deen-manners', 'grid-deen-ramadan', 'landmarks-hajj', 'scene-eid-morning', 'scene-iftar', 'scene-mosque-inside', 'scene-wudu-place']
     .map((n) => [`${n}.jpg`, 'My Deen (later)'])),

@@ -339,7 +339,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## The practice pages (the boxes replaced)
 
-- **[soon]** On a phone held sideways (a short screen) the practice pages' "show me" and done buttons sit at the bottom beside undo, where a large letter (some Urdu letters, long names on page 3) can reach under them. The left column has no room for a fourth button there. Her tablet is not affected (`tests/layout.test.js` checks tall screens). A later fix could make the phone layout leave room at the bottom, or move undo, show me and done into one row.
+- ✅ (PR G) On a phone held sideways (a short screen) the practice pages' "show me" and done buttons sit at the bottom beside undo, where a large letter (some Urdu letters, long names on page 3) can reach under them. The left column has no room for a fourth button there. Her tablet is not affected (`tests/layout.test.js` checks tall screens). A later fix could make the phone layout leave room at the bottom, or move undo, show me and done into one row. Done in PR G: undo and show me stand in the left column, the check and the eraser in the right one, and everything she writes stays between them; `tests/layout.test.js` checks every character on every phone size.
+- **[soon]** On a phone in a browser tab the takhti page's small letter card (left of the takhti) starts above the screen's top edge, so the letter on it is cut (seen at 852 x 278). `letterCardBox` in `src/board.js` could keep it a few px down.
 - **[later]** Page 2's check (`COVERAGE.share`, 0.7) was chosen by reasoning, not with her. If page 2 feels too easy or too hard on the tablet, tune that one number.
 - **[later]** Her name's review is free writing and always counts as clean, so her name moves along the 1, 3, 7, 21-day schedule without a check. If a parent wants it judged again, a gentle page-2 style coverage check could be used, never the old letter boxes.
 
@@ -427,7 +428,6 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 ## After Finish the pattern
 - **[later]** Patterns she makes herself: a free row she fills with things, and the row plays her pattern back with its notes.
 - **[later]** Counting back, in fives and in tens, for the older children, if level 4 becomes easy.
-- **The Blue Mosque's picture** (Dec 25): it shows 4 minarets, the real mosque has 6. Usman chose to show it for now; a better picture replaces tile 1 of `landmarks-turkiye.jpg`.
 
 ## After the flip books
 - **[later]** Words that start or end with two letters (ship, moth, sock), once she knows sh, th and ck (`grid-flip-words-7.jpg` is in `art/incoming`, not cut yet: shop, chop, chip, rock, lock, kick, sack, wing, king).
