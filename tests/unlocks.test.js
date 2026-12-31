@@ -101,8 +101,8 @@ test('a locked tap glows the nearest open level before it, in every game', () =>
 });
 
 test('the screens: every leveled menu draws pips and answers a locked tap; never a dead tap', () => {
-  // PR I: the Drawing book's menu is in src/drawing-menu.js, the games menu in src/games-view.js, Dot Detective's in src/detective-menu.js; the counts are over all four files.
-  const src = read('src/screens.js') + read('src/drawing-menu.js') + read('src/games-view.js') + read('src/detective-menu.js');
+  // PR I: the Drawing book's menu is in src/drawing-menu.js (drawn by src/drawing-screens.js), the games menu in src/games-view.js, Dot Detective's in src/detective-menu.js; the counts are over all five files.
+  const src = read('src/screens.js') + read('src/drawing-screens.js') + read('src/drawing-menu.js') + read('src/games-view.js') + read('src/detective-menu.js');
   assert.match(src, /function lockedTap\(el, glowEls\)/);
   assert.equal((src.match(/pipsArt\(/g) ?? []).length, 3, 'the games menu, Dot Detective and the Drawing book');
   assert.equal((src.match(/(?:lockedTap|onLocked)\(el,/g) ?? []).length, 7, 'the helper, its four callers and the two menus that ask for it');

@@ -1,5 +1,5 @@
 // screens.js — the app shell: front door, home meadow (Slice H1), letter boards, the games
-// book and its games (match.js, path.js), the Drawing book (dots.js, paper.js),
+// book and its games (match.js, path.js), the Drawing book (drawing-screens.js),
 // the writing screen around game.js,
 // the find and count scene after it (scene.js) and her shelf of finds. session.js decides where each
 // tap leads; this file draws the screens and plays the little animations.
@@ -14,7 +14,6 @@ import {
 } from './session.js';
 import {
   readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
-  readDrawStars, saveDrawStar, readUnlockAll,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
   finishOldPractices, readChildren, chooseChild, readWelcomed,
 } from './storage.js';
@@ -47,10 +46,7 @@ import { kindOf } from './game-list.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
 import { detectiveTile, drawDetective } from './detective-menu.js';
 import { numbersTile, drawNumbers } from './numbers-screen.js';
-import { playDots } from './dots.js';
-import { playPaper } from './paper.js';
-import { pictureId } from './drawing.js';
-import { drawDrawingMenu as drawMenu } from './drawing-menu.js';
+import { DRAWING_SCREENS, drawDrawing } from './drawing-screens.js';
 import { EXPLORE_SCREENS } from './explore.js';
 import { drawExplore } from './explore-screens.js';
 import { drawRoom } from './room-screen.js';
@@ -299,9 +295,14 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'detective') drawDetective(view, { newGameStar: extra.newGameStar, pick, onLocked: (el, glowEl) => busy || lockedTap(el, glowEl) }); // Slice 10F
     else if (screen === 'numbers') drawNumbers(view, { newGameStar: extra.newGameStar, pick, onLocked: (el, glowEls) => busy || lockedTap(el, glowEls) });
     else if (screen === 'play') drawPlay(view);
-    else if (screen === 'drawing') drawDrawingMenu(view, extra.newDrawStar);
-    else if (screen === 'dots') drawDots(view);
-    else if (screen === 'paper') drawPaper(view);
+    else if (DRAWING_SCREENS.includes(screen)) {
+      const mine = state;
+      game = drawDrawing(view, state, {
+        newDrawStar: extra.newDrawStar, pick, lockedTap, busy: () => busy, here: () => state === mine,
+        open: (event, more) => go(navigate(state, event), more),
+      });
+      if (game && upright) game.pause();
+    }
     else if (screen === 'find') drawFind(view, extra.newStar);
     else if (screen === 'toys') drawToys(view);
     else if (screen === 'flip') drawFlipMenu(view, { newGameStar: extra.newGameStar, pick });
@@ -935,52 +936,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     const { kind } = state;
     if (!kind) return drawGamesShelf(view, { onTap: (id) => pick(view.querySelector(`[data-target="${id}"]`), { type: 'openKind', kind: id }) });
     drawKindMenu(view, { kind, newGameStar, onPick: (el, game) => pick(el, { type: 'openGame', game }), onLocked: (el, glowEl) => busy || lockedTap(el, glowEl) });
-  }
-
-  // ---- the Drawing book ----
-  // The menu (PR I: in src/drawing-menu.js).
-  function drawDrawingMenu(view, newDrawStar) {
-    drawMenu(view, {
-      newDrawStar,
-      stars: readDrawStars(),
-      all: readUnlockAll(), // Slice 5R: the parent's switch
-      busy: () => busy,
-      lockedTap,
-      pick: (el, event) => {
-        if (busy) return;
-        busy = true;
-        popSound();
-        el.classList.add('picked');
-        setTimeout(() => {
-          busy = false;
-          go(navigate(state, event));
-        }, TILE_PICK_MS);
-      },
-    });
-  }
-
-  // A dot-to-dot picture. The tick earns its star; back to the menu.
-  function drawDots(view) {
-    const mine = state;
-    const { level, picture } = state;
-    game = playDots(view, {
-      level,
-      picture,
-      onDone: () => {
-        if (state !== mine) return;
-        const id = pictureId(level, picture);
-        const fresh = !readDrawStars().includes(id);
-        saveDrawStar(id);
-        go(navigate(state, { type: 'pictureDone' }), { newDrawStar: fresh ? id : null });
-      },
-    });
-    if (upright) game.pause();
-  }
-
-  // The free-drawing page.
-  function drawPaper(view) {
-    game = playPaper(view);
-    if (upright) game.pause();
   }
 
   // One game (src/games-view.js). Finishing it once earns its tile's star; back to the menu.
