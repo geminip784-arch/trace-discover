@@ -128,6 +128,7 @@ export const SET_NOTES = {
   'num-ducks': 'Watch the ducks. How many now?',
   'num-look': 'How many fireflies did you see?',
   'num-ten': 'How many more to fill the box?',
+  cases: 'Match the big and small letters', // each round has its own line: src/cases.js casesNote
   // Sort it's newer sets; each board has its own line: sortNote.
   'sort-three': 'Three baskets: where does each thing go?',
   'sort-again': 'Sort them, then sort them another way',

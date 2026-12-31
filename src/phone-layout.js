@@ -268,10 +268,10 @@ export function memoryLayout(area, level, mm = MEMORY_PHONE, g = PHONE_AREA.gap)
 // tablet's. PR G: the board stands between the two slim button columns (src/rooms.js
 // shortColumn), so music never covers its corner and every row is whole; its
 // tiles are as big as fits (TARGET at most, PIECE_MIN at least) while a page
-// still holds `fill` places (the ABC board's 26 letters, the switch and the
-// pencil) where the screen has room for that many. Every page but a lone one
+// still holds `fill` places (the ABC board's 26 letters, the switch, the
+// pencil and the ducks) where the screen has room for that many. Every page but a lone one
 // ends with the next-page tile.
-export const BOARD_PHONE = { left: null, top: 8, right: null, bottom: 8, frame: 10, tile: TARGET, min: PIECE_MIN, gap: 8, fill: 28 };
+export const BOARD_PHONE = { left: null, top: 8, right: null, bottom: 8, frame: 10, tile: TARGET, min: PIECE_MIN, gap: 8, fill: 29 };
 // Columns, rows and the top row's columns that fit on a w x h screen, or null when not short.
 export function boardPageGrid(w, h, b = BOARD_PHONE) {
   if (!isShort(h)) return null;

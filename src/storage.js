@@ -9,6 +9,7 @@ import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-draw
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
+import { casesSaved } from './cases.js';
 import {
   CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, isChildsKey,
   cleanChildren, childById, currentOf, addChild, updateChild, removeChild, firstChild, migratedValue,
@@ -702,6 +703,28 @@ export function readFlip(store = activeStore()) {
 export function saveFlip(saved, store = activeStore()) {
   try {
     store.setItem(FLIP_KEY, JSON.stringify(saved));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Big and small letters: her level, the letters she knows and those she missed last time,
+// per child (src/cases.js casesSaved).
+
+export const CASES_KEY = 'td.cases';
+
+export function readCases(store = activeStore()) {
+  try {
+    return casesSaved(JSON.parse(store.getItem(CASES_KEY) ?? 'null'));
+  } catch {
+    return casesSaved(null);
+  }
+}
+
+export function saveCases(saved, store = activeStore()) {
+  try {
+    store.setItem(CASES_KEY, JSON.stringify(saved));
     return true;
   } catch {
     return false;

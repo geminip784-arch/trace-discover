@@ -20,7 +20,7 @@ import { CRAYONS } from '../data/drawings.js';
 
 const SMALL_TABLET = [[1024, 600], [1024, 530]];
 const BIG = [[1280, 800], [1280, 626], [1180, 820], [1133, 744]]; // the Galaxy Tab and the iPads
-const TILES = { urdu: 41, abc: 28, num: 22 }; // every tile of a board page, the extra tiles too
+const TILES = { urdu: 41, abc: 29, num: 23 }; // every tile of a board page, the extra tiles too
 
 test('the device check has the small tablet, installed and in a browser tab', () => {
   const D = createRequire(import.meta.url)('../tools/device-checks.cjs');
