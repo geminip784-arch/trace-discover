@@ -26,9 +26,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The longest one first, so it is never the last to get a computer.
         include:
-          - { name: held upright, run: 'device-checks.cjs --only ipad-10-portrait,ipad-mini-portrait,large-phone-portrait,small-phone-portrait' }
+          - { name: iPads held upright, run: 'device-checks.cjs --only ipad-10-portrait,ipad-mini-portrait' }
+          - { name: iPhones held upright, run: 'device-checks.cjs --only large-phone-portrait,small-phone-portrait' }
           - { name: iPad, run: device-checks.cjs --only ipad-10-landscape }
           - { name: iPad mini, run: device-checks.cjs --only ipad-mini-landscape }
           - { name: large iPhone, run: device-checks.cjs --only large-phone-landscape }
