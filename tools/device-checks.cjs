@@ -105,6 +105,12 @@ function openNumbers(game, wait = 1200) {
   };
 }
 
+// From the ABC board: the duck tile (on a small phone, on the board's next page).
+async function openCases(page) {
+  for (let t = 0; t < 4 && !(await page.$('.cases-tile')); t++) await tapWait(page, '.next-page', 900);
+  return tapWait(page, '.cases-tile', 1500);
+}
+
 const SCREENS = [
   { id: '0-door', url: '?door=1' }, // PR B: the clay front door, its tiles on the path
   { id: '1-home', url: '' },
@@ -138,6 +144,13 @@ const SCREENS = [
   { id: 'n-ducks-3', book: 'num', number: ['num-ducks', 3], act: openNumbers('num-ducks', 3600) },
   { id: 'n-look-3', book: 'num', number: ['num-look', 3], act: openNumbers('num-look', 4200) },
   { id: 'n-ten-3', book: 'num', number: ['num-ten', 3], act: openNumbers('num-ten') },
+  // Big and small letters: one letter, and words (the third question of level 4).
+  { id: 'c-letters', book: 'abc', cases: 2, act: openCases },
+  { id: 'c-words', book: 'abc', cases: 4, act: async (page) => {
+    if (!(await openCases(page))) return false;
+    for (let i = 0; i < 2; i++) { await page.evaluate(() => document.querySelectorAll('.np-card')[document.querySelector('.cs').dataset.right].click()); await page.waitForTimeout(2600); }
+    return true;
+  } },
   { id: 'g-path-rooms', game: ['path', 'path-rooms'] },
   { id: 'g-road-food', game: ['path', 'road-food'], seen: true },
   { id: 'g-road-hops', game: ['path', 'road-hops'], seen: true },
@@ -642,6 +655,7 @@ async function main() {
       const extra = {};
       if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
       if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
+      if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
       if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
       if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
       if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);

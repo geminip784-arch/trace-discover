@@ -179,7 +179,7 @@ test('Memory on every phone: 3, 6 and 7 pairs, every card at least 88 px, the to
 });
 
 test('letter boards on every phone: tiles 64 to 88 px (PR G), the board between the button columns, every tile on exactly one page', () => {
-  const counts = { urdu: BOARDS.urdu.tiles.length + 2, abc: BOARDS.abc.pages.upper.length + 2, num: BOARDS.num.tiles.length + 1 };
+  const counts = { urdu: BOARDS.urdu.tiles.length + 2, abc: BOARDS.abc.pages.upper.length + 3, num: BOARDS.num.tiles.length + 2 };
   for (const [dev, [w, h]] of Object.entries(PHONES)) {
     const g = boardPageGrid(w, h);
     // PR G: the board stands between the left and right button columns, so music never covers

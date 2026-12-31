@@ -294,7 +294,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     else if (screen === 'children') drawChildren(view);
     else if (screen === 'shelf') drawHome(view);
     else if (screen === 'room') drawRoom(view, state.room, { manifest, due: dueNow(), isBusy: () => busy, pick, sparkle, soon: comingSoon });
-    else if (screen === 'board') drawBoard(view, extra.newStar, extra.practised);
+    else if (screen === 'board') drawBoard(view, extra.newStar, extra.practised, extra.newGameStar);
     else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar ?? extra.practised);
     else if (screen === 'games') drawGames(view, extra.newGameStar);
     else if (screen === 'detective') drawDetective(view, { newGameStar: extra.newGameStar, pick, onLocked: (el, glowEl) => busy || lockedTap(el, glowEl) }); // Slice 10F
@@ -650,7 +650,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
 
   // ---- a letter board ----
   // practised: the letter whose practice pages she has just finished (PR A): its star pops and the tile glows once.
-  function drawBoard(view, newStar, practised = null) {
+  function drawBoard(view, newStar, practised = null, newGameStar = null) {
     const board = BOARDS[state.book];
     // PR C (C3): the board is the clay blackboard (ABC, 123) or the takhti (Urdu),
     // in nine pieces (src/board.js letterBoard), in the Learn room (soft behind
@@ -716,8 +716,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (sw) items.push(switchTile(sw));
     // Slice 5L: the pencil tile, last (in the ABC book, just after the switch).
     if (hasPencil(state.book)) items.push(pencilTile(practice));
-    // Then the tiles that open a page of games: the magnifying glass (Urdu), the rabbit (123).
-    items.push(...boardDoors(state.book, { pick }));
+    // Then the tiles that open a page of games: the magnifying glass (Urdu), the rabbit (123), the ducks (ABC).
+    items.push(...boardDoors(state.book, { pick, newGameStar }));
     // Slice 5S: on a phone the tiles come in pages of 88 px tiles (src/phone-layout.js);
     // the tablet keeps one page with everything, as before.
     // PR I: in src/board-pages.js.
