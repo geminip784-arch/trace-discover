@@ -520,7 +520,7 @@ export function saveGameStar(id, store = activeStore()) {
 
 // ---------------------------------------------------------------------------
 // The Drawing book (Slice 5E): the pictures she has finished ('L1:house',
-// 'L3:car-building', ...), each a gold star on its tile.
+// 'L3:castle-dragon', ...), each a gold star on its tile.
 
 export const DRAW_STARS_KEY = 'td.drawings';
 

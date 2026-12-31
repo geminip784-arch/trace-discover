@@ -260,7 +260,7 @@ test('Slice 5E: shelf -> drawing -> a picture or the paper -> back to drawing; h
   assert.deepEqual(navigate(dots, { type: 'pictureDone' }), drawing);
   assert.deepEqual(navigate(dots, { type: 'back' }), drawing);
   assert.deepEqual(navigate(dots, { type: 'home' }), SHELF);
-  assert.deepEqual(navigate(drawing, { type: 'openPicture', level: 3, picture: 'fish-sun' }), { screen: 'dots', level: 3, picture: 'fish-sun' });
+  assert.deepEqual(navigate(drawing, { type: 'openPicture', level: 3, picture: 'castle-dragon' }), { screen: 'dots', level: 3, picture: 'castle-dragon' });
   assert.equal(navigate(drawing, { type: 'openPicture', level: 3, picture: 'house' }), drawing);
   assert.equal(navigate(drawing, { type: 'openPicture', level: 1, picture: 'building' }), drawing);
   assert.equal(navigate(drawing, { type: 'openPicture', level: 4, picture: 'house' }), drawing);

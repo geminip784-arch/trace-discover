@@ -41,7 +41,7 @@ const FILL_MS = 1300;
 // PR I: the tick that finishes, a white tick on the green clay button (as the practice pages' check).
 const TICK_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 34 L27 47 L51 19" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>';        // the colors fill in, then the next thing (level 3) or the crayons
 
-// level: 1, 2 or 3; picture: 'house', 'car-building', ...; onDone(): the tick.
+// level: 1, 2 or 3; picture: 'house', 'castle-dragon', ...; onDone(): the tick.
 // Returns { stop, pause, resume }.
 export function playDots(view, { level, picture, onDone = () => {} }) {
   const pic = findPicture(level, picture);
@@ -134,7 +134,7 @@ export function playDots(view, { level, picture, onDone = () => {} }) {
   function showPart(k) {
     part = k;
     const thing = pic.things[k];
-    dots = placeDots(dotsFor(thing, level), boxes[k]);
+    dots = placeDots(dotsFor(thing), boxes[k]);
     glideTo(boundsOf(dots));
     // Seen from near, the thing before it would show cut off at the paper's edge: it waits out of sight.
     for (const el of [...artG.children, ...lineInk.el.children]) el.classList.add('dw-away');

@@ -35,7 +35,7 @@ export function drawDrawingMenu(view, { newDrawStar, stars, all, pick, lockedTap
       el.className = `dw-tile${p.things.length > 1 ? ' wide' : ''}`;
       el.setAttribute('role', 'button');
       el.setAttribute('aria-label', id);
-      el.innerHTML = p.things.map((t) => `<span>${done ? pictureSVG(t) : previewSVG(t, level)}</span>`).join('');
+      el.innerHTML = p.things.map((t) => `<span>${done ? pictureSVG(t) : previewSVG(t)}</span>`).join('');
       if (done) {
         const star = document.createElement('span');
         star.className = `star${id === newDrawStar ? ' new' : ''}`;

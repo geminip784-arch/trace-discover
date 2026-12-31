@@ -371,7 +371,7 @@ A play never repeats a set (or board, or row) from the play before it of the sam
 ### Drawing book
 
 - **Free paper.** Crayons and an eraser on a blank board. A press-and-hold ring clears the page. There is no scoring.
-- **Dot to dot**, in three levels. Levels 1 and 2 have six pictures each (house, sun, fish, car, cat, tree). Level 3 has four pictures with two things each (car and building, house and tree, fish and sun, cat and house). She joins the numbered dots, and the finished shape fills with color. She can then color over it with crayons and the eraser, and tap the big tick when she is done. Finishing 3 pictures of a level opens the next level.
+- **Dot to dot**, in three levels. Every level has its own drawings, harder ones each time, never the same picture with more dots. Level 1 has six simple shapes of 6 to 8 dots (house, sun, fish, car, cat, tree). Level 2 has six of 11 or 12 dots (boat, butterfly, duck, rocket, whale, crown). Level 3 has four pictures with two things each, 13 or 14 dots a thing (castle and dragon, dinosaur and volcano, elephant and palm tree, robot and spaceship). She joins the numbered dots, and the finished shape fills with color. She can then color over it with crayons and the eraser, and tap the big tick when she is done. Finishing 3 pictures of a level opens the next level.
 
 ### Music
 
