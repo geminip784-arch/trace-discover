@@ -411,7 +411,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Found while building it, already on the live app: on the children page a child's picture covers their name (`.pic` of the rooms also catches `.kids .pic`). `.kids .pic { position: static; }` would fix it.
 
 ## From PR J (works with no internet)
-- Ask Chrome to keep the app's storage (`navigator.storage.persist()`), so a tablet that runs out of space never clears her progress, the voice clips or the offline copy by itself.
+- Backup and restore: the only protection when a person clears the browser's data, deletes the app or loses the device (`src/keep-storage.js` only stops the browser from clearing it by itself).
+- On a phone held upright (412 px wide) the children page's rows are wider than the screen: the Remove button is cut off at the right edge.
 
 ## From the family test fixes
 - Words for ث ح ذ ژ ض ظ (and ء) wait for approval; a word added to `data/finds.js` then leaves the list in `tests/picture-pages.test.js`.
