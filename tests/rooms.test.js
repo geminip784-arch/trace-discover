@@ -30,7 +30,7 @@ test('the shape bits survive the round trip, and a mask becomes its cells', () =
 
 test('every room\'s objects are cut out, their files are there, and each opens something real', () => {
   assert.deepEqual(Object.keys(ROOMS_ART), ROOM_IDS);
-  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'world', 'surprise', 'finds', 'lessons', 'flip', 'soon']);
+  const opens = new Set([...Object.keys(BOARDS), 'shapes', 'name', 'games', 'drawing', 'world', 'surprise', 'finds', 'days', 'lessons', 'flip', 'soon']);
   for (const room of ROOM_IDS) {
     const art = ROOMS_ART[room];
     // The little lessons' door is no part of the painting: tests/lessons.test.js checks it.

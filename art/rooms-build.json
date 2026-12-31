@@ -37,19 +37,19 @@
   "explore": {
    "tone": [
     [
-     1.064,
-     -12.2
+     1.025,
+     -6.7
     ],
     [
-     1.077,
-     -14.8
+     1.117,
+     -21.6
     ],
     [
-     1.022,
-     -4.8
+     1.061,
+     -9.8
     ]
    ],
-   "ms": 8609
+   "ms": 6909
   },
   "deen": {
    "tone": [
@@ -236,13 +236,13 @@
    "via": "diff",
    "file": "assets/rooms/explore/frame.webp",
    "box": [
-    564,
+    563,
     97,
-    793,
+    794,
     534
    ],
-   "area": 414786,
-   "bytes": 25128
+   "area": 414913,
+   "bytes": 25118
   },
   {
    "room": "explore",
@@ -253,10 +253,10 @@
     118,
     449,
     307,
-    419
+    418
    ],
-   "area": 80781,
-   "bytes": 8654
+   "area": 80594,
+   "bytes": 8594
   },
   {
    "room": "explore",
@@ -269,8 +269,22 @@
     156,
     320
    ],
-   "area": 27256,
-   "bytes": 6608
+   "area": 27263,
+   "bytes": 6712
+  },
+  {
+   "room": "explore",
+   "id": "shelf",
+   "via": "poly",
+   "file": "assets/rooms/explore/shelf.webp",
+   "box": [
+    568,
+    630,
+    783,
+    373
+   ],
+   "area": 291441,
+   "bytes": 17642
   },
   {
    "room": "deen",
@@ -498,6 +512,6 @@
   }
  ],
  "totals": {
-  "bytes": 322618
+  "bytes": 340294
  }
 }

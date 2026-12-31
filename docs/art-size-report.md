@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 517 files, 13.58 MB** (13904 KB).
+**Total: 517 files, 13.58 MB** (13909.7 KB).
 
 Over 200 KB: none.
 
@@ -20,7 +20,7 @@ Over 200 KB: none.
 | lesson | 35 | 720 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
-| backdrop | 44 | 3813.5 KB | 1280 | 1920 | 150 KB |
+| backdrop | 44 | 3819.3 KB | 1280 | 1920 | 150 KB |
 | board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 | landmark | 84 | 3088.4 KB | 400 | 800 | 60 KB |
@@ -410,7 +410,7 @@ Over 200 KB: none.
 | scene-zoo | scene | 62.3 KB | 1920x1080 | 86 | scene-zoo.png.jpg |
 | scene-sea | scene | 50.2 KB | 1920x1080 | 86 | scene-sea.png.jpg |
 | room-learn | backdrop | 78.5 KB | 1920x1051 | 86 | room-learn.jpg |
-| room-explore | backdrop | 59.5 KB | 1920x1051 | 86 | room-explore.png.jpg |
+| room-explore-shelf-2 | backdrop | 65.2 KB | 1920x1051 | 86 | room-explore-shelf-2.jpg |
 | room-play | backdrop | 92.7 KB | 1920x1051 | 86 | room-play.png.jpg |
 | room-mydeen | backdrop | 61.3 KB | 1920x1051 | 86 | room-mydeen.jpg |
 | inside-learn | backdrop | 56.3 KB | 1920x1051 | 86 | inside-learn.png.jpg |
@@ -592,7 +592,7 @@ Over 200 KB: none.
 - scene-market.jpg: the treasure hunt story (later)
 - scene-old-gate.jpg: the treasure hunt story (later)
 - scene-sky.jpg: the treasure hunt story (later)
-- room-explore-shelf-2.jpg: the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added
+- room-explore.png.jpg: the Explore room before its everyday shelf: room-explore-shelf-2.jpg replaced it
 - body-boy.jpg: the body topic in Explore (later)
 - body-girl.jpg: the body topic in Explore (later)
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
@@ -601,8 +601,11 @@ Over 200 KB: none.
 - deen-pray-bow-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-bow-girl.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-3.jpg: My Deen (later): waiting for the scholar
+- deen-pray-girl-low.jpg: My Deen (later): waiting for the scholar
+- deen-pray-girl-low-2.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-boy-2.jpg: My Deen (later): waiting for the scholar
+- deen-pray-boy-3.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-1.jpg: My Deen (later): waiting for the scholar
 - deen-pray-girl-2.jpg: My Deen (later): waiting for the scholar
 - deen-wudu-boy.jpg: My Deen (later): waiting for the scholar

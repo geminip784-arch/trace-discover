@@ -28,6 +28,7 @@ export const HOWTO = {
   flip: 'Jugnu flips each page that turns once and turns it back, then points at the tick (step 2: at the book, then along the pictures)',
   pattern: 'Jugnu hops along the row while each group lights up, stops at the empty spot, and all three cards lift (never the right one alone)',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
+  days: 'The whole week rolls by once more, and Jugnu flies along the wagons (no card is pointed at)',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
   cases: 'Jugnu flies along the cards as each turns over and shows its own partner (never the right one alone)',
   // The school's Numbers page: each activity its own. None of them shows the answer.
@@ -46,6 +47,7 @@ export function howtoKind(game) {
   if (game === 'cases') return game;
   if (String(game).startsWith('detective')) return 'detective';
   if (String(game).startsWith('flip')) return 'flip';
+  if (game === 'days') return game;
   const family = String(game).split('-')[0]; // on the path page, two more ways to play
   if (family === 'road' || family === 'river') return family;
   return kindOf(game);

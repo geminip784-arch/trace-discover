@@ -48,7 +48,7 @@ export const SITE = {
       .filter((f) => !LESSON_ART.has(f) && !JUNGLE_ART.has(f)).map((f) => [`assets/art/${f}`, 'a pose or a thing that no story or lesson draws yet'])),
     'assets/flags/design/': "the flags' exact designs, for npm run flags: the app shows the clay ones",
     'assets/art/backdrops/story-': "the prophets' stories' paintings: no story screen yet",
-    'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore (Slice H2)',
+    'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore-shelf-2',
     'assets/art/backdrops/inside-play.webp': 'the old Play room: the rooms use room-play (Slice H2)',
     'assets/art/backdrops/mydeen-base.webp': 'the old My Deen room: the rooms use room-mydeen (Slice H2)',
     'assets/art/backdrops/gallery-frames.webp': 'the old gallery behind the Explore room\'s frame: it is the world map now',

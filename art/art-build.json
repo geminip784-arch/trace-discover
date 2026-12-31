@@ -9,7 +9,7 @@
  "pipeline": 2,
  "totals": {
   "count": 517,
-  "bytes": 14237658,
+  "bytes": 14243514,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -61,7 +61,7 @@
    },
    "backdrop": {
     "count": 44,
-    "bytes": 3905064
+    "bytes": 3910920
    },
    "board": {
     "count": 3,
@@ -24457,38 +24457,38 @@
    "key": "fd0b4fb1e641d30188cf190c983587ae961342bfbcb6223cc83a0a653fc7ebab"
   },
   {
-   "name": "room-explore",
-   "file": "assets/art/backdrops/room-explore.webp",
+   "name": "room-explore-shelf-2",
+   "file": "assets/art/backdrops/room-explore-shelf-2.webp",
    "category": "backdrop",
-   "source": "room-explore.png.jpg",
+   "source": "room-explore-shelf-2.jpg",
+   "sourceSha": "a19c385b52a4e2f95d9469d3813eef587ffe190082700adc77f57e22c4025a06",
+   "fileSha": "c6e453c1bbb3ef253efbb260597d66ef5d2336f93ab28b9002c997f97ceb1d14",
    "sourceFormat": "jpeg",
    "sourceSize": [
-    5376,
-    2944
+    2720,
+    1490
    ],
    "box": [
     0,
     0,
-    5376,
-    2944
+    2720,
+    1490
    ],
    "width": 1920,
    "height": 1051,
-   "bytes": 60942,
+   "bytes": 66798,
    "budgetKB": 150,
    "quality": 86,
    "css": 1280,
    "usedIn": [
-    "Explore room (swap slice)"
+    "Explore room, with its everyday shelf"
    ],
    "lift": {
     "lift": 1.6,
-    "full": 2.07,
+    "full": 2.2,
     "target": 203
    },
-   "key": "f3fec33699ed17121601608245a5276cc9a6a88e00a5520921be2a89180d0709",
-   "sourceSha": "78d2e3341551123b8c54b1ed79b89e92963b9125819618e2af54f439b1413210",
-   "fileSha": "3eca823fba7e9cd23774d9ecab3c5e41a6960ee8a4002ef56795dfef5b438c9d"
+   "key": "722b06f5c281b09c2f9dff219fcf6f9963b7363998b9b8b63fc5a3c7e344f410"
   },
   {
    "name": "room-play",

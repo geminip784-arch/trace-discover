@@ -3,6 +3,7 @@
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
 import { isNumberGame } from './numbers.js';
+import { DAYS_GAME } from './days.js';
 import { isShort, musicBox } from './render.js';
 import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
@@ -434,6 +435,7 @@ export function navigate(state, event) {
       if (go === 'lessons') return lessonsShelf(state.room); // the little lessons' bookcase
       if (go === 'world') return exploreStart() ?? state; // PR K: the world map
       if (go === 'surprise') return surpriseScreen(event.place) ?? state; // the globe
+      if (go === DAYS_GAME) return { screen: 'play', game: DAYS_GAME }; // the everyday shelf: the only thing on it, so it opens at once
       return state; // 'soon': Jugnu's "coming soon", no new screen
     }
     case 'openLesson':
@@ -497,6 +499,7 @@ export function navigate(state, event) {
     case 'openGame':
       return screen === 'games' && (Object.hasOwn(GAME_KINDS, state.kind ?? '') && GAME_KINDS[state.kind].includes(event.game)) ? { screen: 'play', game: event.game } : state;
     case 'gameDone':
+      if (screen === 'play' && state.game === DAYS_GAME) return { screen: 'room', room: 'explore' };
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
       if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
       if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
@@ -531,6 +534,7 @@ export function navigate(state, event) {
     case 'pictureDone':
       return screen === 'dots' ? { screen: 'drawing' } : state;
     case 'back':
+      if (screen === 'play' && state.game === DAYS_GAME) return { screen: 'room', room: 'explore' };
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
       if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
       if (screen === 'flip') return LEARN;

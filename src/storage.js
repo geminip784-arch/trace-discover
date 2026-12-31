@@ -8,6 +8,7 @@ import { flipSaved } from './flip.js';
 import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-drawings.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
+import { daysLevel } from './days.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
 import { casesSaved } from './cases.js';
 import {
@@ -680,6 +681,27 @@ export function addPatternPlay(level, store = activeStore()) {
     const all = readPatternPlays(store);
     all[level] = (all[level] ?? 0) + 1;
     store.setItem(PATTERN_KEY, JSON.stringify(all));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The days of the week: her level, per child (src/days.js nextDaysLevel says when it changes).
+
+export const DAYS_KEY = 'td.days';
+
+export function readDaysLevel(store = activeStore()) {
+  try {
+    return daysLevel(JSON.parse(store.getItem(DAYS_KEY) ?? '1'));
+  } catch {
+    return 1;
+  }
+}
+
+export function saveDaysLevel(level, store = activeStore()) {
+  try {
+    store.setItem(DAYS_KEY, JSON.stringify(daysLevel(level)));
     return true;
   } catch {
     return false;

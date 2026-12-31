@@ -86,6 +86,14 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A country with one set of places has one region, so she goes from the countries straight to its places.
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
 
+## The days of the week (Explore's everyday shelf)
+- The shelf under the Explore room's board is for everyday things; the board and the globe are for countries only. The days are the only thing on it, so a tap on the shelf opens them at once. When a second topic comes, the shelf gets a screen of its own, one cubby a topic. Never locked, and no star shows in the room.
+- A train with seven wagons, Monday behind the engine. A play starts with the whole week rolling by, a note higher each day; then names come off, the wagon asked for glows, and she taps the day that belongs there. At most three cards, and no card shows a day that is still on the train.
+- Four levels, the child's own (`src/days.js`): three days in a row, each with its own first letter; three days from anywhere, with Tuesday and Thursday or Saturday and Sunday among them; the whole week around one day; the day before or after a given one, whose other neighbor is always a card. At most one slip in a play goes up, five go down.
+- No voice yet: she knows a day by its first letters and its place, and the line at the top says what the grown-up reads out. At the end today's wagon glows ("Today is Thursday", from the tablet's clock).
+- **A hint shows the order, never the right card.** A wrong card wiggles; then the days on the train light up in order and stop at the wagon asked for, still empty. After two wrong cards for one wagon, and from the "?", the whole week rolls by again, every day alike. The "?" counts as a slip.
+- Where the whole train's names would be too small (a phone), the picture is closer and slides to the wagon asked for (`MIN_WAGON`).
+
 ## Big and small letters (the school)
 - It opens from the ABC board's duck tile, last on both pages. The big duck has the big letter, the little duck the small one; one place is empty and three cards wait. Five pairs make a play, and a star on the tile. Never locked: it is study.
 - Letter shapes only: no letter's sound is asked for or played. The letters are drawn from her own tracing files, true to size on one line, all in one ink (a letter's own board color would give its pair away).

@@ -170,7 +170,7 @@ const STORY_SCENES = [
 export const BACKDROPS = [
   // PR B: the new Learn room (the parrot gone, a child's desk with a name plate).
   { source: 'room-learn.jpg', usedIn: ['Learn room; its wall colour fills round the practice boards'] },
-  { source: 'room-explore.png.jpg', usedIn: ['Explore room (swap slice)'] },
+  { source: 'room-explore-shelf-2.jpg', usedIn: ['Explore room, with its everyday shelf'], high: 1051 }, // high: a pixel less than its shape gives, the height of every room picture,
   { source: 'room-play.png.jpg', usedIn: ['Play room (swap slice)'] },
   { source: 'room-mydeen.jpg', usedIn: ['My Deen room (swap slice)'] },
   { source: 'inside-learn.png.jpg', usedIn: ['inside Learn (swap slice)'] },
@@ -202,7 +202,7 @@ export const BACKDROPS = [
 // brightness lift (a gamma curve, tools/art/adjust.js liftTable): the one that
 // brings their average brightness to inside-play's, but at most `most`, so
 // the clay's shading is not washed out (a full match needs about 2.0).
-export const LIFT = { rooms: ['room-explore', 'inside-explore'], matchTo: 'inside-play', most: 1.6 };
+export const LIFT = { rooms: ['room-explore-shelf-2', 'inside-explore'], matchTo: 'inside-play', most: 1.6 };
 
 // Slice A2: the practice pages' clay boards. `seed` (shares of the picture) is
 // a point on the writing surface; tools/art/adjust.js measureBoard finds the
@@ -326,7 +326,7 @@ export const NOT_YET = {
   // The pictures checked on Dec 28.
   ...Object.fromEntries(['scene-cave', 'scene-heart-lake', 'scene-market', 'scene-old-gate', 'scene-sky']
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
-  'room-explore-shelf-2.jpg': 'the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added',
+  'room-explore.png.jpg': 'the Explore room before its everyday shelf: room-explore-shelf-2.jpg replaced it',
   ...Object.fromEntries(['body-boy', 'body-girl']
     .map((n) => [`${n}.jpg`, 'the body topic in Explore (later)'])),
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
@@ -466,7 +466,7 @@ export function artAssets() {
   for (const s of SCENES) list.push({ name: s.name, source: `${s.name}.png.jpg`, sheet: null, index: 0, category: 'scene', usedIn: [s.place === 'home' ? 'home screen background' : `find scene: ${s.place}`], color: null, focal: s.focal, options: {} });
   for (const b of BACKDROPS) {
     const name = outputName(b.source);
-    list.push({ name, source: b.source, sheet: null, index: 0, category: 'backdrop', usedIn: b.usedIn, color: null, options: LIFT.rooms.includes(name) ? { lift: true } : {} });
+    list.push({ name, source: b.source, sheet: null, index: 0, category: 'backdrop', usedIn: b.usedIn, color: null, options: { ...(LIFT.rooms.includes(name) ? { lift: true } : {}), ...(b.high ? { high: b.high } : {}) } });
   }
   for (const b of BOARDS) list.push({ name: b.name, source: b.source, sheet: null, index: 0, category: 'board', usedIn: b.usedIn, color: null, options: {} });
   for (const s of SWATCHES.swatches) list.push({ name: s.name, source: SWATCHES.source, sheet: null, index: 0, category: 'swatch', usedIn: ['practice pages: button faces'], color: null, options: { box: s.box, share: SWATCHES.share } });

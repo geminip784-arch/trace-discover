@@ -28,8 +28,8 @@ const IN = path.join(ROOT, 'art/incoming');
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null;
 const W = ROOM_OUT.width;
 
-async function rgbOf(file, width = W) {
-  const { data, info } = await sharp(file).resize(width).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+async function rgbOf(file, height = null) {
+  const { data, info } = await sharp(file).resize(W, height, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   return { data, w: info.width, h: info.height };
 }
 
@@ -133,8 +133,9 @@ const partsBox = (parts, w, h) => {
 
 // Lays a picture into an object's cut-out (`inlay`): rounded, its edge soft, and darker
 // close to the top and left, where the rim it lies under throws its shadow.
-async function layInlay(rgba, [ox, oy, ow, oh], { file, box: [x, y, w, h], r }) {
-  const { data } = await sharp(path.join(IN, file)).resize(w, h, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+async function layInlay(rgba, [ox, oy, ow, oh], { file, from, box: [x, y, w, h], r }) {
+  const src = sharp(from ? await sharp(path.join(IN, file)).resize(W).extract({ left: from[0], top: from[1], width: from[2], height: from[3] }).png().toBuffer() : path.join(IN, file));
+  const { data } = await src.resize(w, h, { fit: 'fill' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const edge = await polyAlpha([{ rect: [2, 2, w - 2, h - 2], r }], w, h);
   const soft = boxBlur1(edge, w, h, 2);
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -159,10 +160,10 @@ function boxBlur1(a, w, h, r) {
 
 async function doRoom(id, spec, session, record, rooms) {
   const t0 = Date.now();
-  const full = await rgbOf(path.join(IN, spec.full));
-  const empty = await rgbOf(path.join(IN, spec.empty));
   // The colours the app shows (the backdrop WebP, after any Slice A2 lift).
   const shown = await rgbOf(path.join(ROOT, spec.backdrop));
+  const full = await rgbOf(path.join(IN, spec.full), shown.h);
+  const empty = await rgbOf(path.join(IN, spec.empty), shown.h);
   const { w, h } = shown;
   if (full.w !== w || full.h !== h || empty.w !== w || empty.h !== h) throw new Error(`${id}: the pictures are not the same size`);
   const { alpha, tone } = differenceAlpha(full, empty);
@@ -245,7 +246,7 @@ async function doRoom(id, spec, session, record, rooms) {
       rgba[q + 3] = Math.round(v * 255);
       if (v >= 0.5) { mask[i] = 1; area++; }
     }
-    if (o.inlay) await layInlay(rgba, [x0 + cx, y0 + cy, cw, ch], o.inlay);
+    for (const lay of [o.inlay ?? []].flat()) await layInlay(rgba, [x0 + cx, y0 + cy, cw, ch], lay);
     const file = `${ROOM_OUT.dir}/${id}/${o.id}.webp`;
     const buf = await sharp(rgba, { raw: { width: cw, height: ch, channels: 4 } }).webp({ quality: ROOM_OUT.quality, alphaQuality: ROOM_OUT.alphaQuality, effort: 6 }).toBuffer();
     writeFileSync(path.join(ROOT, file), buf);

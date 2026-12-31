@@ -19,7 +19,8 @@
 // `also`: parts (as `poly`'s, below) added by hand to what the difference found, where
 // the object is the same colour as the wall behind it. `keep`: [x, y, w, h] px, the part that must be
 // whole on screen and clear of the corner buttons (src/rooms.js keepOf), else all of it. `inlay`: a picture laid into the
-// object's cut-out: { file (art/incoming), box: [x, y, w, h] px of the 1920-wide picture, r }.
+// object's cut-out: { file (art/incoming), box: [x, y, w, h] px of the 1920-wide picture, r }, or a list of
+// them; `from`: only that part of the file, [x, y, w, h] px at 1920 wide.
 
 import { WORLD_SHAPES } from './world-shapes.js';
 
@@ -79,7 +80,7 @@ export const ROOM_ART = {
     ],
   },
   explore: {
-    full: 'room-explore.png.jpg', empty: 'inside-explore.jpg', backdrop: 'assets/art/backdrops/room-explore.webp',
+    full: 'room-explore-shelf-2.jpg', empty: 'inside-explore.jpg', backdrop: 'assets/art/backdrops/room-explore-shelf-2.webp',
     objects: [
       // The board shows the clay world map (board-world.jpg: world-table.jpg's sea and land,
       // its sea carried on to the board's edges), under the rim's own soft shadow.
@@ -89,6 +90,13 @@ export const ROOM_ART = {
       { id: 'globe', box: [0.06, 0.42, 0.23, 0.83], via: 'diff', also: [{ rect: [152, 474, 425, 747], r: 137 }, { poly: [[283, 755], [320, 755], [322, 832], [280, 832]] }] },
       // The rolled map is painted in both pictures: the model finds it in its box.
       { id: 'map', box: [0.795, 0.48, 0.895, 0.8], via: 'model' },
+      // The everyday shelf under the board, as brown as the floor it stands on: traced. The
+      // week's train runs through its top row, a third in each cubby.
+      { id: 'shelf', via: 'poly', parts: [{ poly: [[568, 654], [594, 630], [1325, 630], [1351, 654], [1351, 996], [1343, 1003], [576, 1003], [568, 996]] }], inlay: [
+        { file: 'week-train.jpg', from: [60, 478, 554, 289], box: [602, 686, 219, 114], r: 16 },
+        { file: 'week-train.jpg', from: [690, 478, 554, 289], box: [851, 686, 219, 114], r: 16 },
+        { file: 'week-train.jpg', from: [1320, 478, 554, 289], box: [1100, 686, 219, 114], r: 16 },
+      ] },
     ],
     decor: [
       { id: 'window', box: [0.885, 0.17, 0.985, 0.48] },

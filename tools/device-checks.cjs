@@ -199,6 +199,12 @@ const SCREENS = [
   { id: 'd-drawing-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return page.evaluate(() => !document.querySelector('.dw-box').hidden); } },
   // PR I: the colouring step with its crayon box open (a tap on the crayon button).
   { id: 'd-dots-coloring-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return (await joinDots(page)) && openBox(page); } },
+  // The days of the week: the first train's cards (the whole week has rolled by), and a question about one day (level 4).
+  { id: 'w-days-1', book: 'days', howto: ['days'], wait: 6500 },
+  { id: 'w-days-4', book: 'days', howto: ['days'], wait: 6500, act: async (page) => {
+    await page.evaluate(() => localStorage.setItem('td.child.c1.days', '4'));
+    return (await tapWait(page, '#back', 900)) && tapTarget(page, 'shelf');
+  } },
   // Explore: the world map, the globe's surprise, Asia's countries, a country with one region, Australia's two sets, Peru's places (the longest names); PR K: Pakistan's regions, a region's landmarks (Sindh's names are the longest), a landmark.
   { id: 'x-map', book: 'world' },
   { id: 'x-surprise', book: 'surprise' },

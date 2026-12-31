@@ -423,7 +423,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.
 
 ## After Explore slice 1 (the world map and the surprise globe)
-- **[later]** An everyday shelf in the Explore room (weather, seasons, days; then day and night, animals, the body): it waits for its room picture. The board is for countries only.
+- **[later]** More on the Explore room's everyday shelf: weather and seasons (their pictures are raw art, `grid-weather.jpg` and `grid-seasons.jpg`), then day and night, animals, the body. The second topic needs a screen for the shelf, one cubby a topic; today its one topic, the days of the week, opens at once.
+- **[later]** The days of the week said aloud, as each wagon's name shows: with the voice work.
 - **[later]** Nothing on the map answers in words or sounds of its own yet: an animal could make its sound once there are recordings.
 - **[later]** With about 15 countries on one continent, a very small phone's cards are still big enough to tap, but their pictures are small: pages of cards would be kinder.
 

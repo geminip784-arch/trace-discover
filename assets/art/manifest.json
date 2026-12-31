@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 14237658,
+ "totalBytes": 14243514,
  "assets": [
   {
    "name": "avatar-cat",
@@ -4222,15 +4222,15 @@
    "bytes": 80390
   },
   {
-   "name": "room-explore",
-   "file": "assets/art/backdrops/room-explore.webp",
+   "name": "room-explore-shelf-2",
+   "file": "assets/art/backdrops/room-explore-shelf-2.webp",
    "category": "backdrop",
-   "source": "room-explore.png.jpg",
-   "sourceSha": "78d2e3341551123b8c54b1ed79b89e92963b9125819618e2af54f439b1413210",
-   "fileSha": "3eca823fba7e9cd23774d9ecab3c5e41a6960ee8a4002ef56795dfef5b438c9d",
+   "source": "room-explore-shelf-2.jpg",
+   "sourceSha": "a19c385b52a4e2f95d9469d3813eef587ffe190082700adc77f57e22c4025a06",
+   "fileSha": "c6e453c1bbb3ef253efbb260597d66ef5d2336f93ab28b9002c997f97ceb1d14",
    "width": 1920,
    "height": 1051,
-   "bytes": 60942
+   "bytes": 66798
   },
   {
    "name": "room-play",
