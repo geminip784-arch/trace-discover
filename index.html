@@ -1822,6 +1822,8 @@
     import './src/cutout.js'; // first: the iPhone's camera cutout, before any layout
     import { registerOffline } from './src/offline.js';
     registerOffline(); // PR J: the app works with no internet after one start online
+    import { keepOnFirstTap } from './src/keep-storage.js';
+    keepOnFirstTap(); // asks the browser never to clear the saved progress by itself
     for (const type of ['contextmenu', 'selectstart', 'dragstart']) {
       document.addEventListener(type, (e) => {
         if (e.target.closest?.('textarea, input')) return; // the debug log box and the setup fields only
