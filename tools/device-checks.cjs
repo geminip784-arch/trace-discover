@@ -101,6 +101,8 @@ function openNumbers(game, wait = 1200) {
   return async (page) => {
     for (let t = 0; t < 4 && !(await page.$('.numbers-tile')); t++) await tapWait(page, '.next-page', 900);
     const ok = await tapWait(page, '.numbers-tile', 1000);
+    // A slow computer can need over a second to open the page; one that never comes still fails.
+    for (let ms = 0; ok && ms < 5000 && !(await page.$('.nm-tile')); ms += 100) await page.waitForTimeout(100);
     return ok && (!game || tapWait(page, `.nm-tile[data-game="${game}"]`, wait));
   };
 }
