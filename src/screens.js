@@ -46,7 +46,7 @@ import { kindOf } from './game-list.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
 import { detectiveTile, drawDetective } from './detective-menu.js';
 import { numbersTile, drawNumbers } from './numbers-screen.js';
-import { DRAWING_SCREENS, drawDrawing } from './drawing-screens.js';
+import { DRAWING_SCREENS, drawDrawing, hasDrawings } from './drawing-screens.js';
 import { EXPLORE_SCREENS } from './explore.js';
 import { drawExplore } from './explore-screens.js';
 import { drawRoom } from './room-screen.js';
@@ -158,7 +158,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     popSound();
     go(navigate(state, { type: 'switchChild' }));
   });
-  els.back.addEventListener('click', () => go(navigate(state, { type: 'back' })));
+  els.back.addEventListener('click', () => go(navigate(state, { type: 'back', shelf: hasDrawings() })));
   // Slice 5J part 2: Jugnu shows the current set again; the game decides what, and never moves for her.
   // The practice pages (pages 1 and 2): he shows the page's letter or name, only when she taps it.
   els.showme?.addEventListener('click', () => { if (state.screen === 'play' || state.screen === 'practice') game?.showMe?.(); });

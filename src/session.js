@@ -513,7 +513,11 @@ export function navigate(state, event) {
       return screen === 'drawing' && DRAW_PICTURES[event.level]?.includes(event.picture)
         ? { screen: 'dots', level: event.level, picture: event.picture } : state;
     case 'openPaper':
-      return screen === 'drawing' ? { screen: 'paper' } : state;
+      // With drawings on her shelf (`shelf`), the menu's paper leads there; its first place is a new sheet.
+      if (screen === 'drawing') return { screen: event.shelf === true ? 'drawings' : 'paper' };
+      return screen === 'drawings' ? { screen: 'paper' } : state;
+    case 'openDrawing': // one from her shelf, to look at or draw on
+      return screen === 'drawings' && Number.isInteger(event.id) ? { screen: 'paper', drawing: event.id } : state;
     case 'pictureDone':
       return screen === 'dots' ? { screen: 'drawing' } : state;
     case 'back':
@@ -525,7 +529,8 @@ export function navigate(state, event) {
       if (screen === 'numbers') return boardState('num');
       if (screen === 'play') return state.from === 'learn' ? LEARN : setsOf(state.game);
       if (screen === 'games' && state.kind) return { screen: 'games' };
-      if (screen === 'dots' || screen === 'paper') return { screen: 'drawing' };
+      if (screen === 'paper' && event.shelf === true) return { screen: 'drawings' }; // her drawing, on her shelf
+      if (screen === 'dots' || screen === 'paper' || screen === 'drawings') return { screen: 'drawing' };
       if (screen === 'practice' && state.book === NAME_BOOK) return { screen: NAME_BOOK };
       if (screen === 'practice') return state.book ? boardState(state.book, pageOf(state.char)) : SHELF;
       // Slice H2: back always leads to the room the screen was opened from.
@@ -559,7 +564,7 @@ export function todayLetter(due, manifest, nameOk) {
 export function tuneFor(screen, game = null) {
   if (screen === 'play' && isFlip(game)) return null;
   if (screen === 'shelf' || screen === 'toys' || screen === 'room' || screen === 'lessons') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'dots', 'paper', 'detective', 'flip', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'drawings', 'dots', 'paper', 'detective', 'flip', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }

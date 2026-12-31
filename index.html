@@ -1253,6 +1253,25 @@
     .dw-level.locked .dw-mark { opacity: 0.35; }
     .dw-free.picked, .dw-tile.picked { animation: pick 0.22s ease-out; }
 
+    /* Her shelf of free drawings (src/drawing-shelf.js; sizes: src/my-drawings.js shelfLayout):
+       each on a clay card (the UI kit's, as the menu's), on honey clay planks in the soft Play room. */
+    .view-drawings { background: #E9DCC6; touch-action: none; }
+    .pp-shelf { position: absolute; display: flex; flex-direction: column; }
+    .pp-row { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: space-evenly; padding-bottom: var(--plank); }
+    .pp-row::after { content: ''; position: absolute; left: 0; right: 0; bottom: calc(var(--plank) * 0.25); height: calc(var(--plank) * 0.75); border-radius: 999px;
+      background: url(assets/art/swatches/swatch-honey.webp) center / 300px; box-shadow: inset 0 3px 3px rgba(255, 240, 205, 0.6), inset 0 -5px 6px rgba(120, 75, 25, 0.35), 0 6px 8px rgba(70, 45, 20, 0.3); }
+    .pp-tile {
+      position: relative; z-index: 1; box-sizing: border-box; flex: none; width: var(--w); height: var(--h); padding: calc(var(--h) * 0.1);
+      display: flex; align-items: center; justify-content: center; touch-action: none; cursor: pointer; transform-origin: 50% 100%;
+      background: linear-gradient(#EFE2C8, #EFE2C8) center / calc(100% - var(--h) * 0.16) calc(100% - var(--h) * 0.16) no-repeat;
+      border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--h) * 72 / 480) stretch;
+      filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.32));
+    }
+    .pp-tile.empty { visibility: hidden; }
+    .pp-tile > svg { height: 100%; width: auto; max-width: 100%; pointer-events: none; }
+    .pp-tile > canvas { display: block; background: #fff; border-radius: 6px; pointer-events: none; }
+    .pp-tile.picked { animation: pick 0.22s ease-out; }
+
     /* A picture or the paper: the games' board (src/games.js), white like paper. */
     .gm-board.dw-board { background: none; box-shadow: none; border-radius: 0; }
     .dw-ink path, .dw-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }

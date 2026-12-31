@@ -171,6 +171,9 @@ const SCREENS = [
   { id: '9-copy-review', url: '?debug=1&char=A&review=1', wait: 3500, debug: true },
   // PR G: the screens the check did not cover yet.
   { id: 'd-drawing', book: 'drawing', boxSeen: true, act: (page) => tapWait(page, '.dw-free', 1500) },
+  // Her shelf of free drawings, with more of them than one page holds, and its last page.
+  { id: 'd-shelf', book: 'drawing', act: async (page) => (await saveDrawings(page)) && tapWait(page, '.dw-free', 1500) },
+  { id: 'd-shelf-last', book: 'drawing', act: async (page) => { let ok = (await saveDrawings(page)) && await tapWait(page, '.dw-free', 1500); while (ok && !(await page.$('.pp-tile .pip.on:last-child'))) ok = await tapWait(page, '.pp-tile:last-child:has(.pips)', 400); return ok; } },
   { id: 'd-dots-picker', book: 'drawing' },
   { id: 'd-dots-puzzle', book: 'drawing', act: (page) => tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500) },
   { id: 'd-dots-coloring', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return joinDots(page); } },
@@ -217,6 +220,22 @@ async function tapWait(page, selector, ms) {
   const ok = await page.evaluate((sel) => { const el = document.querySelector(sel); el?.click(); return !!el; }, selector);
   await page.waitForTimeout(ms);
   return ok;
+}
+// 20 free drawings on her shelf, made by code: a house, a sun, a flower, a rainbow.
+function saveDrawings(page) {
+  return page.evaluate(async () => {
+    const { savePaper, readPapers } = await import('/src/storage.js');
+    const ink = (color, pts) => ({ kind: 'ink', color, width: 22, pts });
+    const ring = (color, x, y, r, to = 6.4) => ink(color, Array.from({ length: 40 }, (_, i) => [x + r * Math.cos((i / 39) * to), y - r * Math.sin((i / 39) * to)]));
+    const all = [
+      [ink('#E53935', [[420, 380], [640, 200], [860, 380], [420, 380]]), ink('#795548', [[460, 380], [460, 620], [820, 620], [820, 380]]), ring('#FDD835', 1080, 150, 70)],
+      [ring('#FB8C00', 640, 320, 130), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => ink('#FDD835', [[640 + 170 * Math.cos(i * 0.785), 320 + 170 * Math.sin(i * 0.785)], [640 + 250 * Math.cos(i * 0.785), 320 + 250 * Math.sin(i * 0.785)]]))],
+      [ink('#2E7D32', [[640, 640], [630, 480], [640, 360]]), ...[0, 1, 2, 3, 4].map((i) => ring('#EC407A', 640 + 95 * Math.cos(i * 1.257), 270 + 95 * Math.sin(i * 1.257), 50)), ring('#FDD835', 640, 270, 30)],
+      ['#E53935', '#FB8C00', '#FDD835', '#7CB342', '#1565C0', '#8E24AA'].map((c, i) => ring(c, 640, 560, 420 - i * 34, 3.14)),
+    ];
+    for (let i = 0; i < 20; i++) savePaper(null, { h: 700, strokes: all[i % 4] });
+    return readPapers().length === 20;
+  });
 }
 // A flip book: every page and the tick, until a wrong word stands beside the asked one.
 async function missWord(page, step = 1) {
@@ -692,5 +711,5 @@ async function main() {
 }
 
 // PR H: tools/pr-h-shots.cjs loads this file for its sizes, screens and helpers.
-module.exports = { DEVICES, SCREENS, openApp, openGame, measure, judge, serve, tapWait };
+module.exports = { DEVICES, SCREENS, openApp, openGame, measure, judge, serve, tapWait, saveDrawings };
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
