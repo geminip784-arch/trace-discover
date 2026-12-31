@@ -10,7 +10,7 @@
 import {
   BOARDS, todayLetter, BOARD_BOX, boardTiles, boardSpace, boardGrid, localDay,
   startScreen, navigate, tuneFor, bookOf, tileColorOf, REVIEW_ORDER, booksWithDue, pageNow, pageSwitch, NAME_BOOK,
-  hasPencil, nameTile, hasDetective, hasNumbers, glyphOf,
+  hasPencil, nameTile, glyphOf,
 } from './session.js';
 import {
   readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
@@ -45,8 +45,9 @@ import { startScene } from './scene.js';
 import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { kindOf } from './game-list.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
-import { detectiveTile, drawDetective } from './detective-menu.js';
-import { numbersTile, drawNumbers } from './numbers-screen.js';
+import { boardDoors } from './board-doors.js';
+import { drawDetective } from './detective-menu.js';
+import { drawNumbers } from './numbers-screen.js';
 import { playDots } from './dots.js';
 import { playPaper } from './paper.js';
 import { pictureId } from './drawing.js';
@@ -715,10 +716,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (sw) items.push(switchTile(sw));
     // Slice 5L: the pencil tile, last (in the ABC book, just after the switch).
     if (hasPencil(state.book)) items.push(pencilTile(practice));
-    // Slice 10F: the Urdu board's magnifying-glass tile, after the pencil tile, opens Dot Detective.
-    if (hasDetective(state.book)) items.push(detectiveTile((el) => pick(el, { type: 'openDetective' })));
-    // The 123 board's rabbit tile opens the Numbers page.
-    if (hasNumbers(state.book)) items.push(numbersTile((el) => pick(el, { type: 'openNumbers' })));
+    // Then the tiles that open a page of games: the magnifying glass (Urdu), the rabbit (123).
+    items.push(...boardDoors(state.book, { pick }));
     // Slice 5S: on a phone the tiles come in pages of 88 px tiles (src/phone-layout.js);
     // the tablet keeps one page with everything, as before.
     // PR I: in src/board-pages.js.
