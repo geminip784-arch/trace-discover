@@ -9,7 +9,7 @@
  "pipeline": 2,
  "totals": {
   "count": 517,
-  "bytes": 14212564,
+  "bytes": 14237658,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -73,7 +73,7 @@
    },
    "landmark": {
     "count": 84,
-    "bytes": 3137446
+    "bytes": 3162540
    }
   }
  },
@@ -27019,31 +27019,31 @@
    "name": "tr-bluemosque",
    "file": "assets/art/landmarks/tr-bluemosque.webp",
    "category": "landmark",
-   "source": "landmarks-turkiye.jpg",
-   "sourceSha": "88cb98e1c9825e80ad30fd417874a5f0013847ecb3045f37d86c5fdd5ce2c2e7",
-   "fileSha": "d19dff7004c542a24e9b8b59554061e09bf0cc7ace594d676717972d4d3e2ee9",
+   "source": "landmark-blue-mosque.jpg",
+   "sourceSha": "fb006fd31b5bcd6e495da15bff4d14c67cc35da5b50129b5784af19de05d58ff",
+   "fileSha": "efc615ff52e7339e33435e571258790488e8581b86e008378942a6c66d22fc37",
    "sourceFormat": "jpeg",
    "sourceSize": [
-    5376,
-    2944
+    2720,
+    1530
    ],
    "box": [
-    196,
-    912,
-    1164,
-    1188
+    785,
+    206,
+    1178,
+    1172
    ],
    "slot": 0,
    "width": 800,
    "height": 800,
-   "bytes": 30884,
+   "bytes": 55978,
    "budgetKB": 60,
    "quality": 86,
    "css": 400,
    "usedIn": [
     "Explore"
    ],
-   "key": "7841160dd52d4967f62f6a20eec5b3036eb26dab9513b69279f3c640fcbbc078"
+   "key": "0d4f757d17e3ade9f09448fc2b75d6473fa47056338cff0af7b597130fcc0d0f"
   },
   {
    "name": "tr-cappadocia",
@@ -27073,7 +27073,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "4af3cdcc0c9e39befc684178d35bd0a128a9644ef10577d92d68454debfabfef"
+   "key": "b98d17131f5cc742984d0e74d033b5fc74e36650836178d96e0996b31e7fd3cc"
   },
   {
    "name": "tr-pamukkale",
@@ -27103,7 +27103,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "5905fbcc8ab4428c77ea40fe80c2d4c5d02991344722169f4058e312a03edc92"
+   "key": "e0c8618f78f2dd68d4badce1801a308a3b9d907179ca82626ca564b2ce7d37ec"
   },
   {
    "name": "tr-galata",
@@ -27133,7 +27133,7 @@
    "usedIn": [
     "Explore"
    ],
-   "key": "abd390a7daeac5646d831d5fe7a76641102ce5ec7d5aee35cab2f0bc80c5b118"
+   "key": "ab51045821b9151f6d1d474ad98bc60bf2effe3fb05a4d2e0b21a111b9148fc2"
   },
   {
    "name": "au-opera",
