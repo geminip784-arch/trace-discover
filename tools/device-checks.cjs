@@ -15,6 +15,7 @@
 //                                               temporary folder, never over the Safari ones
 //   node tools/device-checks.cjs --only small-phone,ipad-mini-portrait   only those devices (a device id, or id-orientation)
 //   node tools/device-checks.cjs --screens home,name            only those screens
+//   node tools/device-checks.cjs --workers 3    three screens at a time (a computer with 4 cores or more)
 //
 // Screenshots: docs/screenshots/devices/<device>-<orientation>/<screen>.png
 //
@@ -647,6 +648,50 @@ function judge(tag, m, dev = {}) {
   return fails;
 }
 
+// One screen on one size: opens it, takes its screenshot, and returns what is wrong with it.
+async function checkScreen(browser, base, { dev, s, dir, row }) {
+  const extra = {};
+  if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
+  if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
+  if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
+  if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
+  if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
+  if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
+  if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
+  // A page that crashes or never opens fails on its own screen, and the check goes on.
+  let ctx = null;
+  let fails;
+  try {
+    const opened = await openApp(browser, base, dev, s.url ?? '', s.name, extra);
+    ctx = opened.ctx;
+    const { page, errors } = opened;
+    let ok = true;
+    // Upright, the turn picture covers everything: that picture is the screenshot.
+    const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
+    if (s.game && !upright) ok = await openGame(page, s.game);
+    if (s.book && !upright) ok = await openFromHome(page, s.book);
+    if (s.room && !upright) ok = await tapHome(page, s.room, 1200);
+    if (s.act && ok && !upright) ok = await s.act(page);
+    // ?debug=1's own panels (grown-up tools) are not part of the layout.
+    if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
+    await page.waitForTimeout(s.wait ?? 600);
+    await page.screenshot({ path: path.join(dir, `${s.id}.png`) });
+    const m = await measure(page);
+    fails = [...(ok ? [] : ['could not open the screen']), ...judge(row.tag, m, dev), ...errors.map((e) => `page error: ${e}`)];
+    check(`${row.tag} ${s.id}`, fails.length === 0, fails.join('; '));
+    // PR I: Memory's level 3 card size on this screen (the first card's box, face up).
+    if (s.id === 'g-memory-3-up' && !upright) {
+      row.memory3 = await page.evaluate(() => { const c = document.querySelector('.mm-card .mm-face') ?? document.querySelector('.mm-card'); if (!c) return null; const r = c.getBoundingClientRect(); return `${Math.round(r.width)} x ${Math.round(r.height)}`; });
+      console.log(`     ${row.tag} Memory level 3 card: ${row.memory3} px`);
+    }
+  } catch (e) {
+    fails = [`the page crashed or stopped answering: ${String(e.message || e).split('\n')[0]}`];
+    check(`${row.tag} ${s.id}`, false, fails[0]);
+  }
+  await ctx?.close().catch(() => {});
+  return fails;
+}
+
 async function main() {
   ({ SHORT_SCREEN } = await import('../src/render.js'));
   SHORT_TAP = (await import('../src/rooms.js')).SHORT_SIZES.object;
@@ -661,62 +706,32 @@ async function main() {
     .filter((d) => !(process.argv.includes('--no-webkit') && d.engine === 'webkit'));
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const engines = {};
-  const summary = [];
-  for (const dev of devices) {
+  // Every screen of every size is one job: it has a page and a storage of its own, so
+  // jobs can run side by side. The report keeps the order of DEVICES and SCREENS.
+  const jobs = [];
+  const summary = devices.map((dev) => {
     const stand = dev.engine === 'webkit' && process.argv.includes('--webkit-in-chromium');
-    const engine = stand ? 'chromium' : dev.engine;
-    if (!engines[engine]) engines[engine] = await playwright()[engine === 'webkit' ? 'webkit' : 'chromium'].launch();
-    const browser = engines[engine];
     const dir = stand && argOut < 0 ? path.join(require('os').tmpdir(), 'device-checks-webkit-in-chromium', `${dev.id}-${dev.o}`) : path.join(OUT, `${dev.id}-${dev.o}`);
     fs.mkdirSync(dir, { recursive: true });
-    const tag = `${dev.id}-${dev.o} ${dev.w}x${dev.h} ${stand ? 'chromium (for webkit)' : dev.engine}`;
-    const row = { tag, fails: [], screens: screens.length };
-    for (const s of screens) {
-      const extra = {};
-      if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
-      if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
-      if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
-      if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
-      if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
-      if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
-      if (s.boxSeen) extra['td.child.c1.drawBox'] = 'yes';
-      // A page that crashes or never opens fails on its own screen, and the check goes on.
-      let ctx = null;
-      let fails;
-      try {
-        const opened = await openApp(browser, base, dev, s.url ?? '', s.name, extra);
-        ctx = opened.ctx;
-        const { page, errors } = opened;
-        let ok = true;
-        // Upright, the turn picture covers everything: that picture is the screenshot.
-        const upright = await page.evaluate(() => { const t = document.getElementById('turn'); return !!t && !t.hidden; });
-        if (s.game && !upright) ok = await openGame(page, s.game);
-        if (s.book && !upright) ok = await openFromHome(page, s.book);
-        if (s.room && !upright) ok = await tapHome(page, s.room, 1200);
-        if (s.act && ok && !upright) ok = await s.act(page);
-        // ?debug=1's own panels (grown-up tools) are not part of the layout.
-        if (s.debug) await page.evaluate(() => { for (const el of document.body.children) if (el.matches('pre, div') && el.style.zIndex === '10') el.remove(); });
-        await page.waitForTimeout(s.wait ?? 600);
-        await page.screenshot({ path: path.join(dir, `${s.id}.png`) });
-        const m = await measure(page);
-        fails = [...(ok ? [] : ['could not open the screen']), ...judge(tag, m, dev), ...errors.map((e) => `page error: ${e}`)];
-        check(`${tag} ${s.id}`, fails.length === 0, fails.join('; '));
-        // PR I: Memory's level 3 card size on this screen (the first card's box, face up).
-        if (s.id === 'g-memory-3-up' && !upright) {
-          row.memory3 = await page.evaluate(() => { const c = document.querySelector('.mm-card .mm-face') ?? document.querySelector('.mm-card'); if (!c) return null; const r = c.getBoundingClientRect(); return `${Math.round(r.width)} x ${Math.round(r.height)}`; });
-          console.log(`     ${tag} Memory level 3 card: ${row.memory3} px`);
-        }
-      } catch (e) {
-        fails = [`the page crashed or stopped answering: ${String(e.message || e).split('\n')[0]}`];
-        check(`${tag} ${s.id}`, false, fails[0]);
-      }
-      for (const f of fails) row.fails.push(`${s.id}: ${f}`);
-      await ctx?.close().catch(() => {});
+    const row = { tag: `${dev.id}-${dev.o} ${dev.w}x${dev.h} ${stand ? 'chromium (for webkit)' : dev.engine}`, fails: [], screens: screens.length };
+    for (const s of screens) jobs.push({ dev, s, dir, row, engine: stand ? 'chromium' : dev.engine });
+    return row;
+  });
+  const argWorkers = process.argv.indexOf('--workers');
+  const workers = argWorkers > 0 ? Number(process.argv[argWorkers + 1]) : 1;
+  if (!(Number.isInteger(workers) && workers >= 1)) throw new Error('--workers needs a whole number, 1 or more');
+  let next = 0;
+  // Each worker has its own browser, so one that crashes takes no other worker's screen with it.
+  await Promise.all(Array.from({ length: Math.min(workers, jobs.length) }, async () => {
+    const engines = {};
+    while (next < jobs.length) {
+      const job = jobs[next++];
+      if (!engines[job.engine]) engines[job.engine] = await playwright()[job.engine].launch();
+      job.fails = await checkScreen(engines[job.engine], base, job);
     }
-    summary.push(row);
-  }
-  for (const b of Object.values(engines)) await b.close();
+    for (const b of Object.values(engines)) await b.close();
+  }));
+  for (const { row, s, fails } of jobs) for (const f of fails) row.fails.push(`${s.id}: ${f}`);
   server.close();
   fs.writeFileSync(path.join(OUT, 'report.json'), JSON.stringify(summary, null, 2));
   const failed = results.filter((r) => !r.ok);

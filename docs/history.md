@@ -2,6 +2,8 @@
 
 The rules in `CLAUDE.md` and `docs/rules/` say what is true now. This list says when each rule came in. Dates are the merge dates on GitHub.
 
+**Add nothing here.** From January 2027 each PR adds a file of its own in `docs/history/` (how: `docs/history/README.md`), so PRs built side by side never conflict over this list.
+
 - 2026-10-23 — Slice 0: the viewport check page; measured the tablet in Chrome (1280 x 626 landscape, 800 x 1106 portrait, devicePixelRatio 1.5).
 - 2026-10-24 — Slices 1 and 2: ink that follows her finger; the whole screen writable; the L track and stroke scoring (`src/geometry.js`).
 - 2026-10-26 to 2026-11-05 — Slice 3A and the recorder upgrade: `recorder.html`; then every capital and digit generated from `data/glyphs.js`.

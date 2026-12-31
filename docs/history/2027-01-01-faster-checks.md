@@ -1,0 +1,1 @@
+- Faster Safari checks (Jan 1): each job of `safari.yml` opens three screens at a time (`--workers` in `tools/device-checks.cjs`) and leaves out the raw art and screenshots; every size, screen and check is the same as before. History notes are now one file for each PR (`docs/history/`).

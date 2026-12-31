@@ -26,7 +26,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The longest one first, so it is never the last to get a computer.
         include:
+          - { name: held upright, run: 'device-checks.cjs --only ipad-10-portrait,ipad-mini-portrait,large-phone-portrait,small-phone-portrait' }
           - { name: iPad, run: device-checks.cjs --only ipad-10-landscape }
           - { name: iPad mini, run: device-checks.cjs --only ipad-mini-landscape }
           - { name: large iPhone, run: device-checks.cjs --only large-phone-landscape }
@@ -34,18 +36,26 @@ jobs:
           - { name: iPhone in Safari with tabs, run: device-checks.cjs --only iphone-landscape-safari-tabs }
           - { name: small iPhone, run: device-checks.cjs --only small-phone-landscape }
           - { name: small iPhone in Safari, run: device-checks.cjs --only small-phone-landscape-safari }
-          - { name: held upright, run: 'device-checks.cjs --only ipad-10-portrait,ipad-mini-portrait,large-phone-portrait,small-phone-portrait' }
           - { name: no internet, run: offline-checks.cjs --quick --webkit, offline: true }
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out (without the raw art and screenshots, which no check opens)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/art/
+            !/docs/
+          sparse-checkout-cone-mode: false
       # Outside the repository: the app itself still has no such package.
       - name: Install Playwright
         timeout-minutes: 3
         run: |
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix /tmp/pw playwright@$PLAYWRIGHT_VERSION
           echo "NODE_PATH=/tmp/pw/node_modules" >> "$GITHUB_ENV"
+      # Three screens at a time: most of a screen's time is waiting for it to settle, and
+      # GitHub's computer has 4 cores.
       - name: Run the check
-        run: node tools/${{ matrix.run }} ${{ !matrix.offline && '--out shots' || '' }}
+        run: node tools/${{ matrix.run }} ${{ !matrix.offline && '--workers 3 --out shots' || '' }}
       - name: Keep the screenshots of a failed check
         if: failure()
         uses: actions/upload-artifact@v4
