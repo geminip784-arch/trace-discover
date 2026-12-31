@@ -5,9 +5,11 @@ import { PICTURES, LEVEL_PICTURES, PAIRS, CRAYONS, pictureSVG, previewSVG, crayo
 import {
   LEVELS, DOT_REACH_PX, DOT_REACH_SHARE, DOT_REACH_MIN, dotReach, wayBetween, levelPictures, findPicture, pictureId, dotsFor, boxesFor, placeDots, reachUnits,
   startDots, nextDot, startsAtDot, stepDots, HINT_FIRST_MS, HINT_EVERY_MS, HINT_MAX, hintAt, startIdle, tickIdle,
-  reachedIdle, levelOpen, UNLOCK_AFTER, rainbowColor, drawLogEntry, LEVEL1_DOTS, MAX_DOTS,
+  reachedIdle, levelOpen, UNLOCK_AFTER, rainbowColor, drawLogEntry, LEVEL1_DOTS, MAX_DOTS, fitPicture, nearView, boundsOf,
 } from '../src/drawing.js';
 import { boardFit, BOARD } from '../src/games.js';
+import { paperPlace } from '../src/board.js';
+import { canvasSize, replay } from '../src/strokes.js';
 
 const SCREENS = [[1280, 626], [1280, 800], [640, 626]];
 
@@ -141,6 +143,43 @@ test('on every screen, phones too, her line reaches a dot only when her finger i
       }
     }
   }
+});
+
+test('on a phone the thing she is drawing fills the paper: every dot on it, dots in a row at least 28 px apart', () => {
+  for (const [w, h] of [[932, 430], [915, 412], [852, 393], [826, 324], [740, 360], [667, 330], [640, 360], [592, 280]]) {
+    const { inner } = paperPlace(w, h);
+    const s = inner.w / 1280;
+    const paperH = Math.round(inner.h / s);
+    for (const level of LEVELS) for (const p of levelPictures(level)) {
+      const { boxes } = fitPicture(boxesFor(p.things), paperH, { scene: p.things.length > 1 });
+      p.things.forEach((t, k) => {
+        const what = `L${level} ${t} at ${w}x${h}`;
+        const dots = placeDots(dotsFor(t, level), boxes[k]);
+        const cam = nearView(boundsOf(dots), paperH);
+        assert.ok(cam.z > 1.1, `${what}: ${cam.z} times bigger`);
+        for (const [x, y] of dots) { // with the ring round it (33 units)
+          const [px, py] = [(x - cam.x) * cam.z, (y - cam.y) * cam.z];
+          assert.ok(Math.min(px, 1280 - px, py, paperH - py) >= 33 * cam.z, `${what}: on the paper`);
+        }
+        dots.forEach((a, i) => {
+          const b = dots[(i + 1) % dots.length];
+          const gap = Math.hypot(a[0] - b[0], a[1] - b[1]) * s * cam.z;
+          assert.ok(gap >= 28, `${what}: dots ${i + 1} and ${((i + 1) % dots.length) + 1} ${gap.toFixed(1)} px apart`);
+        });
+      });
+    }
+  }
+});
+
+test('her coloring is drawn from the same near view, and as before without one', () => {
+  const moves = [];
+  const ctx = { setTransform: (...m) => moves.push(m), clearRect() {} };
+  const paper = { w: 1280, h: 640 };
+  replay(ctx, [], canvasSize(0.5, 2, paper, { x: 100, y: 50, z: 2 }));
+  assert.deepEqual(moves.pop(), [2, 0, 0, 2, -200, -100]);
+  assert.deepEqual([canvasSize(0.5, 2, paper, { x: 100, y: 50, z: 2 }).width, canvasSize(0.5, 2, paper).width], [1280, 1280], 'no bigger canvas');
+  replay(ctx, [], canvasSize(0.5, 2, paper));
+  assert.deepEqual(moves.pop(), [1, 0, 0, 1, 0, 0]);
 });
 
 test('far apart dots keep the 40 px reach; close ones get a smaller one, never under 12 px or half the way', () => {
