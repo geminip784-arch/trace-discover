@@ -5,6 +5,7 @@ import { addFind, cleanFinds, addNameCard, isNameCard, isPageSticker, addPageSti
 import { cleanReviews, cleanPracticeMore, recordPractice } from './review.js';
 import { finishedEarlier } from './progress.js';
 import { flipSaved } from './flip.js';
+import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-drawings.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
@@ -538,6 +539,39 @@ export function saveDrawStar(id, store = activeStore()) {
     return true;
   } catch {
     return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Her free drawings (src/my-drawings.js), per child: the list, oldest first, and
+// each drawing under a key of its own, so a stroke rewrites only the one she is on.
+
+export const PAPERS_KEY = 'td.papers';
+export const paperKey = (id) => `td.paper.${id}`;
+
+export function readPapers(store = activeStore()) {
+  try { return cleanPapers(JSON.parse(store.getItem(PAPERS_KEY) ?? '[]')); } catch { return []; }
+}
+
+// One drawing, { h, strokes }; null when it is not there or cannot be read.
+export function readPaper(id, store = activeStore()) {
+  try { return unpackDrawing(store.getItem(paperKey(id)) ?? 'null'); } catch { return null; }
+}
+
+// Saves a drawing over number `id` (null: as a new one). Returns its number, or `id`
+// when it could not be saved: then what was saved before is still there, and no older
+// drawing was given up for it.
+export function savePaper(id, drawing, store = activeStore()) {
+  const text = packDrawing(drawing);
+  if (text === null) return id;
+  const put = placeDrawing(readPapers(store), id, text.length);
+  try {
+    store.setItem(paperKey(put.id), text);
+    store.setItem(PAPERS_KEY, JSON.stringify(put.list));
+    for (const old of put.gone) store.removeItem(paperKey(old));
+    return put.id;
+  } catch {
+    return id;
   }
 }
 

@@ -12,6 +12,7 @@ import { rainbowColor, crayonBox } from './drawing.js';
 import { minTarget } from './rooms.js';
 import { svgEl, replay as replayAnim, JUGNU_IMG } from './match.js';
 import { mountPaper } from './paper-board.js';
+import { fitDrawing } from './my-drawings.js';
 import { inkStroke, eraseStroke, canvasSize, drawStroke, setUnits, replay, RAINBOW_CHUNK } from './strokes.js';
 import { createHold } from './hold.js';
 import { trackSinglePointer } from './input.js';
@@ -117,13 +118,14 @@ export function createInk(parent, { width = 20 } = {}) {
 // and after every resize it is redrawn from the stroke list, in order.
 // The stroke she is drawing goes on the canvas a few segments at a time, in
 // requestAnimationFrame. clip: the paper's rounded edge in units, or null.
-// Returns { begin, erase, add, end, drop, resize, clearFade, stop, strokes }.
-export function createCanvasInk(board, { clip = null } = {}) {
+// strokes: what is on it from the start (a drawing from her shelf).
+// Returns { begin, erase, add, end, drop, resize, clearFade, stop, strokes, drawing }.
+export function createCanvasInk(board, { clip = null, strokes: before = [] } = {}) {
   const canvas = document.createElement('canvas');
   canvas.className = 'dw-canvas';
   board.el.appendChild(canvas);
   const ctx = canvas.getContext('2d');
-  let strokes = [];
+  let strokes = [...before];
   let cur = null;   // the stroke she is drawing (also the last in strokes)
   let drawn = 0;    // how many of its points are on the canvas
   let size = null;
@@ -201,6 +203,7 @@ export function createCanvasInk(board, { clip = null } = {}) {
     },
     stop() { if (clearing !== null) clearTimeout(clearing); },
     strokes: () => strokes,
+    drawing: () => cur !== null,
   };
 }
 
@@ -351,19 +354,29 @@ export function createCrayonBox(view, board, { button, buttonClass = 'dw-clear',
 // The free-drawing page: the paper (board-paper in the soft Play room, PR I),
 // the crayon button, the eraser and the clear button (press and hold) in the
 // right column. The first time she opens it the crayon box starts open.
+// drawing: one from her shelf to draw on ({ h, strokes }), or null: a new sheet.
+// onChange({ h, strokes }): after every stroke, so nothing is lost however she
+// leaves; onNewSheet(): she cleared the paper, and what she draws next is another
+// drawing (the one before stays on her shelf). src/drawing-screens.js saves them.
 // Returns { stop, pause, resume }.
-export function playPaper(view) {
+export function playPaper(view, { drawing = null, onChange = () => {}, onNewSheet = () => {} } = {}) {
   view.innerHTML = JUGNU_IMG;
   const board = mountPaper(view);
-  const ink = createCanvasInk(board);
+  const ink = createCanvasInk(board, { strokes: drawing ? fitDrawing(drawing, board.h).strokes : [] });
   let paused = false;
+  let tall = board.h; // the tallest the paper has been: all she drew is inside it
+  const finish = () => {
+    if (!ink.drawing()) return;
+    ink.end();
+    onChange({ h: tall, strokes: ink.strokes() });
+  };
   const first = !readDrawBoxSeen();
   if (first) saveDrawBoxSeen();
   const crayons = createCrayonBox(view, board, {
     button: CLEAR,
     hold: true,
     open: first,
-    onButton: () => { if (!paused) { popSound(); ink.clearFade(); } },
+    onButton: () => { if (!paused) { popSound(); ink.clearFade(); onNewSheet(); } },
   });
 
   const stopTracking = trackSinglePointer(board.el, {
@@ -374,14 +387,14 @@ export function playPaper(view) {
       else ink.begin(u, crayons.color(), 22);
     },
     onMove: (points) => ink.add(points.map(board.toUnits)),
-    onEnd: () => ink.end(),
+    onEnd: finish,
   });
   // The stroke she was drawing is dropped; everything else is redrawn to fit.
-  board.onResize = () => { ink.drop(); ink.resize(); crayons.place(); };
+  board.onResize = () => { ink.drop(); ink.resize(); tall = Math.max(tall, board.h); crayons.place(); };
 
   return {
     pause() { paused = true; crayons.cancelHold(); ink.drop(); },
     resume() { paused = false; },
-    stop() { stopTracking(); ink.stop(); board.stop(); },
+    stop() { finish(); stopTracking(); ink.stop(); board.stop(); },
   };
 }
