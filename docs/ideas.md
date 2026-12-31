@@ -417,7 +417,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 
 ## From the family test fixes
 - Words for ث ح ذ ژ ض ظ (and ء) wait for approval; a word added to `data/finds.js` then leaves the list in `tests/picture-pages.test.js`.
-- On a phone some dot-to-dot dots stand only 18 px apart (level 3). Fewer dots, or one thing at a time, on a short screen would suit a finger better.
+- ✅ (bigger dot to dot on phones) On a phone some dot-to-dot dots stood only 18 px apart (level 3). Now one thing at a time fills the paper.
+- On the 7-inch tablet a dot-to-dot picture is drawn as small as it was on a phone: the phones' nearer view (`nearView`) would suit it too.
 - Practice pages 2 and 3, the copy round and Dot Detective judge the small mark's shape but do not come near for it (she may write the parts in any order there). If a phone proves too small for it, a lens over the mark could follow.
 - Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.
 

@@ -190,3 +190,24 @@ export function fitPicture(boxes, h, { scene = false } = {}, f = PICTURE_FIT) {
     transform: `translate(${f.mid * (1 - k)} ${ty}) scale(${k})`,
   };
 }
+
+// ---- a dot-to-dot picture on a phone ----
+// On a short screen (a phone held sideways) she sees the thing she is drawing
+// from nearer: `rect` ({ x, y, w, h } in units: its dots, or its colored picture)
+// fills the paper (1280 x `h` units), `edge` units clear all round for the dots
+// and the ring that shows the next one. Nothing in the picture moves: only the
+// view. Returns { x, y, z }: the unit at the paper's top-left corner and how many
+// times bigger everything is.
+export const NEAR_EDGE = 38;
+export function nearView(rect, h, edge = NEAR_EDGE) {
+  const w = 2 * PICTURE_FIT.mid;
+  const z = Math.min(w / (rect.w + 2 * edge), h / (rect.h + 2 * edge));
+  return { x: rect.x + rect.w / 2 - w / z / 2, y: rect.y + rect.h / 2 - h / z / 2, z };
+}
+
+// The rectangle round some points.
+export function boundsOf(points) {
+  const xs = points.map((p) => p[0]), ys = points.map((p) => p[1]);
+  const x = Math.min(...xs), y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}

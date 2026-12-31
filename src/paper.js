@@ -131,7 +131,7 @@ export function createCanvasInk(board, { clip = null } = {}) {
   let clearing = null;
 
   function fit() {
-    size = canvasSize(board.s, globalThis.devicePixelRatio || 1, { w: board.w, h: board.h });
+    size = canvasSize(board.s, globalThis.devicePixelRatio || 1, { w: board.w, h: board.h }, board.cam);
     canvas.style.height = `${board.h}px`; // PR G: a short screen's board may be taller than 640
     canvas.width = size.width; // this also resets the context
     canvas.height = size.height;

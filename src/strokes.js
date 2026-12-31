@@ -20,9 +20,12 @@ export const eraseStroke = (pt, width = ERASER_WIDTH) => ({ kind: 'erase', color
 
 // The canvas backing store for a board drawn at s CSS px per unit, at the
 // screen's devicePixelRatio: its size in pixels and the units-to-pixels factor.
-export function canvasSize(s, dpr, board = { w: 1280, h: 640 }) {
+// cam: the board seen from nearer (src/drawing.js nearView): the unit at the
+// canvas's top-left corner and how many times bigger; without it, the whole board.
+export function canvasSize(s, dpr, board = { w: 1280, h: 640 }, cam = null) {
   const k = s * dpr;
-  return { width: Math.max(1, Math.round(board.w * k)), height: Math.max(1, Math.round(board.h * k)), k };
+  const size = { width: Math.max(1, Math.round(board.w * k)), height: Math.max(1, Math.round(board.h * k)), k };
+  return cam ? { ...size, k: k * cam.z, x: cam.x, y: cam.y } : size;
 }
 
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -79,10 +82,10 @@ export function setUnits(ctx, k, clip = null) {
 
 // Clear the canvas and draw every stroke again, in order. size: from
 // canvasSize. A clip set by setUnits stays in place (it is kept in pixels).
-export function replay(ctx, strokes, { width, height, k }) {
+export function replay(ctx, strokes, { width, height, k, x = 0, y = 0 }) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, width, height);
-  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.setTransform(k, 0, 0, k, x ? -x * k : 0, y ? -y * k : 0);
   for (const s of strokes) drawStroke(ctx, s);
 }
 

@@ -1258,6 +1258,8 @@
     .dw-ink path, .dw-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .dw-canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 640px; pointer-events: none; z-index: 3; }
     .gm-svg.dw-top { z-index: 3; }
+    .dw-board.dw-near .gm-svg { overflow: hidden; } /* a phone's nearer view of a dot-to-dot picture (src/drawing.js nearView) */
+    .dw-near .dw-ink .dw-away, .dw-near .dw-fill.dw-away { animation: gm-fade 0.5s ease forwards; }
     .dw-rainbow path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .dw-fading { animation: gm-fade 0.45s ease forwards; }
     .dw-dashed { fill: none; stroke: #B8C2CF; stroke-width: 4; stroke-dasharray: 14 12; stroke-linejoin: round; }
