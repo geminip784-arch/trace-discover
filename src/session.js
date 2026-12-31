@@ -281,7 +281,7 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   play   one game from the games book: game is a tile's id ('numbers', 'path-rooms', ...);
 //          from: 'learn' when the Learn room's shape sorter opened it (Slice H2)
 //   drawing the Drawing book: its menu of free drawing and dot-to-dot pictures
-//   dots   one dot-to-dot picture: level 1, 2 or 3 and picture ('house', 'car-building', ...)
+//   dots   one dot-to-dot picture: level 1, 2 or 3 and picture ('house', 'castle-dragon', ...)
 //   paper  the free-drawing page
 //   world, countries, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the world
 //          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
@@ -343,8 +343,11 @@ const onlySet = (kind) => (GAME_KINDS[kind]?.length === 1 ? GAME_KINDS[kind][0] 
 const kindOfGame = (game) => Object.keys(GAME_KINDS).find((k) => GAME_KINDS[k].includes(game));
 const setsOf = (game) => (onlySet(kindOfGame(game)) ? { screen: 'games' } : { screen: 'games', kind: kindOfGame(game) });
 // The Drawing book's pictures, per level (data/drawings.js has their dots).
-const SIX = ['house', 'sun', 'fish', 'car', 'cat', 'tree'];
-const DRAW_PICTURES = { 1: SIX, 2: SIX, 3: ['car-building', 'house-tree', 'fish-sun', 'cat-house'] };
+const DRAW_PICTURES = {
+  1: ['house', 'sun', 'fish', 'car', 'cat', 'tree'],
+  2: ['boat', 'butterfly', 'duck', 'rocket', 'whale', 'crown'],
+  3: ['castle-dragon', 'dinosaur-volcano', 'elephant-palm', 'robot-spaceship'],
+};
 
 // The next screen after an event. An event that does not apply changes nothing
 // (the same state comes back). Events:

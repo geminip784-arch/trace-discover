@@ -7,6 +7,7 @@ import {
   startDots, nextDot, startsAtDot, stepDots, HINT_FIRST_MS, HINT_EVERY_MS, HINT_MAX, hintAt, startIdle, tickIdle,
   reachedIdle, levelOpen, UNLOCK_AFTER, rainbowColor, drawLogEntry, LEVEL1_DOTS, MAX_DOTS, fitPicture, nearView, boundsOf,
 } from '../src/drawing.js';
+import { navigate } from '../src/session.js';
 import { boardFit, BOARD } from '../src/games.js';
 import { paperPlace } from '../src/board.js';
 import { canvasSize, replay } from '../src/strokes.js';
@@ -15,34 +16,48 @@ const SCREENS = [[1280, 626], [1280, 800], [640, 626]];
 
 // ---- the pictures ----
 
-test('six pictures at levels 1 and 2; four pairs at level 3; the building only there', () => {
-  assert.deepEqual(LEVEL_PICTURES, ['house', 'sun', 'fish', 'car', 'cat', 'tree']);
-  assert.deepEqual(PAIRS.map((p) => p.things), [['building', 'car'], ['house', 'tree'], ['fish', 'sun'], ['cat', 'house']]);
-  assert.equal(findPicture(3, 'car-building').things[0], 'building', 'the building first, then the car beside it');
-  assert.equal(levelPictures(1).length, 6);
-  assert.equal(levelPictures(2).length, 6);
-  assert.deepEqual(levelPictures(3).map((p) => p.id), ['car-building', 'house-tree', 'fish-sun', 'cat-house']);
-  assert.equal(PICTURES.building.dots[1], undefined);
-  assert.equal(findPicture(3, 'fish-sun').things.join(), 'fish,sun');
-  assert.equal(findPicture(1, 'building'), null);
-  assert.equal(pictureId(2, 'cat'), 'L2:cat');
+test('six pictures at levels 1 and 2, four pairs at level 3, and no drawing in two places', () => {
+  assert.deepEqual(LEVEL_PICTURES[1], ['house', 'sun', 'fish', 'car', 'cat', 'tree']);
+  assert.deepEqual([1, 2, 3].map((l) => levelPictures(l).length), [6, 6, 4]);
+  assert.ok(PAIRS.every((p) => p.things.length === 2 && p.id === p.things.join('-')));
+  const things = LEVELS.flatMap((l) => levelPictures(l).flatMap((p) => p.things));
+  assert.equal(new Set(things).size, things.length, 'every drawing is in one level, once');
+  assert.deepEqual([...things].sort(), Object.keys(PICTURES).sort(), 'and every drawing is used');
+  assert.equal(findPicture(3, 'castle-dragon').things.join(), 'castle,dragon');
+  assert.equal(findPicture(1, 'castle'), null);
+  assert.equal(findPicture(2, 'house'), null);
+  assert.equal(pictureId(2, 'boat'), 'L2:boat');
 });
 
-test('every picture has the right number of dots for its level', () => {
-  for (const id of LEVEL_PICTURES) {
-    const n1 = dotsFor(id, 1).length;
-    assert.ok(n1 >= LEVEL1_DOTS[0] && n1 <= LEVEL1_DOTS[1], `${id} level 1: ${n1} dots`);
-    assert.ok(dotsFor(id, 2).length <= MAX_DOTS, `${id} level 2`);
-    assert.ok(dotsFor(id, 2).length >= n1, `${id}: level 2 has no fewer dots than level 1`);
+test('the screens open every picture the menu shows, and no other', () => {
+  const drawing = { screen: 'drawing' };
+  for (const level of LEVELS) for (const { id } of levelPictures(level)) {
+    assert.deepEqual(navigate(drawing, { type: 'openPicture', level, picture: id }), { screen: 'dots', level, picture: id });
   }
-  for (const p of levelPictures(3)) {
-    for (const t of p.things) assert.ok(dotsFor(t, 3).length <= MAX_DOTS && dotsFor(t, 3) === PICTURES[t].dots[2], `${p.id} ${t}`);
+  assert.equal(navigate(drawing, { type: 'openPicture', level: 2, picture: 'house' }), drawing);
+});
+
+test('a harder level has harder drawings: more dots in each, but no two of them crowded', () => {
+  const counts = (level) => levelPictures(level).flatMap((p) => p.things.map((t) => dotsFor(t).length));
+  assert.ok(Math.min(...counts(1)) >= LEVEL1_DOTS[0] && Math.max(...counts(1)) <= LEVEL1_DOTS[1]);
+  assert.ok(Math.min(...counts(2)) > Math.max(...counts(1)) && Math.max(...counts(3)) <= MAX_DOTS);
+  const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+  assert.ok(mean(counts(3)) > mean(counts(2)));
+  for (const level of [2, 3]) for (const { things } of levelPictures(level)) for (const t of things) {
+    const dots = dotsFor(t);
+    dots.forEach((a, i) => dots.slice(i + 1).forEach((b, k) => {
+      assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) >= 12, `${t}: dots ${i + 1} and ${i + k + 2}`);
+    }));
   }
+});
+
+test('a child who finished three of the old level 2 pictures keeps level 3 open', () => {
+  assert.equal(levelOpen(3, ['L1:house', 'L1:sun', 'L1:car', 'L2:house', 'L2:sun', 'L2:car']), true);
 });
 
 test('the house: 7 dots in the order asked, then back to dot 1', () => {
-  const [bl, lw, lr, peak, rr, rw, br] = dotsFor('house', 1);
-  assert.equal(dotsFor('house', 1).length, 7);
+  const [bl, lw, lr, peak, rr, rw, br] = dotsFor('house');
+  assert.equal(dotsFor('house').length, 7);
   assert.ok(bl[1] > lw[1] && bl[0] === lw[0], '1 bottom left, 2 straight above it: the top of the left wall');
   assert.ok(lr[0] < lw[0] && lr[1] === lw[1], '3 the left roof edge, out past the wall');
   assert.ok(peak[1] < lr[1] && peak[0] === 50, '4 the roof peak');
@@ -55,7 +70,7 @@ test('every dot sits inside the board and inside its picture box', () => {
     for (const p of levelPictures(level)) {
       p.things.forEach((t, k) => {
         const box = boxesFor(p.things)[k];
-        for (const [x, y] of placeDots(dotsFor(t, level), box)) {
+        for (const [x, y] of placeDots(dotsFor(t), box)) {
           assert.ok(x >= box.x && x <= box.x + box.size && y >= box.y && y <= box.y + box.size);
           assert.ok(x >= 0 && x <= BOARD.w && y >= 0 && y <= BOARD.h);
         }
@@ -70,7 +85,7 @@ test('two dots in a row are always farther apart than the reach (so a touch neve
     for (const level of LEVELS) {
       for (const p of levelPictures(level)) {
         p.things.forEach((t, k) => {
-          const dots = placeDots(dotsFor(t, level), boxesFor(p.things)[k]);
+          const dots = placeDots(dotsFor(t), boxesFor(p.things)[k]);
           dots.forEach((a, i) => {
             const b = dots[(i + 1) % dots.length];
             assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) * s > DOT_REACH_PX + 4, `L${level} ${t} dots ${i + 1} and ${(i + 1) % dots.length + 1}`);
@@ -83,7 +98,7 @@ test('two dots in a row are always farther apart than the reach (so a touch neve
 
 test('every picture has its colored version, a preview and nothing from the network', () => {
   for (const id of Object.keys(PICTURES)) {
-    for (const s of [pictureSVG(id), previewSVG(id, 1), previewSVG(id, 2)]) {
+    for (const s of [pictureSVG(id), previewSVG(id)]) {
       assert.ok(s.startsWith('<svg') && s.endsWith('</svg>'));
       assert.ok(!/https?:\/\/(?!www\.w3\.org)/.test(s));
     }
@@ -119,7 +134,7 @@ test('on every screen, phones too, her line reaches a dot only when her finger i
     for (const level of LEVELS) {
       for (const p of levelPictures(level)) {
         p.things.forEach((t, k) => {
-          const dots = placeDots(dotsFor(t, level), boxesFor(p.things)[k]);
+          const dots = placeDots(dotsFor(t), boxesFor(p.things)[k]);
           let state = startDots(dots.length);
           let from = dots[0];
           for (let i = 1; i <= dots.length; i++) {
@@ -154,7 +169,7 @@ test('on a phone the thing she is drawing fills the paper: every dot on it, dots
       const { boxes } = fitPicture(boxesFor(p.things), paperH, { scene: p.things.length > 1 });
       p.things.forEach((t, k) => {
         const what = `L${level} ${t} at ${w}x${h}`;
-        const dots = placeDots(dotsFor(t, level), boxes[k]);
+        const dots = placeDots(dotsFor(t), boxes[k]);
         const cam = nearView(boundsOf(dots), paperH);
         assert.ok(cam.z > 1.1, `${what}: ${cam.z} times bigger`);
         for (const [x, y] of dots) { // with the ring round it (33 units)

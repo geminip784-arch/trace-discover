@@ -19,7 +19,7 @@ export const DOT_REACH_SHARE = 0.45;
 export const DOT_REACH_MIN = 12;
 export const UNLOCK_AFTER = 3;    // finished pictures of a level that open the next one
 export const LEVEL1_DOTS = [6, 8];
-export const MAX_DOTS = 10;
+export const MAX_DOTS = 14;       // levels 2 and 3, each thing
 
 // Jugnu's hint: after 8 s without reaching a dot, then every 15 s, at most 3
 // times for the same dot. Reaching a dot starts the count again.
@@ -32,14 +32,14 @@ export const HINT_MAX = 3;
 // The menu's pictures for a level: { id, things } (level 3: two things).
 export function levelPictures(level) {
   if (level === 3) return PAIRS.map((p) => ({ id: p.id, things: [...p.things] }));
-  return LEVEL_PICTURES.map((id) => ({ id, things: [id] }));
+  return LEVEL_PICTURES[level].map((id) => ({ id, things: [id] }));
 }
 
 export const pictureId = (level, id) => `L${level}:${id}`;
 export const findPicture = (level, id) => levelPictures(level).find((p) => p.id === id) ?? null;
 
-// Which dots a thing uses at a level: level 1 its own, levels 2 and 3 the level 2 dots.
-export const dotsFor = (thing, level) => PICTURES[thing].dots[level === 1 ? 1 : 2];
+// A thing's dots, in the order she joins them.
+export const dotsFor = (thing) => PICTURES[thing].dots;
 
 // Where each thing sits on the board: { x, y, size } in units (the thing's
 // 100 x 100 box scaled to size). One thing sits in the middle; two sit side by side.
@@ -114,7 +114,7 @@ export const reachedIdle = () => startIdle();
 // ---- the levels and the stars ----
 
 // A level is open when 3 pictures of the level before it are finished.
-// stars: the finished pictures' ids ('L1:house', 'L3:car-building', ...).
+// stars: the finished pictures' ids ('L1:house', 'L3:castle-dragon', ...).
 export function levelOpen(level, stars) {
   if (level <= 1) return true;
   const before = stars.filter((s) => s.startsWith(`L${level - 1}:`)).length;
@@ -137,7 +137,7 @@ export const levelGlow = (level, stars, all = false) => glowLevel(LEVELS, (l) =>
 export const rainbowColor = (length) => `hsl(${Math.round((length * 0.6) % 360)}, 90%, 58%)`;
 
 // ---- the attempt log: one "draw" entry each time she reaches a dot ----
-//   picture: the menu's picture ('house', 'car-building'); thing: what she is
+//   picture: the menu's picture ('house', 'castle-dragon'); thing: what she is
 //   drawing (differs only on level 3); level; dot: the number on the dot she
 //   reached (1 when she closes the shape); ms: since the picture opened;
 //   helped: Jugnu flew to this dot before she reached it.

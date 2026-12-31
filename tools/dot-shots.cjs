@@ -1,7 +1,7 @@
 // dot-shots.cjs — plays the Drawing book's dot-to-dot pictures in the real app,
 // from the easel to the crayons. Not part of `npm test`.
 //   node tools/dot-shots.cjs                  all 16 pictures on a phone, the smallest phone, an iPhone in Safari's tabs and the tablet
-//   node tools/dot-shots.cjs --only phone --pictures L1:house,L3:cat-house
+//   node tools/dot-shots.cjs --only phone --pictures L1:house,L3:castle-dragon
 //   node tools/dot-shots.cjs --shots <folder> also pictures (the dots, the colors, the crayons)
 //   node tools/dot-shots.cjs --root <dir>     another checkout, to compare (no check of the sizes)
 //   node tools/dot-shots.cjs --webkit         Safari's engine
@@ -23,7 +23,8 @@ const SCREENS = {
 };
 const only = arg('--only')?.split(',') ?? Object.keys(SCREENS);
 const ONE = ['house', 'sun', 'fish', 'car', 'cat', 'tree'];
-const PICTURES = [...ONE.map((p) => `L1:${p}`), ...ONE.map((p) => `L2:${p}`), ...['car-building', 'house-tree', 'fish-sun', 'cat-house'].map((p) => `L3:${p}`)];
+const TWO = ['boat', 'butterfly', 'duck', 'rocket', 'whale', 'crown'];
+const PICTURES = [...ONE.map((p) => `L1:${p}`), ...TWO.map((p) => `L2:${p}`), ...['castle-dragon', 'dinosaur-volcano', 'elephant-palm', 'robot-spaceship'].map((p) => `L3:${p}`)];
 const pictures = arg('--pictures')?.split(',') ?? PICTURES;
 const MIN_GAP = 28;
 const fails = [];
@@ -37,7 +38,7 @@ const readDots = (page) => page.evaluate(() => {
 async function play(browser, base, name, id) {
   const [level, picture] = [Number(id[1]), id.slice(3)];
   const engine = process.argv.includes('--webkit') ? 'webkit' : 'chromium';
-  const { ctx, page, errors } = await D.openApp(browser, base, { ...SCREENS[name], engine, dsf: OUT ? 2 : 1 }, '', undefined, { 'td.child.c1.drawings': JSON.stringify(ONE.slice(0, 3).flatMap((p) => [`L1:${p}`, `L2:${p}`])) });
+  const { ctx, page, errors } = await D.openApp(browser, base, { ...SCREENS[name], engine, dsf: OUT ? 2 : 1 }, '', undefined, { 'td.child.c1.drawings': JSON.stringify([...ONE.slice(0, 3).map((p) => `L1:${p}`), ...TWO.slice(0, 3).map((p) => `L2:${p}`)]) });
   const shot = async (what) => { if (OUT) await page.screenshot({ path: path.join(OUT, `${name}-${id.replace(':', '-')}-${what}.jpg`), type: 'jpeg', quality: 72 }); };
   const say = (what) => fails.push(`${name} ${id}: ${what}`);
   try {
