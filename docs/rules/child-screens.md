@@ -80,6 +80,13 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A country with one set of places has one region, so she goes from the countries straight to its places.
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
 
+## Big and small letters (the school)
+- It opens from the ABC board's duck tile, last on both pages. The big duck has the big letter, the little duck the small one; one place is empty and three cards wait. Five pairs make a play, and a star on the tile. Never locked: it is study.
+- Letter shapes only: no letter's sound is asked for or played. The letters are drawn from her own tracing files, true to size on one line, all in one ink (a letter's own board color would give its pair away).
+- Four levels, the child's own (`src/cases.js`): the small letter looks like the big one; it looks different; all 26 with cards that are easy to mix up (b d p), asked both ways; then three-letter words in big and small letters, which wait until she has matched each of the 26 once at the first try. At most one slip in a play goes up, five go down. Missed letters come first in the next play.
+- A big I and a small l are the same stick, so the two are never in one question.
+- **A hint shows the idea, never the answer:** after a wrong card, and from the "?", every card turns over in turn, left to right, and shows its own partner. The "?" counts as a slip.
+
 ## The Numbers page (the school)
 - It opens from the 123 board's rabbit tile. Six activities (`src/numbers.js`): give exactly that many, the missing number, who has more, ducks come and go, fireflies seen for a moment, fill the box to five and ten. Five rounds make a play, and a star.
 - Study, not play: it is in the school, and nothing there is locked but Fill the ten, until three of the others are finished.
