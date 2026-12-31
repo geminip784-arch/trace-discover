@@ -100,6 +100,7 @@ import { STAR } from './art.js';
 import { createDemoSkip, waitOrSkip } from './demo-skip.js';
 import { createDebugPanel, createCopyAttemptsButton } from './debug.js';
 import { canLoad, charFile } from './session.js';
+import { isShape, shapeChar } from './shapes.js';
 import { EMPTY_UNDO, pushUndo, popUndo, canUndo, undoLogEntry } from './undo.js';
 
 // Width of Jugnu's glowing trail when he draws a stroke himself, in line units.
@@ -117,8 +118,9 @@ const CARD_TRAIL_WIDTH = 0.2;
 // Her ink in the copy round: always full and glowing (nothing is judged until she has finished).
 const PLAIN_INK = { dim: false, glow: true };
 
-// Only ids in the manifest are ever requested.
+// Only ids in the manifest are ever requested. A shape has no file (src/shapes.js).
 export async function loadChar(id, manifest) {
+  if (isShape(id)) return shapeChar(id);
   if (!canLoad(id, manifest)) return null;
   try {
     const res = await fetch(`data/chars/${encodeURIComponent(charFile(id))}.json`);
@@ -166,7 +168,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     Math.min(0, ...allPts.map((q) => q[0])), Math.min(...allPts.map((q) => q[1])),
     Math.max(char.width, ...allPts.map((q) => q[0])), Math.max(...allPts.map((q) => q[1])),
   ];
-  const lineYs = char.script === 'urdu' ? [URDU_EXTENT.top, URDU_EXTENT.bottom] : [0, TAIL_LINE];
+  const lineYs = char.script === 'urdu' ? [URDU_EXTENT.top, URDU_EXTENT.bottom] : [0, isShape(char.id) ? 1 : TAIL_LINE]; // no tail line under a shape: it fills the board
   // The copy round compares her letter with the board's other characters (and look-alikes).
   const others = (await Promise.all(compareIds(char.id).filter((id) => id !== char.id).map((id) => loadChar(id, manifest)))).filter(Boolean);
   const ink = createInk(els.ink);

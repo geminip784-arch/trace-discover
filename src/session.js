@@ -8,6 +8,7 @@ import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
 import { LESSON_SCREENS, lessonsNavigate, lessonsShelf } from './lessons.js';
 import { isFlip } from './flip.js';
+import { SHAPES_BOOK, isShape, shapesNavigate } from './shapes.js';
 import { EXPLORE_SCREENS, exploreStart, exploreOpen, exploreBack, surpriseScreen } from './explore.js';
 
 // ---------------------------------------------------------------------------
@@ -77,9 +78,10 @@ export function tileColorOf(id) {
   return null;
 }
 
-// The board each character is on ('name' for her name, Slice 9C), or null.
+// The board each character is on ('name' for her name, Slice 9C; 'shapes' for a shape to trace), or null.
 export function bookOf(id) {
   if (id === NAME_BOOK) return NAME_BOOK;
+  if (isShape(id)) return SHAPES_BOOK;
   for (const [book, board] of Object.entries(BOARDS)) {
     if (board.tiles.some((t) => t.id === id)) return book;
   }
@@ -282,12 +284,13 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //          (kind is 'match', 'path', 'sort', 'odd', 'missing', 'memory', ...): that kind's sets
 //   numbers the Numbers page (src/numbers.js), from the 123 board: its six activities
 //   play   one game from the games book: game is a tile's id ('numbers', 'path-rooms', ...);
-//          from: 'learn' when the Learn room's shape sorter opened it (Slice H2)
+//          from: 'shapes' when the shape sorter's page opened it
 //   drawing the Drawing book: its menu of free drawing and dot-to-dot pictures
 //   dots   one dot-to-dot picture: level 1, 2 or 3 and picture ('house', 'castle-dragon', ...)
 //   paper  the free-drawing page
 //   world, countries, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the world
 //          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
+//   shapes the shape sorter's page (src/shapes.js), from the Learn room: three shapes to trace (write, book: 'shapes') and Match's shapes set
 //   flip              the flip books' five steps (src/flip.js), from the Learn room's toy blocks; play leads back here
 //   lessons, lesson   the little lessons' bookcase, and one page of a lesson (src/lessons.js); from: 'learn' or 'play',
 //          the room whose door opened it
@@ -360,7 +363,7 @@ const DRAW_PICTURES = {
 //   { type: 'closeParents', ready }      children -> door (ready: false, a child still has no name: no change)
 //   { type: 'openRoom', room }           shelf -> that room (Slice H2: 'learn', 'play', 'explore' or 'deen')
 //   { type: 'openObject', object, go, ready, review } room -> what the tapped object opens (src/rooms.js ROOMS):
-//                                        abc/urdu/num -> board; shapes -> play Match's shapes set (from the room);
+//                                        abc/urdu/num -> board; shapes -> the shape sorter's page;
 //                                        name -> write her name (ready: true; review when due) or the name book;
 //                                        games -> games; drawing -> drawing; finds -> toys;
 //                                        soon -> no change (Jugnu's "coming soon")
@@ -368,6 +371,7 @@ const DRAW_PICTURES = {
 //                                        surprise -> the landmark `place` ({ country, region, landmark })
 //                                        lessons -> the little lessons' bookcase, back leads to that room;
 //   { type: 'openLesson', id }, { type: 'lessonPage', to } the bookcase and its lessons (src/lessons.js lessonsNavigate)
+//   { type: 'openShape', id }, { type: 'openShapeMatch' } the shape sorter's page -> a shape to trace, Match's shapes (src/shapes.js)
 //   { type: 'openPlace', id }            world -> countries -> regions -> landmarks -> landmark: the tapped continent's or tile's
 //                                        screen (src/explore.js; a step with one choice is passed by)
 //   { type: 'openSurprise', place }      a surprise landmark -> another one (its small globe)
@@ -389,11 +393,11 @@ const DRAW_PICTURES = {
 //                                        nothing due (or none that loads): no change
 //   { type: 'openKind', kind }           games step 1 -> step 2 (that kind's sets)
 //   { type: 'openGame', game }           games step 2 -> play (only that kind's sets)
-//   { type: 'gameDone' }                 play -> games step 2 (the game's kind); from the Learn room -> that room
+//   { type: 'gameDone' }                 play -> games step 2 (the game's kind); from the shape sorter's page -> that page
 //   { type: 'openPicture', level, picture } drawing -> dots (only the book's pictures)
 //   { type: 'openPaper' }                drawing -> paper
 //   { type: 'pictureDone' }              dots -> drawing
-//   { type: 'back' }                     play -> games step 2 (from the Learn room: that room); games step 2 -> step 1;
+//   { type: 'back' }                     play -> games step 2 (from the shape sorter's page: that page); games step 2 -> step 1;
 //                                        dots or paper -> drawing; a board or the name book -> Learn;
 //                                        games step 1 or drawing -> Play; toys -> Explore;
 //                                        a room -> the shelf;
@@ -404,6 +408,8 @@ const DRAW_PICTURES = {
 //   { type: 'home' }                     any screen -> shelf
 export function navigate(state, event) {
   const { screen } = state;
+  const shapes = event && shapesNavigate(state, event);
+  if (shapes) return shapes;
   switch (event?.type) {
     case 'home':
       return screen === 'shelf' || screen === 'children' ? state : SHELF;
@@ -421,7 +427,7 @@ export function navigate(state, event) {
       if (screen !== 'room' || !ROOMS[state.room]?.[event.object]) return state;
       const go = ROOMS[state.room][event.object];
       if (BOARDS[go]) return { screen: 'board', book: go };
-      if (go === 'shapes') return { screen: 'play', game: 'shapes', from: 'learn' };
+      if (go === 'shapes') return { screen: SHAPES_BOOK }; // the shape sorter's page
       if (go === NAME_BOOK) {
         if (event.ready !== true) return { screen: NAME_BOOK };
         // Slice 5U: her name to write in one tap; review: true when it is due today.
@@ -501,7 +507,6 @@ export function navigate(state, event) {
       if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
       if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
       if (screen === 'play' && state.game === CASES_GAME) return boardState('abc', state.page);
-      if (screen === 'play' && state.from === 'learn') return LEARN; // Slice H2: the shape sorter
       return screen === 'play' ? setsOf(state.game) : state;
     // Slice 10F: Dot Detective, from the Urdu board's magnifying-glass tile: its
     // three levels, then a level (`open`: the level is open, src/detective.js).
@@ -533,12 +538,12 @@ export function navigate(state, event) {
     case 'back':
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
       if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
-      if (screen === 'flip') return LEARN;
+      if (screen === 'flip' || screen === SHAPES_BOOK) return LEARN;
       if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
       if (screen === 'play' && state.game === CASES_GAME) return boardState('abc', state.page);
       if (screen === 'detective') return boardState('urdu');
       if (screen === 'numbers') return boardState('num');
-      if (screen === 'play') return state.from === 'learn' ? LEARN : setsOf(state.game);
+      if (screen === 'play') return setsOf(state.game);
       if (screen === 'games' && state.kind) return { screen: 'games' };
       if (screen === 'paper' && event.shelf === true) return { screen: 'drawings' }; // her drawing, on her shelf
       if (screen === 'dots' || screen === 'paper' || screen === 'drawings') return { screen: 'drawing' };
@@ -575,7 +580,7 @@ export function todayLetter(due, manifest, nameOk) {
 export function tuneFor(screen, game = null) {
   if (screen === 'play' && isFlip(game)) return null;
   if (screen === 'shelf' || screen === 'toys' || screen === 'room' || screen === 'lessons') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'drawings', 'dots', 'paper', 'detective', 'flip', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'drawings', 'dots', 'paper', 'detective', 'flip', 'shapes', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }

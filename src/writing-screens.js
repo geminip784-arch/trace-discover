@@ -6,7 +6,8 @@ import { startNameGame } from './name-game.js';
 import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf } from './name.js';
 import { afterWriting } from './finds.js';
-import { saveStar, readProfile, saveNameCard } from './storage.js';
+import { isShape } from './shapes.js';
+import { saveStar, saveGameStar, readGameStars, readProfile, saveNameCard } from './storage.js';
 
 // stateNow(): the shell's screen state now. go(event, extra): the shell moves on.
 // setGame(game): the shell keeps the running game. isUpright(): the tablet is upright.
@@ -23,6 +24,12 @@ export function createWritingScreens(els, { manifest, debugOn, stateNow, go, set
       onDone: (done) => {
         if (stateNow() !== mine) return;
         const { id, star } = done;
+        // A shape: its star is a game's star, and it is never due for review.
+        if (isShape(id)) {
+          const fresh = star && !readGameStars().includes(id);
+          if (star) saveGameStar(id);
+          return go({ type: 'letterDone' }, { newGameStar: fresh ? id : null });
+        }
         // A review never adds or takes a star. A practice Jugnu helped with still
         // glows and chimes, but earns no gold star.
         const isReview = mine.review === true;

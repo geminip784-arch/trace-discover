@@ -38,8 +38,8 @@ export const URDU_LINES = [
   { y: 0,                color: '#5bb8ff', width: 0.012 }, // the top of the tall letters
   { y: URDU_BAND.bottom, color: '#4cc25a', width: 0.012 }, // the baseline
 ];
-// The guide lines for a character: the two ruled lines for Urdu, the four lines otherwise.
-export const linesFor = (char) => (char?.script === 'urdu' ? URDU_LINES : LINES);
+// The guide lines for a character: the two ruled lines for Urdu, none for a shape (src/shapes.js), the four lines otherwise.
+export const linesFor = (char) => (char?.script === 'urdu' ? URDU_LINES : char?.script === 'shape' ? [] : LINES);
 
 // Slice 5T: one scale and one baseline for every Urdu letter, like ruled
 // paper. URDU_EXTENT is the whole alphabet's height (tests/urdu-place.test.js
