@@ -130,6 +130,7 @@ export const SET_NOTES = {
   'num-ten': 'How many more to fill the box?',
   days: 'The days of the week: read them out together', // each train has its own line: src/days.js daysNote
   cases: 'Match the big and small letters', // each round has its own line: src/cases.js casesNote
+  telling: 'What time is it?', // each round has its own line: src/telling.js tellingNote
   // Sort it's newer sets; each board has its own line: sortNote.
   'sort-three': 'Three baskets: where does each thing go?',
   'sort-again': 'Sort them, then sort them another way',

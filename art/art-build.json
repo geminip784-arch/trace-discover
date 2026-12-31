@@ -8,16 +8,16 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 517,
-  "bytes": 14243514,
+  "count": 520,
+  "bytes": 14300900,
   "byCategory": {
    "avatar": {
     "count": 8,
     "bytes": 106490
    },
    "object": {
-    "count": 190,
-    "bytes": 3043610
+    "count": 192,
+    "bytes": 3061332
    },
    "variant": {
     "count": 32,
@@ -42,6 +42,10 @@
    "kit": {
     "count": 3,
     "bytes": 42238
+   },
+   "home-art": {
+    "count": 1,
+    "bytes": 39664
    },
    "story": {
     "count": 81,
@@ -3370,6 +3374,50 @@
       863,
       1274,
       1262
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "clock-kit",
+   "source": "clock-kit.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "3 in a row, no gutters",
+   "cells": [],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "clock-face",
+     "box": [
+      402,
+      414,
+      2267,
+      2212
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "clock-hand-short",
+     "box": [
+      3070,
+      875,
+      665,
+      1716
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "clock-hand-long",
+     "box": [
+      4289,
+      414,
+      594,
+      2177
      ]
     }
    ]
@@ -15724,6 +15772,141 @@
     "softEdge": 2510
    },
    "key": "e73bc4762e49abbcc4f695964bbd4f8a85cda331b0938bc6a700e7facb471976"
+  },
+  {
+   "name": "clock-face",
+   "file": "assets/art/ui/clock-face.webp",
+   "category": "home-art",
+   "source": "clock-kit.jpg",
+   "sourceSha": "deadcdaaac487f78c58fee2e97d9021d9809517302af3f1518c7979b678be894",
+   "fileSha": "202f386afae81ab219b33ed1598630cad1f0971bf990a5e8270588e8c9802d71",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    410,
+    418,
+    2154,
+    2120
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 0,
+   "width": 800,
+   "height": 787,
+   "bytes": 39664,
+   "budgetKB": 80,
+   "quality": 86,
+   "css": 400,
+   "usedIn": [
+    "Telling the time"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 7,
+    "shadowCleared": 2055,
+    "gapsCleared": 0,
+    "gapsFilled": 2,
+    "trappedCleared": 0,
+    "softEdge": 4236
+   },
+   "key": "db7825be05c801c8bf69fd95f40140dc44cefa3db942a12ce39c9ba2d75a12db"
+  },
+  {
+   "name": "clock-hand-short",
+   "file": "assets/art/objects/clock-hand-short.webp",
+   "category": "object",
+   "source": "clock-kit.jpg",
+   "sourceSha": "deadcdaaac487f78c58fee2e97d9021d9809517302af3f1518c7979b678be894",
+   "fileSha": "bd3af3670a6d4911fa8b19cb010410353f0c51853a293707cf12a519b5176e12",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3076,
+    871,
+    573,
+    1653
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 1,
+   "width": 139,
+   "height": 400,
+   "bytes": 9982,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "Telling the time"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 6,
+    "gapsCleared": 0,
+    "gapsFilled": 4050,
+    "trappedCleared": 0,
+    "softEdge": 1413
+   },
+   "key": "38700765278c5e7d28eb3d8c4a688f937228a64d976292e695823eb73cff95ed"
+  },
+  {
+   "name": "clock-hand-long",
+   "file": "assets/art/objects/clock-hand-long.webp",
+   "category": "object",
+   "source": "clock-kit.jpg",
+   "sourceSha": "deadcdaaac487f78c58fee2e97d9021d9809517302af3f1518c7979b678be894",
+   "fileSha": "ca1c852619c4a7c162a830e7e8c093466b2560698a42f87b7b06c855f00e4325",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4296,
+    409,
+    520,
+    2114
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 2,
+   "width": 98,
+   "height": 400,
+   "bytes": 7740,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "Telling the time"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 53,
+    "gapsCleared": 0,
+    "gapsFilled": 1849,
+    "trappedCleared": 0,
+    "softEdge": 1342
+   },
+   "key": "8b7b84cf259d60a1a4e55b7f4d2bbb391dc8a3a111a68427169474d5fc6c914e"
   },
   {
    "name": "jugnu-front",

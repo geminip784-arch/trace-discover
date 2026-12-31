@@ -517,7 +517,7 @@
     @keyframes lb-practised { 0%, 100% { background: rgba(255, 232, 130, 0); } 40% { background: rgba(255, 232, 130, 0.45); } }
     /* The board's own tiles (the page switch, the pencil, the magnifying glass,
        a phone's next page): small cream clay tiles stuck on the board. */
-    .view-board .tile.page-switch, .view-board .tile.pencil-tile, .view-board .tile.detective-tile, .view-board .tile.numbers-tile, .view-board .tile.cases-tile, .view-board .tile.next-page {
+    .view-board .tile.page-switch, .view-board .tile.pencil-tile, .view-board .tile.detective-tile, .view-board .tile.numbers-tile, .view-board .tile.cases-tile, .view-board .tile.telling-tile, .view-board .tile.next-page {
       background: var(--clay-disc); border: 0; box-shadow: var(--clay-rim), 0 6px 8px -3px rgba(40, 30, 15, 0.45); text-shadow: none; }
     .view-board .tile.page-switch { color: #8A5524; }
     .view-board .page-switch.to-lower .sw-low, .view-board .page-switch.to-upper .sw-cap { color: #8A5524; }
@@ -990,6 +990,8 @@
     .numbers-tile img { position: absolute; pointer-events: none; object-fit: contain; }
     .numbers-tile img:first-child { left: 8%; top: 6%; width: 66%; height: 86%; }
     .numbers-tile img:last-child { right: 4%; bottom: 6%; width: 42%; height: 42%; }
+    /* The 123 board's clock tile (src/telling-game.js). */
+    .telling-tile .tt-clock { position: absolute; left: 9%; top: 9%; width: 82%; height: 82%; }
     /* The ABC board's duck tile (src/cases-game.js): the big duck and the little one. */
     .cases-tile img { position: absolute; pointer-events: none; object-fit: contain; object-position: 50% 100%; bottom: 12%; }
     .cases-tile img:first-child { left: 6%; width: 58%; height: 74%; transform: scaleX(-1); }
@@ -1448,6 +1450,26 @@
     .cs-jugnu img { width: 100%; height: 100%; object-fit: contain; }
     .cs-pair { z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: min(34px, 18%); background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); transition: opacity 0.35s, transform 0.35s; }
     .cs-pair .cs-letters { height: 42%; }
+    /* Telling the time (src/telling-game.js, boxes from src/telling.js): the clay clock. Its things stand
+       at shares of the clock's box; --a is a hand's angle. The hands' own holes sit on the clock's peg. */
+    .tt-clock { container-type: size; touch-action: none; }
+    .tt > .tt-clock { z-index: 3; filter: drop-shadow(0 8px 7px rgba(60, 40, 20, 0.35)); }
+    .tt-clock img { position: absolute; pointer-events: none; }
+    .tt-face { left: 0; top: 0; width: 100%; }
+    .tt-hand { transform: rotate(var(--a)); transition: transform 0.35s ease, opacity 0.3s; }
+    .tt-drag .tt-hand { transition: none; }
+    .tt-long { width: 7.96%; left: 45.97%; top: 20.37%; transform-origin: 49% 87.8%; }
+    .tt-short { width: 9.6%; left: 45.17%; top: 26.09%; transform-origin: 49% 82.5%; }
+    .tt-clock b { position: absolute; width: 11.6cqw; height: 11.6cqw; margin: -5.8cqw 0 0 -5.8cqw; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: #F3E3C3; color: #1D2B8F; font: 700 9cqw/1 Fredoka, system-ui, sans-serif; opacity: 0; pointer-events: none; transition: opacity 0.25s, background 0.2s; }
+    .tt-clock b.on, .tt-clock b.lit { opacity: 1; }
+    .tt-clock b.lit { background: #FFD43B; box-shadow: 0 0 2.4cqw 0.8cqw rgba(255, 212, 59, 0.75); }
+    .tt-turn, .tt-pick { cursor: pointer; }
+    .tt-look .tt-long { opacity: 0.35; }
+    .tt-look .tt-short { animation: tt-beat 0.55s ease 2; }
+    @keyframes tt-beat { 50% { transform: rotate(var(--a)) scale(1.22); } }
+    .tt > .tt-clock.od-right { filter: drop-shadow(0 0 14px #FFD43B) drop-shadow(0 0 6px #FFD43B); }
+    .tt-end { z-index: 3; display: flex; align-items: center; justify-content: center; transition: opacity 0.35s, transform 0.35s; }
     @media (max-height: 520px) {
       .nm-menu { --t: min(220px, calc((100vw - 2 * var(--col) - 28px) / 3), calc((100dvh - 48px) / 2 * 1.3)); gap: 16px 12px; }
     }

@@ -107,6 +107,13 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A big I and a small l are the same stick, so the two are never in one question.
 - **A hint shows the idea, never the answer:** after a wrong card, and from the "?", every card turns over in turn, left to right, and shows its own partner. The "?" counts as a slip.
 
+## Telling the time (the school)
+- It opens from the 123 board's clock tile, after the rabbit. Whole hours only: the long hand always points at 12. Five hours make a play, and a star on the tile. Never locked: it is study.
+- Four levels, the child's own (`src/telling.js`): read the clock and tap the hour; turn the short hand to an hour, then tap the tick; the same with only 12, 3, 6 and 9 on the clock; no numbers on the clock and the time written 7:00, picking one clock of three or turning the hand. At most one slip in a play goes up, five go down. Missed hours come first in the next play.
+- The mistake to catch is reading the long hand, so 12 is often a wrong card, and an hour beside the right one always is. The right answer has no usual place.
+- The short hand goes wherever on the clock her finger is and rests at the nearest hour. The tick waits until she has turned it.
+- A wrong try wiggles, with no sound, and the hour she chose shows on the clock. **A hint shows how a clock is read, never the answer:** after two wrong tries in a row, and from the "?", the short hand moves while the long one fades, then all twelve numbers light up in order and stay for the round. The "?" counts as a slip.
+
 ## The Numbers page (the school)
 - It opens from the 123 board's rabbit tile. Six activities (`src/numbers.js`): give exactly that many, the missing number, who has more, ducks come and go, fireflies seen for a moment, fill the box to five and ten. Five rounds make a play, and a star.
 - Study, not play: it is in the school, and nothing there is locked but Fill the ten, until three of the others are finished.
