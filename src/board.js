@@ -36,7 +36,7 @@ const fromShares = ([x, y, w, h], art, ix, iy, s) => ({
 // board in the Learn room: its frame within those edges instead (centred there).
 export function placeBoard(kind, w, h, { art = BOARD_ART[kind], margin = BOARD_MARGIN, room = null } = {}) {
   const [, , fw, fh] = art.frame;
-  const e = room ?? { left: margin, right: margin, top: margin, bottom: margin };
+  const e = { ...(room ?? { left: margin, right: margin, top: margin, bottom: margin }), ...(kind === 'takhti' ? TAKHTI_ROOM : {}) };
   const aw = w - e.left - e.right, ah = h - e.top - e.bottom;
   const s = Math.min(aw / (fw * art.width), ah / (fh * art.height));
   const fwPx = fw * art.width * s, fhPx = fh * art.height * s;
@@ -52,6 +52,12 @@ export function placeBoard(kind, w, h, { art = BOARD_ART[kind], margin = BOARD_M
     surface: fromShares(art.surface, art, ix, iy, s),
   };
 }
+
+// The takhti lies on its side, its handle on the left (on a phone: fillBoard): the
+// handle reaches behind the button column, almost to the screen's edge, so that
+// the writing surface gets the width (its board starts right of the buttons),
+// and its right rim comes near the stars (they end 66 px from the edge).
+export const TAKHTI_ROOM = { left: 6, right: 78 };
 
 // PR G: on a short screen (a phone held sideways) the writing surface fills the
 // screen's height but for a thin `rim` px of the frame above and below it (the
@@ -93,7 +99,7 @@ export function boardOutline(kind, art = BOARD_ART[kind], sl = BOARD_SLICES[kind
   const b = BOARD_OUTLINE[kind]?.bottom ?? r; // the bottom corners' radius (the blackboard's posts round off into the ledge)
   const parts = [`<path d="M${x0 + r} ${y0} H${x1 - r} A${r} ${r} 0 0 1 ${x1} ${y0 + r} V${y1 - b} A${b} ${b} 0 0 1 ${x1 - b} ${y1} H${x0 + b} A${b} ${b} 0 0 1 ${x0} ${y1 - b} V${y0 + r} A${r} ${r} 0 0 1 ${x0 + r} ${y0} Z"/>`];
   for (const p of sl.props) {
-    if (p.at === 'top' && p.mask) parts.push(`<path fill-rule="evenodd" transform="translate(${p.src[0]} ${p.src[1]})" d="${p.mask}"/>`);
+    if (p.mask) parts.push(`<path fill-rule="evenodd" transform="translate(${p.src[0]} ${p.src[1]})" d="${p.mask}"/>`);
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${art.width} ${art.height}" preserveAspectRatio="none"><g fill="#000">${parts.join('')}</g></svg>`;
 }
@@ -135,16 +141,17 @@ export function pageBox(layout, offset, { letters, ys }) {
 // top are kept for the grown-up's line (NOTE_ROOM), above the top line.
 // `lead` px more are kept free left of the letters (not of the lines): Jugnu's
 // perch beside the first start dot, clear of the button column.
-export function onSurface(layout, offset, box, surface, w, h, { left = 0, right = 0, clip = false, top = 0, lead = 0 } = {}) {
+// `start` (px): the writing lines and the letters begin right of it (the takhti's letter card).
+export function onSurface(layout, offset, box, surface, w, h, { left = 0, right = 0, clip = false, top = 0, lead = 0, start = 0 } = {}) {
   const bw = box.x1 - box.x0, bh = box.y1 - box.y0;
-  const rx = Math.max(surface.x, left + lead), rw = Math.min(surface.x + surface.w, w - right) - rx;
+  const rx = Math.max(surface.x, left + lead, start), rw = Math.min(surface.x + surface.w, w - right) - rx;
   const sy = surface.y + top, sh = surface.h - top;
   const s = Math.min(rw / bw, sh / bh);
   const tx = rx + (rw - bw * s) / 2 - box.x0 * s;
   const ty = sy + (sh - bh * s) / 2 - box.y0 * s;
   const moved = moveLayout(layout, s, tx, ty, w, h);
   const inset = SURFACE_PAD.lines * moved.unit;
-  const originX = clip ? Math.max(surface.x + inset, left) : surface.x + inset;
+  const originX = Math.max(surface.x + inset, clip ? left : 0, start);
   const lineEnd = clip ? Math.min(surface.x + surface.w - inset, w - right) : surface.x + surface.w - inset;
   const out = { ...moved, originX, lineEnd };
   // The card's lines (page 3) stop at its own edge, as before: unchanged by the move.
@@ -155,13 +162,17 @@ export function onSurface(layout, offset, box, surface, w, h, { left = 0, right 
 // the page is laid out by `raw(vw, vh)` ({ layout, offset }) for a screen of the
 // surface's shape, as tall as the real one with `left` px of button column
 // beside it, then put on the surface (pageBox, onSurface).
+// `card`: the takhti's letter card stands on the board's left (board.card, null
+// where it has no room), the letters and lines right of it.
 // Returns { layout, offset, board }.
-export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0, right = 0, room = null, clip = false, top = 0, fill = false, lead = 0 }) {
+export function pageOnBoard(kind, w, h, raw, { letters, ys, left = 0, right = 0, room = null, clip = false, top = 0, fill = false, lead = 0, card = false }) {
   const board = fill ? fillBoard(kind, w, h) : placeBoard(kind, w, h, { room });
+  board.card = card ? letterCardBox(board, left) : null;
+  const start = board.card ? board.card.x + board.card.w + LETTER_CARD.gap : 0;
   const v = virtualScreen(kind, w, h, left);
   const r = raw(v.w, v.h);
   const box = pageBox(r.layout, r.offset, { letters, ys });
-  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left, right, clip, top, lead }), board };
+  return { ...onSurface(r.layout, r.offset, box, board.surface, w, h, { left, right, clip, top, lead, start }), board };
 }
 // PR G: the room kept at a writing board's top for the grown-up's line (index.html
 // #note) on a short screen, in px, and where that line then sits (its top, px).
@@ -222,7 +233,7 @@ export function fitRect(r, w0, h0, w, h) {
 }
 // A whole placement moved the same way.
 export function fitBoard(place, w0, h0, w, h) {
-  return { ...place, image: fitRect(place.image, w0, h0, w, h), frame: fitRect(place.frame, w0, h0, w, h), surface: fitRect(place.surface, w0, h0, w, h) };
+  return { ...place, image: fitRect(place.image, w0, h0, w, h), frame: fitRect(place.frame, w0, h0, w, h), surface: fitRect(place.surface, w0, h0, w, h), card: place.card ? fitRect(place.card, w0, h0, w, h) : null };
 }
 
 // ---------------------------------------------------------------------------
@@ -234,12 +245,12 @@ export function fitBoard(place, w0, h0, w, h) {
 // picture, scaled as one and cropped, never stretched. The small things on
 // the picture (the chalk and the duster on the blackboard's ledge, the
 // takhti's handle) are drawn whole, on top. The boxes are measured by hand on
-// the pictures (assets/art/boards/, 1920 x 1051), in picture px:
+// the pictures (assets/art/boards/, 1920 px wide), in picture px:
 //   box: the board's outer edge [x0, y0, x1, y1] (the ledge's shadow included);
 //   rim: how far each rim reaches in from that edge;
 //   edges: for a rim, the stretch of it that is copied (clear of the props);
 //   props: [x, y, w, h] and where each sits: 'bl' / 'br' (from a bottom corner)
-//   or 'top' (centred above the top rim).
+//   or 'left' (outside the left rim, centred on it: the takhti's handle).
 export const BOARD_SLICES = {
   chalk: {
     box: [118, 36, 1882, 1000],
@@ -262,14 +273,14 @@ export const BOARD_SLICES = {
     props: [],
   },
   takhti: {
-    box: [664, 226, 1236, 910],
-    rim: { left: 60, top: 40, right: 40, bottom: 60 },
-    radius: 44,
-    edges: { top: [700, 820] },
-    // The handle: a knob with a hole and a neck flaring into the top rim
-    // (`mask`: its outline in the prop's own px; the hole and the wall round it are left out).
-    props: [{ id: 'handle', src: [845, 34, 210, 206], at: 'top',
-      mask: 'M0 206 V196 C42 194 62 176 62 146 C34 128 28 104 28 76 C28 34 64 9 106 9 C148 9 184 34 184 76 C184 104 178 128 150 146 C150 176 170 194 210 196 V206 Z M76 76 a30 23 0 1 0 60 0 a30 23 0 1 0 -60 0 Z' }],
+    box: [361, 149, 1724, 950],
+    rim: { left: 62, top: 56, right: 62, bottom: 58 },
+    radius: 26,
+    // The handle, with the small hole through it (`mask`: its outline in the
+    // prop's own px; the hole and the wall round it are left out). It reaches a
+    // little way under the left rim, so no gap shows.
+    props: [{ id: 'handle', src: [104, 480, 268, 144], at: 'left',
+      mask: 'M259 0 C255 10 245 16 230 16 L150 13 L90 11 L26 10 C11 11 5 22 5 36 V100 C5 117 12 126 26 127 L90 128 L180 124 L236 124 C248 125 255 132 259 143 H268 V0 Z M56 69 a6 9 0 1 0 12 0 a6 9 0 1 0 -12 0 Z' }],
   },
 };
 
@@ -292,18 +303,14 @@ export function paperPlace(w, h, p = PAPER_PLACE) {
   return letterBoard('paper', w, h, { right: col, b: { ...LETTER_BOARD, left: col, pad: 0, margin: short ? SHORT_SIZES.edge : p.margin } });
 }
 
-// How far the props stick out above the board's box, in picture px (the takhti's handle).
-const above = (sl) => Math.max(0, ...sl.props.filter((p) => p.at === 'top').map((p) => sl.box[1] - p.src[1]));
-
 // The letter board for `kind` ('chalk' or 'takhti') on a w x h screen whose
 // right edge keeps `right` px clear. Returns { kind, scale, rect (the board's
 // box), inner (where the tiles go: inside the rims, less the pad), pieces }.
 export function letterBoard(kind, w, h, { right = LETTER_BOARD.margin, b = LETTER_BOARD, sl = BOARD_SLICES[kind] } = {}) {
   const area = { x: b.left, y: b.margin, w: w - b.left - right, h: h - 2 * b.margin };
   const [x0, y0, x1, y1] = sl.box;
-  const up = above(sl);
-  const scale = Math.min(area.w / (x1 - x0), area.h / (y1 - y0 + up), b.cap * Math.min(1, h / b.refH));
-  const rect = { x: area.x, y: area.y + up * scale, w: area.w, h: area.h - up * scale };
+  const scale = Math.min(area.w / (x1 - x0), area.h / (y1 - y0), b.cap * Math.min(1, h / b.refH));
+  const rect = { ...area };
   const r = sl.rim;
   const inner = {
     x: rect.x + r.left * scale + b.pad, y: rect.y + r.top * scale + b.pad,
@@ -346,7 +353,7 @@ export function boardPieces(sl, rect, scale) {
     let x, y;
     if (p.at === 'bl') { x = rect.x + (px - X0) * scale; y = rect.y + rect.h - (Y1 - py) * scale; }
     else if (p.at === 'br') { x = rect.x + rect.w - (X1 - px) * scale; y = rect.y + rect.h - (Y1 - py) * scale; }
-    else { x = rect.x + rect.w / 2 - w / 2; y = rect.y - (Y0 - py) * scale; }
+    else { x = rect.x - (X0 - px) * scale; y = rect.y + rect.h / 2 - h / 2; }
     out.push({ id: p.id, x, y, w, h, src: p.src, prop: true, ...(p.mask ? { mask: p.mask } : {}) });
   }
   return out;
@@ -381,17 +388,17 @@ export function pieceStyle(p, art) {
   return style;
 }
 
-// PR C (C6): the takhti page's letter card, a small cream clay card left of the
-// takhti (between the button column, `left`, and the takhti's frame): the
-// letter and one picture. `max`/`min`: its width (px); `ratio`: height / width;
-// `at`: its top, as a share of the frame's height; `top`: the least px from the screen's top (on a phone
-// the frame starts above the screen, src/board.js fillBoard). null where it has no room.
-export const LETTER_CARD = { max: 190, min: 96, gap: 14, ratio: 1.3, at: 0.18, top: 8 };
-export function letterCardBox(board, left, c = LETTER_CARD) {
-  const f = board.frame;
-  const room = f.x - c.gap - (left + c.gap);
-  const w = Math.min(c.max, room);
-  if (w < c.min) return null;
+// PR C (C6): the takhti page's letter card, a small cream clay card with the
+// letter and one picture. Since the takhti lies on its side the card stands on
+// its writing surface, at the left end (Urdu starts at the right), halfway down;
+// `left`: the button column, which a phone's surface reaches under. `share`: its
+// width, as a share of the surface's, from `min` to `max` px; `ratio`: height /
+// width. null on a surface under `least` px wide: no room.
+export const LETTER_CARD = { max: 190, min: 88, gap: 14, ratio: 1.3, share: 0.17, least: 420 };
+export function letterCardBox(board, left = 0, c = LETTER_CARD) {
+  const f = board.surface;
+  if (f.w < c.least) return null;
+  const w = Math.min(c.max, Math.max(c.min, f.w * c.share));
   const h = Math.min(w * c.ratio, f.h * 0.5);
-  return { x: left + c.gap + (room - w) / 2, y: Math.max(c.top, f.y + f.h * c.at), w, h };
+  return { x: Math.max(f.x, left) + c.gap, y: f.y + (f.h - h) / 2, w, h };
 }

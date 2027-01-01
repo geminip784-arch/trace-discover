@@ -497,7 +497,8 @@
     .lb-piece { position: absolute; display: block; background-repeat: no-repeat; }
     .lb-jugnu { position: absolute; right: 4px; bottom: 4px; width: 88px; height: 88px; object-fit: contain; pointer-events: none; z-index: 3;
       filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.8)); animation: bob 2.6s ease-in-out infinite; }
-    .lb-takhti .lb-jugnu { top: 6px; bottom: auto; right: 20px; }
+    /* The takhti fills the board's room: he waits under its handle, between the buttons. */
+    .lb-takhti .lb-jugnu { top: calc(50% + 36px); bottom: auto; right: auto; left: 20px; }
     .view-board .board:not(.phone-board) { right: auto; bottom: auto; border: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
     .view-board .tile, .view-board .tile.bright { background: transparent; border: 0; box-shadow: none; color: #F7F4EC; isolation: isolate;
       text-shadow: 0 0 3px rgba(255, 255, 255, 0.35), 0 2px 1px rgba(0, 0, 0, 0.22); }

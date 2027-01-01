@@ -6,13 +6,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { letterBoard, boardPieces, coverCrop, pieceStyle, BOARD_SLICES, LETTER_BOARD, letterCardBox, LETTER_CARD, placeBoard, fillBoard } from '../src/board.js';
+import { letterBoard, boardPieces, coverCrop, pieceStyle, BOARD_SLICES, LETTER_BOARD, letterCardBox, LETTER_CARD, placeBoard, fillBoard, boardRoom, pageOnBoard, writingRoom } from '../src/board.js';
 import { BOARD_ART } from '../data/boards.js';
 import { BOARDS, URDU, boardSpace, boardGrid, boardTileCount, BOARD_BOX, MIN_TILE } from '../src/session.js';
 import { eraseUndo, canErase, eraseLogEntry, pushUndo, EMPTY_UNDO } from '../src/undo.js';
 import { cardPicture, objectPicture } from '../src/finds.js';
 import { practiceRest, pictureBox, perchFor, PRACTICE_REST } from '../src/jugnu.js';
-import { letterToPx, isShort, writingLayout } from '../src/render.js';
+import { letterToPx, isShort, writingLayout, URDU_EXTENT } from '../src/render.js';
 import { ICONS, GEAR, HONEY } from '../src/art.js';
 
 const load = (id) => JSON.parse(fs.readFileSync(`data/chars/${id}.json`, 'utf8'));
@@ -51,8 +51,13 @@ test('a letter board fills its room: corners whole, rims meet on whole px, the m
         if (p.id === 'left' || p.id === 'right') assert.ok(Math.abs(sx - b.scale) < 0.02, `${kind} ${p.id}: only stretched along its length`);
         if (p.id === 'top' || p.id === 'bottom') assert.ok(Math.abs(sy - b.scale) < 0.02, `${kind} ${p.id}: only stretched along its length`);
       }
-      // The takhti's handle stands on the board, inside the screen.
-      for (const p of b.pieces.filter((q) => q.prop)) assert.ok(p.y >= 0 && p.x >= b.rect.x && p.x + p.w <= b.rect.x + b.rect.w, `${kind} ${p.id}`);
+      // The blackboard's things lie on it; the takhti's handle comes out of its left side, halfway down, and its end stays on the screen.
+      for (const p of b.pieces.filter((q) => q.prop)) {
+        if (p.id === 'handle') {
+          assert.ok(p.x >= -6 && p.x < b.rect.x - 80 && p.x + p.w > b.rect.x && p.x + p.w < b.inner.x, `${kind} ${w}x${h}: the handle`);
+          assert.ok(Math.abs(p.y + p.h / 2 - (b.rect.y + b.rect.h / 2)) < 1, `${kind}: halfway down`);
+        } else assert.ok(p.y >= 0 && p.x >= b.rect.x && p.x + p.w <= b.rect.x + b.rect.w, `${kind} ${p.id}`);
+      }
     }
   }
 });
@@ -127,19 +132,39 @@ test('the takhti page\'s card: a picture whose word starts with the letter, or t
     const id = cardPicture(t.id, t.glyph);
     if (id) assert.ok(fs.existsSync(objectPicture(id)), `${t.id}: ${objectPicture(id)}`);
   }
-  // The card sits between the button column and the takhti, on every tablet.
+  // The card stands on the takhti, right of the button column, on every tablet.
+  const on = (c, s) => c.x >= s.x && c.y >= s.y && c.x + c.w <= s.x + s.w && c.y + c.h <= s.y + s.h;
   for (const [dev, [w, h]] of TABLETS) {
-    const b = placeBoard('takhti', w, h);
+    const b = placeBoard('takhti', w, h, { room: boardRoom(w, h) });
     const c = letterCardBox(b, 136);
-    assert.ok(c, dev);
-    assert.ok(c.x >= 136 && c.x + c.w <= b.frame.x && c.w >= LETTER_CARD.min && c.y >= 0 && c.y + c.h <= h, dev);
+    assert.ok(c && c.x >= 136 && c.w >= LETTER_CARD.min && on(c, b.surface), dev);
   }
-  // On a phone the takhti's frame starts above the screen: the card does not (an iPhone in Safari's tabs: 852 x 278).
+  // On a phone too, all of it on the screen.
   for (const [w, h] of [[852, 278], [932, 370], [915, 412], [826, 324]]) {
-    const c = letterCardBox(fillBoard('takhti', w, h), 84);
-    assert.ok(c && c.y >= LETTER_CARD.top && c.y + c.h <= h, `${w}x${h}`);
+    const b = fillBoard('takhti', w, h);
+    const c = letterCardBox(b, 84);
+    assert.ok(c && c.x >= 84 && c.y >= 0 && c.y + c.h <= h && on(c, b.surface), `${w}x${h}`);
   }
-  assert.equal(letterCardBox({ frame: { x: 200, y: 0, w: 100, h: 300 } }, 136), null); // no room: no card
+  assert.equal(letterCardBox({ surface: { x: 200, y: 0, w: 400, h: 300 } }, 136), null); // no room: no card
+});
+
+test('the takhti on its side: every Urdu letter keeps clear of its card, and the wide ones are bigger than on the upright one', () => {
+  const unitOf = (id, w, h) => {
+    const char = load(id);
+    const pts = char.strokes.flatMap((s) => s.points);
+    const letters = [Math.min(0, ...pts.map((q) => q[0])), Math.min(...pts.map((q) => q[1])), Math.max(char.width, ...pts.map((q) => q[0])), Math.max(...pts.map((q) => q[1]))];
+    const on = pageOnBoard('takhti', w, h, (vw, vh) => writingLayout(vw, vh, char, false), { letters, ys: [URDU_EXTENT.top, URDU_EXTENT.bottom], ...writingRoom(h), room: boardRoom(w, h), card: true });
+    const c = on.board.card;
+    if (c) {
+      const left = on.layout.originX + (on.offset + Math.min(...pts.map((q) => q[0]))) * on.layout.unit;
+      assert.ok(left >= c.x + c.w + 10 && on.layout.originX >= c.x + c.w, `${id} ${w}x${h}: clear of the card`);
+    }
+    return on.layout.unit;
+  };
+  for (const [, [w, h]] of [...TABLETS, ['phone', [915, 412]], ['small phone', [667, 375]]]) for (const t of URDU) unitOf(t.id, w, h);
+  // Measured on the upright takhti: a unit of 202 px for ب and 183 for س at 1280 x 800, 161 and 145 on a phone.
+  assert.ok(unitOf('ur-be', 1280, 800) > 202 * 1.35 && unitOf('ur-seen', 1280, 800) > 183 * 1.5);
+  assert.ok(unitOf('ur-be', 915, 412) > 161 * 1.25 && unitOf('ur-seen', 915, 412) > 145 * 1.4);
 });
 
 test('on the practice pages Jugnu rests in the bottom-right corner, on the screen', () => {

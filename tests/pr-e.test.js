@@ -16,7 +16,8 @@ import {
   SHAPES, shapeArt, clayShapeArt, clayShapeThingArt, shapeThingArt, SHAPE_THINGS, COLORS, blob, clayBlob,
   shadowArt, clayShadowArt, SHADOW_THINGS, clayGroup, clayArt,
 } from '../data/games.js';
-import { placeBoard, boardRoom, BOARD_ROOM, boardOutline, pageOnBoard, cardOnBoard, BOARD_MARGIN } from '../src/board.js';
+import { BOARD_ART } from '../data/boards.js';
+import { placeBoard, boardRoom, BOARD_ROOM, TAKHTI_ROOM, BOARD_SLICES, boardOutline, pageOnBoard, cardOnBoard, BOARD_MARGIN } from '../src/board.js';
 import { writingLayout, modelCard, CARD } from '../src/render.js';
 import { practiceRest, pictureBox, perchFor, PRACTICE_JUGNU, jugnuUnit, SIZE, PRACTICE_REST } from '../src/jugnu.js';
 import { makeGroup, makeTenFrames } from '../src/finds.js';
@@ -139,9 +140,12 @@ test('E4: on the tablet the board stands in the room, clear of the buttons and t
     assert.ok(room, `${w}x${h}`);
     for (const kind of ['chalk', 'takhti']) {
       const b = placeBoard(kind, w, h, { room });
-      assert.ok(b.frame.x >= BOARD_ROOM.left - 0.5 && b.frame.x + b.frame.w <= w - BOARD_ROOM.right + 0.5, `${kind} ${w}x${h} across`);
+      // The takhti's handle reaches behind the buttons (they end at 112 px); its board does not.
+      const left = kind === 'takhti' ? b.image.x + BOARD_SLICES.takhti.box[0] * b.scale - 112 : b.frame.x - BOARD_ROOM.left;
+      const right = kind === 'takhti' ? TAKHTI_ROOM.right : BOARD_ROOM.right; // the stars end 66 px from the edge
+      assert.ok(left >= -0.5 && b.frame.x >= 0 && b.frame.x + b.frame.w <= w - right + 0.5 && right > 66, `${kind} ${w}x${h} across`);
       assert.ok(b.frame.y >= BOARD_ROOM.top - 0.5 && b.frame.y + b.frame.h <= h - BOARD_ROOM.bottom + 0.5, `${kind} ${w}x${h} down`);
-      assert.ok(Math.abs(b.image.w / b.image.h - 1920 / 1051) < 1e-9, 'never stretched');
+      assert.ok(Math.abs(b.image.w / b.image.h - BOARD_ART[kind].width / BOARD_ART[kind].height) < 1e-9, 'never stretched');
     }
   }
   assert.equal(boardRoom(844, 390), null);
@@ -154,7 +158,7 @@ test('E4: on the tablet the board stands in the room, clear of the buttons and t
 test('E4: the board is cut to its own outline (the takhti\'s handle too), the wall round it left out', () => {
   assert.match(boardOutline('chalk'), /viewBox="0 0 1920 1051"/);
   assert.match(boardOutline('chalk'), /<path d="M162 38 H1762 /);
-  assert.match(boardOutline('takhti'), /<path fill-rule="evenodd" transform="translate\(845 34\)"/);
+  assert.match(boardOutline('takhti'), /<path fill-rule="evenodd" transform="translate\(104 480\)"/);
   const v = read('src/board-view.js');
   assert.match(v, /maskImage/);
   assert.match(read('index.html'), /\.board-room \{[^}]*inside-learn\.webp/);

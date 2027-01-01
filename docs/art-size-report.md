@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 525 files, 13.71 MB** (14042.5 KB).
+**Total: 525 files, 13.77 MB** (14099.2 KB).
 
 Over 200 KB: none.
 
@@ -22,7 +22,7 @@ Over 200 KB: none.
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
 | backdrop | 44 | 3819.3 KB | 1280 | 1920 | 150 KB |
-| board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
+| board | 3 | 177.5 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 | landmark | 84 | 3088.4 KB | 400 | 800 | 60 KB |
 
@@ -464,7 +464,7 @@ Over 200 KB: none.
 | story-Prophet_Muhammad_SAW-hijrah-madinah | backdrop | 149.7 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-madinah.jpg |
 | board-chalk | board | 46.5 KB | 1920x1051 | 86 | board-chalk.png.jpg |
 | board-paper | board | 44.6 KB | 1920x1051 | 86 | board-paper.png.jpg |
-| board-takhti | board | 29.7 KB | 1920x1051 | 86 | board-takhti.png.jpg |
+| board-takhti | board | 86.4 KB | 1920x1080 | 86 | board-takhti-wide.jpg |
 | swatch-cream | swatch | 0.7 KB | 256x256 | 86 | clay-swatches.jpg |
 | swatch-honey | swatch | 1.5 KB | 256x256 | 86 | clay-swatches.jpg |
 | swatch-blue | swatch | 1.1 KB | 256x256 | 86 | clay-swatches.jpg |
@@ -603,7 +603,7 @@ Over 200 KB: none.
 - body-boy.jpg: the body topic in Explore (later)
 - body-girl.jpg: the body topic in Explore (later)
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
-- board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
+- board-takhti.png.jpg: the upright takhti: board-takhti-wide.jpg (on its side) replaced it
 - grid-flip-words-7.jpg: flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king
 - deen-pray-bow-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-bow-girl.jpg: My Deen (later): waiting for the scholar

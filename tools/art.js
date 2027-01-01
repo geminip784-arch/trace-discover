@@ -158,10 +158,10 @@ async function main() {
 
     // Slice A2: full-screen pictures and the boards: whole, 1920 px wide, their own shape.
     if (group[0].category === 'backdrop' || group[0].category === 'board') {
-      if (baseName(source) !== group[0].name) { failures.push(`${source}: name does not match its list entry`); continue; }
+      if (group[0].category === 'backdrop' && baseName(source) !== group[0].name) { failures.push(`${source}: name does not match its list entry`); continue; }
       for (const a of wanted) {
         const board = BOARDS.find((b) => b.name === a.name);
-        const key = keyOf(a, [a.options.lift ? lift.lift : null, board ? [String(board.isSurface), String(board.isFrame), board.seed, board.frameSides, board.gap ?? 0, board.span ?? null] : null, board ? WALL : null]);
+        const key = keyOf(a, [a.options.lift ? lift.lift : null, board ? [String(board.isSurface), String(board.isFrame), board.seed, board.frameSides, board.gap ?? 0, board.span ?? null, ...(board.bottomLike ? [board.bottomLike] : [])] : null, board ? WALL : null]);
         if (fresh(a, key)) { results.set(a.name, stamped(prevBy.get(a.name))); continue; }
         const width = a.px, height = a.options.high ?? Math.round(meta.height * a.px / meta.width);
         let { data, info } = await sharp(bytes).resize(width, height, { fit: 'fill', kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -173,6 +173,8 @@ async function main() {
               seed: [board.seed[0] * width, board.seed[1] * height], isSurface: board.isSurface, isFrame: board.isFrame,
               frameSides: board.frameSides, gap: Math.round((board.gap ?? 0) * height), span: board.span,
             });
+            // The takhti on its side: the bottom rim as thick as the top one (its left side is the handle).
+            if (board.bottomLike === 'top') m.frame[3] = m.surface[1] + m.surface[3] + (m.surface[1] - m.frame[1]) - m.frame[1];
             const share = ([x, y, w, h]) => [x / width, y / height, w / width, h / height].map((v) => Math.round(v * 10000) / 10000);
             measured = { surface: share(m.surface), frame: share(m.frame), surfacePx: m.surface, framePx: m.frame, wall: await wallColor() };
           } catch (err) { failures.push(`${a.name}: ${err.message}`); continue; }

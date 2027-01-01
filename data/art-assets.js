@@ -229,12 +229,13 @@ export const BOARDS = [
     frameSides: ['top', 'right', 'bottom', 'left'],
   },
   {
-    name: 'board-takhti', source: 'board-takhti.png.jpg', usedIn: ['practice pages: Urdu letters'],
-    seed: [0.495, 0.54],
-    isSurface: (r, g, b) => r > 195 && g > 170 && b > 115 && r - b < 98, // the cream face
-    isFrame: (r, g, b) => r > 100 && r - b > 100,                         // the clay rim and handle
-    // It stands on a bench of the same clay: its bottom rim is as thick as its sides.
-    frameSides: ['top', 'right', 'left'],
+    // The takhti on its side, the handle on the left.
+    name: 'board-takhti', source: 'board-takhti-wide.jpg', usedIn: ['practice pages: Urdu letters'],
+    seed: [0.54, 0.47],
+    isSurface: (r, g, b) => r > 185 && g > 165 && r - b < 64, // the cream face
+    isFrame: (r, g, b) => r > 138 && r - b > 58,              // the clay rim and handle, not the shadow beside it
+    // It stands on a bench of the same clay, and its left side is the handle: its bottom rim is as thick as its top one.
+    frameSides: ['top', 'right', 'left'], bottomLike: 'top',
     gap: 0.03, // the hole in the handle
   },
 ];
@@ -332,7 +333,7 @@ export const NOT_YET = {
   ...Object.fromEntries(['body-boy', 'body-girl']
     .map((n) => [`${n}.jpg`, 'the body topic in Explore (later)'])),
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
-  'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
+  'board-takhti.png.jpg': 'the upright takhti: board-takhti-wide.jpg (on its side) replaced it',
   'grid-flip-words-7.jpg': 'flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king',
   // The pictures checked on Dec 29. The children in them have no faces: small noses that Flow added were smoothed away.
   // Never cut the bow (position 4) from deen-pray-boy, deen-pray-boy-2 or deen-pray-girl-2: its back slopes. Use

@@ -9,7 +9,7 @@
  "pipeline": 2,
  "totals": {
   "count": 525,
-  "bytes": 14379554,
+  "bytes": 14437534,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -69,7 +69,7 @@
    },
    "board": {
     "count": 3,
-    "bytes": 123814
+    "bytes": 181794
    },
    "swatch": {
     "count": 6,
@@ -26301,23 +26301,23 @@
    "name": "board-takhti",
    "file": "assets/art/boards/board-takhti.webp",
    "category": "board",
-   "source": "board-takhti.png.jpg",
-   "sourceSha": "3ed11cebeed2dd1c511d65b3860e3ba289116286a61ebab3724ffdf6e56817ff",
-   "fileSha": "0e7d1b2e9f52ddb2e0ad72f9a8e501b7d6fa8d9be6211ab1cd6f8ad2abcb177a",
+   "source": "board-takhti-wide.jpg",
+   "sourceSha": "b40e1957539c2888cd6e604a3845c1b3b273cae753d6c3bcff682195ea3f3259",
+   "fileSha": "2d4cd49d38f521dcfefb4257697756aba8f97da7fe3974ee863a4ed3c0d5653e",
    "sourceFormat": "jpeg",
    "sourceSize": [
-    5376,
-    2944
+    2720,
+    1530
    ],
    "box": [
     0,
     0,
-    5376,
-    2944
+    2720,
+    1530
    ],
    "width": 1920,
-   "height": 1051,
-   "bytes": 30460,
+   "height": 1080,
+   "bytes": 88440,
    "budgetKB": 150,
    "quality": 86,
    "css": 1280,
@@ -26326,32 +26326,32 @@
    ],
    "board": {
     "surface": [
-     0.3661,
-     0.2531,
-     0.2568,
-     0.5585
+     0.2198,
+     0.187,
+     0.6458,
+     0.6315
     ],
     "frame": [
-     0.3094,
-     0.04,
-     0.3385,
-     0.8478
+     0.0547,
+     0.1352,
+     0.8427,
+     0.7352
     ],
     "surfacePx": [
-     703,
-     266,
-     493,
-     587
+     422,
+     202,
+     1240,
+     682
     ],
     "framePx": [
-     594,
-     42,
-     650,
-     891
+     105,
+     146,
+     1618,
+     794
     ],
     "wall": "#e5d7c6"
    },
-   "key": "7f434f467404aa7c695e73f19e5fb44cdcb7814130747eef17fb40d1880620b9"
+   "key": "9512db5dca95aab0251c505f6a77846b8d27c0591b1c9c74a80ba3863785c6cb"
   },
   {
    "name": "swatch-cream",
