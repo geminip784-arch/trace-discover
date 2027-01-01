@@ -2,9 +2,10 @@
 // (Slice 10F; moved out of src/screens.js). screens.js says where a tap leads.
 
 import { DETECTIVE_LEVELS } from './session.js';
-import { readGameStars, readDetectivePlays, readUnlockAll } from './storage.js';
+import { readGameStars, readDetectivePlays, readUnlockAll, firstLevel } from './storage.js';
 import { REWARD_STAR, DETECTIVE_TILE, detectiveLevelArt, pipsArt } from './art.js';
-import { detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
+import { openTo } from './ages.js';
+import { DETECTIVE, detectiveLevel, detectiveLock, detectiveGlow } from './detective.js';
 import { JUGNU_IMG } from './match.js';
 
 // The board's tile: a magnifying glass over a letter body. onTap(tile).
@@ -27,7 +28,7 @@ export function drawDetective(view, { newGameStar, pick, onLocked }) {
   const menu = view.querySelector('.gm-menu');
   menu.style.setProperty('--n', DETECTIVE_LEVELS.length);
   const stars = readGameStars();
-  const plays = readDetectivePlays();
+  const plays = openTo(readDetectivePlays(), firstLevel('detective'), DETECTIVE.opensAfter); // her age opens the first ones
   const all = readUnlockAll(); // Slice 5R: the parent's switch
   for (const id of DETECTIVE_LEVELS) {
     const level = detectiveLevel(id);
