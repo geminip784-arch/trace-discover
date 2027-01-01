@@ -42,18 +42,18 @@ export const BOARD_ART = {
   "takhti": {
     "file": "assets/art/boards/board-takhti.webp",
     "width": 1920,
-    "height": 1051,
+    "height": 1080,
     "surface": [
-      0.3661,
-      0.2531,
-      0.2568,
-      0.5585
+      0.2198,
+      0.187,
+      0.6458,
+      0.6315
     ],
     "frame": [
-      0.3094,
-      0.04,
-      0.3385,
-      0.8478
+      0.0547,
+      0.1352,
+      0.8427,
+      0.7352
     ]
   }
 };

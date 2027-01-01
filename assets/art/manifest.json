@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 14300900,
+ "totalBytes": 14437534,
  "assets": [
   {
    "name": "avatar-cat",
@@ -2058,6 +2058,61 @@
    "width": 98,
    "height": 400,
    "bytes": 7740
+  },
+  {
+   "name": "sky-dawn",
+   "file": "assets/art/ui/sky-dawn.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "e877afec4b8f675cc7e6c57a6ff799f72de69ba745eff0197080838e8a30ee26",
+   "width": 332,
+   "height": 480,
+   "bytes": 14170
+  },
+  {
+   "name": "sky-noon",
+   "file": "assets/art/ui/sky-noon.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "22e8d9a00640f184cafcaa8a4b1db9db913b68b484b5f4b8e838c9498869a505",
+   "width": 329,
+   "height": 480,
+   "bytes": 15518
+  },
+  {
+   "name": "sky-afternoon",
+   "file": "assets/art/ui/sky-afternoon.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "dae566a5098cdc201d44363214890d498d60354de70d1d55e0a974e42ccdbc23",
+   "width": 331,
+   "height": 480,
+   "bytes": 16416
+  },
+  {
+   "name": "sky-sunset",
+   "file": "assets/art/ui/sky-sunset.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "0371de6479fac2d5efc527fe78b081465273dcd6be79a73ea51badec82893c8b",
+   "width": 331,
+   "height": 480,
+   "bytes": 15118
+  },
+  {
+   "name": "sky-night",
+   "file": "assets/art/ui/sky-night.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "3c377cf2d038f7fa25ce537709955541c731c64b73e92d18f2ac0f10d77f4280",
+   "width": 330,
+   "height": 480,
+   "bytes": 17432
   },
   {
    "name": "jugnu-front",
@@ -4777,23 +4832,23 @@
    "name": "board-takhti",
    "file": "assets/art/boards/board-takhti.webp",
    "category": "board",
-   "source": "board-takhti.png.jpg",
-   "sourceSha": "3ed11cebeed2dd1c511d65b3860e3ba289116286a61ebab3724ffdf6e56817ff",
-   "fileSha": "0e7d1b2e9f52ddb2e0ad72f9a8e501b7d6fa8d9be6211ab1cd6f8ad2abcb177a",
+   "source": "board-takhti-wide.jpg",
+   "sourceSha": "b40e1957539c2888cd6e604a3845c1b3b273cae753d6c3bcff682195ea3f3259",
+   "fileSha": "2d4cd49d38f521dcfefb4257697756aba8f97da7fe3974ee863a4ed3c0d5653e",
    "width": 1920,
-   "height": 1051,
-   "bytes": 30460,
+   "height": 1080,
+   "bytes": 88440,
    "surface": [
-    0.3661,
-    0.2531,
-    0.2568,
-    0.5585
+    0.2198,
+    0.187,
+    0.6458,
+    0.6315
    ],
    "frame": [
-    0.3094,
-    0.04,
-    0.3385,
-    0.8478
+    0.0547,
+    0.1352,
+    0.8427,
+    0.7352
    ]
   },
   {

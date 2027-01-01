@@ -298,8 +298,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 ## Slice A2: the new clay art and the practice boards
 
 - ✅ (PR J) **[soon, Slice 7]** There is no service worker yet, so nothing is cached for offline use. When Slice 7 adds it, cache every file in `assets/art/manifest.json` (the A2 backdrops, boards, swatches and story poses included) with the app, so the practice boards work in airplane mode.
-- **[later]** The takhti is portrait, so on a landscape screen its writing surface is narrow and Urdu letters are about a third smaller than on the old white page. A landscape takhti picture from the artist would give them more room.
-- **[later]** Swapping in a landscape takhti needs no code change: the app reads the writing surface and frame only from the measurement `npm run art` makes (`data/boards.js`, the same numbers as `assets/art/manifest.json`; `tests/art-assets.test.js` and `tests/board.test.js` check this). Put the new picture in `art/incoming/`, point `board-takhti`'s `source` in `data/art-assets.js` at it, check its measuring hints there (`seed`, the colour tests, `frameSides` and the handle's `gap`, set for the portrait picture), run `npm run art`, and look at the box on `node tools/art-before-after.js boards`.
+- **[done, Jan 2027]** The takhti was portrait, so on a landscape screen its writing surface was narrow and Urdu letters were about a third smaller than on the old white page. It now lies on its side, the handle on the left (`board-takhti-wide.jpg`).
+- **[later]** The Learn room's painting still shows the takhti standing upright (she taps it to open the Urdu board). A new room picture could lay it on its side too.
 - **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
 - **[later]** `explore-base.png.jpg` is a near copy of the empty den and is not used (`NOT_YET`); delete it from `art/incoming/` if it is not needed.
 - **[later]** Still to cut out: `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
@@ -402,7 +402,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 ## From PR I (the 7-inch tablet, the drawing book in clay)
 - ✅ (PR I) Small 7-inch tablets were never in the device check. Done in PR I: 1024 x 600 and 1024 x 530 are in it and every screen passes.
 - The 1024 x 530 browser-tab size is an estimate (as the smallest phone's is); a measurement on a real 7-inch tablet in Chrome would confirm it.
-- On the small tablet the Urdu board turns pages (32 places, then 10 letters). A second takhti page with letters at 88 px could instead be one page if the takhti's handle and rims were drawn thinner on a small screen.
+- On the small tablet the Urdu board turns pages (32 places, then 10 letters). A second takhti page with letters at 88 px could instead be one page if the takhti's handle and rims were drawn thinner on a small screen. (Jan 2027: the handle is on the left now, so the first page holds more letters; it still turns pages.)
 
 ## From the jungle adventure ("Find the lost duck")
 - A jungle painting, and a hero with a body (standing and walking), in place of the dark garden painting and the child's animal badge.

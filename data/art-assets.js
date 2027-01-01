@@ -92,6 +92,8 @@ export const SHEETS = [
   { sheet: 'grid-ui-kit', source: 'grid-ui-kit.jpg', layout: '3 in a row, no gutters', split: 'columns', names: ['reward-star', 'card-back', 'card-front'] },
   // Telling the time (src/telling.js): the clock's face and its two hands, each with the hole it turns on.
   { sheet: 'clock-kit', source: 'clock-kit.jpg', layout: '3 in a row, no gutters', split: 'columns', usedIn: ['Telling the time'], names: ['clock-face', 'clock-hand-short', 'clock-hand-long'] },
+  // Day and night (src/skies.js): the sky at five times of a day, each in its clay window.
+  { sheet: 'grid-skies-5', source: 'grid-skies-5.jpg', layout: '5 in a row, no gutters', split: 'columns', usedIn: ['Day and night'], names: ['sky-dawn', 'sky-noon', 'sky-afternoon', 'sky-sunset', 'sky-night'] },
   // Jugnu's turnaround: front, side (for flying sideways) and back.
   { sheet: 'jugnu-master', layout: '3 in a row, no gutters', names: ['jugnu-front', 'jugnu-side', 'jugnu-back'] },
   // Jugnu's layers for flying. The glow is drawn in code (Slice A1 decision), so it is not exported.
@@ -227,12 +229,13 @@ export const BOARDS = [
     frameSides: ['top', 'right', 'bottom', 'left'],
   },
   {
-    name: 'board-takhti', source: 'board-takhti.png.jpg', usedIn: ['practice pages: Urdu letters'],
-    seed: [0.495, 0.54],
-    isSurface: (r, g, b) => r > 195 && g > 170 && b > 115 && r - b < 98, // the cream face
-    isFrame: (r, g, b) => r > 100 && r - b > 100,                         // the clay rim and handle
-    // It stands on a bench of the same clay: its bottom rim is as thick as its sides.
-    frameSides: ['top', 'right', 'left'],
+    // The takhti on its side, the handle on the left.
+    name: 'board-takhti', source: 'board-takhti-wide.jpg', usedIn: ['practice pages: Urdu letters'],
+    seed: [0.54, 0.47],
+    isSurface: (r, g, b) => r > 185 && g > 165 && r - b < 64, // the cream face
+    isFrame: (r, g, b) => r > 138 && r - b > 58,              // the clay rim and handle, not the shadow beside it
+    // It stands on a bench of the same clay, and its left side is the handle: its bottom rim is as thick as its top one.
+    frameSides: ['top', 'right', 'left'], bottomLike: 'top',
     gap: 0.03, // the hole in the handle
   },
 ];
@@ -297,7 +300,6 @@ export const NOT_YET = {
   'board-world.jpg': 'the world map made for the Explore room\'s board, from world-table.jpg: read by npm run art:rooms only (data/room-art.js inlay)',
   'explore-base.png.jpg': 'a near copy of the empty den: inside-explore.jpg is used instead (the brief)',
   'grid-deen-objects.jpg': 'an object sheet: the room-objects slice',
-  'grid-skies-5.jpg': 'an object sheet: the room-objects slice',
   'grid-weather.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
   'grid-seasons.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
   // PR B: the old meadow home and its pieces, the old Today button and the four
@@ -331,7 +333,7 @@ export const NOT_YET = {
   ...Object.fromEntries(['body-boy', 'body-girl']
     .map((n) => [`${n}.jpg`, 'the body topic in Explore (later)'])),
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
-  'board-takhti-wide.jpg': 'the takhti on its side, for bigger Urdu letters (later)',
+  'board-takhti.png.jpg': 'the upright takhti: board-takhti-wide.jpg (on its side) replaced it',
   'grid-flip-words-7.jpg': 'flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king',
   // The pictures checked on Dec 29. The children in them have no faces: small noses that Flow added were smoothed away.
   // Never cut the bow (position 4) from deen-pray-boy, deen-pray-boy-2 or deen-pray-girl-2: its back slopes. Use
@@ -420,6 +422,7 @@ export function categoryOf(name) {
   if (name.startsWith('story-')) return 'story';
   if (name.startsWith('lesson-')) return 'lesson';
   if (['reward-star', 'card-back', 'card-front'].includes(name)) return 'kit';
+  if (name.startsWith('sky-')) return 'kit'; // five stand in a row across the screen
   if (name === 'clock-face') return 'home-art'; // it fills the screen's height
   if (COLOR_NAME.test(name)) return 'variant';
   return 'object';
@@ -463,7 +466,7 @@ export function artAssets() {
   for (const s of SHEETS) {
     s.names.forEach((name, i) => {
       const category = categoryOf(name);
-      const usedIn = usedBy.has(name) ? [...usedBy.get(name)] : (category === 'jugnu' ? ['Jugnu'] : category === 'kit' ? ['the games (PR D)'] : s.usedIn ?? []);
+      const usedIn = usedBy.has(name) ? [...usedBy.get(name)] : (category === 'jugnu' ? ['Jugnu'] : category === 'kit' && !s.usedIn ? ['the games (PR D)'] : s.usedIn ?? []);
       list.push({ name, source: s.source ?? `${s.sheet}.png.jpg`, sheet: s.sheet, index: i, category, usedIn, color: variantColor(name), options: OPTIONS[name] ?? {} });
     });
   }
