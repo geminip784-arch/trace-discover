@@ -18,9 +18,12 @@ const WRONG = {
   storage: 'Could not restore: this device\'s storage is full or blocked. Nothing was changed.',
 };
 
+const NO_FILE = { ok: false, text: 'Could not make a backup: this device\'s storage is blocked, or the app is in test mode.' };
+
 // The section into `root`. first: the first run (nothing to save yet, only to restore).
-// onRestored(): children came back. Returns { refresh({ busy }) }: the children may have
-// changed (busy: a child's form is open, so nothing here can be tapped).
+// onRestored(): children came back. Returns { refresh({ busy }), save() }: the children may have
+// changed (busy: a child's form is open, so nothing here can be tapped); save a backup, from
+// a tap elsewhere on the page (a promise of { ok, text }, text for the parent to read there).
 export function createBackup(root, { first = false, onRestored = () => {} } = {}, doc = document) {
   const apple = isAppleTouch(navigator);
   const canSend = (() => {
@@ -50,25 +53,26 @@ export function createBackup(root, { first = false, onRestored = () => {} } = {}
 
   function makeFile() {
     const kids = readBackupData();
-    if (!kids) { say('Could not make a backup: this device\'s storage is blocked, or the app is in test mode.'); return null; }
+    if (!kids) return null;
     const now = new Date();
     return new File([packBackup(kids, now)], backupName(now), { type: 'text/plain' });
   }
 
-  $('.send')?.addEventListener('click', async () => {
+  // Each answers { ok, text }: text is for the parent.
+  async function send() {
     const f = makeFile(); // nothing may be waited for before share(): the tap would no longer count
-    if (!f) return;
+    if (!f) return NO_FILE;
     try {
       await navigator.share({ files: [f] });
-      say(`${f.name} was handed over. Please check that it arrived where you sent it.`);
+      return { ok: true, text: `${f.name} was handed over. Please check that it arrived where you sent it.` };
     } catch (e) {
-      say(e?.name === 'AbortError' ? 'No backup was saved.' : `Could not send the backup.${canDownload ? ' Try Save to this device.' : ''}`);
+      return { ok: false, text: e?.name === 'AbortError' ? 'No backup was saved.' : `Could not send the backup.${canDownload ? ' Try Save to this device.' : ''}` };
     }
-  });
+  }
 
-  $('.save')?.addEventListener('click', () => {
+  function download() {
     const f = makeFile();
-    if (!f) return;
+    if (!f) return NO_FILE;
     const a = doc.createElement('a');
     a.href = URL.createObjectURL(f);
     a.download = f.name;
@@ -76,8 +80,11 @@ export function createBackup(root, { first = false, onRestored = () => {} } = {}
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    say(`${f.name} goes to this device's Downloads. Copy it to another place too.`);
-  });
+    return { ok: true, text: `${f.name} goes to this device's Downloads. Copy it to another place too.` };
+  }
+
+  $('.send')?.addEventListener('click', async () => say((await send()).text));
+  $('.save')?.addEventListener('click', () => say(download().text));
 
   // ---- restore ----
 
@@ -180,6 +187,7 @@ export function createBackup(root, { first = false, onRestored = () => {} } = {}
   }
 
   return {
+    save: async () => (canDownload ? download() : send()),
     refresh({ busy = false } = {}) {
       for (const b of root.querySelectorAll('.send, .save, .restore')) b.disabled = busy;
       if (busy) close(); else if (file) drawReview();

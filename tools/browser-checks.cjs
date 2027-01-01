@@ -383,7 +383,11 @@ async function unlockChecks(browser, base) {
     const kids = JSON.stringify({ next: 3, list: [{ id: 'c1', name: NAME, sayAs: '', animal: 'cat', color: '#E53935' }, { id: 'c2', name: 'Sara', sayAs: '', animal: 'owl', color: '#1E88E5' }] });
     const { page, errors } = await openApp(browser, base, '?setup=1', SCREENS[0], { 'td.children': kids });
     await page.waitForTimeout(500);
-    const before = await page.evaluate(() => [...document.querySelectorAll('[role=switch]')].map((s) => s.getAttribute('aria-checked')));
+    const before = [];
+    for (const id of ['c1', 'c2']) { // one child's settings are open at a time
+      await tap(page, `li[data-id=${id}] .more`);
+      before.push(await page.getAttribute(`#unlock-${id}`, 'aria-checked'));
+    }
     await tap(page, '#unlock-c2');
     await page.waitForTimeout(300);
     const saved = await page.evaluate(() => [localStorage.getItem('td.child.c1.unlockAll'), localStorage.getItem('td.child.c2.unlockAll')]);
