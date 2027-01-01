@@ -13,6 +13,7 @@ import { isNumberGame, NUMBERS } from './numbers.js';
 import { casesSaved } from './cases.js';
 import { tellingSaved } from './telling.js';
 import { forChild } from './backup.js';
+import { AGE_KEY, cleanAge, startLevel } from './ages.js';
 import {
   CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, childPrefix, isChildsKey,
   cleanChildren, childById, currentOf, addChild, updateChild, removeChild, firstChild, migratedValue,
@@ -773,13 +774,34 @@ export function addPatternPlay(level, store = activeStore()) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// A child's age, picked on the children page (src/ages.js): null until it is. It is only
+// where her games start: a game with something saved never looks at it.
+
+export function readAge(store = activeStore()) {
+  try { return cleanAge(store.getItem(AGE_KEY)); } catch { return null; }
+}
+export const firstLevel = (game, store = activeStore()) => startLevel(game, readAge(store));
+
+export const readChildAge = (id, store = baseStore()) => readAge(childStore(store, id));
+// age: one of src/ages.js AGES, or null for none.
+export function saveChildAge(id, age, store = baseStore()) {
+  const mine = childStore(store, id);
+  try {
+    if (cleanAge(age) === null) mine.removeItem(AGE_KEY); else mine.setItem(AGE_KEY, String(age));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // The days of the week: her level, per child (src/days.js nextDaysLevel says when it changes).
 
 export const DAYS_KEY = 'td.days';
 
 export function readDaysLevel(store = activeStore()) {
   try {
-    return daysLevel(JSON.parse(store.getItem(DAYS_KEY) ?? '1'));
+    return daysLevel(JSON.parse(store.getItem(DAYS_KEY) ?? String(firstLevel('days', store))));
   } catch {
     return 1;
   }
@@ -824,7 +846,7 @@ export const CASES_KEY = 'td.cases';
 
 export function readCases(store = activeStore()) {
   try {
-    return casesSaved(JSON.parse(store.getItem(CASES_KEY) ?? 'null'));
+    return casesSaved(JSON.parse(store.getItem(CASES_KEY) ?? 'null') ?? { level: firstLevel('cases', store) });
   } catch {
     return casesSaved(null);
   }
@@ -845,7 +867,7 @@ export const TELLING_KEY = 'td.telling';
 
 export function readTelling(store = activeStore()) {
   try {
-    return tellingSaved(JSON.parse(store.getItem(TELLING_KEY) ?? 'null'));
+    return tellingSaved(JSON.parse(store.getItem(TELLING_KEY) ?? 'null') ?? { level: firstLevel('telling', store) });
   } catch {
     return tellingSaved(null);
   }
@@ -861,7 +883,7 @@ export function saveTelling(saved, store = activeStore()) {
 }
 
 // The Numbers page: her level in each activity, { [game]: 1..3 }, per child
-// (src/numbers.js nextLevel says when it changes). One she has not played is at level 1.
+// (src/numbers.js nextLevel says when it changes). One she has not played is not in it.
 
 export const NUMBER_LEVELS_KEY = 'td.numbers';
 
@@ -874,6 +896,9 @@ export function readNumberLevels(store = activeStore()) {
     return {};
   }
 }
+
+// Her level in one activity: one she has not played is at her first level (src/ages.js).
+export const readNumberLevel = (game, store = activeStore()) => readNumberLevels(store)[game] ?? firstLevel(game, store);
 
 export function saveNumberLevel(game, level, store = activeStore()) {
   try {
@@ -1120,15 +1145,17 @@ export function saveDrawBoxSeen(store = activeStore()) {
 // so she can stop and carry on later, her friend, and her maze level.
 export const QUEST_KEY = 'td.quest';
 export function readQuest(store = activeStore()) {
-  try { return cleanQuest(JSON.parse(store.getItem(QUEST_KEY) ?? 'null')); } catch { return cleanQuest(null); }
+  try { return cleanQuest(JSON.parse(store.getItem(QUEST_KEY) ?? 'null') ?? { level: firstLevel('quest', store) }); } catch { return cleanQuest(null); }
 }
 export function saveQuest(quest, store = activeStore()) {
   try { store.setItem(QUEST_KEY, JSON.stringify(cleanQuest(quest))); return true; } catch { return false; }
 }
 // The children page: the level one child starts from; her level now moves with her play.
+// None chosen: her level now, which before her first maze is the one for her age.
 export const QUEST_START_KEY = 'td.questStart';
 export function readChildQuestStart(id, store = baseStore()) {
-  try { const n = Number(childStore(store, id).getItem(QUEST_START_KEY)); return QUEST_LEVELS.includes(n) ? n : 1; } catch { return 1; }
+  const mine = childStore(store, id);
+  try { const n = Number(mine.getItem(QUEST_START_KEY)); return QUEST_LEVELS.includes(n) ? n : readQuest(mine).level; } catch { return 1; }
 }
 export function saveChildQuestStart(id, level, store = baseStore()) {
   const mine = childStore(store, id);
@@ -1138,5 +1165,4 @@ export function saveChildQuestStart(id, level, store = baseStore()) {
 
 // What a parent sets for a child on the children page (src/child-settings.js):
 // clearing that child's progress (clearChildProgress) leaves these alone.
-// td.age: the child's age group, set by the starting level by age.
-export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, 'td.age'];
+export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, AGE_KEY];

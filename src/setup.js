@@ -7,12 +7,13 @@
 // Under the children: saving and restoring a backup (src/backup-view.js).
 // A parent can add a child (up to 6), change a child's name, how to say it,
 // picture and color. A changed name restarts only that child's name book.
+// The form also takes the child's age (optional): the level new games start at (src/ages.js).
 // Each child's row has a Settings button: unlocking all levels, the maze level,
 // clearing the progress and removing the child (src/child-settings.js).
 // Names are never written in the code: they live only in localStorage (td.children).
 
 import {
-  openProfiles, readChildren, addChildProfile, updateChildProfile, saveWelcomed, readRescues,
+  openProfiles, readChildren, addChildProfile, updateChildProfile, saveWelcomed, readRescues, readChildAge, saveChildAge,
 } from './storage.js';
 import { rescueCountLine, rescueLine } from './rescue.js';
 import { speak, setProfile, unlock, SPEECH_ON } from './audio.js';
@@ -22,6 +23,7 @@ import { CREDITS } from '../data/credits.js';
 import {
   ANIMALS, CHILD_COLORS, MAX_CHILDREN, checkName, childById, freshLook, needsSetup, childNameNote,
 } from './children.js';
+import { AGES, AGE_NAMES } from './ages.js';
 import { ANIMAL_ART } from './art.js';
 import { askToKeep, KEEP_LINES } from './keep-storage.js';
 import { createBackup } from './backup-view.js';
@@ -57,6 +59,8 @@ const CSS = `
   .kids .choices button { width: 72px; height: 72px; padding: 6px; border-radius: 16px; background: #fff; outline: 4px solid transparent; }
   .kids .choices button[aria-pressed=true] { outline-color: #FFD43B; }
   .kids .choices button svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .kids .choices.ages button { width: auto; height: 48px; min-width: 64px; padding: 0 18px; border-radius: 8px; background: #e8ecff; }
+  .kids .choices.ages button[aria-pressed=true] { background: #FFD43B; outline: none; }
   .kids .choices.colors button { width: 56px; height: 56px; border-radius: 50%; }
   .kids .credits-link { margin-top: 32px; }
   .kids .credits-link button { background: transparent; color: #b8bdd6; outline: 1px solid #5a6088; font-size: 17px; }
@@ -87,6 +91,11 @@ const CSS = `
 ${SETTINGS_CSS}`;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// The line under a child's name.
+const about = (c) => {
+  const age = readChildAge(c.id);
+  return [age && `Age ${AGE_NAMES[age]}`, c.sayAs && `Said: ${esc(c.sayAs)}`].filter(Boolean).join(', ');
+};
 const named = (c) => c.name || 'A child with no name yet';
 
 // The page into `root`. first: the first run (the page can only be left once
@@ -174,7 +183,7 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
     const open = opened === c.id && editing === null;
     li.innerHTML = `<div class="row">
       <div class="pic" style="background:${c.color}">${ANIMAL_ART[c.animal]}</div>
-      <div class="who"><b>${esc(named(c))}</b>${c.sayAs ? `<span>Said: ${esc(c.sayAs)}</span>` : ''}</div>
+      <div class="who"><b>${esc(named(c))}</b>${about(c) ? `<span>${about(c)}</span>` : ''}</div>
       <button type="button" class="edit">Change</button>
       <button type="button" class="more" aria-expanded="${open}" aria-controls="settings-${c.id}">Settings</button>
     </div>
@@ -210,6 +219,7 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
     const look = old ?? { name: '', sayAs: '', ...freshLook(state) };
     let animal = look.animal;
     let color = look.color;
+    let age = old ? readChildAge(old.id) : null;
     form.hidden = false;
     form.innerHTML = `<h2>${old?.name ? `Change ${esc(old.name)}` : 'Add a child'}</h2>
       <label for="kid-name">Name</label>
@@ -217,6 +227,9 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
       <p class="note" role="status"></p>
       <label for="kid-say">How the voice should say it (optional)</label>
       <input id="kid-say" type="text" maxlength="40" value="${esc(look.sayAs)}">
+      <span class="label" id="kid-age">Age (optional)</span>
+      <div class="choices ages" role="group" aria-labelledby="kid-age">${AGES.map((a) => `<button type="button" data-v="${a}" aria-pressed="${a === age}">${AGE_NAMES[a]}</button>`).join('')}</div>
+      <p class="note">New games start at a level for this age. Nothing already earned changes.</p>
       <span class="label">Picture</span>
       <div class="choices animals">${ANIMALS.map((a) => `<button type="button" data-v="${a}" aria-label="${a}" aria-pressed="${a === animal}">${ANIMAL_ART[a]}</button>`).join('')}</div>
       <span class="label">Color</span>
@@ -239,6 +252,12 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
     };
     pick('animals', (v) => { animal = v; });
     pick('colors', (v) => { color = v; });
+    // The age: a second tap on the picked one takes it back.
+    const ages = form.querySelectorAll('.ages button');
+    for (const b of ages) b.addEventListener('click', () => {
+      age = Number(b.dataset.v) === age ? null : Number(b.dataset.v);
+      for (const o of ages) o.setAttribute('aria-pressed', String(Number(o.dataset.v) === age));
+    });
 
     // How the name book will write the name, or why it cannot.
     let checking = 0;
@@ -276,7 +295,9 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
         name.focus();
         return;
       }
-      status.textContent = out.renamed
+      // The child is saved; only the age can still fail (storage just filled up).
+      const aged = age === readChildAge(out.child.id) || saveChildAge(out.child.id, age);
+      status.textContent = !aged ? `Saved ${out.child.name}, but not the age: storage is full or blocked.` : out.renamed
         ? `Saved. ${out.child.name}'s name practice starts again with the new name.`
         : `Saved ${out.child.name}.`;
       closeForm();

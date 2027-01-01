@@ -115,23 +115,24 @@ export const reachedIdle = () => startIdle();
 
 // A level is open when 3 pictures of the level before it are finished.
 // stars: the finished pictures' ids ('L1:house', 'L3:castle-dragon', ...).
-export function levelOpen(level, stars) {
-  if (level <= 1) return true;
+// start: the levels up to this one are open from the first day, for her age (src/ages.js).
+export function levelOpen(level, stars, start = 1) {
+  if (level <= Math.max(1, start)) return true;
   const before = stars.filter((s) => s.startsWith(`L${level - 1}:`)).length;
-  return before >= UNLOCK_AFTER && levelOpen(level - 1, stars);
+  return before >= UNLOCK_AFTER && levelOpen(level - 1, stars, start);
 }
 
 // Slice 5R: a level row's lock (src/unlocks.js levelLock): null when open, or
 // when every level is open for this child (all); else the pips { need, have }
 // each of its tiles wears: the finished pictures of the level before.
-export const levelLockOf = (level, stars, all = false) => levelLock({
-  open: levelOpen(level, stars),
+export const levelLockOf = (level, stars, all = false, start = 1) => levelLock({
+  open: levelOpen(level, stars, start),
   have: stars.filter((s) => s.startsWith(`L${level - 1}:`)).length,
   need: UNLOCK_AFTER,
   all,
 });
 // Slice 5R: the level to glow when she taps a locked tile: the nearest open level before it.
-export const levelGlow = (level, stars, all = false) => glowLevel(LEVELS, (l) => !levelLockOf(l, stars, all), level);
+export const levelGlow = (level, stars, all = false, start = 1) => glowLevel(LEVELS, (l) => !levelLockOf(l, stars, all, start), level);
 
 // ---- the rainbow crayon: its color changes as the line grows ----
 export const rainbowColor = (length) => `hsl(${Math.round((length * 0.6) % 360)}, 90%, 58%)`;

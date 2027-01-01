@@ -16,7 +16,7 @@ import { storyArt } from './quest-art.js';
 import { objectPicture } from './finds.js';
 import { tileColorOf } from './session.js';
 import { JUGNU_IMG, replay } from './match.js';
-import { logAttempt, readNumberLevels, saveNumberLevel } from './storage.js';
+import { logAttempt, readNumberLevel, saveNumberLevel } from './storage.js';
 import { chime, letterChime, countTone, popSound } from './audio.js';
 
 const NEXT_MS = 1300;  // the scene has answered: then the next round
@@ -40,7 +40,7 @@ export function playNumbers(view, { game, onDone = () => {}, onNote = () => {}, 
   view.innerHTML = `${img(`assets/art/backdrops/${PAINTING[game]}.webp`)}${JUGNU_IMG}`;
   const painting = view.firstElementChild;
   painting.className = 'np-painting';
-  const level = readNumberLevels()[game] ?? 1;
+  const level = readNumberLevel(game);
   const rounds = numberPlay(game, level, rand);
 
   const opened = performance.now();

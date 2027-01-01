@@ -3,6 +3,9 @@
 // screens and starts the right game.
 
 import { gamesOf, kindOf, ispyPlace } from './game-list.js';
+import { openTo } from './ages.js';
+import { MISSING, MEMORY } from './games.js';
+import { PATTERN } from './pattern.js';
 import { kindStars, gameTile, gameGlow, menuRows } from './game-menu.js';
 import { CUBBIES, SHELF_ART } from './rooms.js';
 import { drawPicture } from './room-view.js';
@@ -11,7 +14,7 @@ import { ISPY_SHELF_ART, PATTERN_SHELF_ART, MENU, CLAY_MENU } from '../data/game
 import { QUEST_SHELF_ART } from './quest-art.js';
 import {
   readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds,
-  readMissingRounds, readMemoryBoards, readPatternPlays, readUnlockAll,
+  readMissingRounds, readMemoryBoards, readPatternPlays, readUnlockAll, firstLevel,
 } from './storage.js';
 import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { setNote } from './notes.js';
@@ -86,9 +89,9 @@ export function drawKindMenu(view, { kind, newGameStar, onPick, onLocked }) {
   view.innerHTML = `${JUGNU_IMG}<div class="gm-menu"></div>`;
   const menu = view.querySelector('.gm-menu');
   const stars = readGameStars();
-  const rounds = readMissingRounds();
-  const boards = readMemoryBoards(); // Slice 5N: Memory's levels open like Missing piece's
-  const levelOpts = { patterns: readPatternPlays(), all: readUnlockAll() }; // Slice 5R
+  const rounds = openTo(readMissingRounds(), firstLevel('missing'), MISSING.unlockAfter); // her age opens the first ones (src/ages.js)
+  const boards = openTo(readMemoryBoards(), firstLevel('memory'), MEMORY.unlockAfter); // Slice 5N: Memory's levels open like Missing piece's
+  const levelOpts = { patterns: openTo(readPatternPlays(), firstLevel('pattern'), PATTERN.unlockAfter), all: readUnlockAll() }; // Slice 5R
   const ids = gamesOf(kind);
   // PR E (E5): more than five sets take two rows (src/game-menu.js menuRows): a break after the first row.
   const { rows, perRow } = menuRows(innerWidth, innerHeight, ids.length);

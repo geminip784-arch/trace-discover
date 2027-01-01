@@ -12,7 +12,7 @@ import { pictureId } from './drawing.js';
 import { drawDrawingMenu } from './drawing-menu.js';
 import { drawDrawingShelf } from './drawing-shelf.js';
 import { worthKeeping } from './my-drawings.js';
-import { readDrawStars, saveDrawStar, readUnlockAll, readPapers, readPaper, savePaper } from './storage.js';
+import { readDrawStars, saveDrawStar, readUnlockAll, firstLevel, readPapers, readPaper, savePaper } from './storage.js';
 
 export const DRAWING_SCREENS = ['drawing', 'drawings', 'dots', 'paper'];
 
@@ -52,6 +52,7 @@ export function drawDrawing(view, state, { newDrawStar, pick, open, lockedTap, b
     newDrawStar,
     stars: readDrawStars(),
     all: readUnlockAll(), // Slice 5R: the parent's switch
+    start: firstLevel('drawing'), // the levels her age opens
     busy,
     lockedTap,
     pick: (el, event) => pick(el, event.type === 'openPaper' ? { ...event, shelf: hasDrawings() } : event),

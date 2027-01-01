@@ -3,9 +3,9 @@
 // marked with 1, 2 or 3 dots. A level opens after 3 pictures of the one before
 // it; locked tiles are faint and wiggle. A finished picture shows in color with a star.
 //
-// drawDrawingMenu(view, { newDrawStar, stars, all, pick, lockedTap, busy })
+// drawDrawingMenu(view, { newDrawStar, stars, all, start, pick, lockedTap, busy })
 //   stars: the finished pictures (storage readDrawStars); all: the parent's
-//   "unlock all" switch (Slice 5R); pick(el, event): a tile opens (the shell's
+//   "unlock all" switch (Slice 5R); start: the levels her age opens (src/ages.js); pick(el, event): a tile opens (the shell's
 //   pop and navigation); lockedTap: a locked tile wiggles and the level to play glows;
 //   busy(): an opening animation is playing.
 
@@ -15,14 +15,14 @@ import { STAR, pipsArt } from './art.js';
 
 const JUGNU_IMG = '<img class="buddy at-left" src="assets/jugnu.svg" alt="" draggable="false">';
 
-export function drawDrawingMenu(view, { newDrawStar, stars, all, pick, lockedTap, busy }) {
+export function drawDrawingMenu(view, { newDrawStar, stars, all, start = 1, pick, lockedTap, busy }) {
   view.innerHTML = `${JUGNU_IMG}
       <div class="dw-menu"><div class="dw-free" role="button" aria-label="paper">${PAPER_TILE}</div><div class="dw-levels"></div></div>`;
   const free = view.querySelector('.dw-free');
   free.addEventListener('click', () => pick(free, { type: 'openPaper' }));
   const levels = view.querySelector('.dw-levels');
   for (const level of LEVELS) {
-    const lock = levelLockOf(level, stars, all);
+    const lock = levelLockOf(level, stars, all, start);
     const open = lock === null;
     const row = document.createElement('div');
     row.className = `dw-level${open ? '' : ' locked'}`;
@@ -44,7 +44,7 @@ export function drawDrawingMenu(view, { newDrawStar, stars, all, pick, lockedTap
       }
       if (!open) el.insertAdjacentHTML('beforeend', pipsArt(lock));
       el.addEventListener('click', () => {
-        if (!open) return busy() || lockedTap(el, [...levels.querySelectorAll(`.dw-level[data-level="${levelGlow(level, stars, all)}"] .dw-tile`)]);
+        if (!open) return busy() || lockedTap(el, [...levels.querySelectorAll(`.dw-level[data-level="${levelGlow(level, stars, all, start)}"] .dw-tile`)]);
         pick(el, { type: 'openPicture', level, picture: p.id });
       });
       row.querySelector('.dw-row').appendChild(el);
