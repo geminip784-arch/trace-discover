@@ -4,9 +4,9 @@
 // Cards face down in a grid: 3 pairs (2 x 3), 6 pairs (3 x 4) or 8 pairs
 // (4 x 4), 10 pairs (4 x 5); at level 5, 6 pairs of a picture and the capital
 // letter it starts with (src/memory-rules.js). She taps two.
-// A pair that matches glows gold with a chime and stays face up; two that do not match stay face up for about 1.2 seconds, then turn
-// back, with no sound, and taps wait meanwhile. When every pair is found the
-// board glows, the level's finished boards go up by one (td.memory: 3 open the
+// A pair that matches glows gold with a chime and stays face up;
+// two that do not match stay face up for about 1.2 seconds, then turn back, with no sound, and taps wait meanwhile. When every pair is found the
+// board glows, the level's finished boards go up by one (td.memory: 2 open the
 // next level) and the game ends. One board makes a play.
 // No text and no move counter. Everything is in board units (1280 x 640), so a
 // resize only rescales the board. Every two cards she turns go into the
