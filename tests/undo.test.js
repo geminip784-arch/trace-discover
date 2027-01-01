@@ -109,7 +109,7 @@ for (const { file, what, judge, ends } of SCREENS) {
     assert.match(u, /ink\.remove\(entry\.id\)/, 'her stroke goes at once (never a fade of the whole letter)');
     assert.equal((u.match(/logAttempt\(undoLogEntry\(/g) ?? []).length, 2, 'both kinds of undo are logged');
     assert.match(u, /copy\.strokes\.pop\(\);\s*copy\.ids\.pop\(\);/, 'a copy stroke leaves her copy');
-    assert.match(u, /\(\{ progress, following, goodStrokes \} = entry\.snap\)/, 'a tracing stroke puts back what it scored');
+    assert.match(u, /\(\{ progress, following, goodStrokes, written \} = entry\.snap\)/, 'a tracing stroke puts back what it scored');
     assert.ok(!u.includes(`${judge}(`), 'an undo never judges: nothing is judged until her next stroke');
   });
 

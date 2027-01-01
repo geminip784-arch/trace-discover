@@ -92,7 +92,7 @@ import { strokeChecked, coverageReach } from './practice.js';
 import { scoreCopy, copyStatus, copyLogEntry, copyShow, compareIds, boxOf, refBox, positionLines, modelOverHers } from './copy.js';
 import { traceNote, copyNote } from './notes.js';
 import {
-  logAttempt, readAttempts, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper, logRescue,
+  logAttempt, readAttempts, readProfile, readRounds, saveRounds, clearRounds, readHelper, saveHelper, logRescue, saveTry,
 } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, setProfile } from './audio.js';
 import { createJugnu, restingSpot } from './jugnu.js';
@@ -193,6 +193,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
   let following = startPlans(char);
   const shown = () => following[0];
   const planNow = () => planStrokes(char, shown().plan);
+  let written = [];    // this round's passed strokes, for the parent's progress page (src/last-tries.js)
   let goodStrokes = 0; // passed strokes so far: a "good" line is said once per CONFIG.goodEvery
   // What a touch does now:
   // 'trace'  she draws a stroke and it is scored
@@ -643,6 +644,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     const result = scoreCopy(copy.strokes, char, { others });
     const r = finishCopy(rp, { ok: result.ok, fails: copy.fails });
     logAttempt(copyLogEntry({ char: char.id, result, attempt: copy.fails + 1, helped: r.helpedOut, helper: helper.level }));
+    saveTry(char.id, { strokes: copy.strokes, how: 'free', ok: result.ok, why: copyNote(result) });
     // The fading helper moves with every judged copy (shape judging never depends on it).
     helper = applyHelperCopy(helper, { ok: result.ok, hinted: copy.hinted });
     saveHelper(char.id, helper);
@@ -698,6 +700,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     undoList = EMPTY_UNDO;
     half = null;
     const r = finishRound(rp, { assisted: progress.assisted }, rounds);
+    if (!progress.assisted) saveTry(char.id, { strokes: written, how: 'traced', ok: true });
     rescue.arm('round-end', () => nextRound(r));
     redraw();
     if (zoom.amount() > 0) {
@@ -760,6 +763,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     progress = freshRound();
     following = startPlans(char);
     reversedStrokes = [];
+    written = [];
     undoList = EMPTY_UNDO;
     half = null;
     applyLayout();
@@ -886,7 +890,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     // Rounds 1 and 2: a stroke traced the other way along the track counts (scoreEitherWay).
     // A dot (i, j) is scored as a tap at its place (scoreMark, Slice 9A).
     // Slice 5P: the same step as every tracing screen (progress.js traceLift).
-    const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes };
+    const snap = { progress, following, reversedStrokes: [...reversedStrokes], goodStrokes, written };
     const t = traceLift({ id: char.id, index: null, progress, following }, char, { points: half ? withParts([half.points, a.points]) : a.points, candidates: a.candidates, startOk: a.startOk, score: (c, r, st) => strokeChecked(scoreMark(c, r, st, cfg), c, r, coverageReach(layout.unit)), cfg }); // PR F (F1)
     const { pick, result, counted, lift } = t;
     following = t.trace.following;
@@ -922,6 +926,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     half = null;
     undoList = undoList.filter((e) => e.kind !== 'half');
     if (result.ok) {
+      written = [...written, ...(first ? [first.points] : []), a.points];
       chime();
       fx.sparkle(markPath(pick.variant.points).map(toPx), CONFIG.sparkleMs);
       if (lift.letterDone) return guard('round-end', endRound, () => nextRound(finishRound(rp, { assisted: progress.assisted }, rounds)));
@@ -967,7 +972,7 @@ export async function startGame(els, { charId, manifest = [], debugOn = false, r
     }
     half = null;
     if (entry.with) ink.remove(entry.with);
-    ({ progress, following, goodStrokes } = entry.snap);
+    ({ progress, following, goodStrokes, written } = entry.snap);
     reversedStrokes = entry.snap.reversedStrokes;
     logAttempt(undoLogEntry({ char: char.id, mode: 'trace', stroke: undoList.length, extra }));
     beginStroke(); // the stroke she took back is the one to trace again (Jugnu shows it in round 1)

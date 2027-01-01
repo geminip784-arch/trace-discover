@@ -16,6 +16,7 @@ import { casesSaved } from './cases.js';
 import { tellingSaved } from './telling.js';
 import { forChild } from './backup.js';
 import { AGE_KEY, cleanAge, startLevel } from './ages.js';
+import { cleanTries, addTry } from './last-tries.js';
 import {
   CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, childPrefix, isChildsKey,
   cleanChildren, childById, currentOf, addChild, updateChild, removeChild, firstChild, migratedValue,
@@ -1049,6 +1050,11 @@ export function resetName(id, store = activeStore()) {
       delete pages[id];
       store.setItem(PAGES_KEY, JSON.stringify(pages));
     }
+    const tries = readTries(store);
+    if (tries[id]) {
+      delete tries[id];
+      store.setItem(TRIES_KEY, JSON.stringify(tries));
+    }
     return true;
   } catch {
     return false;
@@ -1191,3 +1197,39 @@ export function saveChildQuestStart(id, level, store = baseStore()) {
 // What a parent sets for a child on the children page (src/child-settings.js):
 // clearing that child's progress (clearChildProgress) leaves these alone.
 export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, AGE_KEY];
+
+// ---------------------------------------------------------------------------
+// The progress page (src/progress-report.js, src/progress-view.js), for a parent.
+// How she last wrote each letter, per child (src/last-tries.js).
+export const TRIES_KEY = 'td.tries';
+export function readTries(store = activeStore()) {
+  try { return cleanTries(JSON.parse(store.getItem(TRIES_KEY) ?? '{}')); } catch { return {}; }
+}
+// writing: { strokes, how, ok, why }. A full storage only means it cannot be watched again.
+export function saveTry(id, writing, store = activeStore(), now = new Date()) {
+  try {
+    const tries = readTries(store);
+    const next = addTry(tries, id, writing, now);
+    if (next !== tries) store.setItem(TRIES_KEY, JSON.stringify(next));
+    return next !== tries;
+  } catch {
+    return false;
+  }
+}
+
+// Everything the progress page needs about child `id`. It only reads.
+export function readReport(id, store = baseStore()) {
+  const mine = childStore(store, id);
+  return {
+    stars: readStars(mine),
+    games: readGameStars(mine),
+    drawings: readDrawStars(mine),
+    rounds: readAllRounds(mine),
+    reviews: readReviews(mine),
+    practiceMore: readPracticeMore(mine),
+    pages: readPages(mine),
+    attempts: readAttempts(mine),
+    tries: readTries(mine),
+    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine) },
+  };
+}
