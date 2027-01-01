@@ -15,7 +15,7 @@ import {
 import {
   readLastVisit, saveLastVisit, readStars, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, readPages,
-  finishOldPractices, readChildren, chooseChild, readWelcomed,
+  finishOldPractices, readChildren, chooseChild, readWelcomed, readPlayLimit, readPlayed, savePlayed,
 } from './storage.js';
 import { needsSetup, tileFontSize } from './children.js';
 import { drawChildrenPage } from './setup.js';
@@ -53,6 +53,9 @@ import { drawRoom } from './room-screen.js';
 import { LESSON_SCREENS } from './lessons.js';
 import { LEARN_MENUS, drawLearnMenu } from './learn-menus.js';
 import { drawLessons } from './lesson-screens.js';
+import { createPlayClock } from './play-clock.js';
+import { drawGoodnight } from './goodnight.js';
+import { mayGoOn, withMore, withNoLimit, GOODNIGHT, GOODNIGHT_NOTE } from './play-limit.js';
 
 const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
 const DOOR_ZOOM_MS = 700;  // then a gentle zoom into the doorway, then home
@@ -242,9 +245,34 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     setGame: (g) => { game = g; }, isUpright: () => upright, recordSitting,
   });
 
+  // ---- the play time limit (src/play-limit.js; off until a parent sets it) ----
+  const clock = createPlayClock({
+    today: todayNow, stateNow: () => state, isPaused: () => upright,
+    onClose: () => go(navigate(state, { type: 'timeUp' })),
+    onOpen: () => go(navigate(state, { type: 'timeAgain' })),
+  });
+  function drawNight(view) {
+    const give = (change) => {
+      savePlayed(change(readPlayed(todayNow())));
+      popSound();
+      go(navigate(state, { type: 'timeAgain' }));
+    };
+    drawGoodnight(view, {
+      isBusy: () => busy,
+      onMore: () => give((played) => withMore(readPlayLimit(), played)),
+      onFree: () => give(withNoLimit),
+    });
+    twinkleSound();
+  }
+
   // ---- moving between screens ----
   function go(next, extra = {}) {
     if (busy || next === state) return;
+    // The play time limit: what she was doing is finished, so the day ends here, kindly.
+    if (!mayGoOn(state, next) && clock.isUp()) {
+      if (state.screen === GOODNIGHT) return;
+      next = navigate(next, { type: 'timeUp' });
+    }
     if (game) {
       game.stop();
       game = null;
@@ -277,7 +305,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       els.showme.innerHTML = screen === 'play' ? ICONS.help : ICONS.showMe;
       els.showme.setAttribute('aria-label', screen === 'play' ? 'How to play' : 'Show me');
     }
-    showGameNote(screen === 'play' ? setNote(state.game, kindOf(state.game)) : null); // Slice 5N: a set may have its own line
+    showGameNote(screen === 'play' ? setNote(state.game, kindOf(state.game)) : screen === GOODNIGHT ? GOODNIGHT_NOTE : null); // Slice 5N: a set may have its own line
     setTune(tuneFor(screen, state.game));
 
     const writing = screen === 'write' || screen === 'practice';
@@ -294,6 +322,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (screen === 'door') drawDoor(view);
     else if (screen === 'children') drawChildren(view);
     else if (screen === 'shelf') drawHome(view);
+    else if (screen === GOODNIGHT) drawNight(view);
     else if (screen === 'room') drawRoom(view, state.room, { manifest, due: dueNow(), isBusy: () => busy, pick, sparkle, soon: comingSoon });
     else if (screen === 'board') drawBoard(view, extra.newStar, extra.practised, extra.newGameStar);
     else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar ?? extra.practised);
@@ -1031,6 +1060,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   checkTurn();
+  if (clock.isUp()) state = navigate(state, { type: 'timeUp' }); // opened again after the goodnight
   render();
   homeScreenNote();
 }

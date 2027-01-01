@@ -35,6 +35,7 @@ export const HOME_ART = {
   jugnu: 'assets/art/jugnu/jugnu-wave.webp',
   jugnuCheer: 'assets/art/jugnu/jugnu-cheer.webp',
   jugnuThink: 'assets/art/jugnu/jugnu-think.webp',
+  jugnuSleep: 'assets/art/jugnu/jugnu-sleep.webp', // the goodnight (src/goodnight.js)
 };
 // A child's clay animal (src/children.js ANIMALS): the switch-child button's picture.
 export const avatarArt = (animal) => `assets/art/avatars/avatar-${animal}.webp`;

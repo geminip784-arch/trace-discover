@@ -1,6 +1,7 @@
 // storage.js — settings and progress in localStorage. Every read and write is
 // wrapped in try/catch: a full or blocked storage must never stop the game.
 
+import { cleanLimit, cleanPlayed } from './play-limit.js';
 import { addFind, cleanFinds, addNameCard, isNameCard, isPageSticker, addPageSticker, cleanPages, addPage } from './finds.js';
 import { cleanReviews, cleanPracticeMore, recordPractice } from './review.js';
 import { finishedEarlier } from './progress.js';
@@ -1239,9 +1240,36 @@ export function saveChildQuestStart(id, level, store = baseStore()) {
   return saveQuest(setLevel(readQuest(mine), level), mine);
 }
 
+// ---------------------------------------------------------------------------
+// The play time limit (src/play-limit.js), per child: the minutes a day a parent allows
+// (null: no limit, the start), and the time played today. `today`: the day now.
+export const PLAY_LIMIT_KEY = 'td.playLimit';
+export const PLAYED_KEY = 'td.played';
+export function readPlayLimit(store = activeStore()) {
+  try { return cleanLimit(store.getItem(PLAY_LIMIT_KEY)); } catch { return null; }
+}
+export function readPlayed(today, store = activeStore()) {
+  try { return cleanPlayed(JSON.parse(store.getItem(PLAYED_KEY) ?? 'null'), today); } catch { return cleanPlayed(null, today); }
+}
+export function savePlayed(played, store = activeStore()) {
+  try { store.setItem(PLAYED_KEY, JSON.stringify(played)); return true; } catch { return false; }
+}
+export const readChildPlayLimit = (id, store = baseStore()) => readPlayLimit(childStore(store, id));
+export const readChildPlayed = (id, today, store = baseStore()) => readPlayed(today, childStore(store, id));
+export function saveChildPlayLimit(id, minutes, store = baseStore()) {
+  const mine = childStore(store, id);
+  try {
+    if (cleanLimit(minutes) === null) mine.removeItem(PLAY_LIMIT_KEY); else mine.setItem(PLAY_LIMIT_KEY, String(minutes));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // What a parent sets for a child on the children page (src/child-settings.js):
 // clearing that child's progress (clearChildProgress) leaves these alone.
-export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, AGE_KEY];
+// The play time limit and the time played today are among them: clearing gives no extra time.
+export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, AGE_KEY, PLAY_LIMIT_KEY, PLAYED_KEY];
 
 // ---------------------------------------------------------------------------
 // The progress page (src/progress-report.js, src/progress-view.js), for a parent.
