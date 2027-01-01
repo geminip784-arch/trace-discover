@@ -19,6 +19,8 @@ export const GAME_ROWS = [
   { kind: 'pattern', games: ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4'] },
   // The maze adventures (src/quest-worlds.js): one tile per place, all open.
   { kind: 'quest', games: ['quest-duck', 'quest-fish', 'quest-elephant', 'quest-chick'] },
+  // What's missing? (src/gone.js): one set, so the bears' cubby opens it at once.
+  { kind: 'gone', games: ['gone'] },
 ];
 // The menu has two steps: the games shelf, a cubby per kind of game (GAME_KINDS,
 // src/rooms.js CUBBIES; Slice H2), then that kind's sets in one row of tiles.

@@ -1032,6 +1032,9 @@ CLAY_MENU['pattern-2'] = patternTile(2, ['objects/apple', 'objects/banana', 'obj
 CLAY_MENU['pattern-3'] = patternTile(3, ['objects/star', null, 'objects/frog', null]);
 CLAY_MENU['pattern-4'] = patternTile(4, [2, 4, 6, null]);
 
+// What's missing? (src/gone.js): three things on a plank, one of them gone.
+CLAY_MENU.gone = patternTile(0, ['objects/teddy', 'objects/apple', null, 'objects/fish']);
+
 // The path page's other games: one road (src/roads.js) and the stepping stones (src/river.js).
 const roadTile = (line, things) => svg('0 0 200 160', clayWrap(svg('0 0 200 160', [['#9C6A38', 26], ['#F6E7C8', 19]].map(([c, w]) =>
   `<path d="${line}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')

@@ -106,6 +106,7 @@ export const GAME_NOTES = {
   ispy: 'Find what starts with the letter', // PR E (E5)
   pattern: 'Tap what comes next', // a row with its gap in the middle has its own line: PATTERN_NOTES
   quest: 'Find who is lost in the maze', // each step has its own line: src/quest-worlds.js questNotes
+  gone: 'What went away?', // each moment has its own line: src/gone.js goneLookNote, goneNote
 };
 
 export const gameNote = (kind) => GAME_NOTES[kind] ?? null;

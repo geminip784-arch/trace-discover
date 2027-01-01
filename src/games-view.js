@@ -38,6 +38,7 @@ import { playTelling } from './telling-game.js';
 import { playPattern } from './pattern-game.js';
 import { ROAD_GAMES } from './roads.js';
 import { RIVER_GAMES } from './river.js';
+import { playGone } from './gone-game.js';
 import { playQuest } from './quest-game.js';
 import { isFlip } from './flip.js';
 import { playFlip } from './flip-game.js';
@@ -45,6 +46,7 @@ import { playFlip } from './flip-game.js';
 // The games menu's tiles: each game's frame color.
 const GAME_COLORS = {
   'quest-duck': '#2E7D32', 'quest-fish': '#1E88E5', 'quest-elephant': '#E8590C', 'quest-chick': '#8E24AA',
+  gone: '#5E35B1',
   numbers: '#1E88E5', colors: '#FB8C00', letters: '#3949AB', shadows: '#546E7A', shapes: '#8E24AA',
   path: '#43A047', 'path-rooms': '#00897B',
   'road-food': '#E8590C', 'road-hops': '#1E88E5', 'road-loops': '#8E24AA', 'river-numbers': '#00897B', 'river-letters': '#3949AB', 'river-colors': '#C2185B', 'sort-colors': '#E8590C', 'sort-kinds': '#6D4C41',
@@ -152,7 +154,7 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     : id === 'days' ? playDays // from the Explore room's everyday shelf
     : id === 'skies' ? playSkies // and day and night
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
-      : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
+      : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest, gone: playGone }[kindOf(id)];
   // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern, per board for Sort it, and per round for the Numbers page; Dot Detective's reason, then its own line again (noteLine).
   const game = play(view, { game: id, onDone: finish, onNote, noteLine: setNote(id, kindOf(id)), note });
   setGame(game);

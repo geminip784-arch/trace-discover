@@ -7,6 +7,7 @@ import { finishedEarlier } from './progress.js';
 import { flipSaved } from './flip.js';
 import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-drawings.js';
 import { skiesLevel } from './skies.js';
+import { goneLevel } from './gone.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { daysLevel } from './days.js';
@@ -865,6 +866,27 @@ export function saveSkiesLevel(level, store = activeStore()) {
   }
 }
 
+// What's missing?: her level, per child (src/gone.js nextGoneLevel says when it changes).
+
+export const GONE_KEY = 'td.gone';
+
+export function readGoneLevel(store = activeStore()) {
+  try {
+    return goneLevel(JSON.parse(store.getItem(GONE_KEY) ?? String(firstLevel('gone', store))));
+  } catch {
+    return 1;
+  }
+}
+
+export function saveGoneLevel(level, store = activeStore()) {
+  try {
+    store.setItem(GONE_KEY, JSON.stringify(goneLevel(level)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // The flip books: the step that suits her now and the days she did well at it,
 // { step, days }, per child (src/flip.js flipSaved, flipAfterPlay).
 
@@ -1275,6 +1297,6 @@ export function readReport(id, store = baseStore()) {
     pages: readPages(mine),
     attempts: readAttempts(mine),
     tries: readTries(mine),
-    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine), skies: readSkiesLevel(mine) },
+    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine), skies: readSkiesLevel(mine), gone: readGoneLevel(mine) },
   };
 }

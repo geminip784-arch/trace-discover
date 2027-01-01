@@ -36,11 +36,12 @@ const NEW_IDS = ['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5'];
 const PATH_IDS = ['road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors']; // the path page's one road and river games
 const PATTERN_IDS = ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4']; // Finish the pattern
 const QUEST_IDS = ['quest-duck', 'quest-fish', 'quest-elephant', 'quest-chick']; // the maze adventures
+const GONE_IDS = ['gone']; // What's missing?
 const ISPY_IDS = ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea']; // PR E (E5)
 
-test('nine kinds (PR E: I spy; Finish the pattern; the jungle adventure), in order, and every game id kept in its kind', () => {
-  assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'ispy', 'pattern', 'quest']);
-  assert.deepEqual(GAMES, [...OLD_IDS.slice(0, 7), ...PATH_IDS, ...OLD_IDS.slice(7, 9), ...SORT_IDS, ...OLD_IDS.slice(9, 11), ...ODD_IDS, ...OLD_IDS.slice(11), ...TURN_IDS, ...NEW_IDS, ...ISPY_IDS, ...PATTERN_IDS, ...QUEST_IDS]);
+test('ten kinds (PR E: I spy; Finish the pattern; the jungle adventure; What\'s missing?), in order, and every game id kept in its kind', () => {
+  assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'ispy', 'pattern', 'quest', 'gone']);
+  assert.deepEqual(GAMES, [...OLD_IDS.slice(0, 7), ...PATH_IDS, ...OLD_IDS.slice(7, 9), ...SORT_IDS, ...OLD_IDS.slice(9, 11), ...ODD_IDS, ...OLD_IDS.slice(11), ...TURN_IDS, ...NEW_IDS, ...ISPY_IDS, ...PATTERN_IDS, ...QUEST_IDS, ...GONE_IDS]);
   assert.deepEqual(Object.keys(NAV_KINDS), GAME_KINDS, 'src/session.js agrees with src/games.js');
   for (const kind of GAME_KINDS) assert.deepEqual(NAV_KINDS[kind], gamesOf(kind), kind);
   for (const id of OLD_IDS) assert.ok(gamesOf(kindOf(id)).includes(id), id);
@@ -51,7 +52,7 @@ test('every kind has its cubby on the games shelf (Slice H2), and every set its 
   assert.deepEqual(CUBBIES.map((c) => c.kind).sort(), [...GAME_KINDS].sort());
   // PR E (E2): every set's tile shows its clay picture (CLAY_MENU); the flat MENU stays for the older sets.
   for (const id of GAMES) assert.match(CLAY_MENU[id], /^<svg /, id);
-  for (const id of GAMES.filter((g) => ![...ISPY_IDS, ...PATTERN_IDS, ...PATH_IDS, ...QUEST_IDS, ...SORT_IDS, ...ODD_IDS, ...TURN_IDS].includes(g))) assert.match(MENU[id], /^<svg /, id);
+  for (const id of GAMES.filter((g) => ![...ISPY_IDS, ...PATTERN_IDS, ...PATH_IDS, ...QUEST_IDS, ...SORT_IDS, ...ODD_IDS, ...TURN_IDS, ...GONE_IDS].includes(g))) assert.match(MENU[id], /^<svg /, id);
 });
 
 test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to the Play room', () => {
@@ -59,6 +60,12 @@ test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to
   assert.deepEqual(step1, STEP1);
   for (const kind of GAME_KINDS) {
     const step2 = navigate(step1, { type: 'openKind', kind });
+    if (gamesOf(kind).length === 1) { // one set: the shelf opens it at once, and it ends back there
+      const play = { screen: 'play', game: gamesOf(kind)[0] };
+      assert.deepEqual(step2, play);
+      for (const type of ['back', 'gameDone']) assert.deepEqual(navigate(play, { type }), step1, `${kind} ${type}`);
+      continue;
+    }
     assert.deepEqual(step2, { screen: 'games', kind });
     for (const game of gamesOf(kind)) {
       const play = navigate(step2, { type: 'openGame', game });
@@ -105,15 +112,15 @@ test('stars saved by the old menu still show: on their set, and counted on their
   const stars = readGameStars(store);
   assert.deepEqual(stars, saved);
   for (const id of GAMES) assert.equal(gameTile(id, stars, {}).star, saved.includes(id), id);
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, stars)), [2, 1, 1, 1, 1, 0, 0, 0, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, stars)), [2, 1, 1, 1, 1, 0, 0, 0, 0, 0]);
   assert.equal(GAME_KINDS.reduce((n, k) => n + kindStars(k, stars), 0), saved.length);
   // Every old star at once: each kind counts all its sets.
   const all = memoryStore({ [GAME_STARS_KEY]: JSON.stringify(OLD_IDS) });
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, readGameStars(all))), [5, 2, 2, 2, 4, 0, 0, 0, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, readGameStars(all))), [5, 2, 2, 2, 4, 0, 0, 0, 0, 0]);
   // A new star still lands in the same place.
   saveGameStar('letters', store);
   assert.equal(kindStars('match', readGameStars(store)), 3);
-  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
 test('Missing piece levels 2 to 6 stay locked until earned; every other set but Memory\'s and Finish the pattern\'s is open', () => {

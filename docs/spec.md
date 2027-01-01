@@ -305,7 +305,7 @@ The rolled map in the Explore room (Slice H2; the toy box on the bookshelf befor
 
 A two-step menu, so the tiles stay big as more games come:
 
-1. **The games shelf (Slice H2).** The toy chest in the Play room opens a clay shelf with a cubby per kind of game: Match, Follow the path, Sort it, Odd one out, Missing piece, Memory and Count (the bears; its own cubby since Slice H2, no longer in Match). In each cubby, a tiny gold star for each of that kind's sets she has finished (no numbers).
+1. **The games shelf (Slice H2).** The toy chest in the Play room opens a clay shelf with a cubby per kind of game: Match, Follow the path, Sort it, Odd one out, Missing piece, Memory and What's missing? (the bears; one set, so its cubby opens it at once). In each cubby, a tiny gold star for each of that kind's sets she has finished (no numbers).
 2. **Sets.** Tapping a cubby shows its sets (the rows below) as one row of big tiles. Each game ends after a few sets, and finishing one gives its tile a star. In the games with a tile for each level, the levels after the first are faint and wiggle until earned.
 
 On top of the shelf stand I spy's painting and the jungle adventure's friends. The adventure, "Find the lost duck", has one set, so its spot opens it at once: a friend (Dragon lights more of the dark, Rabbit hops one hedge in each maze), a dark maze with a tortoise she may stop and help, the way home collecting D, U, C, K, and a happy end. Its rules: `docs/rules/child-screens.md`.
@@ -323,6 +323,7 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | Odd one out | By kind, By color | A row of four cards. She taps the one that is different. 5 rows make a play |
 | Missing piece | Levels 1 to 6 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
 | Memory (Slice 5N) | Levels 1 to 5 | Cards face down; she turns two. A pair stays face up. One board makes a play |
+| What's missing? | One set, four levels of its own | She looks at a row of things; a cloth comes down and one (or two) goes away. She taps which, out of three cards. 5 rounds make a play |
 
 **Help in every game (Slice 5J part 2).**
 

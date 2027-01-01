@@ -30,6 +30,7 @@ export const HOWTO = {
   flip: 'Jugnu flips each page that turns once and turns it back, then points at the tick (step 2: at the book, then along the pictures)',
   pattern: 'Jugnu hops along the row while each group lights up, stops at the empty spot, and all three cards lift (never the right one alone)',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
+  gone: 'Jugnu flies along the whole row before the cloth comes down; from the "?" the row comes back and he does it again (no card is pointed at)',
   days: 'The whole week rolls by once more, and Jugnu flies along the wagons (no card is pointed at)',
   skies: 'The whole day goes by once more, and Jugnu flies along the windows (no card is pointed at)',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',

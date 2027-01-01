@@ -15,6 +15,7 @@ import { CASES } from './cases.js';
 import { TELLING } from './telling.js';
 import { WEEK } from './days.js';
 import { DAY } from './skies.js';
+import { GONE } from './gone.js';
 import { QUEST_LEVELS } from './quest.js';
 
 // ---- the letters ----
@@ -147,6 +148,7 @@ export function startWeeks(data, today, max) {
 export const KIND_NAMES = {
   match: 'Match', path: 'Follow the path', sort: 'Sort it', odd: 'Odd one out', missing: 'Missing piece',
   memory: 'Memory', ispy: 'I spy', pattern: 'Finish the pattern', quest: 'Maze adventures',
+  gone: 'What\'s missing?',
 };
 const WORD = 'word-'; // the whole words' stars
 
@@ -156,7 +158,7 @@ export function gameRows(data) {
   const of = (id, name, ids, level = null) => ({ id, name, done: ids.filter((g) => data.games.includes(g)).length, total: ids.length, level });
   const at = (n, top) => `Level ${n} of ${top}`;
   const rows = [
-    ...GAME_ROWS.map((r) => of(r.kind, KIND_NAMES[r.kind] ?? r.kind, r.games, r.kind === 'quest' ? at(data.levels.quest, QUEST_LEVELS.length) : null)),
+    ...GAME_ROWS.map((r) => of(r.kind, KIND_NAMES[r.kind] ?? r.kind, r.games, r.kind === 'quest' ? at(data.levels.quest, QUEST_LEVELS.length) : r.kind === 'gone' ? at(data.levels.gone, GONE.levels) : null)),
     of('numbers', 'Number games', NUMBER_GAMES),
     of('cases', 'Big and small letters', ['cases'], at(data.levels.cases, CASES.levels)),
     of('telling', 'Telling the time', ['telling'], at(data.levels.telling, TELLING.levels)),
