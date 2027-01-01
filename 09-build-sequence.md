@@ -331,16 +331,16 @@ The 39 letters of the Urdu board, isolated (stand-alone) form only, in a plain N
 - [x] Dot Detective plays on the boat family
 
 ### 8 — Parent zone
-- A lock: press and hold for 3 seconds, then a simple sum.
+- A lock: press and hold for 3 seconds (built), then a simple sum.
 - Settings.
-- A progress grid.
+- A progress grid (built, Jan 2027: the progress page).
 - A replay of her last attempt on any character.
 - Her wrong starts per week, from the attempt log.
 - A reset.
 
 **Done when:**
-- [ ] You can replay exactly how she wrote her last mistake on any character
-- [ ] You can see her wrong-start count per week
+- [x] You can replay exactly how she wrote her last mistake on any character
+- [x] You can see her wrong-start count per week
 
 ### 7 — Install as an app
 A web app manifest (full screen, landscape, icons), a service worker for offline use, and a safe update flow. Plain steps to install from Chrome and pin the app.

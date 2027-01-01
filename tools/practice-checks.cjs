@@ -289,6 +289,8 @@ async function letterPages(browser, base, screen, id, { shots = false } = {}) {
   check(`${tag} after page 3's star: back on the letter board, the letter marked (no page 1 again)`, back && marked, `${back} ${marked}`);
   await shot('6-back-on-board');
   const pages = await page.evaluate(() => JSON.parse(localStorage.getItem('td.child.c1.pages') || '{}'));
+  const wrote = await page.evaluate((id) => JSON.parse(localStorage.getItem('td.child.c1.tries') || '{}')[id]?.last, id);
+  check(`${tag} page 3: her writing is kept for the parent's progress page`, wrote?.how === 'free' && wrote.ok && wrote.s.length > 0, JSON.stringify(wrote));
   check(`${tag} page 3 done: the page counts for her sticker`, Object.values(pages).some((n) => n >= 1), JSON.stringify(pages));
   const r = await rescues(page);
   check(`${tag}: no page errors, no rescue`, errors.length === 0 && r.length === 0, `${errors.join('; ')} ${JSON.stringify(r)}`);
