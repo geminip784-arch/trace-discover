@@ -227,7 +227,7 @@ ${first ? '' : `    <section class="backup"></section>\n    ${installPart()}\n`}
     return li;
   }
 
-  function openForm(id) {
+  function openForm(id, { focus = true } = {}) {
     editing = id;
     const state = readChildren();
     const old = id === 'new' ? null : childById(state, id);
@@ -318,7 +318,7 @@ ${first ? '' : `    <section class="backup"></section>\n    ${installPart()}\n`}
       closeForm();
     };
     draw();
-    name.focus();
+    if (focus) name.focus();
   }
 
   function closeForm() {
@@ -348,8 +348,8 @@ ${first ? '' : `    <section class="backup"></section>\n    ${installPart()}\n`}
   draw();
   if (first) {
     const unnamed = readChildren().list.find((c) => c.name === '');
-    openForm(unnamed ? unnamed.id : 'new');
-    if ($('.install')) page.scrollTop = 0; // the name field took the focus: how to install comes before it
+    // In a browser tab how to install, at the top, comes first: Safari would scroll past it to the name.
+    openForm(unnamed ? unnamed.id : 'new', { focus: !$('.install') });
   }
   return { remove: () => page.remove() };
 }
