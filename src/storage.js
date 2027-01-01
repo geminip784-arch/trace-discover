@@ -10,6 +10,8 @@ import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { daysLevel } from './days.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
+import { MATCH_GAMES } from './game-list.js';
+import { matchLevelOk } from './match-levels.js';
 import { casesSaved } from './cases.js';
 import { tellingSaved } from './telling.js';
 import { forChild } from './backup.js';
@@ -904,6 +906,29 @@ export const readNumberLevel = (game, store = activeStore()) => readNumberLevels
 export function saveNumberLevel(game, level, store = activeStore()) {
   try {
     store.setItem(NUMBER_LEVELS_KEY, JSON.stringify({ ...readNumberLevels(store), [game]: level }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Match: her level in each of its five sets, { [game]: 1..3 }, per child (src/match-levels.js
+// nextMatchLevel says when it changes). One she has not played is at her first level (src/ages.js).
+export const MATCH_KEY = 'td.match';
+
+export function readMatchLevels(store = activeStore()) {
+  try {
+    const all = JSON.parse(store.getItem(MATCH_KEY) ?? '{}');
+    return Object.fromEntries(Object.entries(all ?? {}).filter(([g, n]) => MATCH_GAMES.includes(g) && matchLevelOk(n)));
+  } catch {
+    return {};
+  }
+}
+export const readMatchLevel = (game, store = activeStore()) => readMatchLevels(store)[game] ?? firstLevel('match', store);
+
+export function saveMatchLevel(game, level, store = activeStore()) {
+  try {
+    store.setItem(MATCH_KEY, JSON.stringify({ ...readMatchLevels(store), [game]: level }));
     return true;
   } catch {
     return false;

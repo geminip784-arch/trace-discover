@@ -6,6 +6,8 @@
 // Slice 5H: the three sets of a play are drawn at the start, none the same as
 // a set of her last play of this game; a plain tap on a card makes it wiggle
 // (not a try, not logged).
+// Levels 2 and 3 (src/match-levels.js, drawn by src/match-art.js): the level is each child's own
+// and moves after a play. There a hint shows another pair's line, never the answer.
 // Child-screen rules: no text but the digits, no failure sound, nothing red as
 // feedback, every card at least 88 px, Jugnu the only character. Every line and
 // card is kept in board units (1280 x 640), so a resize or a rotation only
@@ -16,7 +18,7 @@
 
 import { makeGroup } from './finds.js';
 import {
-  BOARD, boardFit, SETS_PER_PLAY, matchPlay, setKey, cardsOf, hitCard, marginUnits, startMatch, dropCard,
+  BOARD, boardFit, SETS_PER_PLAY, setKey, cardsOf, hitCard, marginUnits, startMatch, dropCard,
   partnerCard, gameLogEntry, isPlainTap, CARD_GAP, matViewBoxes, PAIRS,
   showMeMatch, showMeLogEntry,
 } from './games.js';
@@ -24,12 +26,15 @@ import {
   colorThingArt, letterArt, clayArt, clayObject, clayGroup,
   clayBlob, clayShapeArt, clayShapeThingArt, clayShadowArt,
 } from '../data/games.js';
+import { levelPlay, lettersIn, nextMatchLevel, examplePair } from './match-levels.js';
+import { cardArt } from './match-art.js';
+import { matchNote } from './notes.js';
 import { trackSinglePointer } from './input.js';
 import { isShort } from './render.js';
 import { labelItem } from './howto-view.js';
 import { tileColorOf, charFile } from './session.js';
 import { phoneArea, matchLayout, MATCH_PHONE, shortBoardFit, tallBoardH } from './phone-layout.js';
-import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
+import { logAttempt, readLastPlay, saveLastPlay, readMatchLevel, saveMatchLevel } from './storage.js';
 import { chime, letterChime } from './audio.js';
 import { REWARD_STAR } from './art.js';
 
@@ -107,6 +112,9 @@ export function replay(el, cls) {
 
 const curve = ([ax, ay], [bx, by], bow = CURVE) => `M${ax} ${ay} C${ax + bow} ${ay} ${bx - bow} ${by} ${bx} ${by}`;
 
+// A phone's digit size, in units: as large as the widest number of the set lets it be inside the card.
+const digitSize = (c, set) => Math.floor(Math.min(104, (c.y1 - c.y0) * 0.85, (c.x1 - c.x0 - 20) / (0.64 * Math.max(...set.pairs.map((p) => p.left.label.length)))));
+
 // The letters of a play, for the letter cards (data/chars/<id>.json: the
 // same files she traces).
 async function loadLetters(ids) {
@@ -119,8 +127,8 @@ async function loadLetters(ids) {
 }
 
 // game: a match tile's id ('numbers', 'colors', 'letters', 'shadows', 'shapes').
-// onDone(): three sets are done. Returns { stop, pause, resume }.
-export function playMatch(view, { game, onDone = () => {}, rand = Math.random }) {
+// onDone(): three sets are done. onNote(line): the grown-up's line for levels 2 and 3. Returns { stop, pause, resume }.
+export function playMatch(view, { game, onDone = () => {}, onNote = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
   const board = mountBoard(view, { phone: true });
@@ -136,19 +144,23 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   board.el.appendChild(layer);
 
   // The whole play, drawn now so it can be saved: the next play avoids it.
-  const plan = matchPlay(game, readLastPlay(game), rand, pairs);
+  const level = readMatchLevel(game);
+  const plan = levelPlay(game, level, readLastPlay(game), rand, pairs);
   saveLastPlay(game, plan.map(setKey));
+  const line = matchNote(game, level);
+  if (line) onNote(line);
 
   const opened = performance.now();
   let alive = true;
   let paused = false;
   let setNo = 0;
+  let slips = 0;          // lines to a wrong card, and taps on the "?"
   let set = null;
   let cards = [];
   let state = null;
   let drag = null;        // { card, end, mine } (mine: hers, not Jugnu's)
   let busy = true;        // a set is glowing, or Jugnu is drawing: no new lines
-  let letters = null;     // the letter cards' characters (letters only)
+  let letters = null;     // the letter and word cards' characters (letters only)
   let mats = null;        // numbers: each pair's placemat, all at one scale
   let framePending = false;
   const timers = new Set();
@@ -177,6 +189,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   }
 
   function cardHTML(side, pair) {
+    if (pair[side].show) return cardArt(pair[side].show, { set, chars: letters, colorOf: tileColorOf }); // levels 2 and 3
     if (game === 'letters') return side === 'left' ? letterArt(letters[pair.left.letter]) : clayObject(pair.right.object); // PR D: clay
     // PR E (E1): the thing's clay picture and its shadow in plum-grey clay, made from that same picture.
     if (game === 'shadows') return side === 'left' ? clayObject(pair.left.object) : clayShadowArt(pair.right.shadow);
@@ -192,6 +205,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   // PR F (F2): the word under a card's picture: the thing, the color or the shape.
   // A letter or a digit is its own label; a shadow has none (its word would be the answer).
   function cardWord(side, pair) {
+    if (pair[side].show) return pair[side].word;
     if (game === 'letters') return side === 'right' ? pair.right.object : null;
     if (game === 'shadows') return side === 'left' ? pair.left.object : null;
     if (game === 'shapes') return side === 'left' ? pair.left.shape : pair.right.thing;
@@ -210,7 +224,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   function newSet() {
     setNo += 1;
     set = plan[setNo - 1];
-    if (game === 'numbers') mats = makeMats();
+    if (game === 'numbers' && level === 1) mats = makeMats();
     state = startMatch();
     cards = cardsOf(set, L ?? undefined);
     lines.replaceChildren();
@@ -219,6 +233,8 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
     for (const c of cards) {
       const el = document.createElement('div');
       el.className = `gm-card gm-${c.side} gm-${game}`;
+      if (L && game === 'numbers') el.style.setProperty('--digit', `${digitSize(c, set)}px`); // a phone's card is smaller
+      el.dataset.pair = set.pairs[c.pair].key;
       Object.assign(el.style, { left: `${c.x0}px`, top: `${c.y0}px`, width: `${c.x1 - c.x0}px`, height: `${c.y1 - c.y0}px` });
       el.innerHTML = cardHTML(c.side, set.pairs[c.pair]);
       labelItem(el, cardWord(c.side, set.pairs[c.pair])); // PR F (F2): its word under it
@@ -257,13 +273,19 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   }
 
   // Show me (Slice 5J part 2): Jugnu draws the line for the first pair she has
-  // not matched, then it fades. Nothing is matched; state is untouched.
+  // not matched, then it fades. Nothing is matched; state is untouched. On levels 2
+  // and 3 it is a pair she has already joined, once there is one (examplePair).
   async function showMe() {
     if (busy || paused || drag) return false;
-    const pair = showMeMatch(set, state);
+    const pair = level > 1 ? examplePair(set, state) : showMeMatch(set, state);
     if (pair === null) return false;
-    busy = true;
+    slips += 1;
     logAttempt(showMeLogEntry({ game, set: setNo, ms: performance.now() - opened }));
+    return drawExample(pair);
+  }
+
+  async function drawExample(pair) {
+    busy = true;
     const demo = await drawDemo(pair);
     if (!demo) return false;
     fadeLine();
@@ -317,12 +339,17 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
     const to = hitCard(d.end, cards, marginUnits(board.s));
     const r = dropCard(state, d.card, to, pairs);
     state = r.state;
+    if (!r.ok && to && to !== d.card) slips += 1;
     log({ from: label(d.card), to: label(to), ok: r.ok });
     d.card.el.classList.remove('gm-lift');
     if (!r.ok) {
       fadeLine();
       replay(d.card.el, 'wig');
-      if (r.hint !== null) {
+      if (r.hint !== null && level > 1) {
+        const pair = examplePair(set, state, r.hint);
+        busy = true;
+        later(() => drawExample(pair), HINT_DELAY_MS);
+      } else if (r.hint !== null) {
         const partner = partnerCard(cards, d.card);
         later(() => replay(partner.el, 'wig'), HINT_DELAY_MS);
       }
@@ -346,6 +373,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
     if (r.done) {
       busy = true;
       later(() => { board.el.classList.add('gm-glow'); letterChime(); }, 300);
+      if (setNo >= SETS_PER_PLAY) saveMatchLevel(game, nextMatchLevel(level, slips));
       later(() => (setNo >= SETS_PER_PLAY ? onDone() : newSet()), SET_GLOW_MS);
     }
   }
@@ -382,7 +410,7 @@ export function playMatch(view, { game, onDone = () => {}, rand = Math.random })
   board.onResize = dropDrag;
 
   if (game === 'letters') {
-    loadLetters([...new Set(plan.flatMap((st) => st.pairs.map((p) => p.left.letter)))]).then((chars) => { if (!alive) return; letters = chars; newSet(); });
+    loadLetters(lettersIn(plan)).then((chars) => { if (!alive) return; letters = chars; newSet(); });
   } else {
     newSet();
   }

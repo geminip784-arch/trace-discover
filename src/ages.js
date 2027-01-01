@@ -1,7 +1,7 @@
 // ages.js — pure functions only. No DOM, no storage, no audio.
 // The level a child's games start at, from the age a grown-up picks on the children
 // page (td.age, per child). It is only a start:
-//   - a game that moves its own level (the Numbers page, big and small letters, telling the
+//   - a game that moves its own level (the Numbers page, Match, big and small letters, telling the
 //     time, the days of the week, the mazes) starts there while nothing is saved for it,
 //     then goes up or down with the child's play, as ever;
 //   - a game with a tile for each level (Memory, Missing piece, Finish the pattern, Dot
@@ -31,6 +31,7 @@ const START = {
   days: [1, 2, 3],
   quest: [1, 2, 3],
   memory: [2, 3, 3],
+  match: [2, 2, 3],       // closer pairs, then mixed colors, words to read and 11 to 20 (each of its five sets)
   missing: [2, 3, 4],
   pattern: [2, 3, 4],
   detective: [1, 2, 3],   // level 2 asks for an Urdu word's first letter

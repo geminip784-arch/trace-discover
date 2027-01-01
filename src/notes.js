@@ -151,6 +151,16 @@ export const riverNote = (game, type) => (type === 'back' ? 'Cross the river: co
 // The line for one set: its own (by its whole id, then by the part before the level), or its kind's.
 export const setNote = (game, kind) => SET_NOTES[String(game)] ?? SET_NOTES[String(game).split('-')[0]] ?? gameNote(kind);
 
+// Match, levels 2 and 3: what to look at (level 1 has its kind's line).
+export const MATCH_NOTES = {
+  numbers: { 2: 'Count them: the numbers are close', 3: 'Ten and how many more?' },
+  colors: { 2: 'Light or dark? Find the same color', 3: 'What color do the two paints make?' },
+  letters: { 2: 'What starts with this small letter?', 3: 'Read the word, then find its picture' },
+  shadows: { 2: 'Look closely: some shadows are almost the same', 3: 'The shadows have turned. Whose are they?' },
+  shapes: { 2: 'Look closely: some shapes are almost the same', 3: 'What do the two shapes make?' },
+};
+export const matchNote = (game, level) => MATCH_NOTES[game]?.[level] ?? null;
+
 // Sort it: a board's line.
 export const SORT_NOTES = {
   home: 'Does it fly, swim or walk?',

@@ -881,7 +881,7 @@
     }
     .gm-card > svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .gm-card.gm-right.gm-numbers { padding: 6px 10px; }
-    .gm-digit { font-size: 104px; line-height: 1; }
+    .gm-digit { font-size: var(--digit, 104px); line-height: 1; }
     .gm-card.gm-lift { transform: scale(1.05); border-color: #4D6BFF; }
     .gm-card.gm-matched { border-color: #FFD43B; box-shadow: 0 0 22px rgba(255, 212, 59, 0.8), 0 6px 0 rgba(0, 0, 0, 0.08); }
     .gm-live { fill: none; stroke: #4D6BFF; stroke-width: 16; stroke-linecap: round; opacity: 0.85; }
@@ -1658,6 +1658,10 @@
     .gm-board.gm-phone .st-thing.has-word > svg, .gm-board.gm-phone .st-thing.has-word > img { height: 78%; }
     .gm-board.gm-phone.st-row .st-thing.has-word > svg { height: 68%; }
     .gm-board.gm-phone.st-row .st-basket.has-word > svg { height: 82%; }
+    /* Match's colors and shapes: a smaller word, so the picture keeps most of a phone's card. */
+    .gm-board.gm-phone .gm-card.gm-colors, .gm-board.gm-phone .gm-card.gm-shapes { padding: 5px; }
+    .gm-board.gm-phone .gm-card.gm-colors.has-word, .gm-board.gm-phone .gm-card.gm-shapes.has-word { padding-bottom: calc(23px / var(--bs, 1)); }
+    .gm-board.gm-phone .gm-card.gm-colors.has-word::after, .gm-board.gm-phone .gm-card.gm-shapes.has-word::after { font-size: calc(16px * var(--wf, 1) / var(--bs, 1)); line-height: 1.15; }
     /* PR H: a word on two lines: its picture gives it a little more room. */
     .gm-board.gm-phone .has-word.wrap > svg, .gm-board.gm-phone .has-word.wrap > img, .gm-board.gm-phone.st-row .st-thing.has-word.wrap > svg { height: 64%; }
     .gm-phone .od-number { font-size: 18px; }
