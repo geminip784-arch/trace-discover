@@ -307,17 +307,22 @@ function saveDrawings(page) {
     return readPapers().length === 20;
   });
 }
-// A flip book: every page and the tick, until a wrong word stands beside the asked one.
+// A flip book: every page, then the tick, so that a wrong word stands beside the asked one. The deal decides
+// which word comes up first: if it is the asked one, a page flips once more, so the check never needs luck.
 async function missWord(page, step = 1) {
   if (!(await tapWait(page, `[data-game="flip-${step}"]`, 1500))) return false;
-  for (let i = 0; i < 6 && !(await page.$('.fl-made')); i++) {
-    if (await page.$('.fl-right')) { await page.waitForTimeout(4200); continue; }
-    for (const el of [...await page.$$('.fl-page.turns'), await page.$('.fl-tick')]) {
-      const b = await el.boundingBox();
-      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-      await page.waitForTimeout(100);
-    }
-  }
+  const tap = async (el) => {
+    const b = await el.boundingBox();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(100);
+  };
+  for (const el of await page.$$('.fl-page.turns')) await tap(el);
+  const right = await page.evaluate(() => {
+    const shown = [...document.querySelectorAll('.fl-page')].map((p) => p.querySelector('.fl-leaf:not(.fl-over) span')?.textContent);
+    return shown.join('') === document.querySelector('.fl-asked').dataset.word.replaceAll('-', '');
+  });
+  if (right) await tap(await page.$('.fl-page.turns'));
+  await tap(await page.$('.fl-tick'));
   return !!(await page.$('.fl-made'));
 }
 // A dot-to-dot puzzle: her finger goes through every dot, part by part, until the crayons come.
