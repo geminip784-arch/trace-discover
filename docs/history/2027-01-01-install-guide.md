@@ -1,0 +1,1 @@
+- The install guide (Jan 1): a page for parents, opened from the children page and, in a browser tab, from the top of the first run: putting the app on the home screen (iPhone, iPad, Android), moving progress from Safari with a backup, and keeping a child inside with Guided Access or app pinning. `install-guide.js`; `install-guide.test.js`, `install-shots.cjs`.
