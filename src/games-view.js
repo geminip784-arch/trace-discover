@@ -30,6 +30,7 @@ import { playOdd } from './odd.js';
 import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
 import { playDays } from './days-game.js';
+import { playSkies } from './skies-game.js';
 import { isNumberGame } from './numbers.js';
 import { playNumbers } from './numbers-game.js';
 import { playCases } from './cases-game.js';
@@ -149,6 +150,7 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     : RIVER_GAMES.includes(id) ? playRiver // the stepping stones
     : isFlip(id) ? playFlip // from the Learn room's toy blocks
     : id === 'days' ? playDays // from the Explore room's everyday shelf
+    : id === 'skies' ? playSkies // and day and night
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
       : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
   // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern, per board for Sort it, and per round for the Numbers page; Dot Detective's reason, then its own line again (noteLine).

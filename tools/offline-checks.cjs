@@ -170,7 +170,7 @@ const VISIT = [
   from('x-countries', 'Explore: the countries'), from('x-country', 'Explore: Qatar'),
   from('x-regions', 'Explore: the regions'), from('x-landmarks', 'Explore: a region\'s landmarks'), from('x-landmark', 'Explore: a landmark'),
   from('x-map', 'Explore: the world map'), from('x-surprise', 'Explore: a surprise from the globe'),
-  from('w-days-1', 'Explore: the days of the week'),
+  from('w-days-1', 'Explore: the days of the week'), from('w-everyday', 'Explore: the everyday shelf'), from('w-skies', 'Explore: day and night'),
   { id: 'e-finds', name: 'Explore: her finds', book: 'finds' },
   { id: 'setup', name: 'the children page (?setup=1)', url: '?setup=1' },
 ];

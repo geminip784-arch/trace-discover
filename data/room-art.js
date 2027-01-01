@@ -91,11 +91,15 @@ export const ROOM_ART = {
       // The rolled map is painted in both pictures: the model finds it in its box.
       { id: 'map', box: [0.795, 0.48, 0.895, 0.8], via: 'model' },
       // The everyday shelf under the board, as brown as the floor it stands on: traced. The
-      // week's train runs through its top row, a third in each cubby.
+      // week's train runs through its top row, a third in each cubby; three skies stand in the
+      // first cubby under it. The last two wait for the weather and the seasons.
       { id: 'shelf', via: 'poly', parts: [{ poly: [[568, 654], [594, 630], [1325, 630], [1351, 654], [1351, 996], [1343, 1003], [576, 1003], [568, 996]] }], inlay: [
         { file: 'week-train.jpg', from: [60, 478, 554, 289], box: [602, 686, 219, 114], r: 16 },
         { file: 'week-train.jpg', from: [690, 478, 554, 289], box: [851, 686, 219, 114], r: 16 },
         { file: 'week-train.jpg', from: [1320, 478, 554, 289], box: [1100, 686, 219, 114], r: 16 },
+        { art: 'sky-noon', box: [613, 850, 64, 93] },
+        { art: 'sky-sunset', box: [680, 850, 64, 93] },
+        { art: 'sky-night', box: [747, 850, 64, 93] },
       ] },
     ],
     decor: [

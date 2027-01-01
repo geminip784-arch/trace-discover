@@ -28,6 +28,7 @@ const START = {
   'num-ten': [1, 2, 3],   // what makes 5, then what makes 10
   cases: [2, 3, 3],       // never 4: that waits until she has matched all 26 (src/cases.js)
   telling: [1, 2, 3],
+  skies: [1, 2, 3],       // day and night
   days: [1, 2, 3],
   quest: [1, 2, 3],
   memory: [2, 3, 4],       // never 5: the letters wait until she has done the 10 pairs

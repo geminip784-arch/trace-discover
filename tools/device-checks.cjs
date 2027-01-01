@@ -45,7 +45,7 @@
 //   - home in the phone row (phoneLayout) on an installed phone size.
 // It plays a made-up child ("Mina").
 
-const { openFromHome, tapTarget, tapHome } = require('./room-path.cjs');
+const { openFromHome, tapTarget, openTopic, tapHome } = require('./room-path.cjs');
 // Playwright is loaded only when the check runs, so tests can read DEVICES without it (CI has no Playwright).
 const playwright = () => require('playwright');
 const http = require('http');
@@ -236,8 +236,11 @@ const SCREENS = [
   { id: 'w-days-1', book: 'days', howto: ['days'], wait: 6500 },
   { id: 'w-days-4', book: 'days', howto: ['days'], wait: 6500, act: async (page) => {
     await page.evaluate(() => localStorage.setItem('td.child.c1.days', '4'));
-    return (await tapWait(page, '#back', 900)) && tapTarget(page, 'shelf');
+    return (await tapWait(page, '#back', 900)) && openTopic(page, 'days');
   } },
+  // The everyday shelf's page; day and night: the first row's cards (the whole day has gone by).
+  { id: 'w-everyday', book: 'everyday' },
+  { id: 'w-skies', book: 'skies', howto: ['skies'], wait: 6200 },
   // Explore: the world map, the globe's surprise, Asia's countries, a country with one region, Australia's two sets, Peru's places (the longest names); PR K: Pakistan's regions, a region's landmarks (Sindh's names are the longest), a landmark.
   { id: 'x-map', book: 'world' },
   { id: 'x-surprise', book: 'surprise' },

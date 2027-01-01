@@ -11,7 +11,7 @@ const WAY = {
   games: ['play', 'chest'], drawing: ['play', 'easel'], stories: ['play', 'storybook'],
   flip: ['learn', 'blocks'],
   lessons: ['learn', 'books'], 'lessons-play': ['play', 'books'],
-  world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'], days: ['explore', 'shelf'],
+  world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'], everyday: ['explore', 'shelf'],
 };
 const ZOOM_WAIT = 1100; // the home's zoom (ZOOM_MS) and the room's art
 const MAP_WAIT = 1700;  // a tapped continent comes close, then its screen opens (src/world-view.js)
@@ -78,12 +78,14 @@ async function tapHome(page, id, wait = ZOOM_WAIT) {
   return true;
 }
 
-// From home: tap the place, then the object. `book` is a WAY key, or 'countries' or 'regions'.
+// From home: tap the place, then the object. `book` is a WAY key, or 'countries' or 'regions', or a topic of the everyday shelf.
+const TOPICS = ['days', 'skies'];
 const EXPLORE = ['countries', 'regions'];
 async function openFromHome(page, book) {
-  const [place, object] = WAY[EXPLORE.includes(book) ? 'world' : book];
+  const [place, object] = WAY[EXPLORE.includes(book) ? 'world' : TOPICS.includes(book) ? 'everyday' : book];
   if (!(await tapHome(page, place))) return false;
   if (!(await tapTarget(page, object, PICK_WAIT))) return false;
+  if (TOPICS.includes(book)) return openTopic(page, book);
   // 'countries': through the world map to Asia's. 'regions': and then Pakistan.
   if (EXPLORE.includes(book) && !(await tapTarget(page, 'as', MAP_WAIT))) return false;
   if (book !== 'regions') return true;
@@ -94,4 +96,13 @@ async function openFromHome(page, book) {
   return true;
 }
 
-module.exports = { WAY, targetPoint, tapTarget, homePoint, tapHome, openFromHome, ZOOM_WAIT, PICK_WAIT };
+// A topic's tile on the everyday shelf's page.
+async function openTopic(page, topic) {
+  const b = await page.locator(`.view-everyday .gm-tile[data-game="${topic}"]`).boundingBox();
+  if (!b) return false;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await page.waitForTimeout(PICK_WAIT);
+  return true;
+}
+
+module.exports = { openTopic, WAY, targetPoint, tapTarget, homePoint, tapHome, openFromHome, ZOOM_WAIT, PICK_WAIT };
