@@ -2,16 +2,19 @@
 // look-alike pictures, never her last board's set) and decides what a tap
 // does; this file draws the cards and plays them.
 // Cards face down in a grid: 3 pairs (2 x 3), 6 pairs (3 x 4) or 8 pairs
-// (4 x 4). She taps two. A pair that matches glows gold with a chime and stays
-// face up; two that do not match stay face up for about 1.2 seconds, then turn
+// (4 x 4), 10 pairs (4 x 5); at level 5, 6 pairs of a picture and the capital
+// letter it starts with (src/memory-rules.js). She taps two.
+// A pair that matches glows gold with a chime and stays face up; two that do not match stay face up for about 1.2 seconds, then turn
 // back, with no sound, and taps wait meanwhile. When every pair is found the
 // board glows, the level's finished boards go up by one (td.memory: 3 open the
 // next level) and the game ends. One board makes a play.
 // No text and no move counter. Everything is in board units (1280 x 640), so a
 // resize only rescales the board. Every two cards she turns go into the
 // attempt log as one "game" entry.
-// Show me: every card still face down peeks face up for 1.5 seconds, then
-// turns back. Nothing is found for her, and the log gets a help entry.
+// Show me (src/memory-rules.js memoryHint): Jugnu turns a pair and turns it back;
+// once she has found a pair, level 4's face-down cards peek for 1.5 seconds and
+// level 5 points at the found pair again. Nothing is found for her, and the log
+// gets a help entry.
 // Slice 5M: Jugnu never turns a card for her; the board is hers from the start.
 // Upright, the turn-back and the peek wait, and taps wait too.
 // Child-screen rules: no text, no failure sound, nothing red as feedback,
@@ -19,21 +22,21 @@
 
 import {
   MEMORY, memoryLevel, memoryPlay, memoryKey, startMemory, flipCard, hideMismatch,
-  showMeMemory, gameLogEntry, showMeLogEntry,
+  memoryHint, memoryCardName, gameLogEntry, showMeLogEntry,
 } from './games.js';
 import { memoryCards, hitMemory } from './memory-cards.js';
-import { clayObject } from '../data/games.js';
-import { mountBoard, JUGNU_IMG } from './match.js';
+import { clayObject, letterArt } from '../data/games.js';
+import { mountBoard, JUGNU_IMG, loadLetters, replay } from './match.js';
 import { memoryLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
-import { memoryDemoPair, itemWord } from './howto.js';
+import { itemWord } from './howto.js';
 import { pointAt, watchWord } from './howto-view.js';
 import { logAttempt, readLastPlay, saveLastPlay, addMemoryBoard } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
 const DONE_MS = 1800; // every pair found: the board glows, then back to the menu
 
-// game: 'memory-1' to 'memory-3'. onDone(): every pair is found.
+// game: 'memory-1' to 'memory-5'. onDone(): every pair is found.
 // Returns { showMe, stop, pause, resume }.
 export function playMemory(view, { game, onDone = () => {}, rand = Math.random }) {
   view.innerHTML = JUGNU_IMG;
@@ -47,6 +50,9 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
   // The board, dealt now so it can be saved: the next play of this level avoids its pictures.
   const deal = phone ? memoryPlay(level, readLastPlay(game), rand, phone.pairs) : memoryPlay(level, readLastPlay(game), rand);
   saveLastPlay(game, [memoryKey(deal)]);
+
+  const letters = deal.cards.map((c) => c.letter).filter(Boolean); // level 5's letter cards
+  if (letters.length) board.el.classList.add('mm-letters');       // a picture's word waits for its pair (index.html)
 
   const opened = performance.now();
   let alive = true;
@@ -77,7 +83,8 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
   }
 
   // Every card face down: its back (the same for all) and its face behind it.
-  function newBoard() {
+  // chars: the letters' files, for level 5's letter cards.
+  function newBoard(chars = {}) {
     state = startMemory();
     cardEls = boxes.map((box) => {
       const el = document.createElement('div');
@@ -87,10 +94,12 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
       // PR H: the clay card (box.face wide, src/memory-cards.js) centred in its place; --ch: its height, for its frame (index.html).
       el.style.setProperty('--side', `${(box.x1 - box.x0 - box.face) / 2}px`);
       el.style.setProperty('--ch', `${box.y1 - box.y0}px`);
+      const { pic, letter } = deal.cards[box.slot];
       el.innerHTML = `<div class="mm-inner"><div class="mm-back"></div>` // PR D: the clay card back and front (CSS)
-        + `<div class="mm-face">${clayObject(deal.cards[box.slot].pic)}<span class="mm-word"></span></div></div>`;
-      el.querySelector('.mm-word').textContent = itemWord(deal.cards[box.slot].pic); // PR F (F2): its word, when face up
-      watchWord(el.querySelector('.mm-word')); // PR G: never wider than its card
+        + `<div class="mm-face">${letter ? letterArt(chars[letter]) : `${clayObject(pic)}<span class="mm-word"></span>`}</div></div>`;
+      if (letter) el.classList.add('mm-letter');
+      else el.querySelector('.mm-word').textContent = itemWord(pic); // PR F (F2): its word, when face up
+      if (!letter) watchWord(el.querySelector('.mm-word')); // PR G: never wider than its card
       board.el.appendChild(el);
       return el;
     });
@@ -122,7 +131,7 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
     cardEls[slot].classList.add('up');
     if (!r.pair) return;
     const { a, b, ok } = r.pair;
-    logAttempt(gameLogEntry({ game, set: 1, from: deal.cards[a].pic, to: deal.cards[b].pic, ok, ms: performance.now() - opened }));
+    logAttempt(gameLogEntry({ game, set: 1, from: memoryCardName(deal.cards[a]), to: memoryCardName(deal.cards[b]), ok, ms: performance.now() - opened }));
     if (!ok) return turnBack(a, b);
     cardEls[a].classList.add('matched');
     cardEls[b].classList.add('matched');
@@ -130,36 +139,33 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
     if (r.done) finish();
   }
 
-  // Show me: every card still face down peeks for MEMORY.peekMs, then turns
-  // back. A card she has just turned stays up. Never her move: the state is
-  // untouched, and the log gets a help entry.
+  // Show me: never her move: the state is untouched, and the log gets a help
+  // entry. A card she has just turned stays up.
   async function showMe() {
     if (busy || paused) return false;
-    // PR F (F2): the demo: Jugnu turns two cards that are the same, one after
-    // the other, then they turn back (never counted as her pair).
-    const pair = memoryDemoPair(deal, state);
-    if (pair) {
-      busy = true;
-      logAttempt(showMeLogEntry({ game, set: 1, ms: performance.now() - opened }));
-      for (const s of pair) {
-        const pointing = pointAt(board.el, cardEls[s], { ms: 900 });
-        cardEls[s].classList.add('up', 'peek');
+    const hint = memoryHint(deal, state);
+    if (!hint) return false;
+    busy = true;
+    logAttempt(showMeLogEntry({ game, set: 1, ms: performance.now() - opened }));
+    // Small enough on a phone's cards that he does not cover the letter or the picture.
+    const jugnuSize = Math.min(96, (boxes[0].y1 - boxes[0].y0) * 0.55);
+    const els = hint.slots.map((s) => cardEls[s]);
+    const turnUp = (el) => el.classList.add('up', 'peek');
+    // PR F (F2): Jugnu turns two that go together, one after the other. Once she has found a
+    // pair at level 5 he points at that one again instead.
+    if (hint.kind === 'peek') els.forEach(turnUp);
+    else {
+      for (const el of els) {
+        const pointing = pointAt(board.el, el, { ms: 900, size: jugnuSize });
+        if (hint.kind === 'pair') turnUp(el);
+        else replay(el, 'wig');
         await pointing;
         if (!alive) return false;
       }
-      if (!(await wait(MEMORY.peekMs / 2))) return false;
-      for (const s of pair) cardEls[s].classList.remove('up', 'peek');
-      busy = false;
-      return true;
     }
-    const peek = showMeMemory(deal, state);
-    if (!peek) return false;
-    busy = true;
-    logAttempt(showMeLogEntry({ game, set: 1, ms: performance.now() - opened }));
-    for (const s of peek) cardEls[s].classList.add('up', 'peek');
-    const ok = await wait(MEMORY.peekMs);
-    if (!ok) return false;
-    for (const s of peek) cardEls[s].classList.remove('up', 'peek');
+    if (hint.kind === 'peek' && !(await wait(MEMORY.peekMs))) return false;
+    if (hint.kind === 'pair' && !(await wait(MEMORY.peekMs / 2))) return false;
+    if (hint.kind !== 'found') for (const el of els) el.classList.remove('up', 'peek');
     busy = false;
     return true;
   }
@@ -174,7 +180,8 @@ export function playMemory(view, { game, onDone = () => {}, rand = Math.random }
     onEnd: () => {},
   });
 
-  newBoard();
+  if (letters.length) loadLetters(letters).then((chars) => { if (alive) newBoard(chars); });
+  else newBoard();
 
   return {
     showMe,

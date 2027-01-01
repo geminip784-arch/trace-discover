@@ -713,8 +713,9 @@ export const MEMORY_BACK = svg('0 0 100 100', backBody(0, 0, 100));
 export const memoryFaceArt = (id) => objectArt(id).replace('viewBox="0 0 200 240"', 'viewBox="10 30 180 200"');
 
 // The menu tiles (200 x 160): the level's grid in small, two cards face up and
-// matching, and the level's dots in the corner.
-const memoryTile = (level, rows, cols, up) => {
+// matching, and the level's dots in the corner. letter: the second one is the
+// letter the picture starts with.
+const memoryTile = (level, rows, cols, up, letter = false) => {
   const area = { x0: 20, y0: 30, w: 172, h: 126 };
   const gap = 6;
   const c = Math.min((area.h - (rows - 1) * gap) / rows, (area.w - (cols - 1) * gap) / cols);
@@ -729,7 +730,7 @@ const memoryTile = (level, rows, cols, up) => {
     const card = (name) => `<image href="assets/art/ui/${name}.webp" x="${x + (c - cw) / 2}" y="${y}" width="${cw}" height="${c}" preserveAspectRatio="none"/>`;
     if (up.includes(slot)) {
       body += card('card-front')
-        + `<image href="assets/art/objects/apple.webp" x="${x + c * 0.22}" y="${y + c * 0.22}" width="${c * 0.56}" height="${c * 0.56}"/>`;
+        + (letter && slot === up[1] ? `<path d="M${x + c * 0.36} ${y + c * 0.7} L${x + c * 0.5} ${y + c * 0.3} L${x + c * 0.64} ${y + c * 0.7} M${x + c * 0.41} ${y + c * 0.57} H${x + c * 0.59}" fill="none" stroke="${LETTER_INK}" stroke-width="${c * 0.09}" stroke-linecap="round" stroke-linejoin="round"/>` : `<image href="assets/art/objects/apple.webp" x="${x + c * 0.22}" y="${y + c * 0.22}" width="${c * 0.56}" height="${c * 0.56}"/>`);
     } else body += card('card-back');
   }
   return svg('0 0 200 160', body);
@@ -738,6 +739,8 @@ Object.assign(MENU, {
   'memory-1': memoryTile(1, 2, 3, [0, 4]),
   'memory-2': memoryTile(2, 3, 4, [1, 10]),
   'memory-3': memoryTile(3, 4, 4, [5, 14]),
+  'memory-4': memoryTile(4, 4, 5, [6, 18]),
+  'memory-5': memoryTile(5, 3, 4, [5, 6], true),
 });
 
 // ---------------------------------------------------------------------------
@@ -972,7 +975,7 @@ export const CLAY_MENU = {
   'odd-colors': clayOddGrid(['ball-red', 'car-red', 'cup-red', 'cup-blue']),
   'missing-1': missingTile(1), 'missing-2': missingTile(2), 'missing-3': missingTile(3), 'missing-4': missingTile(4),
   // Memory's tiles were clay already (PR D); only their level dots become clay beads.
-  ...Object.fromEntries(['memory-1', 'memory-2', 'memory-3'].map((id, i) => [id, MENU[id].replace(/(<circle cx="\d+" cy="14" r="7" fill="#2A2370"\/>)+/, '').replace(/<\/svg>$/, `${clayDots(i + 1)}</svg>`)])),
+  ...Object.fromEntries(['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5'].map((id, i) => [id, MENU[id].replace(/(<circle cx="\d+" cy="14" r="7" fill="#2A2370"\/>)+/, '').replace(/<\/svg>$/, `${clayDots(i + 1)}</svg>`)])),
 };
 
 // ---- PR E (E5): I spy ----

@@ -31,7 +31,7 @@ function memoryStore(data = {}) {
 // Three more ways to sort and two more odd-one-outs (Dec 28).
 const SORT_IDS = ['sort-three', 'sort-again', 'sort-rule'];
 const ODD_IDS = ['odd-count', 'odd-small'];
-const NEW_IDS = ['memory-1', 'memory-2', 'memory-3'];
+const NEW_IDS = ['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5'];
 const PATH_IDS = ['road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors']; // the path page's one road and river games
 const PATTERN_IDS = ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4']; // Finish the pattern
 const QUEST_IDS = ['quest-duck', 'quest-fish', 'quest-elephant', 'quest-chick']; // the maze adventures

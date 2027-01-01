@@ -319,7 +319,7 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | Sort it | By color, By kind | Six things along the top. She drags each into the right one of two baskets. 2 boards make a play |
 | Odd one out | By kind, By color | A row of four cards. She taps the one that is different. 5 rows make a play |
 | Missing piece | Levels 1 to 4 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
-| Memory (Slice 5N) | Levels 1 to 3 | Cards face down; she turns two. A pair stays face up. One board makes a play |
+| Memory (Slice 5N) | Levels 1 to 5 | Cards face down; she turns two. A pair stays face up. One board makes a play |
 
 **Help in every game (Slice 5J part 2).**
 
@@ -362,8 +362,10 @@ Each level is its own tile with its own star (a finished play). A level opens af
 | 1 | 3 | 2 x 3 | 184 px |
 | 2 | 6 | 3 x 4 | 167 px |
 | 3 | 8 | 4 x 4 | 122 px |
+| 4 | 10 | 4 x 5 | 122 px |
+| 5 | 6: a picture and its first letter | 3 x 4 | 167 px |
 
-Every card is at least 120 px (`MEMORY.minCardPx`, tested). Level 2 opens after 2 finished boards of level 1, and level 3 after 2 of level 2 (`td.memory`, per child; Slice 5R, was 3), like Missing piece.
+Every card is at least 120 px (`MEMORY.minCardPx`, tested). Each level opens after 2 finished boards of the level before (`td.memory`, per child; Slice 5R, was 3), like Missing piece. Levels 4 and 5 (Jan 1): their rules are in `docs/rules/child-screens.md`.
 
 **The Numbers page (Dec 28)** replaced the game below: six activities in the school, from the 123 board; the rules are in `docs/rules/child-screens.md`.
 

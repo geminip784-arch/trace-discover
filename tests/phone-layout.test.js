@@ -30,10 +30,10 @@ const box = (cx, cy, w, h = w) => ({ x0: cx - w / 2, y0: cy - h / 2, x1: cx + w 
 const overlaps = (a, b) => a.x0 < b.x1 - 1e-6 && b.x0 < a.x1 - 1e-6 && a.y0 < b.y1 - 1e-6 && b.y0 < a.y1 - 1e-6;
 
 // Every box: at least 88 px, inside the area, clear of the corner and of the others.
-function assertPieces(label, boxes, area) {
+function assertPieces(label, boxes, area, least = TARGET) {
   const corner = { x0: area.corner.x0, x1: Infinity, y0: -Infinity, y1: area.corner.y1 };
   boxes.forEach((b, i) => {
-    assert.ok(b.x1 - b.x0 >= TARGET - 1e-6 && b.y1 - b.y0 >= TARGET - 1e-6, `${label} ${i}: ${(b.x1 - b.x0).toFixed(1)} x ${(b.y1 - b.y0).toFixed(1)}`);
+    assert.ok(b.x1 - b.x0 >= least - 1e-6 && b.y1 - b.y0 >= least - 1e-6, `${label} ${i}: ${(b.x1 - b.x0).toFixed(1)} x ${(b.y1 - b.y0).toFixed(1)}`);
     assert.ok(b.x0 >= -1e-6 && b.y0 >= -1e-6 && b.x1 <= area.w + 1e-6 && b.y1 <= area.h + 1e-6, `${label} ${i}: off the play area`);
     assert.ok(!overlaps(b, corner), `${label} ${i}: under the music button`);
     boxes.slice(i + 1).forEach((c, k) => assert.ok(!overlaps(b, c), `${label}: ${i} on ${i + k + 1}`));
@@ -164,13 +164,14 @@ test('Missing piece on every phone: every piece box at least 88 px, the shapes a
   }
 });
 
-test('Memory on every phone: 3, 6 and 7 pairs, every card at least 88 px, the top row left of music', () => {
+test('Memory on every phone: 3, 6, 7, 8 and 6 pairs, every card at least 88 px (level 4: 80), the top row left of music', () => {
   for (const [dev, [w, h]] of Object.entries(PHONES)) {
     const area = phoneArea(w, h).inner;
-    for (const level of [1, 2, 3]) {
+    for (const level of [1, 2, 3, 4, 5]) {
       const L = memoryLayout(area, level);
       assert.equal(L.slots.length, 2 * L.pairs, `${dev} level ${level}`);
-      assertPieces(`${dev} memory ${level}`, L.slots, area);
+      // Six cards across cannot be 88 px on a small phone; a short screen's least is 64 (PIECE_MIN).
+      assertPieces(`${dev} memory ${level}`, L.slots, area, level === 4 ? 80 : TARGET);
     }
   }
   assert.deepEqual(MEMORY_PHONE[3].rows, [4, 5, 5]);

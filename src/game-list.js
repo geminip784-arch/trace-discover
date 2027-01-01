@@ -11,7 +11,7 @@ export const GAME_ROWS = [
   { kind: 'odd', games: ['odd-kinds', 'odd-colors', 'odd-count', 'odd-small'] },
   { kind: 'missing', games: ['missing-1', 'missing-2', 'missing-3', 'missing-4'] }, // Slice 5H: one tile per level
   // Memory (src/memory.js): cards face down, two at a time.
-  { kind: 'memory', games: ['memory-1', 'memory-2', 'memory-3'] }, // Slice 5N: one tile per level
+  { kind: 'memory', games: ['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5'] }, // Slice 5N: one tile per level
   // PR E (E5): I spy, the find-the-things scenes as a game: one tile per place
   // (src/rooms.js GALLERY_PLACES order), the clay glasses on top of the shelf.
   { kind: 'ispy', games: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'] },

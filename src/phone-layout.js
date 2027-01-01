@@ -240,10 +240,11 @@ export function missingLayout(area, pieces = 4, mp = MISSING_PHONE, g = PHONE_AR
 
 // ---------------------------------------------------------------------------
 // Memory: level 1 a 2 x 3 grid (3 pairs), level 2 3 x 4 (6 pairs), level 3
-// rows of 4, 5 and 5 (7 pairs, not 8: 16 cards cannot be 88 px on a phone).
+// rows of 4, 5 and 5 (7 pairs, not 8), level 4 of 5, 5 and 6 (8 pairs, not 10: with
+// 20 cards each would be near PIECE_MIN), level 5 as level 2.
 // The top row ends left of the music corner. A card's place is at least square,
 // as on the tablet; its clay card as wide as its word needs (PR H).
-export const MEMORY_PHONE = { 1: { pairs: 3, rows: [3, 3] }, 2: { pairs: 6, rows: [4, 4, 4] }, 3: { pairs: 7, rows: [4, 5, 5] }, maxCard: 210 };
+export const MEMORY_PHONE = { 1: { pairs: 3, rows: [3, 3] }, 2: { pairs: 6, rows: [4, 4, 4] }, 3: { pairs: 7, rows: [4, 5, 5] }, 4: { pairs: 8, rows: [5, 5, 6] }, 5: { pairs: 6, rows: [4, 4, 4] }, maxCard: 210 };
 export function memoryLayout(area, level, mm = MEMORY_PHONE, g = PHONE_AREA.gap) {
   const { pairs, rows } = mm[level];
   const R = rows.length;

@@ -30,7 +30,7 @@ const START = {
   telling: [1, 2, 3],
   days: [1, 2, 3],
   quest: [1, 2, 3],
-  memory: [2, 3, 3],
+  memory: [2, 3, 4],       // never 5: the letters wait until she has done the 10 pairs
   match: [2, 2, 3],       // closer pairs, then mixed colors, words to read and 11 to 20 (each of its five sets)
   missing: [2, 3, 4],
   pattern: [2, 3, 4],

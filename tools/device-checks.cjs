@@ -203,6 +203,9 @@ const SCREENS = [
   { id: 'g-memory-1', game: ['memory', 'memory-1'] },
   { id: 'g-memory-2', game: ['memory', 'memory-2'] },
   { id: 'g-memory-3', game: ['memory', 'memory-3'] },
+  // Levels 4 and 5 with every card face up: 20 words in their cards; the letters and the pictures.
+  { id: 'g-memory-4-up', game: ['memory', 'memory-4'], act: (page) => allFaceUp(page) },
+  { id: 'g-memory-5-up', game: ['memory', 'memory-5'], act: (page) => allFaceUp(page) },
   { id: 'b-abc', book: 'abc' },
   { id: 'b-num', book: 'num' },
   // Extra checks (not in the list asked for): the Urdu board's font, and a review's copy round.

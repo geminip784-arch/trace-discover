@@ -1630,8 +1630,12 @@
     .mm-face { border-radius: 0; box-shadow: none; padding: calc(var(--ch, 480px) * 0.148) calc(50% - var(--ch, 480px) * 0.2516);
       border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch;
       filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3)); }
-    .mm-card.matched .mm-face { box-shadow: none;
+    .mm-card.matched .mm-face { box-shadow: none; /* the border above would drop the clay edge: here it is again */
+      border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch;
       filter: drop-shadow(0 0 4px #FFD43B) drop-shadow(0 0 16px rgba(255, 212, 59, 0.9)); }
+    /* Level 5: a picture's word would give its letter away, so it shows once the pair is found (or Jugnu shows it). */
+    .mm-letters .mm-card:not(.matched):not(.peek) .mm-word { visibility: hidden; }
+    .mm-letter .mm-face { padding: calc(var(--ch, 480px) * 0.2) 12%; }
     /* Missing piece's shelf and the paths' roads: clay colors and a soft shadow, on the table. */
     .mp-tray { fill: #F3E2C4; stroke: #CFA874; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.22)); }
     .mp-body, .mp-wig { filter: drop-shadow(0 4px 3px rgba(70, 45, 20, 0.22)); }

@@ -47,6 +47,11 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - The right card flies into the spot and the full row plays, each kind of thing with its own note, so the rule is seen and heard.
 - **A hint shows the pattern, never the answer** (Usman, Dec 28). A wrong card wiggles with no sound; then the row shows its rule: each turn lights up as one group, thing by thing with its notes, the empty spot silent (a counting row: what is new in each group glows). The groups stay lit until the row is full. "?" does the same with Jugnu hopping along; he stops at the empty spot and all three cards lift together.
 
+## Memory
+- Five levels, a tile each (`src/memory-rules.js`): 3, 6, 8 and 10 pairs of pictures (on a phone 3, 6, 7 and 8), then 6 pairs of a picture and the capital letter it starts with. A level opens after 2 finished boards of the one before (`td.memory`).
+- On the letters level a picture's word is hidden until its pair is found, as it would give the letter away; then it shows. Two pictures never share a board when their letters can make one sound (C, K and Q; G and J), or when a child may call one by a word with the other's letter (a rabbit is a bunny: no B card then): `data/memory-letters.js`. A new picture that has another common name goes in that list.
+- **The "?" on levels 4 and 5 never shows a pair she is looking for, once she has found one:** level 4's cards peek for a moment, and on level 5 Jugnu points at a found pair again, letter then picture. Before the first pair he turns one pair over and back, to show how to play.
+
 ## Shapes to trace
 - The shape sorter in the Learn room opens a page of four tiles: a circle, a square, a triangle, and Match's shapes set. All always open: it is study.
 - A shape is traced in the letters' two rounds, with their start dots, arrows, checks and star. It stands on the bare blackboard: no writing lines, because it is no letter.

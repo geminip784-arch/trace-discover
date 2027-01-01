@@ -112,6 +112,8 @@ export const gameNote = (kind) => GAME_NOTES[kind] ?? null;
 
 // A set with its own line, in place of its kind's.
 export const SET_NOTES = {
+  // Memory's letters level.
+  'memory-5': 'Find the letter each picture starts with',
   // Slice 10F: Dot Detective (from the Urdu board), levels 1 and 2, and level 3 (its own line).
   detective: 'Pick the dots that finish the letter',
   'detective-3': 'Tap the dots onto the letter',

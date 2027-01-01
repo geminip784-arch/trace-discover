@@ -354,7 +354,7 @@ async function unlockChecks(browser, base) {
     const { page, errors } = await openApp(browser, base, '', SCREENS[0], n ? { [c('memory')]: JSON.stringify({ 1: n }) } : {});
     await toMenu(page, 'games', 'memory');
     const got = await pipsOf(page, '.gm-tile');
-    const want = [['-', '0/2', '0/2'], ['-', '1/2', '0/2'], ['-', '-', '0/2']][n];
+    const want = [['-', '0/2', '0/2', '0/2', '0/2'], ['-', '1/2', '0/2', '0/2', '0/2'], ['-', '-', '0/2', '0/2', '0/2']][n];
     check(`Memory tiles after ${n} board(s): pips ${got.join(' ')}`, JSON.stringify(got) === JSON.stringify(want) && errors.length === 0, errors.join('; '));
     // A locked tap: its pips hop and the open level before it glows.
     await tap(page, '[data-game="memory-3"]');
@@ -396,7 +396,7 @@ async function unlockChecks(browser, base) {
     await page.screenshot({ path: path.join(SHOTS_5R, 'children-page-switch.png') });
     await page.close();
   }
-  for (const [who, want] of [['c2', '-,-,-'], ['c1', '-,0/2,0/2']]) {
+  for (const [who, want] of [['c2', '-,-,-,-,-'], ['c1', '-,0/2,0/2,0/2,0/2']]) {
     const kids = JSON.stringify({ next: 3, list: [{ id: 'c1', name: NAME, sayAs: '', animal: 'cat', color: '#E53935' }, { id: 'c2', name: 'Sara', sayAs: '', animal: 'owl', color: '#1E88E5' }] });
     const { page } = await openApp(browser, base, '', SCREENS[0], { 'td.children': kids, 'td.child.c2.unlockAll': 'on' });
     await tap(page, `.kid-tile[aria-label="${who === 'c1' ? NAME : 'Sara'}"]`);

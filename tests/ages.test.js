@@ -152,7 +152,7 @@ test('the level tiles: the levels up to her age are open, the next one shows its
   const open = {
     missing: [1, 1, 2, 3, 4],
     //
-    memory: [1, 1, 2, 3, 3],
+    memory: [1, 1, 2, 3, 4],
     //
     pattern: [1, 1, 2, 3, 4],
     //

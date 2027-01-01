@@ -54,7 +54,7 @@ const GAME_COLORS = {
   'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1', 'odd-count': '#00897B', 'odd-small': '#E8590C',
   'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
   // Memory's levels.
-  'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
+  'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F', 'memory-4': '#E8590C', 'memory-5': '#2E7D32',
   // PR E (E5): I spy's places.
   'ispy-kitchen': '#E8590C', 'ispy-living': '#6D4C41', 'ispy-bedroom': '#7B1FA2', 'ispy-study': '#3949AB',
   'ispy-garden': '#43A047', 'ispy-zoo': '#F9A825', 'ispy-sea': '#1E88E5',
