@@ -249,7 +249,8 @@ async function main() {
       const obj = objects.find((o) => o.name === a.name);
       const cell = obj.cell ? scaleBox([obj.cell.x, obj.cell.y, obj.cell.w, obj.cell.h], s) : [0, 0, meta.width, meta.height];
       const limit = [Math.max(0, cell[0]), Math.max(0, cell[1]), Math.min(meta.width, cell[0] + cell[2]) - Math.max(0, cell[0]), Math.min(meta.height, cell[1] + cell[3]) - Math.max(0, cell[1])];
-      const srcBox = scaleBox(obj.box, s);
+      // White clay on cream is found by its shadow: then the list says where it is (`at`).
+      const srcBox = a.options.at ?? scaleBox(obj.box, s);
       const crop = padBox(srcBox, PAD, limit);
       const key = keyOf(a, a.options.patch ? [crop, PATCH_SHA] : crop);
       const prev = prevBy.get(a.name);

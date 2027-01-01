@@ -8,16 +8,16 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 525,
-  "bytes": 14437534,
+  "count": 534,
+  "bytes": 14636168,
   "byCategory": {
    "avatar": {
     "count": 8,
     "bytes": 106490
    },
    "object": {
-    "count": 192,
-    "bytes": 3061332
+    "count": 197,
+    "bytes": 3143558
    },
    "variant": {
     "count": 32,
@@ -40,8 +40,8 @@
     "bytes": 215680
    },
    "kit": {
-    "count": 8,
-    "bytes": 120892
+    "count": 12,
+    "bytes": 237300
    },
    "home-art": {
     "count": 1,
@@ -3482,6 +3482,180 @@
       847,
       915,
       1290
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-seasons",
+   "source": "grid-seasons.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "4 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     1501,
+     2946
+    ],
+    [
+     1500,
+     0,
+     1270,
+     2946
+    ],
+    [
+     2770,
+     0,
+     1309,
+     2946
+    ],
+    [
+     4078,
+     0,
+     1298,
+     2946
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "season-spring",
+     "box": [
+      332,
+      1000,
+      1063,
+      1118
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "season-summer",
+     "box": [
+      1601,
+      972,
+      1079,
+      1153
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "season-autumn",
+     "box": [
+      2856,
+      965,
+      1134,
+      1169
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "season-winter",
+     "box": [
+      4168,
+      992,
+      1083,
+      1149
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-weather",
+   "source": "grid-weather.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [
+    [
+     0,
+     0,
+     1259,
+     2946
+    ],
+    [
+     1258,
+     0,
+     1009,
+     2946
+    ],
+    [
+     2266,
+     0,
+     1087,
+     2946
+    ],
+    [
+     3352,
+     0,
+     778,
+     2946
+    ],
+    [
+     4129,
+     0,
+     1247,
+     2946
+    ]
+   ],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "weather-cloud",
+     "box": [
+      328,
+      1320,
+      848,
+      493
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "weather-rain",
+     "box": [
+      1336,
+      1070,
+      809,
+      860
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "weather-snow",
+     "box": [
+      2387,
+      1113,
+      755,
+      813
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "snowman",
+     "box": [
+      3559,
+      1144,
+      462,
+      860
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "weather-wind",
+     "box": [
+      4239,
+      1191,
+      887,
+      653
      ]
     }
    ]
@@ -15925,7 +16099,7 @@
     "trappedCleared": 0,
     "softEdge": 1413
    },
-   "key": "38700765278c5e7d28eb3d8c4a688f937228a64d976292e695823eb73cff95ed"
+   "key": "7eae54931db948cdd13f5136e9a3db967740d7018707fed70051d312ab6565d7"
   },
   {
    "name": "clock-hand-long",
@@ -15970,7 +16144,7 @@
     "trappedCleared": 0,
     "softEdge": 1342
    },
-   "key": "8b7b84cf259d60a1a4e55b7f4d2bbb391dc8a3a111a68427169474d5fc6c914e"
+   "key": "873eff9a75950c5606f9ffffdefff3a65c3dd5acc08b60f394e5fb22dc557155"
   },
   {
    "name": "sky-dawn",
@@ -16196,6 +16370,411 @@
     "softEdge": 2402
    },
    "key": "b86e4785660e96e4b7c145454f7c6c02adfbf252af6239626f43affcccb4dda3"
+  },
+  {
+   "name": "season-spring",
+   "file": "assets/art/ui/season-spring.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "c774296bfd096588f5a3517a8801b47140bd7fad83d072f07c146c6dce19b9aa",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    335,
+    968,
+    892,
+    1073
+   ],
+   "cell": [
+    0,
+    0,
+    1501,
+    2946
+   ],
+   "slot": 0,
+   "width": 399,
+   "height": 480,
+   "bytes": 29592,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "The seasons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 8,
+    "shadowCleared": 861,
+    "gapsCleared": 0,
+    "gapsFilled": 1022,
+    "trappedCleared": 0,
+    "softEdge": 2671
+   },
+   "key": "1e59fb8fb6c11b98b07406609e0312a5992b1742b25023cd0555e1faa39d8dc5"
+  },
+  {
+   "name": "season-summer",
+   "file": "assets/art/ui/season-summer.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "5026c690ec8b8215bc75e7505a93b277f1012c7c182610c70a23ffdcd467ab7e",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1604,
+    969,
+    891,
+    1070
+   ],
+   "cell": [
+    1500,
+    0,
+    1270,
+    2946
+   ],
+   "slot": 1,
+   "width": 400,
+   "height": 480,
+   "bytes": 28996,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "The seasons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 11,
+    "shadowCleared": 407,
+    "gapsCleared": 0,
+    "gapsFilled": 1177,
+    "trappedCleared": 0,
+    "softEdge": 3369
+   },
+   "key": "ba19a8493fe9561414c09bd7ec4276d8f23e9ad7725a21d651dac0c680e63279"
+  },
+  {
+   "name": "season-autumn",
+   "file": "assets/art/ui/season-autumn.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "4ccf2f2bab229810979487af1ff64e618d8a969e6380da520e17698f1efbb9b5",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2877,
+    964,
+    889,
+    1076
+   ],
+   "cell": [
+    2770,
+    0,
+    1309,
+    2946
+   ],
+   "slot": 2,
+   "width": 396,
+   "height": 480,
+   "bytes": 28848,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "The seasons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 64,
+    "gapsCleared": 0,
+    "gapsFilled": 1141,
+    "trappedCleared": 0,
+    "softEdge": 3242
+   },
+   "key": "e8477bd904d57261f6b80405a80db47108dcbe7efca605bfc66f87be85043a7b"
+  },
+  {
+   "name": "season-winter",
+   "file": "assets/art/ui/season-winter.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "0dbc2f4d670db1e2aef0a734339f288f87daabd241fb2a678e78af8fafd7c949",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4120,
+    1025,
+    924,
+    1015
+   ],
+   "cell": [
+    4078,
+    0,
+    1298,
+    2946
+   ],
+   "slot": 3,
+   "width": 437,
+   "height": 480,
+   "bytes": 28972,
+   "budgetKB": 30,
+   "quality": 78,
+   "css": 240,
+   "usedIn": [
+    "The seasons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 7,
+    "shadowCleared": 1694,
+    "gapsCleared": 36,
+    "gapsFilled": 21,
+    "trappedCleared": 0,
+    "softEdge": 3850
+   },
+   "key": "ee2d6b5a00b28b8e908fbb14e7d2e50827db203cd35a0b3305997189f2f80731"
+  },
+  {
+   "name": "weather-cloud",
+   "file": "assets/art/objects/weather-cloud.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "c1179492f2dec0bf9915e50b756183383636a4217d893ae524a97549b5f9c9c5",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    265,
+    1193,
+    862,
+    548
+   ],
+   "cell": [
+    0,
+    0,
+    1259,
+    2946
+   ],
+   "slot": 0,
+   "width": 400,
+   "height": 254,
+   "bytes": 9406,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "The weather"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 9,
+    "shadowCleared": 1225,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 437
+   },
+   "key": "33239280cf3309bb44ac695ada5f14bdc2feb36c76a2af01023dbdde5f66d867"
+  },
+  {
+   "name": "weather-rain",
+   "file": "assets/art/objects/weather-rain.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "f2cb1514941cf5b019d475d80a16e404161b4a71133b9ee52e5470e4c441a074",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1331,
+    1068,
+    774,
+    848
+   ],
+   "cell": [
+    1258,
+    0,
+    1009,
+    2946
+   ],
+   "slot": 1,
+   "width": 365,
+   "height": 400,
+   "bytes": 16680,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "The weather"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 426,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 1375
+   },
+   "key": "2bc51a095ef1946a5dd4042067eb6c148fc129d56e3617ba7daee324eb1e4f48"
+  },
+  {
+   "name": "weather-snow",
+   "file": "assets/art/objects/weather-snow.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "cce5f6ff551b3934e34774e41e058f68a161a5307b0d15fcfc14a54915217b7b",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2359,
+    1065,
+    744,
+    815
+   ],
+   "cell": [
+    2266,
+    0,
+    1087,
+    2946
+   ],
+   "slot": 2,
+   "width": 365,
+   "height": 400,
+   "bytes": 22484,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "The weather"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 16,
+    "shadowCleared": 1945,
+    "gapsCleared": 0,
+    "gapsFilled": 66,
+    "trappedCleared": 0,
+    "softEdge": 1239
+   },
+   "key": "cfa60998ab30ff6f88357ef64760f279df7540469d41f02dd5fb7e118e5a5c1d"
+  },
+  {
+   "name": "snowman",
+   "file": "assets/art/objects/snowman.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "ddcd83a9f436daccf56703d6b399b4a5de2c3367bc2bcd99f9523b8e70545ada",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3511,
+    1063,
+    417,
+    819
+   ],
+   "cell": [
+    3352,
+    0,
+    778,
+    2946
+   ],
+   "slot": 3,
+   "width": 203,
+   "height": 400,
+   "bytes": 11584,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "The weather"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 1115,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 403
+   },
+   "key": "458c4e7c334c6c9823f063af2f6b0c5ac37fd20d213bfc7fb31806672872a481"
+  },
+  {
+   "name": "weather-wind",
+   "file": "assets/art/objects/weather-wind.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "a2cd424db47480d9e68062328adbfe9a95fc57ad52d359b525bc57d2d7ac2b7b",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4222,
+    1129,
+    893,
+    685
+   ],
+   "cell": [
+    4129,
+    0,
+    1247,
+    2946
+   ],
+   "slot": 4,
+   "width": 400,
+   "height": 307,
+   "bytes": 22072,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "The weather"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 1,
+    "shadowCleared": 1934,
+    "gapsCleared": 0,
+    "gapsFilled": 13,
+    "trappedCleared": 0,
+    "softEdge": 1460
+   },
+   "key": "e4e45cc3e45bd56c99ea4421c877b1903c95a43afe2ab568b2f4c52839651a20"
   },
   {
    "name": "jugnu-front",
@@ -18140,7 +18719,7 @@
     "trappedCleared": 0,
     "softEdge": 1401
    },
-   "key": "e3144c348b250d4f3e7ae093c2f297be070ef08032788b4a60cf4a59a529adcf"
+   "key": "83cf2706f5d7bc0a1a29097078bbb37186ed510593848348f25762e2983c8f55"
   },
   {
    "name": "story-nana-tortoise-4",
@@ -18230,7 +18809,7 @@
     "trappedCleared": 0,
     "softEdge": 1602
    },
-   "key": "eb2a8f2347801d1dbdff56baaf315fac31cd87e61a487c2afb2076e5a05e0c90"
+   "key": "2bc0dd777022fe004accbc8ac87cfe8be188063d819a04403ff77720464f0679"
   },
   {
    "name": "story-rabbit-no-scarf-1",
@@ -19085,7 +19664,7 @@
     "trappedCleared": 0,
     "softEdge": 1866
    },
-   "key": "6d0bb907fa61d1976e1130a221764598c6cefbd56a1faccc5a14bfd81503b41d"
+   "key": "2392d4e7065c839a330460649d1e1646f3100bce0a1251bf4e5b6ee10b38bd44"
   },
   {
    "name": "story-monkey-parade-3",
@@ -20390,7 +20969,7 @@
     "trappedCleared": 0,
     "softEdge": 2604
    },
-   "key": "a75ad3d5a18fa1e3678be27b140198197a859d4dd60b42721be2a8c76894c1fa"
+   "key": "731aa2183b32b5a510dd5407b28329ea9fe3dc006b38b7d8093816592547962e"
   },
   {
    "name": "lesson-honey-cake",
@@ -20480,7 +21059,7 @@
     "trappedCleared": 0,
     "softEdge": 1392
    },
-   "key": "ef845816414b7aea92920afe114ed01c4a458dad18ff9d61dc2556e64903f2cd"
+   "key": "814b0bbc1ec0f72672164fabbd4ba7aab2010c936738c3ecc19a4da949bada99"
   },
   {
    "name": "lesson-picnic",
@@ -20525,7 +21104,7 @@
     "trappedCleared": 0,
     "softEdge": 1233
    },
-   "key": "834f7de470f2852b277f368fc27e70492d48756d91bf4c1e44eab0d71f142aa3"
+   "key": "b2bdca0dcce7d4577cac17aabe15f7847a2e3dec60d34011a498daae3fc5cd54"
   },
   {
    "name": "lesson-cart",
@@ -20930,7 +21509,7 @@
     "trappedCleared": 0,
     "softEdge": 1351
    },
-   "key": "0c03cb9151d5c4dea1d5bca174ab4fb8886930a667a49b532edda60d58466daa"
+   "key": "a6fbf4ee157868ba5690b9374ad01b1817b5ae35280ba1f4ae942765efa8ac0c"
   },
   {
    "name": "lesson-pot",
@@ -21830,7 +22409,7 @@
     "trappedCleared": 0,
     "softEdge": 3878
    },
-   "key": "a77b44cc0b9aa922145f325856f528b7817baba6823e8fb54bf7025b2d2fc44c"
+   "key": "8ac7dd173b214e1e46d3bbd489010f63f594a39fad7cdc36d139c30b491ffbd6"
   },
   {
    "name": "mat",
@@ -21965,7 +22544,7 @@
     "trappedCleared": 0,
     "softEdge": 1672
    },
-   "key": "b68e5448e1468b1cf0dd04a8c4abc0dafc04d0837ed81d3d29203f36db27508a"
+   "key": "3a22daae44584dafa7c8b6c9e5d3327ef0a228fd062ce99bcd4554258f7ec861"
   },
   {
    "name": "log",
@@ -24260,7 +24839,7 @@
     "trappedCleared": 0,
     "softEdge": 2878
    },
-   "key": "f647b02312da734719d774499e947228d36f7bd3c82b4913a6139527123c0379"
+   "key": "ab166947a72e3d21c8406a4062aacc8283e8c0d4642146aef3c04c3e848a5904"
   },
   {
    "name": "lid",

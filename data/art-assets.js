@@ -94,6 +94,10 @@ export const SHEETS = [
   { sheet: 'clock-kit', source: 'clock-kit.jpg', layout: '3 in a row, no gutters', split: 'columns', usedIn: ['Telling the time'], names: ['clock-face', 'clock-hand-short', 'clock-hand-long'] },
   // Day and night (src/skies.js): the sky at five times of a day, each in its clay window.
   { sheet: 'grid-skies-5', source: 'grid-skies-5.jpg', layout: '5 in a row, no gutters', split: 'columns', usedIn: ['Day and night'], names: ['sky-dawn', 'sky-noon', 'sky-afternoon', 'sky-sunset', 'sky-night'] },
+  // The seasons (src/seasons.js): one tree through the year, each on its clay tile.
+  { sheet: 'grid-seasons', source: 'grid-seasons.jpg', layout: '4 in a row, no gutters', split: 'columns', usedIn: ['The seasons'], names: ['season-spring', 'season-summer', 'season-autumn', 'season-winter'] },
+  // The weather (src/weather.js). The sun is the app's own.
+  { sheet: 'grid-weather', source: 'grid-weather.jpg', layout: '5 in a row, no gutters', split: 'columns', usedIn: ['The weather'], names: ['weather-cloud', 'weather-rain', 'weather-snow', 'snowman', 'weather-wind'] },
   // Jugnu's turnaround: front, side (for flying sideways) and back.
   { sheet: 'jugnu-master', layout: '3 in a row, no gutters', names: ['jugnu-front', 'jugnu-side', 'jugnu-back'] },
   // Jugnu's layers for flying. The glow is drawn in code (Slice A1 decision), so it is not exported.
@@ -300,8 +304,6 @@ export const NOT_YET = {
   'board-world.jpg': 'the world map made for the Explore room\'s board, from world-table.jpg: read by npm run art:rooms only (data/room-art.js inlay)',
   'explore-base.png.jpg': 'a near copy of the empty den: inside-explore.jpg is used instead (the brief)',
   'grid-deen-objects.jpg': 'an object sheet: the room-objects slice',
-  'grid-weather.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
-  'grid-seasons.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
   // PR B: the old meadow home and its pieces, the old Today button and the four
   // place tiles: the home is one painting now (home-scene), so they are no longer shipped.
   'home-background.png.jpg': 'the old meadow home: replaced by home-scene (PR B)',
@@ -395,6 +397,14 @@ export const OPTIONS = {
   'lesson-lantern': { patch: { open: [[0.52, 0.17, 9]] } },
   'story-nana-tortoise-3': { patch: { biggest: true } },
   'story-nana-tortoise-5': { patch: { biggest: true } },
+  // The weather's white clay on cream paper (`at`: its box on the sheet, in source px).
+  'weather-cloud': { at: [255, 1185, 890, 575], patch: { white: true } },
+  'weather-snow': { at: [2350, 1055, 765, 830], patch: { white: true } },
+  snowman: { at: [3505, 1055, 435, 840], patch: { white: true } },
+  'weather-wind': { at: [4210, 1120, 920, 705], patch: { white: true } },
+  // Crumbs of the clay tiles behind the trees.
+  'season-autumn': { patch: { clear: [[0.78, 0.59, 0.84, 0.67]] } },
+  'season-winter': { holes: 'keep', patch: { biggest: true, fill: true, clear: [[0.396, 0.43, 0.41, 0.458], [0.24, 0.34, 0.33, 0.4], [0.315, 0.38, 0.365, 0.415], [0.36, 0.41, 0.395, 0.435], [0.905, 0.805, 1, 0.87], [0.93, 0.805, 1, 0.89], [0.955, 0.805, 1, 0.91], [0.98, 0.805, 1, 0.93]] } },
 };
 
 // Slice A2: the dino's body green, RGB(109, 152, 97): the one setting for it.
@@ -423,6 +433,7 @@ export function categoryOf(name) {
   if (name.startsWith('lesson-')) return 'lesson';
   if (['reward-star', 'card-back', 'card-front'].includes(name)) return 'kit';
   if (name.startsWith('sky-')) return 'kit'; // five stand in a row across the screen
+  if (name.startsWith('season-')) return 'kit';
   if (name === 'clock-face') return 'home-art'; // it fills the screen's height
   if (COLOR_NAME.test(name)) return 'variant';
   return 'object';

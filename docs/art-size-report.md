@@ -2,20 +2,20 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 525 files, 13.77 MB** (14099.2 KB).
+**Total: 534 files, 13.96 MB** (14293.1 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 192 | 2989.6 KB | 200 | 400 | 30 KB |
+| object | 197 | 3069.9 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
-| kit | 8 | 118.1 KB | 240 | 480 | 30 KB |
+| kit | 12 | 231.7 KB | 240 | 480 | 30 KB |
 | home-art | 1 | 38.7 KB | 400 | 800 | 80 KB |
 | story | 81 | 1724.7 KB | 220 | 440 | 25 KB |
 | lesson | 35 | 720 KB | 220 | 440 | 25 KB |
@@ -222,6 +222,15 @@ Over 200 KB: none.
 | sky-afternoon | kit | 16 KB | 331x480 | 86 | grid-skies-5.jpg #3 |
 | sky-sunset | kit | 14.8 KB | 331x480 | 86 | grid-skies-5.jpg #4 |
 | sky-night | kit | 17 KB | 330x480 | 86 | grid-skies-5.jpg #5 |
+| season-spring | kit | 28.9 KB | 399x480 | 86 | grid-seasons.jpg #1 |
+| season-summer | kit | 28.3 KB | 400x480 | 86 | grid-seasons.jpg #2 |
+| season-autumn | kit | 28.2 KB | 396x480 | 86 | grid-seasons.jpg #3 |
+| season-winter | kit | 28.3 KB | 437x480 | 78 | grid-seasons.jpg #4 |
+| weather-cloud | object | 9.2 KB | 400x254 | 86 | grid-weather.jpg #1 |
+| weather-rain | object | 16.3 KB | 365x400 | 86 | grid-weather.jpg #2 |
+| weather-snow | object | 22 KB | 365x400 | 86 | grid-weather.jpg #3 |
+| snowman | object | 11.3 KB | 203x400 | 86 | grid-weather.jpg #4 |
+| weather-wind | object | 21.6 KB | 400x307 | 86 | grid-weather.jpg #5 |
 | jugnu-front | jugnu | 21.6 KB | 349x480 | 86 | jugnu-master.png.jpg #1 |
 | jugnu-side | jugnu | 20.5 KB | 318x480 | 86 | jugnu-master.png.jpg #2 |
 | jugnu-back | jugnu | 19.2 KB | 350x480 | 86 | jugnu-master.png.jpg #3 |
@@ -561,8 +570,6 @@ Over 200 KB: none.
 - board-world.jpg: the world map made for the Explore room's board, from world-table.jpg: read by npm run art:rooms only (data/room-art.js inlay)
 - explore-base.png.jpg: a near copy of the empty den: inside-explore.jpg is used instead (the brief)
 - grid-deen-objects.jpg: an object sheet: the room-objects slice
-- grid-weather.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
-- grid-seasons.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - home-background.png.jpg: the old meadow home: replaced by home-scene (PR B)
 - home-sun.png.jpg: the old meadow home: replaced by home-scene (PR B)
 - home-tree.png.jpg: the old meadow home: replaced by home-scene (PR B)
