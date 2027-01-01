@@ -8,7 +8,8 @@
 // A parent can add a child (up to 6), change a child's name, how to say it,
 // picture and color. A changed name restarts only that child's name book.
 // The form also takes the child's age (optional): the level new games start at (src/ages.js).
-// Each child's row has a Settings button: unlocking all levels, the maze level,
+// Each child's row has a Progress button: what the child has learned (src/progress-view.js),
+// and a Settings button: unlocking all levels, the maze level,
 // clearing the progress and removing the child (src/child-settings.js).
 // Names are never written in the code: they live only in localStorage (td.children).
 
@@ -28,6 +29,7 @@ import { ANIMAL_ART } from './art.js';
 import { askToKeep, KEEP_LINES } from './keep-storage.js';
 import { createBackup } from './backup-view.js';
 import { createChildSettings, SETTINGS_CSS } from './child-settings.js';
+import { showProgress, PROGRESS_CSS } from './progress-view.js';
 
 const CSS = `
   .kids { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
@@ -74,8 +76,8 @@ const CSS = `
   .kids .backup li p { margin: 0 0 4px; font-size: 17px; }
   .kids .backup li .row { margin-bottom: 8px; }
   .kids .backup button[aria-pressed=true] { background: #FFD43B; }
-  /* A phone held upright: a child's buttons go under the name, and the row wraps. */
-  @media (max-width: 560px) {
+  /* A phone: a child's buttons go under the name, and the row wraps. */
+  @media (max-width: 700px) {
     .kids main { padding: 24px 16px 48px; }
     .kids li .row { flex-wrap: wrap; }
     .kids .who { flex: 1 1 calc(100% - 84px); }
@@ -88,7 +90,7 @@ const CSS = `
   .kids .rescued summary { cursor: pointer; }
   .kids .rescued ul { margin: 8px 0 0; gap: 4px; }
   .kids .rescued li { background: none; padding: 0; color: #8a90ab; }
-${SETTINGS_CSS}`;
+${SETTINGS_CSS}${PROGRESS_CSS}`;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // The line under a child's name.
@@ -184,6 +186,7 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
     li.innerHTML = `<div class="row">
       <div class="pic" style="background:${c.color}">${ANIMAL_ART[c.animal]}</div>
       <div class="who"><b>${esc(named(c))}</b>${about(c) ? `<span>${about(c)}</span>` : ''}</div>
+      <button type="button" class="see">Progress</button>
       <button type="button" class="edit">Change</button>
       <button type="button" class="more" aria-expanded="${open}" aria-controls="settings-${c.id}">Settings</button>
     </div>
@@ -201,6 +204,12 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
         },
       });
     }
+    li.querySelector('.see').addEventListener('click', () => {
+      showProgress(page, c.id, {
+        name: esc(named(c)),
+        onBack: () => list.querySelector(`[data-id="${c.id}"] .see`)?.focus({ preventScroll: true }),
+      });
+    });
     li.querySelector('.edit').addEventListener('click', () => openForm(c.id));
     li.querySelector('.more').addEventListener('click', () => {
       opened = open ? null : c.id;
