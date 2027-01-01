@@ -47,10 +47,10 @@ export const HOWTO_KINDS = Object.keys(HOWTO);
 export function howtoKind(game) {
   if (isNumberGame(game)) return game;
   if (game === 'cases' || game === 'telling') return game;
+  if (game === 'missing-5' || game === 'missing-6') return 'missing-turn'; // its pieces are turned first
   if (String(game).startsWith('detective')) return 'detective';
   if (String(game).startsWith('flip')) return 'flip';
   if (game === 'days') return game;
-  if (game === 'missing-5' || game === 'missing-6') return 'missing-turn'; // its pieces are turned first
   const family = String(game).split('-')[0]; // on the path page, two more ways to play
   if (family === 'road' || family === 'river') return family;
   return kindOf(game);
