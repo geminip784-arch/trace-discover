@@ -9,7 +9,7 @@ export const GAME_ROWS = [
   { kind: 'path', games: ['path', 'path-rooms', 'road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors'] },
   { kind: 'sort', games: ['sort-colors', 'sort-kinds', 'sort-three', 'sort-again', 'sort-rule'] },
   { kind: 'odd', games: ['odd-kinds', 'odd-colors', 'odd-count', 'odd-small'] },
-  { kind: 'missing', games: ['missing-1', 'missing-2', 'missing-3', 'missing-4'] }, // Slice 5H: one tile per level
+  { kind: 'missing', games: ['missing-1', 'missing-2', 'missing-3', 'missing-4', 'missing-5', 'missing-6'] }, // Slice 5H: one tile per level
   // Memory (src/memory.js): cards face down, two at a time.
   { kind: 'memory', games: ['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5'] }, // Slice 5N: one tile per level
   // PR E (E5): I spy, the find-the-things scenes as a game: one tile per place

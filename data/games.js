@@ -925,7 +925,16 @@ const missingTile = (level) => {
   const red = 'fill="#FF4D4D" stroke="#D93636" stroke-width="4"';
   const blue = 'fill="#4D96FF" stroke="#2F74D9" stroke-width="4"';
   const yellow = 'fill="#FFD43B" stroke="#E7B500" stroke-width="4"';
+  const purple = 'fill="#B36BFF" stroke="#8E44D9" stroke-width="4"';
+  // Levels 5 and 6: a curved honey arrow round the piece says that it turns.
+  const arrow = clayWrap(svg('0 0 200 160', '<path d="M146 92 A30 30 0 0 1 192 74" fill="none" stroke="#C98A3E" stroke-width="8" stroke-linecap="round"/><path d="M186 58 L199 77 L177 83 Z" fill="#C98A3E" stroke="#C98A3E" stroke-width="4" stroke-linejoin="round"/>'), { swatch: 'honey' });
   const parts = {
+    5: [clayBits(`<path d="M76 30 L136 142 L16 142 Z" ${purple} stroke-linejoin="round"/>`, '#B36BFF'), `<path d="M76 30 L136 142 L76 142 Z" ${GAP_CLAY}/>`,
+      clayBits(`<path d="M196 104 L196 150 L112 150 Z" ${purple} stroke-linejoin="round" transform="translate(4 2)"/>`, '#B36BFF'), arrow],
+    6: [clayBits('<rect x="16" y="34" width="112" height="112" rx="10" fill="#FFE8D1" stroke="#F2B277" stroke-width="4"/>', '#FFE8D1'),
+      clayPic('objects/tiger', 24, 42, 96), `<path d="M16 90 L16 34 L72 34 L72 90 Z" ${GAP_CLAY}/>`,
+      clayBits('<rect x="142" y="96" width="54" height="54" rx="4" fill="#FFE8D1" stroke="#F2B277" stroke-width="4"/>', '#FFE8D1'),
+      `<svg x="144" y="98" width="50" height="50" viewBox="0 0 56 56"><g transform="rotate(90 28 28)">${clayPic('objects/tiger', 8, 8, 96)}</g></svg>`, arrow],
     1: [clayBits(`<circle cx="80" cy="88" r="56" ${red}/>`, '#FF4D4D'), `<path d="M80 88 L136 88 A56 56 0 0 0 80 32 Z" ${GAP_CLAY}/>`,
       clayBits(`<path d="M150 70 L196 70 A46 46 0 0 0 150 24 Z" ${red} stroke-linejoin="round" transform="rotate(-8 170 50)"/>`, '#FF4D4D')],
     2: [clayBits(`<rect x="26" y="36" width="104" height="104" rx="6" ${blue}/>`, '#4D96FF'), `<path d="M130 92 L130 140 L82 140 Z" ${GAP_CLAY}/>`,
@@ -973,7 +982,7 @@ export const CLAY_MENU = {
   }).join('')),
   'odd-kinds': clayOddGrid(['apple', 'banana', 'grapes', 'ball']),
   'odd-colors': clayOddGrid(['ball-red', 'car-red', 'cup-red', 'cup-blue']),
-  'missing-1': missingTile(1), 'missing-2': missingTile(2), 'missing-3': missingTile(3), 'missing-4': missingTile(4),
+  'missing-1': missingTile(1), 'missing-2': missingTile(2), 'missing-3': missingTile(3), 'missing-4': missingTile(4), 'missing-5': missingTile(5), 'missing-6': missingTile(6),
   // Memory's tiles were clay already (PR D); only their level dots become clay beads.
   ...Object.fromEntries(['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5'].map((id, i) => [id, MENU[id].replace(/(<circle cx="\d+" cy="14" r="7" fill="#2A2370"\/>)+/, '').replace(/<\/svg>$/, `${clayDots(i + 1)}</svg>`)])),
 };

@@ -100,7 +100,8 @@ counting thing), fairy (Jugnu is the only character).
 
 - **[later]** Odd one out: a tap is her answer there, so a plain tap is not a wiggle. If she taps cards just to see them move, a short press could be needed before a tap counts.
 - **[later]** The find-library pictures (alligator, letter pictures, shadows) have room round them in their 200 x 240 box, so they look a little smaller on a card than the games' own pictures. A per-picture crop would fill the cards better.
-- **[5H]** Missing piece: rotated pieces, which she turns to fit (a quarter that only fits once turned). Today pieces are never turned, so a quarter at another place is another outline.
+- ✅ (levels 5 and 6, Jan 1) **[5H]** Missing piece: rotated pieces, which she turns to fit (a quarter that only fits once turned). Today pieces are never turned, so a quarter at another place is another outline.
+- **[later]** Missing piece levels 1 to 4: the hint after three wrong tries and the "?" still show the right piece. Levels 5 and 6 show the idea instead; the same could be done for the first four.
 - **[later]** Missing piece level 4: a few cuts are thin (the star's top quarters, the sock's bottom-left corner). If she cannot tell them apart, raise the 25% bar in `tools/missing-cuts.js` and run `npm run missing-cuts`.
 
 ## Slice 5J: follow-ups

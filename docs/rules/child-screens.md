@@ -40,6 +40,13 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - **On levels 2 and 3 a hint shows the idea, never her answer:** after three wrong lines, and from the "?", Jugnu draws the line of a pair she has already joined, or of another pair when there is none yet. Level 1 still wiggles the partner.
 - Big and small letters are not here: they are a game of their own in the school.
 
+## Missing piece
+- Shapes with a gap, pieces on a shelf, six levels, a tile each (`src/missing-rules.js`). Levels 1 to 4: three colors; one color; one shape with two gaps; pictures. Three finished rounds open the next level (`td.missing`).
+- **Levels 5 and 6: she turns the pieces.** Every piece waits the wrong way round. A tap turns it a quarter and is never a try; the right piece the wrong way round bounces back like any other. Level 5 is shapes in one color, level 6 pictures, one of them with two gaps.
+- Every round is fair (`checkRound`): at level 5 no other piece fits a gap in any turn, so a square's quarter is not used (it looks right every way), and a half triangle's mirror picture waits beside it. At level 6 a piece says which way is up (`data/missing-turns.js`, measured), and two parts of one picture with one outline meet only when they are easy to tell apart (`TOLD_APART`, picked by eye).
+- **On levels 5 and 6 a hint shows the idea, never the answer:** after three wrong tries the gap glows and every waiting piece turns once all the way round, all alike. From the "?" Jugnu turns the first piece that waits, right or wrong, and lifts it over no gap. Levels 1 to 4 still show the right piece.
+- Levels 5 and 6 have a first-time demo of their own (`missing-turn` in `src/howto.js`).
+
 ## Finish the pattern
 - A row of clay things on a plank, one or two spots empty, and three cards; she taps the one that belongs. Four levels, two kinds of pattern each (`PATTERN.types` in `src/pattern.js`): two-and-one and one-and-two; three in turn and a gap in the middle; turns of four with the gap anywhere and two empty spots (filled left to right); groups that grow and counting in twos. Five rows make a play; two finished plays open the next level (`td.pattern`, per child).
 - Every row is fair: `checkPattern` is the referee, and exactly one way to fill it carries the rule on. One whole turn of the rule always stands in the row with nothing missing. Things in one row never share a color, unless color or size is what changes.

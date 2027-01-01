@@ -23,6 +23,7 @@ export const HOWTO = {
   sort: 'Jugnu flies along the baskets as each shows what it takes, then lifts a thing in front of them all (never into the right one)',
   odd: 'Jugnu hops along all four cards as they show what to look at, and all four lift (never the odd one alone)',
   missing: 'Jugnu carries the right piece into its gap',
+  'missing-turn': 'Jugnu turns the first piece that waits all the way round and lifts it in front of the shapes (never into a gap)',
   memory: 'Jugnu turns two cards that are the same, then turns them back',
   'memory-letters': 'Jugnu turns a letter and a picture that starts with it, then turns them back',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
@@ -47,6 +48,7 @@ export const HOWTO_KINDS = Object.keys(HOWTO);
 export function howtoKind(game) {
   if (isNumberGame(game)) return game;
   if (game === 'cases' || game === 'telling') return game;
+  if (game === 'missing-5' || game === 'missing-6') return 'missing-turn'; // its pieces are turned first
   if (String(game).startsWith('detective')) return 'detective';
   if (String(game).startsWith('flip')) return 'flip';
   if (game === 'days') return game;

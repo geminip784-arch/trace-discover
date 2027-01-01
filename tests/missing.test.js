@@ -4,11 +4,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLORS, MISSING_PICTURES, missingPictureArt, MENU } from '../data/games.js';
 import { MISSING_CUTS } from '../data/missing-cuts.js';
+import { MISSING_TURNS } from '../data/missing-turns.js';
 import {
   MISSING, MISSING_GAMES, missingLevel, GAME_ROWS, GAMES, kindOf, SHAPE_POLYS, PARTS, partPoly, partKind, bbox,
   sameForm, missingRound, checkRound, fits, roundKey, missingPlay, missingLevelOpen, shapeBoxes, partCentre, gapBox,
   trayOf, pieceTrayScale, pieceHome, hitGap, hitPiece, startMissing, dropPiece, pieceLabel,
-  pieceAllowed, boardFit, BOARD, gameLogEntry,
+  pieceAllowed, boardFit, BOARD, gameLogEntry, turnPoly, sameTurned, rightTurns, turnOf, turnPiece, showMeTurn,
+  piecesIn, TOLD_APART, formDistance,
 } from '../src/games.js';
 import { navigate } from '../src/session.js';
 import { MISSING_KEY, readMissingRounds, addMissingRound } from '../src/storage.js';
@@ -24,13 +26,14 @@ function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const OPTS = { colors: Object.keys(COLORS), pictures: MISSING_PICTURES, cuts: MISSING_CUTS };
+const OPTS = { colors: Object.keys(COLORS), pictures: MISSING_PICTURES, cuts: MISSING_CUTS, turns: MISSING_TURNS };
 const ROUNDS = 400; // generated rounds per level
 const roundsOf = (level, n = ROUNDS, seed = level * 101) => {
   const rand = seeded(seed);
   return Array.from({ length: n }, () => missingRound(level, { ...OPTS, rand }));
 };
-const ALL = Object.fromEntries(MISSING.levels.map((l) => [l, roundsOf(l)]));
+const ALL = Object.fromEntries([1, 2, 3, 4].map((l) => [l, roundsOf(l)]));
+const TURNED = { 5: roundsOf(5), 6: roundsOf(6) }; // the levels whose pieces she turns
 const area = (poly) => Math.abs(poly.reduce((a, p, i) => { const q = poly[(i + 1) % poly.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
 const isInlineSvg = (s) => s.startsWith('<svg') && s.endsWith('</svg>') && !/https?:\/\/(?!www\.w3\.org)/.test(s);
 
@@ -259,7 +262,7 @@ test('the log names paint, shape and part', () => {
 
 test('shapes and tray fit the board; every piece\'s touch area is at least 88 px', () => {
   for (const level of MISSING.levels) {
-    for (const r of ALL[level].slice(0, 50)) {
+    for (const r of (ALL[level] ?? TURNED[level]).slice(0, 50)) {
       for (const b of shapeBoxes(r)) assert.ok(b.x0 >= 0 && b.x0 + MISSING.size <= BOARD.w && b.y0 >= 0);
       const t = trayOf(r);
       for (const p of r.pieces) {
@@ -314,11 +317,11 @@ test('levels open like the Drawing book: after 3 finished rounds of the one befo
 
 test('its own kind on the menu: a tile per level, each its own game with its own star', () => {
   assert.deepEqual(GAME_ROWS.find((r) => r.kind === 'missing').games, MISSING_GAMES);
-  assert.deepEqual(MISSING_GAMES, ['missing-1', 'missing-2', 'missing-3', 'missing-4']);
+  assert.deepEqual(MISSING_GAMES, ['missing-1', 'missing-2', 'missing-3', 'missing-4', 'missing-5', 'missing-6']);
   for (const g of MISSING_GAMES) {
     assert.ok(GAMES.includes(g));
     assert.equal(kindOf(g), 'missing');
-    assert.ok(isInlineSvg(MENU[g]), g);
+    if (missingLevel(g) < 5) assert.ok(isInlineSvg(MENU[g]), g);
     assert.deepEqual(navigate({ screen: 'games', kind: 'missing' }, { type: 'openGame', game: g }), { screen: 'play', game: g });
   }
   assert.equal(missingLevel('missing-3'), 3);
@@ -338,4 +341,98 @@ test('finished rounds per level are kept; anything broken reads as none', () => 
   assert.deepEqual(readMissingRounds(ls), { 2: 3 });
   const full = { getItem: () => null, setItem: () => { throw new Error('full'); } };
   assert.equal(addMissingRound(1, full), false);
+});
+
+// ---------------------------------------------------------------------------
+// Levels 5 and 6: the pieces are turned
+
+// A part's outline, turned, drawn about the middle of its box at its real size.
+const middle = (poly) => { const b = bbox(poly); return poly.map(([x, y]) => [x - (b.x0 + b.x1) / 2, y - (b.y0 + b.y1) / 2]); };
+const spread = (poly, n = 20) => poly.flatMap((p, i) => { const q = poly[(i + 1) % poly.length]; return Array.from({ length: n }, (_, k) => [p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n]); });
+const lies = (p, turn, g) => formDistance(spread(turnPoly(middle(partPoly(p.shape, p.part)), turn)), spread(middle(partPoly(g.shape, g.part)))) < 0.05;
+
+test('levels 5 and 6: every round is fair, and every piece starts the wrong way round', () => {
+  for (const [level, rounds] of Object.entries(TURNED).map(([l, r]) => [Number(l), r])) {
+    for (const r of rounds) {
+      assert.deepEqual(checkRound(r), [], roundKey(r));
+      assert.equal(r.pieces.length, piecesIn(level, 3));
+      for (const p of r.pieces) assert.ok([1, 2, 3].includes(p.turn) && !rightTurns(p.shape, p.part).includes(p.turn), pieceLabel(p));
+    }
+  }
+  assert.deepEqual([3, 5, 6].map((l) => [piecesIn(l, 3), piecesIn(l, 2)]), [[8, 6], [6, 4], [8, 6]]);
+});
+
+test('level 5: one color, and no piece but the right one lies in a gap in any turn', () => {
+  let mirrors = 0;
+  for (const r of TURNED[5]) {
+    assert.equal(new Set(r.pieces.map((p) => p.paint)).size, 1);
+    for (const [i, g] of r.gaps.entries()) {
+      for (const p of r.pieces) {
+        const fitsAt = [0, 1, 2, 3].filter((t) => lies(p, t, g));
+        assert.deepEqual(fitsAt, p.right === i ? rightTurns(p.shape, p.part) : [], `${pieceLabel(p)} in ${pieceLabel(g)}`);
+      }
+      const other = { 'h-l': 'h-r', 'h-r': 'h-l' }[g.part];
+      if (g.shape === 'triangle' && other) { mirrors += 1; assert.ok(r.pieces.some((p) => p.shape === 'triangle' && p.part === other), 'its mirror picture waits too'); }
+    }
+  }
+  assert.ok(mirrors > 30);
+});
+
+test('level 6: pictures; one has two gaps told apart by what is on them; every gap has a rival of its outline', () => {
+  const doubles = new Set();
+  for (const r of TURNED[6]) {
+    assert.ok(r.shapes.every((s) => s.shape === 'card'));
+    assert.deepEqual(r.shapes.map((s) => s.parts.length).sort(), [1, 1, 2]);
+    doubles.add(r.shapes.find((s) => s.parts.length === 2).paint);
+    for (const p of r.pieces) assert.ok(MISSING_TURNS[p.paint].includes(p.part), `${pieceLabel(p)} says which way is up`);
+    for (const [i, g] of r.gaps.entries()) assert.ok(r.pieces.some((p) => p.right !== i && sameTurned(p, g)));
+  }
+  assert.deepEqual([...doubles].sort(), Object.keys(TOLD_APART).sort());
+  for (const [id, pairs] of Object.entries(TOLD_APART)) for (const part of pairs.join(' ').split(' ')) assert.ok(MISSING_TURNS[id].includes(part), `${id} ${part}`);
+});
+
+test('a phone round (2 shapes) is fair too, and a play repeats nothing', () => {
+  for (const level of [5, 6]) {
+    const rand = seeded(level);
+    let last = [];
+    for (let i = 0; i < 60; i++) {
+      const play = missingPlay(level, last, { ...OPTS, rand, shapes: 2 });
+      for (const r of play) { assert.deepEqual(checkRound(r), []); assert.equal(r.pieces.length, piecesIn(level, 2)); }
+      assert.ok(!play.map(roundKey).some((k) => last.includes(k)));
+      last = play.map(roundKey);
+    }
+  }
+});
+
+test('a tap turns a piece a quarter; the right piece fits only the right way round', () => {
+  for (const r of [...TURNED[5].slice(0, 40), ...TURNED[6].slice(0, 40)]) {
+    const p = r.pieces.find((q) => q.right === 0);
+    let s = startMissing();
+    assert.equal(turnOf(s, p), p.turn);
+    const d = dropPiece(s, r, p, 0);
+    assert.deepEqual([d.ok, d.counted], [false, true], 'the wrong way round is a wrong try');
+    s = d.state;
+    for (let k = 0; k < 4 && !rightTurns(p.shape, p.part).includes(turnOf(s, p)); k++) {
+      const was = turnOf(s, p);
+      s = turnPiece(s, p);
+      assert.equal(turnOf(s, p), (was + 1) % 4);
+      assert.equal(s.wrongInRow, 1, 'a turn is never a try');
+    }
+    const done = dropPiece(s, r, p, 0);
+    assert.equal(done.ok, true);
+    assert.equal(turnPiece(done.state, p), done.state, 'a piece in its gap does not turn');
+  }
+});
+
+test('"?" on levels 5 and 6 turns the first piece that waits, right or wrong, and changes nothing', () => {
+  let right = 0;
+  for (const r of TURNED[6]) {
+    const s = Object.freeze(startMissing());
+    const p = showMeTurn(r, s);
+    assert.equal(p.slot, 0);
+    if (p.right >= 0) right += 1;
+    assert.equal(showMeTurn(r, { ...s, placed: [0] }).slot, 1);
+    assert.equal(showMeTurn(r, { ...s, placed: r.pieces.map((q) => q.slot) }), null);
+  }
+  assert.ok(Math.abs(right / TURNED[6].length - 0.5) < 0.1, 'he tells nothing: half the time it is a right one');
 });

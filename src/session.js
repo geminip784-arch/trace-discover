@@ -346,7 +346,7 @@ export const GAME_KINDS = {
   path: ['path', 'path-rooms', 'road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors'],
   sort: ['sort-colors', 'sort-kinds', 'sort-three', 'sort-again', 'sort-rule'],
   odd: ['odd-kinds', 'odd-colors', 'odd-count', 'odd-small'],
-  missing: ['missing-1', 'missing-2', 'missing-3', 'missing-4'],
+  missing: ['missing-1', 'missing-2', 'missing-3', 'missing-4', 'missing-5', 'missing-6'],
   // Memory
   memory: ['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5'], // Slice 5N
   // I spy
