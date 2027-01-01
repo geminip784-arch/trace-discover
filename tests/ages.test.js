@@ -14,7 +14,7 @@ import { LEVELS, levelLockOf, levelGlow } from '../src/drawing.js';
 import { gameTile, gameGlow } from '../src/game-menu.js';
 import {
   childStore, readAge, readChildAge, saveChildAge, readNumberLevel, saveNumberLevel, readCases, saveCases, readTelling, saveTelling,
-  readDaysLevel, saveDaysLevel, readQuest, saveQuest, readChildQuestStart, saveChildQuestStart, readFlip, readBackupData,
+  readDaysLevel, saveDaysLevel, readQuest, saveQuest, readChildQuestStart, saveChildQuestStart, readFlip, readBackupData, clearChildProgress,
 } from '../src/storage.js';
 
 function memoryStore(init = {}) {
@@ -119,6 +119,17 @@ test('the maze start on the children page: her age until a grown-up picks one, a
   saveChildAge('c2', 7, real);
   assert.equal(readChildQuestStart('c2', real), 1);
   assert.equal(readQuest(c2).level, 1);
+});
+
+test('clearing the progress keeps the age, and every game starts at its level again', () => {
+  const real = memoryStore({ 'td.children': JSON.stringify({ next: 2, list: [{ id: 'c1', name: 'Sara' }] }) });
+  const c1 = childStore(real, 'c1');
+  saveQuest(readQuest(c1), c1); // a maze begun at Easy, before the age
+  saveNumberLevel('num-feed', 1, c1);
+  saveChildAge('c1', 7, real);
+  assert.equal(clearChildProgress('c1', { store: real }), true);
+  assert.equal(readChildAge('c1', real), 7);
+  assert.deepEqual([readNumberLevel('num-feed', c1), readQuest(c1).level, readChildQuestStart('c1', real)], [3, 3, 3]);
 });
 
 test('the level tiles: the levels up to her age are open, the next one shows its pips, nothing easier closes', () => {

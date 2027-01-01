@@ -788,8 +788,6 @@ export const readChildAge = (id, store = baseStore()) => readAge(childStore(stor
 export function saveChildAge(id, age, store = baseStore()) {
   const mine = childStore(store, id);
   try {
-    // A maze begun before this keeps the start the children page shows for it.
-    if (mine.getItem(QUEST_KEY) && !mine.getItem(QUEST_START_KEY)) mine.setItem(QUEST_START_KEY, String(readChildQuestStart(id, store)));
     if (cleanAge(age) === null) mine.removeItem(AGE_KEY); else mine.setItem(AGE_KEY, String(age));
     return true;
   } catch {
@@ -1153,10 +1151,11 @@ export function saveQuest(quest, store = activeStore()) {
   try { store.setItem(QUEST_KEY, JSON.stringify(cleanQuest(quest))); return true; } catch { return false; }
 }
 // The children page: the level one child starts from; her level now moves with her play.
+// None chosen: her level now, which before her first maze is the one for her age.
 export const QUEST_START_KEY = 'td.questStart';
 export function readChildQuestStart(id, store = baseStore()) {
   const mine = childStore(store, id);
-  try { const n = Number(mine.getItem(QUEST_START_KEY)); return QUEST_LEVELS.includes(n) ? n : firstLevel('quest', mine); } catch { return 1; }
+  try { const n = Number(mine.getItem(QUEST_START_KEY)); return QUEST_LEVELS.includes(n) ? n : readQuest(mine).level; } catch { return 1; }
 }
 export function saveChildQuestStart(id, level, store = baseStore()) {
   const mine = childStore(store, id);
@@ -1166,5 +1165,4 @@ export function saveChildQuestStart(id, level, store = baseStore()) {
 
 // What a parent sets for a child on the children page (src/child-settings.js):
 // clearing that child's progress (clearChildProgress) leaves these alone.
-// td.age: the child's age group, set by the starting level by age.
-export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, 'td.age'];
+export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, AGE_KEY];
