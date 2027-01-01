@@ -1864,6 +1864,7 @@
       /* The game menus, the letter boards: between the columns. */
       .gm-menu { left: var(--col); right: var(--col); }
       .gm-menu .gm-tile { --t: clamp(64px, min(calc((100dvh - 36px) / 3), calc((100vw - 2 * var(--col) - 20px) / 3)), 140px); }
+      .view-everyday .gm-menu .gm-tile { --t: min(calc((100vw - 2 * var(--col) - (var(--n) - 1) * 10px - 2px) / var(--n)), calc(100dvh - 100px)); }
       .board { right: var(--col); }
       .board.phone-board { left: var(--col); right: var(--col); }
       /* The Drawing book's menu: the paper tile, then the three levels' rows, as big as fits. */
