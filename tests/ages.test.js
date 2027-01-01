@@ -45,12 +45,11 @@ test('no age, a broken one, and 3 or 4: every game starts at level 1', () => {
 test('an older child never starts lower, and every start is a level the game has', () => {
   const top = {
     ...Object.fromEntries(NUMBER_GAMES.map((g) => [g, NUMBERS.levels])), cases: 3, telling: TELLING.levels, days: WEEK.levels, ispy: ISPY.levels,
+    seasons: YEAR.levels, weather: SKY.levels,
     quest: QUEST_LEVELS.length, match: MATCH.levels, memory: MEMORY.levels.length, missing: MISSING.levels.length,
     pattern: PATTERN_GAMES.length, detective: DETECTIVE.levels, drawing: LEVELS.length,
   };
   top.skies = DAY.levels;
-  top.seasons = YEAR.levels;
-  top.weather = SKY.levels;
   assert.deepEqual([...AGE_GAMES].sort(), Object.keys(top).sort());
   for (const g of AGE_GAMES) {
     const levels = AGES.map((a) => startLevel(g, a));
