@@ -50,9 +50,9 @@ export function howtoKind(game) {
   if (String(game).startsWith('detective')) return 'detective';
   if (String(game).startsWith('flip')) return 'flip';
   if (game === 'days') return game;
-  if (game === 'memory-5') return 'memory-letters'; // another rule than levels 1 to 4
   const family = String(game).split('-')[0]; // on the path page, two more ways to play
   if (family === 'road' || family === 'river') return family;
+  if (game === 'memory-5') return 'memory-letters'; // another rule than levels 1 to 4
   return kindOf(game);
 }
 
