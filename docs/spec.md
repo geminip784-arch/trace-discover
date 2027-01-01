@@ -318,9 +318,8 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | Follow the path (Cross the river) | Numbers, Letters, Colors | Stepping stones, three to choose from each step. She draws a line over the right ones |
 | Sort it | By color, By kind | Six things along the top. She drags each into the right one of two baskets. 2 boards make a play |
 | Odd one out | By kind, By color | A row of four cards. She taps the one that is different. 5 rows make a play |
-| Missing piece (turned pieces) | Levels 5 and 6 | The same, but every piece waits the wrong way round: a tap turns it a quarter |
-| Missing piece | Levels 1 to 4 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
-| Memory (Slice 5N) | Levels 1 to 3 | Cards face down; she turns two. A pair stays face up. One board makes a play |
+| Missing piece | Levels 1 to 6 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
+| Memory (Slice 5N) | Levels 1 to 5 | Cards face down; she turns two. A pair stays face up. One board makes a play |
 
 **Help in every game (Slice 5J part 2).**
 
