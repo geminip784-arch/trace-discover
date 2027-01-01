@@ -1,6 +1,6 @@
 # Trace & Discover — instructions for Claude Code
 
-This is the core: it applies to every task. The detail lives in `docs/rules/` — see "Read before you touch" at the end. What changed when: `docs/history.md`.
+This is the core: it applies to every task. The detail lives in `docs/rules/` — see "Read before you touch" at the end. What changed when: `docs/history.md`, then `docs/history/`.
 
 ## What this is
 A handwriting-practice app for one 4-year-old girl, right-handed, on a Samsung Galaxy Tab A9+ or A11+ (11 inch, landscape, Android, Chrome).
@@ -65,4 +65,4 @@ Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/p
 | `docs/rules/devices-and-layout.md` | touch input, sizes, layout, phones, coordinates or character files |
 | `docs/rules/file-map.md` | add a module, move code, or look for where something lives |
 | `docs/rules/tools-and-checks.md` | run browser checks or take screenshots |
-| `docs/history.md` | need to know which slice or PR changed a rule |
+| `docs/history/README.md` | write a PR's history note (a new file each, never a line in `docs/history.md`), or need to know which PR changed a rule |
