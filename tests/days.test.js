@@ -112,7 +112,7 @@ test('the level: up after at most one slip, down after many, between 1 and 4, pe
 test('it opens from the Explore room\'s shelf, and back and the end lead there', () => {
   const play = openFromHome('days');
   assert.deepEqual(play, { screen: 'play', game: DAYS_GAME });
-  for (const type of ['back', 'gameDone']) assert.deepEqual(navigate(play, { type }), { screen: 'room', room: 'explore' });
+  for (const type of ['back', 'gameDone']) assert.deepEqual(navigate(play, { type }), { screen: 'everyday' });
   assert.equal(tuneFor('play', DAYS_GAME), 'board');
   assert.ok(cornerButtons(play).showme && cornerButtons(play).back);
   assert.ok(setNote(DAYS_GAME));

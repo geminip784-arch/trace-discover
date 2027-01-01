@@ -99,12 +99,19 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
 
 ## The days of the week (Explore's everyday shelf)
-- The shelf under the Explore room's board is for everyday things; the board and the globe are for countries only. The days are the only thing on it, so a tap on the shelf opens them at once. When a second topic comes, the shelf gets a screen of its own, one cubby a topic. Never locked, and no star shows in the room.
+- The shelf under the Explore room's board is for everyday things; the board and the globe are for countries only. A tap on it opens its own page (`src/everyday.js`), one big tile a topic: the days of the week, day and night. Each topic also stands in the painted shelf; two cubbies wait for the weather and the seasons. Never locked; a finished topic's star is on its tile, and no star shows in the room.
 - A train with seven wagons, Monday behind the engine. A play starts with the whole week rolling by, a note higher each day; then names come off, the wagon asked for glows, and she taps the day that belongs there. At most three cards, and no card shows a day that is still on the train.
 - Four levels, the child's own (`src/days.js`): three days in a row, each with its own first letter; three days from anywhere, with Tuesday and Thursday or Saturday and Sunday among them; the whole week around one day; the day before or after a given one, whose other neighbor is always a card. At most one slip in a play goes up, five go down.
 - No voice yet: she knows a day by its first letters and its place, and the line at the top says what the grown-up reads out. At the end today's wagon glows ("Today is Thursday", from the tablet's clock).
 - **A hint shows the order, never the right card.** A wrong card wiggles; then the days on the train light up in order and stop at the wagon asked for, still empty. After two wrong cards for one wagon, and from the "?", the whole week rolls by again, every day alike. The "?" counts as a slip.
 - Where the whole train's names would be too small (a phone), the picture is closer and slides to the wagon asked for (`MIN_WAGON`).
+
+## Day and night (Explore's everyday shelf)
+- Five skies in clay windows: morning, midday, afternoon, evening, night. A play starts with the whole day going by, a note higher each sky, and the wall takes that time's color; then some windows are empty, the one asked for glows, and she taps the sky that belongs there. At most three cards, and no card shows a sky that is already in the row.
+- Only the order is asked. No line says anything about the sky, the sun or the clock: such a fact needs a source and the parent's approval first.
+- Four levels, the child's own (`src/skies.js`): three skies with no two alike; three with two that are easy to mix up (morning and evening, or midday and afternoon); the whole day around one sky; a row that starts later in the day, so the morning comes again after the night. At most one slip in a play goes up, five go down.
+- **A hint shows the order, never the right card.** A wrong card wiggles; then the row lights up from its first window and stops at the one asked for, still empty. After two wrong cards for one window, and from the "?", the whole day goes by again. The "?" counts as a slip.
+- While she chooses, the wall keeps one plain color: it must not hint at a time of day.
 
 ## Big and small letters (the school)
 - It opens from the ABC board's duck tile, last on both pages. The big duck has the big letter, the little duck the small one; one place is empty and three cards wait. Five pairs make a play, and a star on the tile. Never locked: it is study.

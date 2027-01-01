@@ -9,6 +9,7 @@ import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-draw
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { daysLevel } from './days.js';
+import { skiesLevel } from './skies.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
 import { casesSaved } from './cases.js';
 import { tellingSaved } from './telling.js';
@@ -818,6 +819,27 @@ export function saveDaysLevel(level, store = activeStore()) {
 }
 
 // ---------------------------------------------------------------------------
+// Day and night: her level, per child (src/skies.js nextSkiesLevel says when it changes).
+
+export const SKIES_KEY = 'td.skies';
+
+export function readSkiesLevel(store = activeStore()) {
+  try {
+    return skiesLevel(JSON.parse(store.getItem(SKIES_KEY) ?? String(firstLevel('skies', store))));
+  } catch {
+    return 1;
+  }
+}
+
+export function saveSkiesLevel(level, store = activeStore()) {
+  try {
+    store.setItem(SKIES_KEY, JSON.stringify(skiesLevel(level)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // The flip books: the step that suits her now and the days she did well at it,
 // { step, days }, per child (src/flip.js flipSaved, flipAfterPlay).
 
@@ -1205,6 +1227,6 @@ export function readReport(id, store = baseStore()) {
     pages: readPages(mine),
     attempts: readAttempts(mine),
     tries: readTries(mine),
-    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine) },
+    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine), skies: readSkiesLevel(mine) },
   };
 }

@@ -301,7 +301,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Swapping in a landscape takhti needs no code change: the app reads the writing surface and frame only from the measurement `npm run art` makes (`data/boards.js`, the same numbers as `assets/art/manifest.json`; `tests/art-assets.test.js` and `tests/board.test.js` check this). Put the new picture in `art/incoming/`, point `board-takhti`'s `source` in `data/art-assets.js` at it, check its measuring hints there (`seed`, the colour tests, `frameSides` and the handle's `gap`, set for the portrait picture), run `npm run art`, and look at the box on `node tools/art-before-after.js boards`.
 - **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
 - **[later]** `explore-base.png.jpg` is a near copy of the empty den and is not used (`NOT_YET`); delete it from `art/incoming/` if it is not needed.
-- **[later]** Still to cut out: `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
+- **[later]** Still to cut out: `grid-deen-objects`, `grid-ui-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
 - **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was, which left the old design shipped; fixed in PR #77: every manifest entry now records `sourceSha` and `fileSha`, and `tests/art-assets.test.js` fails if a shipped picture is not built from its current master).
 - **[later]** On the blackboard the guide lines are chalk white and soft yellow with only a hint of sky blue and grass green. If she relies on the line colours by name, the hints could be stronger.
 
@@ -425,7 +425,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.
 
 ## After Explore slice 1 (the world map and the surprise globe)
-- **[later]** More on the Explore room's everyday shelf: weather and seasons (their pictures are raw art, `grid-weather.jpg` and `grid-seasons.jpg`), then day and night, animals, the body. The second topic needs a screen for the shelf, one cubby a topic; today its one topic, the days of the week, opens at once.
+- **[later]** More on the Explore room's everyday shelf: weather and seasons (their pictures are raw art, `grid-weather.jpg` and `grid-seasons.jpg`), then animals, the body. Each gets a tile on the shelf's page (`TOPICS` in `src/everyday.js`); two cubbies of the painted shelf are still empty.
 - **[later]** The days of the week said aloud, as each wagon's name shows: with the voice work.
 - **[later]** Nothing on the map answers in words or sounds of its own yet: an animal could make its sound once there are recordings.
 - **[later]** With about 15 countries on one continent, a very small phone's cards are still big enough to tap, but their pictures are small: pages of cards would be kinder.

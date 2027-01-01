@@ -6,6 +6,7 @@ import { isShared } from '../src/children.js';
 import { NUMBERS, NUMBER_GAMES } from '../src/numbers.js';
 import { TELLING } from '../src/telling.js';
 import { WEEK } from '../src/days.js';
+import { DAY } from '../src/skies.js';
 import { QUEST_LEVELS } from '../src/quest.js';
 import { MEMORY, MEMORY_GAMES, MISSING, MISSING_GAMES } from '../src/games.js';
 import { PATTERN, PATTERN_GAMES } from '../src/pattern.js';
@@ -39,7 +40,7 @@ test('no age, a broken one, and 3 or 4: every game starts at level 1', () => {
 
 test('an older child never starts lower, and every start is a level the game has', () => {
   const top = {
-    ...Object.fromEntries(NUMBER_GAMES.map((g) => [g, NUMBERS.levels])), cases: 3, telling: TELLING.levels, days: WEEK.levels,
+    ...Object.fromEntries(NUMBER_GAMES.map((g) => [g, NUMBERS.levels])), cases: 3, telling: TELLING.levels, days: WEEK.levels, skies: DAY.levels,
     quest: QUEST_LEVELS.length, memory: MEMORY.levels.length, missing: MISSING.levels.length,
     pattern: PATTERN_GAMES.length, detective: DETECTIVE.levels, drawing: LEVELS.length,
   };

@@ -147,6 +147,20 @@ async function layInlay(rgba, [ox, oy, ow, oh], { file, from, box: [x, y, w, h],
     for (let c = 0; c < 3; c++) rgba[q + c] = Math.round(rgba[q + c] * (1 - a) + data[p + c] * shade * a);
   }
 }
+// Stands a shipped cut-out (`art`: its name in assets/art/ui) in an object's cut-out, with a soft shadow at its left and under it.
+async function layThing(rgba, [ox, oy, ow, oh], { art, box: [x, y, w, h] }) {
+  const { data } = await sharp(path.join(ROOT, `assets/art/ui/${art}.webp`)).resize(w, h, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const alpha = Float32Array.from({ length: w * h }, (_, i) => data[i * 4 + 3] / 255);
+  const shadow = boxBlur1(alpha, w, h, 3);
+  const over = (i, j, a, color) => {
+    const px = i + x - ox, py = j + y - oy;
+    if (px < 0 || py < 0 || px >= ow || py >= oh) return;
+    const q = (py * ow + px) * 4;
+    for (let c = 0; c < 3; c++) rgba[q + c] = Math.round(rgba[q + c] * (1 - a) + color(c) * a);
+  };
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) over(i + 3, j + 3, shadow[j * w + i] * 0.45, () => 50);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) over(i, j, alpha[j * w + i], (c) => data[(j * w + i) * 4 + c]);
+}
 // A one-channel box blur, radius r.
 function boxBlur1(a, w, h, r) {
   const out = new Float32Array(w * h);
@@ -246,7 +260,7 @@ async function doRoom(id, spec, session, record, rooms) {
       rgba[q + 3] = Math.round(v * 255);
       if (v >= 0.5) { mask[i] = 1; area++; }
     }
-    for (const lay of [o.inlay ?? []].flat()) await layInlay(rgba, [x0 + cx, y0 + cy, cw, ch], lay);
+    for (const lay of [o.inlay ?? []].flat()) await (lay.art ? layThing : layInlay)(rgba, [x0 + cx, y0 + cy, cw, ch], lay);
     const file = `${ROOM_OUT.dir}/${id}/${o.id}.webp`;
     const buf = await sharp(rgba, { raw: { width: cw, height: ch, channels: 4 } }).webp({ quality: ROOM_OUT.quality, alphaQuality: ROOM_OUT.alphaQuality, effort: 6 }).toBuffer();
     writeFileSync(path.join(ROOT, file), buf);

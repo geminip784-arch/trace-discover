@@ -3,7 +3,7 @@
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
 import { isNumberGame } from './numbers.js';
-import { DAYS_GAME } from './days.js';
+import { EVERYDAY, everydayNavigate } from './everyday.js';
 import { isShort, musicBox } from './render.js';
 import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
@@ -296,6 +296,7 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //   paper  the free-drawing page
 //   world, countries, regions, landmarks, landmark   Explore by country (PR K, src/explore.js): the world
 //          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
+//   everyday the everyday shelf's page (src/everyday.js), from the Explore room: a tile a topic (play)
 //   shapes the shape sorter's page (src/shapes.js), from the Learn room: three shapes to trace (write, book: 'shapes') and Match's shapes set
 //   flip              the flip books' five steps (src/flip.js), from the Learn room's toy blocks; play leads back here
 //   words  the words to trace (src/words.js), from the flip books' page: part is the page of six (left out: the one
@@ -417,6 +418,8 @@ const DRAW_PICTURES = {
 //   { type: 'home' }                     any screen -> shelf
 export function navigate(state, event) {
   const { screen } = state;
+  const everyday = event && everydayNavigate(state, event);
+  if (everyday) return everyday;
   const shapes = event && shapesNavigate(state, event);
   if (shapes) return shapes;
   const words = event && wordsNavigate(state, event);
@@ -451,7 +454,7 @@ export function navigate(state, event) {
       if (go === 'lessons') return lessonsShelf(state.room); // the little lessons' bookcase
       if (go === 'world') return exploreStart() ?? state; // PR K: the world map
       if (go === 'surprise') return surpriseScreen(event.place) ?? state; // the globe
-      if (go === DAYS_GAME) return { screen: 'play', game: DAYS_GAME }; // the everyday shelf: the only thing on it, so it opens at once
+      if (go === EVERYDAY) return { screen: EVERYDAY }; // the everyday shelf: a tile a topic
       return state; // 'soon': Jugnu's "coming soon", no new screen
     }
     case 'openLesson':
@@ -515,7 +518,6 @@ export function navigate(state, event) {
     case 'openGame':
       return screen === 'games' && (Object.hasOwn(GAME_KINDS, state.kind ?? '') && GAME_KINDS[state.kind].includes(event.game)) ? { screen: 'play', game: event.game } : state;
     case 'gameDone':
-      if (screen === 'play' && state.game === DAYS_GAME) return { screen: 'room', room: 'explore' };
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
       if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
       if (screen === 'play' && isNumberGame(state.game)) return { screen: 'numbers' };
@@ -553,7 +555,6 @@ export function navigate(state, event) {
     case 'pictureDone':
       return screen === 'dots' ? { screen: 'drawing' } : state;
     case 'back':
-      if (screen === 'play' && state.game === DAYS_GAME) return { screen: 'room', room: 'explore' };
       if (screen === 'play' && DETECTIVE_LEVELS.includes(state.game)) return { screen: 'detective' }; // Slice 10F
       if (screen === 'play' && isFlip(state.game)) return FLIP_BOOKS_MENU;
       if (screen === 'flip' || screen === SHAPES_BOOK) return LEARN;
@@ -599,7 +600,7 @@ export function todayLetter(due, manifest, nameOk) {
 export function tuneFor(screen, game = null) {
   if (screen === 'play' && isFlip(game)) return null;
   if (screen === 'shelf' || screen === 'toys' || screen === 'room' || screen === 'lessons') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'drawings', 'dots', 'paper', 'detective', 'flip', 'shapes', 'words', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'drawings', 'dots', 'paper', 'detective', 'flip', 'shapes', 'words', 'numbers', EVERYDAY, ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }
