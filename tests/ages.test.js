@@ -139,20 +139,31 @@ test('the level tiles: the levels up to her age are open, the next one shows its
     const memory = openTo(plays, startLevel('memory', age), MEMORY.unlockAfter);
     const patterns = openTo(plays, startLevel('pattern', age), PATTERN.unlockAfter);
     const detective = openTo(plays, startLevel('detective', age), DETECTIVE.opensAfter);
-    return [
-      openTiles(MISSING_GAMES, missing, memory), openTiles(MEMORY_GAMES, missing, memory), openTiles(PATTERN_GAMES, missing, memory, { patterns }),
-      [1, 2, 3].filter((l) => !detectiveLock(l, detective)).length,
-      LEVELS.filter((l) => !levelLockOf(l, [], false, startLevel('drawing', age))).length,
-    ];
+    return {
+      missing: openTiles(MISSING_GAMES, missing, memory),
+      memory: openTiles(MEMORY_GAMES, missing, memory),
+      pattern: openTiles(PATTERN_GAMES, missing, memory, { patterns }),
+      detective: [1, 2, 3].filter((l) => !detectiveLock(l, detective)).length,
+      drawing: LEVELS.filter((l) => !levelLockOf(l, [], false, startLevel('drawing', age))).length,
+    };
   };
-  assert.deepEqual(at(null), [1, 1, 1, 1, 1]);
-  assert.deepEqual(at(4), [1, 1, 1, 1, 1]);
-  assert.deepEqual(at(5), [2, 2, 2, 1, 2]);
-  assert.deepEqual(at(6), [3, 3, 3, 2, 3]);
-  assert.deepEqual(at(7), [4, 3, 4, 3, 3]);
+  // How many tiles are open with no age, at 3 or 4, 5, 6, and 7 or older. One game a line, with a
+  // line between, so two games can change side by side.
+  const open = {
+    missing: [1, 1, 2, 3, 4],
+    //
+    memory: [1, 1, 2, 3, 3],
+    //
+    pattern: [1, 1, 2, 3, 4],
+    //
+    detective: [1, 1, 1, 2, 3],
+    //
+    drawing: [1, 1, 2, 3, 3],
+  };
+  for (const [game, counts] of Object.entries(open)) assert.deepEqual([null, 4, 5, 6, 7].map((age) => at(age)[game]), counts, game);
   // Her own plays still count, and open more than her age does.
   const plays = { 1: 3, 2: 3 };
-  assert.deepEqual(at(5, plays), [3, 3, 3, 3, 2]);
+  assert.deepEqual(at(5, plays), { missing: 3, memory: 3, pattern: 3, detective: 3, drawing: 2 });
   const memory = openTo({ 2: 1 }, 2, MEMORY.unlockAfter);
   assert.deepEqual(gameTile('memory-3', [], {}, memory).pips, { need: 2, have: 1 });
   assert.equal(gameGlow('memory-3', {}, memory), 'memory-2');

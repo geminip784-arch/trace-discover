@@ -168,7 +168,11 @@ test('the switch opens every level in every game for the chosen child only', () 
   };
   assert.deepEqual(levelsFor('c2'), { lockedGames: [], pips: false, detective: [], drawing: [] });
   assert.deepEqual(levelsFor('c1'), {
-    lockedGames: ['memory-2', 'memory-3', 'missing-2', 'missing-3', 'missing-4'],
+    lockedGames: [
+      'memory-2', 'memory-3',
+      // Missing piece
+      'missing-2', 'missing-3', 'missing-4',
+    ],
     pips: true,
     detective: [2, 3],
     drawing: [2, 3],

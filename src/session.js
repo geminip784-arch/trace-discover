@@ -343,7 +343,9 @@ export const GAME_KINDS = {
   sort: ['sort-colors', 'sort-kinds', 'sort-three', 'sort-again', 'sort-rule'],
   odd: ['odd-kinds', 'odd-colors', 'odd-count', 'odd-small'],
   missing: ['missing-1', 'missing-2', 'missing-3', 'missing-4'],
+  // Memory
   memory: ['memory-1', 'memory-2', 'memory-3'], // Slice 5N
+  // I spy
   ispy: ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', 'ispy-garden', 'ispy-zoo', 'ispy-sea'], // PR E (E5)
   pattern: ['pattern-1', 'pattern-2', 'pattern-3', 'pattern-4'], // Finish the pattern (src/pattern.js)
   quest: ['quest-duck', 'quest-fish', 'quest-elephant', 'quest-chick'], // the maze adventures (src/quest-worlds.js)
