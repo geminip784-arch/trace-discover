@@ -3,6 +3,7 @@
 //   node tools/sort-odd-shots.cjs                 the tablet, a phone and the smallest phone
 //   node tools/sort-odd-shots.cjs --shots         also pictures into docs/screenshots/sort-odd/
 //   node tools/sort-odd-shots.cjs --only tablet --games sort-rule,odd-count
+//   node tools/sort-odd-shots.cjs --levels 2,3    at those levels (src/game-levels.js; pictures into docs/screenshots/game-levels/)
 // It fails on a page error, a wrong answer that is taken or gets no hint, a hint
 // that marks one basket or card, or a play that does not end back at its sets with the star.
 const fs = require('fs');
@@ -15,7 +16,8 @@ const ROOT = path.join(__dirname, '..');
 const arg = (name, all) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1].split(',') : all; };
 const SCREENS = { tablet: { w: 1280, h: 800 }, phone: { w: 826, h: 324 }, small: { w: 592, h: 280 } };
 const SHOTS = process.argv.includes('--shots');
-const OUT = arg('--out', [path.join(ROOT, 'docs/screenshots/sort-odd')])[0];
+const OUT = arg('--out', [path.join(ROOT, process.argv.includes('--levels') ? 'docs/screenshots/game-levels' : 'docs/screenshots/sort-odd')])[0];
+const LEVELS = arg('--levels', ['1']);
 const only = arg('--only', Object.keys(SCREENS));
 const BOARDS = { 'sort-colors': 2, 'sort-kinds': 2, 'sort-three': 3, 'sort-again': 4, 'sort-rule': 3 };
 const GAMES = arg('--games', [...Object.keys(BOARDS), 'odd-kinds', 'odd-colors', 'odd-count', 'odd-small']);
@@ -97,12 +99,12 @@ async function playOdd(page, game, at, shot) {
   }
 }
 
-async function run(browser, base, name, game) {
-  const at = `${name} ${game}`;
+async function run(browser, base, name, game, level) {
+  const at = `${name} ${game} level ${level}`;
   const kind = game.split('-')[0];
-  const { ctx, page } = await D.openApp(browser, base, { ...SCREENS[name], engine: 'chromium', dsf: SHOTS ? 2 : 1 }, '', undefined, { 'td.child.c1.howto': '["sort","odd"]' });
+  const { ctx, page } = await D.openApp(browser, base, { ...SCREENS[name], engine: 'chromium', dsf: SHOTS ? 2 : 1 }, '', undefined, { 'td.child.c1.howto': '["sort","odd"]', 'td.child.c1.levels': JSON.stringify({ [game]: Number(level) }) });
   page.on('pageerror', (e) => fails.push(`${at}: page error ${e.message}`));
-  const shot = async (id) => { if (SHOTS) await page.screenshot({ path: path.join(OUT, `${name}-${id}.jpg`), type: 'jpeg', quality: 72 }); };
+  const shot = async (id) => { if (SHOTS) await page.screenshot({ path: path.join(OUT, `${name}-${id}${LEVELS.length > 1 || level > 1 ? `-level-${level}` : ''}.jpg`), type: 'jpeg', quality: 72 }); };
   await openFromHome(page, 'games');
   await page.waitForTimeout(500);
   await tapTarget(page, kind, 700);
@@ -121,6 +123,9 @@ async function run(browser, base, name, game) {
   await (kind === 'sort' ? playSort : playOdd)(page, game, at, shot);
   await page.waitForSelector('.gm-menu .gm-tile', { timeout: 15000 });
   if (!String(await page.evaluate(() => localStorage.getItem('td.child.c1.games'))).includes(game)) fails.push(`${at}: no star`);
+  // Two wrong baskets (or one wrong card) and the "?": her level stays, or for a longer play goes up.
+  const now = await page.evaluate((g) => JSON.parse(localStorage.getItem('td.child.c1.levels'))[g], game);
+  if (now !== Number(level) && now !== Math.min(3, Number(level) + 1)) fails.push(`${at}: the level became ${now}`);
   await ctx.close();
   console.log(`done ${at}`);
 }
@@ -130,7 +135,7 @@ async function run(browser, base, name, game) {
   const server = await D.serve(ROOT);
   const browser = await chromium.launch();
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const jobs = only.flatMap((name) => GAMES.map((game) => [name, game]));
+  const jobs = only.flatMap((name) => GAMES.flatMap((game) => LEVELS.map((level) => [name, game, level])));
   await Promise.all([1, 2, 3, 4, 5].map(async () => { // five windows at a time
     for (let j = jobs.shift(); j; j = jobs.shift()) await run(browser, base, ...j).catch((e) => fails.push(`${j.join(' ')}: ${String(e.message).split('\n')[0]}`));
   }));

@@ -13,7 +13,8 @@ import { replay } from './match.js';
 import { riverNote } from './notes.js';
 import { labelItem } from './howto-view.js';
 import { trackSinglePointer } from './input.js';
-import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
+import { nextGameLevel } from './game-levels.js';
+import { logAttempt, readLastPlay, saveLastPlay, readGameLevel, saveGameLevel } from './storage.js';
 import { chime, letterChime, countTone } from './audio.js';
 
 const HOP_MS = 260;
@@ -27,7 +28,8 @@ const DEMO_MS = 1100;
 export function playRiver(view, { game, onDone = () => {}, onNote = () => {}, rand = Math.random }) {
   const stage = roadBoard(view, { boards: RIVER_BOARDS, onDone });
   const { board, tween, place, add, line, fly } = stage;
-  const boards = riverPlay(game, readLastPlay(game), rand);
+  const level = readGameLevel(game); // her own in this set (src/game-levels.js)
+  const boards = riverPlay(game, readLastPlay(game), rand, level);
   saveLastPlay(game, boards.map(riverKey));
   const colors = game === 'river-colors';
 
@@ -36,6 +38,8 @@ export function playRiver(view, { game, onDone = () => {}, onNote = () => {}, ra
   let now = null;
   let L = null;
   let state = null;
+  let steps = 0;       // steps in the play so far (a small screen has fewer on a board)
+  let slips = 0;       // wrong stones, and taps on the "?"
   let way = [];        // the middles of the lit stones
   let columns = [];    // the stones she chooses from, a column a step
   let who = null;
@@ -59,6 +63,7 @@ export function playRiver(view, { game, onDone = () => {}, onNote = () => {}, ra
     no += 1;
     state = startRiver();
     L = riverLayout({ given: now.given.length, steps: now.steps.length }, { phone: board.phone, s: board.s });
+    steps += L.n;
     const r = L.river;
     add('rv-river', [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], r.x1 - r.x0, '', r.y1 - r.y0);
     wayEl = line('gm-trace rv-way');
@@ -92,6 +97,7 @@ export function playRiver(view, { game, onDone = () => {}, onNote = () => {}, ra
     state = r.state;
     logAttempt(gameLogEntry({ game, set: no, from: String(values.stones[index]), to: String(values.stones[values.right]), ok: r.ok, ms: performance.now() - opened }));
     if (!r.ok) {
+      slips += 1;
       replay(columns[step][index], 'rv-bob');
       if (r.hint === null) return;
       if ((await tween(HINT_DELAY_MS)) && state.step === step && !busy) replay(columns[step][r.hint], 'wig');
@@ -127,6 +133,7 @@ export function playRiver(view, { game, onDone = () => {}, onNote = () => {}, ra
     stage.dots[no - 1].classList.add('on');
     if (!(await tween(NEXT_MS))) return;
     if (no < RIVER_BOARDS) return nextBoard();
+    saveGameLevel(game, nextGameLevel(game, level, slips, steps));
     letterChime();
     stage.finish(DONE_MS);
   }
@@ -135,6 +142,7 @@ export function playRiver(view, { game, onDone = () => {}, onNote = () => {}, ra
   async function showMe() {
     if (busy || drawing || !stage.ready()) return false;
     busy = true;
+    slips += 1;
     logAttempt(showMeLogEntry({ game, set: no, ms: performance.now() - opened }));
     const step = state.step;
     const right = now.steps[step].right;

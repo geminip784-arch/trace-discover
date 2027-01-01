@@ -64,12 +64,40 @@ export const pathKey = (things) => [...things].sort().join('|');
 // A play of follow the path: one board's three travellers, not the last play's three.
 export const pathPlay = (game, last = [], rand = Math.random) => freshPlay(() => pathThings(game, rand), pathKey, 1, last)[0];
 
-// A board: one of the hand-designed layouts, with the homes in a shuffled order.
+// Levels 2 and 3: more tangled roads, made new for each board. The roads are a braid: at each of `turns`
+// places two neighbors change rows, so they cross there and nowhere else, and never share a row.
+export const PATH_TURNS = { 2: 4, 3: 6 };
+export function braid(turns, homes, rand = Math.random) {
+  for (;;) {
+    const swaps = Array.from({ length: turns }, () => (rand() < 0.5 ? 0 : 1)); // the upper two rows, or the lower two
+    if (swaps.some((s, i) => i > 1 && s === swaps[i - 1] && s === swaps[i - 2])) continue; // not one long plait of two
+    const at = [[0], [1], [2]]; // each road's row, before and after every turn
+    for (const s of swaps) for (const rows of at) { const r = rows.at(-1); rows.push(r === s ? s + 1 : r === s + 1 ? s : r); }
+    if (!at.every((rows, i) => rows.at(-1) === homes[i])) continue;
+    // Every turn is clear of the animals and the homes at the ends.
+    const [x0, step] = [0.06, 0.8 / turns];
+    return at.map((rows) => {
+      const knots = [[0, 2 * rows[0]]];
+      for (let i = 0; i < turns; i++) {
+        const way = rows[i + 1] - rows[i];
+        if (!way) continue;
+        // On past the middle row in one sweep: one knot there, not two.
+        if (i && rows[i] - rows[i - 1] === way) knots[knots.length - 1] = [x0 + step * i, 2 * rows[i]];
+        else knots.push([x0 + step * (i + 0.08), 2 * rows[i]]);
+        knots.push([x0 + step * (i + 0.92), 2 * rows[i + 1]]);
+      }
+      return [...knots, [1, 2 * rows.at(-1)]];
+    });
+  }
+}
+
+// A board at level 1: one of the hand-designed layouts, with the homes in a shuffled order.
 // road: { animal, from, to (rows), points, length }; animal is whatever travels it.
-export function pathBoard(rand = Math.random, layout = Math.floor(rand() * ROAD_LAYOUTS.length), things = PATH.animals.slice(0, 3), p = PATH) {
+export function pathBoard(rand = Math.random, layout = Math.floor(rand() * ROAD_LAYOUTS.length), things = PATH.animals.slice(0, 3), p = PATH, level = 1) {
   const homes = pick(HOME_ORDERS, rand);
+  const knots = level > 1 ? braid(PATH_TURNS[level], homes, rand) : ROAD_LAYOUTS[layout][homes.join('')];
   const roads = things.map((animal, from) => {
-    const points = roadLine(ROAD_LAYOUTS[layout][homes.join('')][from], p);
+    const points = roadLine(knots[from], p);
     return { animal, from, to: homes[from], points, length: polylineLength(points) };
   });
   return { layout, homes, roads };

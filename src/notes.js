@@ -155,8 +155,10 @@ export const SET_NOTES = {
   'river-letters': 'Cross the river: A, B, C',
   'river-colors': 'Cross the river: keep the pattern going',
 };
-export const roadNote = (game, who) => (game === 'road-food' ? `What does the ${who} eat? Trace the road to it` : SET_NOTES[game]);
-export const riverNote = (game, type) => (type === 'back' ? 'Cross the river: count back' : SET_NOTES[game]);
+// eater: level 3 of What does it eat, the other way round: the food looks for the animal.
+export const roadNote = (game, who, eater = false) => (game === 'road-food' ? (eater ? `Who eats the ${who}? Trace the road to them` : `What does the ${who} eat? Trace the road to it`) : SET_NOTES[game]);
+const RIVER_NOTES = { back: 'Cross the river: count back', twos: 'Cross the river: count in twos', tens: 'Cross the river: count in tens' };
+export const riverNote = (game, type) => RIVER_NOTES[type] ?? SET_NOTES[game];
 // The line for one set: its own (by its whole id, then by the part before the level), or its kind's.
 export const setNote = (game, kind) => SET_NOTES[String(game)] ?? SET_NOTES[String(game).split('-')[0]] ?? gameNote(kind);
 
@@ -177,8 +179,16 @@ export const SORT_NOTES = {
   thing: 'Sort them by what they are',
   'again-color': 'The same things again: now by color',
   'again-thing': 'The same things again: now by what they are',
+  // Levels 2 and 3 (src/sort-levels.js).
+  mix: 'What color do the two paints make?',
+  free: 'What is the same about each basket?',
+  'again-free': 'The same things again, another way',
 };
 export function sortNote(game, board) {
+  if (board.free) return SORT_NOTES[board.again ? 'again-free' : 'free'];
+  if (board.mixed) return SORT_NOTES.mix;
+  if (board.seeded) return SET_NOTES['sort-rule'];
+  if (game === 'sort-colors' && board.by) return SORT_NOTES.color;
   if (game === 'sort-again') return SORT_NOTES[board.again ? `again-${board.by}` : board.by];
   return (game === 'sort-three' && SORT_NOTES[board.by]) || (SET_NOTES[game] ?? GAME_NOTES.sort);
 }
@@ -200,6 +210,13 @@ export const ODD_LOOKS = {
   size: 'Look how big each one is',
   paint: 'Look at the color of the small thing',
   order: 'Look which one comes first',
+  // Levels 2 and 3 (src/odd-levels.js).
+  kind: 'Three belong together. What are they for?',
+  home: 'Look where each one lives: sky, water or land',
+  real: 'Which are big and which are small in real life?',
+  shape: 'Which are round and which have corners?',
+  hue: 'Look at the color of each one',
+  tone: 'Look how light or dark each one is',
 };
 export const oddLook = (rule) => ODD_LOOKS[rule] ?? oddNote(rule);
 

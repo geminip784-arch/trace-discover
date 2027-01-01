@@ -52,13 +52,42 @@ export const ROAD_SHAPES = {
   ],
 };
 
+// Levels 2 and 3: each play's three boards. Level 1: ROAD_SHAPES, and WRONG_FOODS.
+const HARD_HOPS = [{ shape: 'shrink', n: 5 }, { shape: 'waves', n: 4 }, { shape: 'turnabout', n: 4 }, { shape: 'steps', n: 5 }];
+export const ROAD_LEVELS = {
+  2: {
+    'road-hops': [ROAD_SHAPES['road-hops'][1], ROAD_SHAPES['road-hops'][2], HARD_HOPS.slice(0, 2)],
+    'road-loops': [ROAD_SHAPES['road-loops'][1], [{ shape: 'spiral', n: 2 }], [{ shape: 'under', n: 3 }, { shape: 'loops', n: 4 }]],
+    'road-food': [1, 2, 2],
+  },
+  3: {
+    'road-hops': [ROAD_SHAPES['road-hops'][2], HARD_HOPS.slice(0, 2), HARD_HOPS.slice(2)],
+    'road-loops': [[{ shape: 'under', n: 3 }, { shape: 'loops', n: 4 }], [{ shape: 'spiral', n: 3 }], [{ shape: 'under', n: 4 }, { shape: 'loops', n: 5 }]],
+  },
+};
+// Level 3 of What does it eat, the other way round: a food, who eats it, and animals that plainly do not.
+export const EATERS = {
+  honey: { who: 'bear', not: ['horse', 'rabbit', 'giraffe', 'elephant', 'parrot'] },
+  fish: { who: 'cat', not: ['rabbit', 'bee', 'horse', 'giraffe', 'elephant', 'butterfly', 'cow'] },
+  nut: { who: 'parrot', not: ['bee', 'butterfly', 'spider', 'cat'] },
+  carrot: { who: 'rabbit', not: ['bee', 'butterfly', 'spider', 'lion'] },
+  banana: { who: 'elephant', not: ['whale', 'spider', 'lion', 'cat'] },
+  apple: { who: 'horse', not: ['whale', 'spider', 'lion', 'cat'] },
+  flower: { who: 'bee', not: ['whale', 'spider', 'lion', 'cat'] },
+};
+
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
 
 // One play: its three boards. last: the last play's keys (roadKey).
-export function roadPlay(game, last = [], rand = Math.random) {
+export function roadPlay(game, last = [], rand = Math.random, level = 1) {
   return freshPlay((i) => {
+    if (game === 'road-food' && level === 3) {
+      const who = pick(Object.keys(EATERS), rand);
+      const ends = shuffle([EATERS[who].who, ...shuffle(EATERS[who].not, rand).slice(0, 2)], rand);
+      return { who, eater: true, ends, right: ends.indexOf(EATERS[who].who), shape: 'fork', bend: pick([-1, 0, 1], rand) };
+    }
     if (game === 'road-food') {
-      const real = WRONG_FOODS[i];
+      const real = (ROAD_LEVELS[level]?.[game] ?? WRONG_FOODS)[i];
       const who = pick(Object.keys(EATS).filter((a) => EATS[a].not.length >= real), rand);
       const wrong = [...shuffle(EATS[who].not, rand).slice(0, real), ...shuffle(NOT_FOOD, rand).slice(0, 2 - real)];
       const ends = shuffle([EATS[who].food, ...wrong], rand);
@@ -66,7 +95,7 @@ export function roadPlay(game, last = [], rand = Math.random) {
     }
     const pairs = game === 'road-loops' ? LOOPERS : HOPPERS;
     const who = pick(Object.keys(pairs), rand);
-    return { who, ends: [pairs[who]], right: 0, ...pick(ROAD_SHAPES[game][i], rand) };
+    return { who, ends: [pairs[who]], right: 0, ...pick((ROAD_LEVELS[level] ?? ROAD_SHAPES)[game][i], rand) };
   }, roadKey, ROAD_BOARDS, last);
 }
 export const roadKey = (board) => board.who;
@@ -103,6 +132,10 @@ const SHAPES = {
   hills: (L, n) => sample(n * 40, (t) => [t, 1 - Math.abs(Math.sin(Math.PI * n * t)) ** 0.8]),
   bowls: (L, n) => sample(n * 40, (t) => [t, Math.abs(Math.sin(Math.PI * n * t)) ** 0.8]),
   grow: (L, n) => sample(n * 40, (t) => [t, 1 - (0.35 + 0.65 * Math.min(1, Math.floor(t * n + 1e-9) / Math.max(1, n - 1))) * Math.abs(Math.sin(Math.PI * n * t)) ** 0.8]),
+  // Levels 2 and 3: hops that get smaller; hills that turn into zigzags halfway; a zigzag of low and high hops.
+  shrink: (L, n) => SHAPES.grow(L, n).map(([x, y]) => [1 - x, y]).reverse(),
+  turnabout: (L, n) => [...SHAPES.hills(L, n / 2).map(([x, y]) => [x / 2, y]), ...SHAPES.zigzag(L, n / 2).slice(1).map(([x, y]) => [0.5 + x / 2, y])],
+  steps: (L, n) => SHAPES.zigzag(L, n).map(([x, y]) => [x, 1 - (1 - y) * (Math.min(n - 1, Math.floor(x * n)) % 2 ? 0.45 : 1)]),
   waves: (L, n) => sample(n * 60, (t) => [t, 0.5 - 0.5 * Math.sin(TAU * n * t)]),
   zigzag: (L, n) => sample(n * 40, (t) => { const u = (t * n) % 1; return [t, t === 1 ? 1 : Math.abs(2 * u - 1)]; }),
 };
@@ -159,7 +192,7 @@ export function roadLines(board, L) {
   if (board.shape === 'loops' || board.shape === 'under') points = loops(L, fits(board.n, L.x1 - L.x0, L.width), board.shape === 'under');
   else if (board.shape === 'spiral') points = spiral(L, board.n);
   else {
-    const n = fits(board.n, L.x1 - L.x0, L.width);
+    const n = board.shape === 'turnabout' ? 2 * Math.max(1, Math.floor(fits(board.n, L.x1 - L.x0, L.width) / 2)) : fits(board.n, L.x1 - L.x0, L.width);
     points = SHAPES[board.shape](L, n).map(([x, y]) => [L.x0 + x * (L.x1 - L.x0), L.y0 + y * (L.y1 - L.y0)]);
   }
   const end = points[points.length - 1];

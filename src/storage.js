@@ -12,8 +12,9 @@ import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { daysLevel } from './days.js';
 import { ispySaved } from './ispy-levels.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
-import { MATCH_GAMES } from './game-list.js';
+import { MATCH_GAMES, kindOf } from './game-list.js';
 import { matchLevelOk } from './match-levels.js';
+import { LEVEL_GAMES, gameLevelOk } from './game-levels.js';
 import { casesSaved } from './cases.js';
 import { tellingSaved } from './telling.js';
 import { forChild } from './backup.js';
@@ -974,6 +975,29 @@ export const readMatchLevel = (game, store = activeStore()) => readMatchLevels(s
 export function saveMatchLevel(game, level, store = activeStore()) {
   try {
     store.setItem(MATCH_KEY, JSON.stringify({ ...readMatchLevels(store), [game]: level }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Sort it, Odd one out and the path page: her level in each of their sets, { [game]: 1..3 }, per child
+// (src/game-levels.js nextGameLevel says when it changes). One she has not played is at her first level.
+export const GAME_LEVELS_KEY = 'td.levels';
+
+export function readGameLevels(store = activeStore()) {
+  try {
+    const all = JSON.parse(store.getItem(GAME_LEVELS_KEY) ?? '{}');
+    return Object.fromEntries(Object.entries(all ?? {}).filter(([g, n]) => LEVEL_GAMES.includes(g) && gameLevelOk(n)));
+  } catch {
+    return {};
+  }
+}
+export const readGameLevel = (game, store = activeStore()) => readGameLevels(store)[game] ?? firstLevel(kindOf(game), store);
+
+export function saveGameLevel(game, level, store = activeStore()) {
+  try {
+    store.setItem(GAME_LEVELS_KEY, JSON.stringify({ ...readGameLevels(store), [game]: level }));
     return true;
   } catch {
     return false;
