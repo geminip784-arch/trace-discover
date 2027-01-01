@@ -2,7 +2,7 @@
 // The level a child's games start at, from the age a grown-up picks on the children
 // page (td.age, per child). It is only a start:
 //   - a game that moves its own level (the Numbers page, Match, big and small letters, telling the
-//     time, the days of the week, the mazes) starts there while nothing is saved for it,
+//     time, I spy, the days of the week, the mazes) starts there while nothing is saved for it,
 //     then goes up or down with the child's play, as ever;
 //   - a game with a tile for each level (Memory, Missing piece, Finish the pattern, Dot
 //     Detective, the Drawing book) has the levels up to there open from the first day. The
@@ -36,6 +36,8 @@ const START = {
   pattern: [2, 3, 4],
   detective: [1, 2, 3],   // level 2 asks for an Urdu word's first letter
   drawing: [2, 3, 3],
+  //
+  ispy: [2, 2, 3],        // the whole painted place, then two letters at once
 };
 export const AGE_GAMES = Object.keys(START);
 

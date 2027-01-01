@@ -9,6 +9,7 @@ import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-draw
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { daysLevel } from './days.js';
+import { ispySaved } from './ispy-levels.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
 import { MATCH_GAMES } from './game-list.js';
 import { matchLevelOk } from './match-levels.js';
@@ -792,6 +793,28 @@ export function saveChildAge(id, age, store = baseStore()) {
   const mine = childStore(store, id);
   try {
     if (cleanAge(age) === null) mine.removeItem(AGE_KEY); else mine.setItem(AGE_KEY, String(age));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// I spy: her level, the same in all seven places, and her good plays in a row at it, { level, good },
+// per child (src/ispy-levels.js afterIspy says when it changes).
+export const ISPY_KEY = 'td.ispy';
+
+export function readIspy(store = activeStore()) {
+  const start = firstLevel('ispy', store);
+  try {
+    return ispySaved(JSON.parse(store.getItem(ISPY_KEY) ?? 'null'), start);
+  } catch {
+    return ispySaved(null, start);
+  }
+}
+
+export function saveIspy(saved, store = activeStore()) {
+  try {
+    store.setItem(ISPY_KEY, JSON.stringify(ispySaved(saved)));
     return true;
   } catch {
     return false;

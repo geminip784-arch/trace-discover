@@ -2,7 +2,7 @@
 // src/screens.js). screens.js decides where she is; this file draws the three
 // screens and starts the right game.
 
-import { gamesOf, kindOf, ispyPlace } from './game-list.js';
+import { gamesOf, kindOf } from './game-list.js';
 import { openTo } from './ages.js';
 import { MISSING, MEMORY } from './games.js';
 import { PATTERN } from './pattern.js';
@@ -13,14 +13,12 @@ import { REWARD_STAR, pipsArt } from './art.js';
 import { ISPY_SHELF_ART, PATTERN_SHELF_ART, MENU, CLAY_MENU } from '../data/games.js';
 import { QUEST_SHELF_ART } from './quest-art.js';
 import {
-  readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds,
+  readGameStars, saveGameStar, readHowto, saveHowto,
   readMissingRounds, readMemoryBoards, readPatternPlays, readUnlockAll, firstLevel,
 } from './storage.js';
 import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { setNote } from './notes.js';
-import { startScene } from './scene.js';
-import { galleryLetter, lastGroupKind } from './finds.js';
-import { tileColorOf } from './session.js';
+import { playIspy } from './ispy.js';
 import { isDetective } from './detective.js';
 import { playDetective } from './detective-game.js';
 import { playMatch, JUGNU_IMG } from './match.js';
@@ -170,24 +168,4 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     Promise.resolve(game.showMe?.()).then((shown) => (shown === false ? again() : saveHowto(markSeen(readHowto(), kind))));
   };
   setTimeout(() => tryDemo(8), HOWTO_DELAY_MS);
-}
-
-// ---- I spy (PR E, E5): the find-the-things scene of one place, as a game ----
-// The same play as the find scene (a letter's things among six, her finds
-// kept), for one of her starred letters whose things live in that place (any
-// letter that fits, before she has one: src/finds.js galleryLetter), with the
-// place's own painting soft behind the tiles. Done: the set's star, back to its menu.
-function playIspy(view, { game: id, onDone, note }) {
-  const place = ispyPlace(id);
-  const char = galleryLetter(place, readStars());
-  const scene = char && startScene(view, {
-    char, place, onDone,
-    color: tileColorOf(char),
-    lastKind: lastGroupKind(readFinds()),
-    backdrop: `assets/art/scenes/scene-${place}.webp`,
-    words: true, // PR F (F2): every picture's word under it
-  });
-  if (!scene) { setTimeout(onDone, 0); return { stop() {}, pause() {}, resume() {} }; }
-  note?.classList.add('low');
-  return { ...scene, stop() { note?.classList.remove('low'); scene.stop(); } };
 }

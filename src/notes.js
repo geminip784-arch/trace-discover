@@ -249,3 +249,9 @@ export const needsHomeScreenNote = ({ ios, standalone, seen }) => ios === true &
 // itself a Mac, but a Mac has no touch screen.
 export const isAppleTouch = ({ userAgent = '', platform = '', maxTouchPoints = 0 } = {}) =>
   /iPad|iPhone|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
+
+// I spy, levels 2 and 3 (level 1 has its kind's line). letters: the ones asked for.
+export function ispyNote(level, letters) {
+  if (level === 1) return GAME_NOTES.ispy;
+  return letters.length > 1 ? `Two letters: what starts with ${letters[0]}, and what with ${letters[1]}?` : `Look all around: what starts with ${letters[0]}?`;
+}

@@ -80,6 +80,14 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - All pages of a lesson have words of one size, the largest at which its longest page fits.
 - No tune and no music button on a lesson: a grown-up is reading. The small books button goes back to the bookcase, the arrow at the bottom to the page before.
 
+## I spy
+- Seven places, three levels (`src/ispy-levels.js`). The level is the child's own, one for all the places (`td.ispy`); she sees no level. Level 1: one letter, six big tiles. Level 2: one letter, up to three things in the whole painted place, among 14 (10 on a phone). Level 3: two letters at once, two things each.
+- Two good plays in a row (at most one slip each) go up one level; four slips or more go down one. A slip is a tap on a thing that is not asked for, or a tap on the "?".
+- On levels 2 and 3 her letter's card shows an empty hollow for each thing to find, never its shadow: the shape would be the answer. Every thing keeps its word, so the first letter can be seen and no sound is needed.
+- Nothing else in the room starts with an asked letter or one that sounds like it (C, K and Q; G and J). Those levels ask for English capitals only, because an Urdu letter has one picture.
+- **On levels 2 and 3 a hint shows the idea, never the answer:** after two wrong taps in a row, after 15 seconds with no tap, and from the "?", the first letter of every word lights up in turn, the asked things and the others alike. Level 1 still wiggles the ones left.
+- Things stand where the painting has a place for them: a shelf, a counter, the ground, the sky (only what belongs there), anywhere under water (`data/ispy-rooms.js`, measured by hand: measure again if a painting changes). The painting comes nearer on a small screen so that nothing is too small to tap.
+
 ## The path page
 - Eight games: Follow the path's two sets, one road at a time (`src/roads.js`: What does it eat, Hops, Loops) and Cross the river (`src/river.js`: numbers, letters, color patterns). The six newer ones play three boards, each harder, and start open.
 - On one road, nothing she traced is taken back: off the road, or when she lifts her finger, the animal waits where it is and she goes on from there. A loop cannot be skipped where the road crosses itself. The loops go the way she writes e, l, c and o.
