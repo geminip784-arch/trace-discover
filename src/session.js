@@ -9,6 +9,7 @@ import { ROOMS, ROOM_IDS } from './rooms.js';
 import { letterBoard, boardFor, LETTER_BOARD } from './board.js';
 import { LESSON_SCREENS, lessonsNavigate, lessonsShelf } from './lessons.js';
 import { isFlip } from './flip.js';
+import { WORDS_BOOK, isWord, wordsNavigate } from './words.js';
 import { SHAPES_BOOK, isShape, shapesNavigate } from './shapes.js';
 import { EXPLORE_SCREENS, exploreStart, exploreOpen, exploreBack, surpriseScreen } from './explore.js';
 
@@ -79,10 +80,11 @@ export function tileColorOf(id) {
   return null;
 }
 
-// The board each character is on ('name' for her name, Slice 9C; 'shapes' for a shape to trace), or null.
+// The board each character is on ('name' for her name, Slice 9C; 'shapes' for a shape to trace, 'words' for a word), or null.
 export function bookOf(id) {
   if (id === NAME_BOOK) return NAME_BOOK;
   if (isShape(id)) return SHAPES_BOOK;
+  if (isWord(id)) return WORDS_BOOK;
   for (const [book, board] of Object.entries(BOARDS)) {
     if (board.tiles.some((t) => t.id === id)) return book;
   }
@@ -296,6 +298,8 @@ export const isFirstVisitToday = (lastVisit, today) => lastVisit !== today;
 //          map, a continent's countries, a country's regions, a region's landmarks, one landmark and its lines
 //   shapes the shape sorter's page (src/shapes.js), from the Learn room: three shapes to trace (write, book: 'shapes') and Match's shapes set
 //   flip              the flip books' five steps (src/flip.js), from the Learn room's toy blocks; play leads back here
+//   words  the words to trace (src/words.js), from the flip books' page: part is the page of six (left out: the one
+//          with the word that suits her now); a word is { screen: 'write', char: 'word-cat', book: 'words' }
 //   lessons, lesson   the little lessons' bookcase, and one page of a lesson (src/lessons.js); from: 'learn' or 'play',
 //          the room whose door opened it
 //   write  the tracing game for char; book is the board she returns to (or null);
@@ -378,6 +382,7 @@ const DRAW_PICTURES = {
 //                                        lessons -> the little lessons' bookcase, back leads to that room;
 //   { type: 'openLesson', id }, { type: 'lessonPage', to } the bookcase and its lessons (src/lessons.js lessonsNavigate)
 //   { type: 'openShape', id }, { type: 'openShapeMatch' } the shape sorter's page -> a shape to trace, Match's shapes (src/shapes.js)
+//   { type: 'openWords' }, { type: 'openWord', id }, { type: 'wordsPage', part } the flip books' page -> the words to trace -> one of them (src/words.js)
 //   { type: 'openPlace', id }            world -> countries -> regions -> landmarks -> landmark: the tapped continent's or tile's
 //                                        screen (src/explore.js; a step with one choice is passed by)
 //   { type: 'openSurprise', place }      a surprise landmark -> another one (its small globe)
@@ -416,6 +421,8 @@ export function navigate(state, event) {
   const { screen } = state;
   const shapes = event && shapesNavigate(state, event);
   if (shapes) return shapes;
+  const words = event && wordsNavigate(state, event);
+  if (words) return words;
   switch (event?.type) {
     case 'home':
       return screen === 'shelf' || screen === 'children' ? state : SHELF;
@@ -594,7 +601,7 @@ export function todayLetter(due, manifest, nameOk) {
 export function tuneFor(screen, game = null) {
   if (screen === 'play' && isFlip(game)) return null;
   if (screen === 'shelf' || screen === 'toys' || screen === 'room' || screen === 'lessons') return 'shelf';
-  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'drawings', 'dots', 'paper', 'detective', 'flip', 'shapes', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
+  if (['board', 'name', 'find', 'games', 'play', 'drawing', 'drawings', 'dots', 'paper', 'detective', 'flip', 'shapes', 'words', 'numbers', ...EXPLORE_SCREENS].includes(screen)) return 'board';
   if (screen === 'write' || screen === 'practice') return 'write';
   return null;
 }
