@@ -15,6 +15,8 @@ import { CASES } from './cases.js';
 import { TELLING } from './telling.js';
 import { WEEK } from './days.js';
 import { DAY } from './skies.js';
+import { YEAR } from './seasons.js';
+import { SKY } from './weather.js';
 import { QUEST_LEVELS } from './quest.js';
 
 // ---- the letters ----
@@ -162,6 +164,8 @@ export function gameRows(data) {
     of('telling', 'Telling the time', ['telling'], at(data.levels.telling, TELLING.levels)),
     of('days', 'Days of the week', ['days'], at(data.levels.days, WEEK.levels)),
     of('skies', 'Day and night', ['skies'], at(data.levels.skies, DAY.levels)),
+    of('weather', 'The weather', ['weather'], at(data.levels.weather, SKY.levels)),
+    of('seasons', 'The seasons', ['seasons'], at(data.levels.seasons, YEAR.levels)),
     of('flip', 'Flip books', FLIP_LEVELS),
     of('detective', 'Dot Detective', DETECTIVE_LEVELS),
     { id: 'drawing', name: 'Dot to dot', done: data.drawings.length, total: LEVELS.reduce((n, l) => n + levelPictures(l).length, 0), level: null },

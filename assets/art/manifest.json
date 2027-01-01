@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 14636168,
+ "totalBytes": 14639576,
  "assets": [
   {
    "name": "avatar-cat",
@@ -4291,6 +4291,17 @@
    "width": 1280,
    "height": 610,
    "bytes": 85324
+  },
+  {
+   "name": "autumn-leaf",
+   "file": "assets/art/objects/autumn-leaf.webp",
+   "category": "object",
+   "source": "autumn-leaf.jpg",
+   "sourceSha": "35252b17ce75be6e6b34f425426c0686b6065b5e1c4b361098e4cb6fc437448b",
+   "fileSha": "341108fd307a51079aa787007c4063457badb651a899c0340f836e28bdcbd157",
+   "width": 162,
+   "height": 123,
+   "bytes": 3408
   },
   {
    "name": "scene-living",

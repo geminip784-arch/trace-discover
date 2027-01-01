@@ -79,7 +79,7 @@ async function tapHome(page, id, wait = ZOOM_WAIT) {
 }
 
 // From home: tap the place, then the object. `book` is a WAY key, or 'countries' or 'regions', or a topic of the everyday shelf.
-const TOPICS = ['days', 'skies'];
+const TOPICS = ['days', 'skies', 'weather', 'seasons'];
 const EXPLORE = ['countries', 'regions'];
 async function openFromHome(page, book) {
   const [place, object] = WAY[EXPLORE.includes(book) ? 'world' : TOPICS.includes(book) ? 'everyday' : book];

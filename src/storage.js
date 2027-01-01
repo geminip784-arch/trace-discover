@@ -7,6 +7,8 @@ import { finishedEarlier } from './progress.js';
 import { flipSaved } from './flip.js';
 import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-drawings.js';
 import { skiesLevel } from './skies.js';
+import { seasonsLevel } from './seasons.js';
+import { weatherLevel } from './weather.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { daysLevel } from './days.js';
@@ -865,6 +867,51 @@ export function saveSkiesLevel(level, store = activeStore()) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// The seasons: her level, per child (src/seasons.js nextSeasonsLevel says when it changes).
+
+export const SEASONS_KEY = 'td.seasons';
+
+export function readSeasonsLevel(store = activeStore()) {
+  try {
+    return seasonsLevel(JSON.parse(store.getItem(SEASONS_KEY) ?? String(firstLevel('seasons', store))));
+  } catch {
+    return 1;
+  }
+}
+
+export function saveSeasonsLevel(level, store = activeStore()) {
+  try {
+    store.setItem(SEASONS_KEY, JSON.stringify(seasonsLevel(level)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The weather: her level, per child (src/weather.js nextWeatherLevel says when it changes).
+
+export const WEATHER_KEY = 'td.weather';
+
+export function readWeatherLevel(store = activeStore()) {
+  try {
+    return weatherLevel(JSON.parse(store.getItem(WEATHER_KEY) ?? String(firstLevel('weather', store))));
+  } catch {
+    return 1;
+  }
+}
+
+export function saveWeatherLevel(level, store = activeStore()) {
+  try {
+    store.setItem(WEATHER_KEY, JSON.stringify(weatherLevel(level)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // The flip books: the step that suits her now and the days she did well at it,
 // { step, days }, per child (src/flip.js flipSaved, flipAfterPlay).
 
@@ -1275,6 +1322,6 @@ export function readReport(id, store = baseStore()) {
     pages: readPages(mine),
     attempts: readAttempts(mine),
     tries: readTries(mine),
-    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine), skies: readSkiesLevel(mine) },
+    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine), skies: readSkiesLevel(mine), seasons: readSeasonsLevel(mine), weather: readWeatherLevel(mine) },
   };
 }

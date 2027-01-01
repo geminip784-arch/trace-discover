@@ -6,10 +6,12 @@
 // in. A wrong card wiggles with no sound, then the row lights up in order, from its first window, and
 // stops at the one asked for. After two wrong cards for one window the whole row goes by again.
 // No card is ever pointed at. showMe() (the "?"): Jugnu flies along while the whole row goes by.
+// A row can have things: then its pictures all stand there, the cards are what belongs to each of
+// them, and a hint never shows a thing that is still missing.
 //
 // A topic: { game, cls (on the view), items: [{ id, name, wall }] in order, art(i), play(level, rand),
 // nextLevel(level, slips), layout(w, h, rows), note(row), wholeNote, doneNote, again (wrong cards
-// before the whole row goes by again), read(), save(level) }.
+// before the whole row goes by again), read(), save(level), thingArt(thing) }.
 
 import { nextCards } from './days.js';
 import { gameLogEntry, showMeLogEntry } from './games.js';
@@ -31,6 +33,7 @@ export function playOrder(view, topic, { onDone = () => {}, onNote = () => {}, r
   const { items } = topic;
   const ALL = items.map((_, i) => i);
   const face = (item) => `<img src="${topic.art(item)}" alt="" draggable="false"><b>${items[item].name}</b>`;
+  const thingFace = (thing) => `<span class="sk-thing sk-of-${thing.many ?? 1}">${`<img src="${topic.thingArt(thing)}" alt="" draggable="false">`.repeat(thing.many ?? 1)}</span>`;
   view.classList.add('np', 'sk', ...(topic.cls ? [topic.cls] : []));
   view.innerHTML = JUGNU_IMG;
   const buddy = view.querySelector('.buddy');
@@ -103,9 +106,13 @@ export function playOrder(view, topic, { onDone = () => {}, onNote = () => {}, r
       put(jugnu, { x: b.x + b.w / 2 - L.jugnu / 2, y: b.y - L.jugnu * 0.7, w: L.jugnu, h: L.jugnu });
     }
   }
+  const things = () => round?.things ?? null;
+  const nameOf = (item) => (things() ? things()[item] : items[item]).name;
+  const cardFace = (item) => (things() ? `${thingFace(things()[item])}<b>${nameOf(item)}</b>` : face(item));
   function setOrder(next) {
     order = next;
-    order.forEach((item, i) => { windows[i].querySelector('.sk-sky').innerHTML = face(item); });
+    view.classList.toggle('sk-things', !!things());
+    order.forEach((item, i) => { windows[i].querySelector('.sk-sky').innerHTML = face(item) + (things() ? thingFace(things()[item]) : ''); });
   }
 
   // Jugnu leaves his corner and flies along the windows, or goes back.
@@ -116,14 +123,14 @@ export function playOrder(view, topic, { onDone = () => {}, onNote = () => {}, r
     buddy.classList.toggle('away', on);
     place();
   }
-  // The whole row, from its first window: every picture shows, whether it is missing or not.
+  // The whole row, from its first window: every picture shows, whether it is missing or not (a thing does not).
   async function wholeRow() {
-    windows.forEach((el, i) => { el.classList.remove('sk-ask'); show(i, false); });
+    windows.forEach((el, i) => { el.classList.remove('sk-ask'); if (!things()) show(i, false); });
     for (const [i, item] of order.entries()) {
       at = i;
       place();
       wall(item);
-      show(i, true);
+      if (!things()) show(i, true);
       replay(windows[i], 'np-hop');
       countTone(i + 1);
       if (!(await wait(ITEM_MS))) return false;
@@ -139,7 +146,8 @@ export function playOrder(view, topic, { onDone = () => {}, onNote = () => {}, r
       show(i, !left.includes(item));
       windows[i].classList.toggle('sk-ask', i === spot);
     });
-    // For the checks (tools/sky-shots.cjs): the row, and the window asked for.
+    // For the checks (tools/sky-shots.cjs): the right card's name, the row, and the window asked for.
+    view.dataset.right = nameOf(left[0]);
     view.dataset.ask = `${no}:${spot}`;
   }
   // The row lights up in order and stops at the window asked for, which stays empty.
@@ -159,9 +167,9 @@ export function playOrder(view, topic, { onDone = () => {}, onNote = () => {}, r
     cards = next.map((item, i) => {
       if (item === null) return null;
       if (cards[i]?.item === item) return cards[i];
-      const el = add('sk-card np-wait', face(item));
+      const el = add('sk-card np-wait', cardFace(item));
       el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', items[item].name);
+      el.setAttribute('aria-label', nameOf(item));
       el.addEventListener('click', () => { if (alive && !paused && !busy) tap(cards.findIndex((c) => c?.el === el)); }, { signal: listening.signal });
       put(el, L.cards[i]);
       void el.offsetWidth;

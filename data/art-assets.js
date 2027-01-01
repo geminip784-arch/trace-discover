@@ -146,6 +146,8 @@ export const SHEETS = [
 // One object on its own sheet.
 export const SINGLES = [
   { name: 'logo-little-lanterns', category: 'logo', usedIn: ['home screen', 'credits'] },
+  // One leaf of the wind in grid-weather.jpg, on its own: leaves in the wind, and the autumn's card.
+  { name: 'autumn-leaf', source: 'autumn-leaf.jpg', category: 'object', usedIn: ['The weather', 'The seasons'] },
 ];
 
 // Full-bleed pictures. Exported whole at 16:9 (1920 x 1080), never pre-cropped:
@@ -481,7 +483,7 @@ export function artAssets() {
       list.push({ name, source: s.source ?? `${s.sheet}.png.jpg`, sheet: s.sheet, index: i, category, usedIn, color: variantColor(name), options: OPTIONS[name] ?? {} });
     });
   }
-  for (const s of SINGLES) list.push({ name: s.name, source: `${s.name}.png.jpg`, sheet: null, index: 0, category: s.category, usedIn: s.usedIn, color: null, options: OPTIONS[s.name] ?? {} });
+  for (const s of SINGLES) list.push({ name: s.name, source: s.source ?? `${s.name}.png.jpg`, sheet: null, index: 0, category: s.category, usedIn: s.usedIn, color: null, options: OPTIONS[s.name] ?? {} });
   for (const s of SCENES) list.push({ name: s.name, source: `${s.name}.png.jpg`, sheet: null, index: 0, category: 'scene', usedIn: [s.place === 'home' ? 'home screen background' : `find scene: ${s.place}`], color: null, focal: s.focal, options: {} });
   for (const b of BACKDROPS) {
     const name = outputName(b.source);

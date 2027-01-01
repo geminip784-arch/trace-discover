@@ -1506,6 +1506,72 @@
     .np-done .sk-window { animation: np-hop 0.6s ease; }
     .sk-jugnu { z-index: 8; pointer-events: none; transition: left 0.45s ease, top 0.45s ease; }
     .sk-jugnu img { width: 100%; height: 100%; object-fit: contain; }
+    /* The seasons (src/seasons-game.js): day and night's row, with each tree on a clay tile of its own. Level 2
+       (.sk-things): the trees all stand there, and a thing lies in the corner of its season's tile. */
+    .ss .sk-sky::before, .ss .sk-card::before, .ss .sk-hole, .ss .sk-ring { content: ''; position: absolute; left: 50%; right: auto; top: 0; width: auto; height: calc(100% - var(--word)); aspect-ratio: 1; margin: 0; translate: -50% 0; border-radius: 20%; -webkit-mask: none; mask: none; }
+    .ss .sk-sky::before, .ss .sk-card::before { background: var(--clay-disc); box-shadow: var(--clay-rim), 0 4px 7px rgba(60, 40, 20, 0.3); }
+    .ss .sk-hole { box-shadow: inset 0 5px 9px rgba(60, 35, 10, 0.5); }
+    .ss .sk-sky > img, .ss .sk-card > img { top: 4%; height: calc((100% - var(--word)) * 0.92); }
+    .sk-thing { position: absolute; left: 50%; top: 0; height: calc(100% - var(--word)); aspect-ratio: 1; translate: -50% 0; transition: opacity 0.3s; pointer-events: none; }
+    .sk-card .sk-thing img { left: 12%; top: 12%; width: 76%; height: 76%; }
+    .sk-window .sk-thing { left: calc(50% + (100cqh - var(--word)) * 0.3); top: 46%; height: calc((100% - var(--word)) * 0.58); }
+    .ss .sk-window { container-type: size; }
+    .sk-window .sk-thing img { height: 100%; }
+    .np .sk-thing.sk-of-3 img { width: 50%; height: 50%; }
+    .np .sk-thing.sk-of-3 img:nth-child(1) { left: 8%; top: 12%; rotate: -28deg; }
+    .np .sk-thing.sk-of-3 img:nth-child(2) { left: 44%; top: 30%; rotate: 34deg; filter: hue-rotate(14deg) brightness(1.18) drop-shadow(0 4px 3px rgba(60, 40, 20, 0.35)); }
+    .np .sk-thing.sk-of-3 img:nth-child(3) { left: 14%; top: 54%; rotate: 8deg; filter: hue-rotate(-16deg) drop-shadow(0 4px 3px rgba(60, 40, 20, 0.35)); }
+    .sk-things .sk-off .sk-sky { opacity: 1; }
+    .sk-things .sk-off .sk-hole, .sk-things .sk-off .sk-thing { opacity: 0; }
+    /* The weather (src/weather-game.js, boxes from src/weather.js): a field, the air of each weather over it,
+       three cards, and (levels 3 and 4) a plank of empty places. Only transforms and opacity move. */
+    .view.view-play.wx { background: #BFD9E4; }
+    .wx-field { z-index: 0; inset: 0; background: url(assets/art/backdrops/scene-field.webp) 50% 22% / cover; }
+    .wx-tint { position: absolute; inset: 0; opacity: 0; transition: opacity 0.4s, background-color 0.4s; }
+    .wx[data-weather="sunny"] .wx-tint { opacity: 1; background: rgba(255, 221, 120, 0.2); }
+    .wx[data-weather="cloudy"] .wx-tint { opacity: 1; background: rgba(110, 124, 140, 0.34); }
+    .wx[data-weather="rainy"] .wx-tint { opacity: 1; background: rgba(62, 82, 112, 0.5); }
+    .wx[data-weather="windy"] .wx-tint { opacity: 1; background: rgba(190, 205, 205, 0.22); }
+    .wx[data-weather="snowy"] .wx-tint { opacity: 1; background: linear-gradient(rgba(214, 226, 238, 0.55) 30%, rgba(248, 251, 255, 0.9) 52%); }
+    .wx-sky { z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+    .wx-air { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 0.35s, visibility 0.35s; }
+    .wx-air.on { opacity: 1; visibility: visible; }
+    .wx-air i { position: absolute; display: block; }
+    .wx-air i > * { display: block; width: 100%; }
+    .wx-air.on i { animation: var(--move) calc(var(--time) / var(--s)) linear calc(var(--time) * var(--d) * -1) infinite; }
+    .wx-rainy i { --move: wx-fall; --time: 1.5s; left: var(--x); top: -12dvh; width: calc(clamp(10px, 3.2dvh, 24px) * var(--s)); }
+    .wx-snowy i { --move: wx-drift; --time: 7s; left: var(--x); top: -14dvh; width: calc(clamp(18px, 7dvh, 54px) * var(--s)); }
+    .wx-windy i { --move: wx-gust; --time: 3.2s; left: -12vw; top: calc(var(--x) * 0.8); width: calc(clamp(20px, 6.4dvh, 46px) * var(--s)); }
+    .wx-windy i:nth-child(3n) img { filter: hue-rotate(72deg) saturate(0.8); }
+    .wx-windy i:nth-child(3n + 1) img { filter: hue-rotate(16deg) brightness(1.15); }
+    .wx-cloudy i { --move: wx-sway; --time: 9s; width: min(36vw, 62dvh); top: -3%; filter: brightness(0.9) drop-shadow(0 8px 8px rgba(50, 60, 80, 0.3)); }
+    .wx-cloudy i:nth-child(1) { left: 6%; } .wx-cloudy i:nth-child(2) { left: 28%; top: 6%; } .wx-cloudy i:nth-child(3) { left: 50%; top: -6%; } .wx-cloudy i:nth-child(4) { left: 70%; top: 5%; } .wx-cloudy i:nth-child(5) { left: -12%; top: 9%; }
+    .wx-sunny > img { position: absolute; left: 72%; top: 5%; height: 34dvh; filter: drop-shadow(0 0 40px rgba(255, 214, 70, 0.9)); animation: wx-shine 5s ease-in-out infinite; }
+    @keyframes wx-fall { to { transform: translate(-7dvh, 125dvh); } }
+    @keyframes wx-drift { 50% { transform: translate(5vw, 62dvh) rotate(140deg); } 100% { transform: translate(-2vw, 128dvh) rotate(300deg); } }
+    @keyframes wx-gust { 35% { transform: translate(44vw, -7dvh) rotate(200deg); } 70% { transform: translate(88vw, 9dvh) rotate(420deg); } 100% { transform: translate(126vw, 0) rotate(560deg); } }
+    @keyframes wx-sway { 50% { transform: translateX(3vw); } }
+    @keyframes wx-shine { 50% { transform: scale(1.07) rotate(14deg); } }
+    /* A hint, and a right answer: the same weather, stronger. */
+    .wx-air i > *, .wx-sunny > img { transition: scale 0.35s; }
+    .wx-strong .wx-air i > * { scale: 1.7; }
+    .wx-strong .wx-sunny > img { scale: 1.35; }
+    .wx-still .wx-air * { animation-play-state: paused !important; }
+    .wx-plank { z-index: 2; }
+    .wx-place { z-index: 3; }
+    .wx-hole { position: absolute; inset: 0; border-radius: 22%; background: linear-gradient(#8A5A26, #A8723A); box-shadow: inset 0 5px 9px rgba(60, 35, 10, 0.5); }
+    .wx-ask .wx-hole { animation: dy-ask 1.5s ease-in-out infinite; }
+    .wx-in { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; object-fit: contain; filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.35)); }
+    .wx-card { z-index: 6; cursor: pointer; touch-action: manipulation; border-radius: min(34px, 18%); background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); transition: opacity 0.35s, transform 0.35s; }
+    .wx-card img { position: absolute; left: 9%; top: 7%; width: 82%; height: calc(90% - var(--word)); object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(60, 40, 20, 0.45)); }
+    .wx-card b { position: absolute; left: 0; right: 0; bottom: 3%; text-align: center; font: 600 var(--word-size)/1.3 Fredoka, system-ui, sans-serif; color: #5A3A1C; white-space: nowrap; pointer-events: none; }
+    .np .wx-card.wx-fly { z-index: 7; pointer-events: none; transition: left 0.5s ease, top 0.5s ease, width 0.5s ease, height 0.5s ease, opacity 0.5s ease-in; opacity: 0.25; }
+    .wx-sign { z-index: 4; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .wx-sign b { padding: 0.15em 0.8em; border-radius: 1em; background: var(--clay-disc); box-shadow: var(--clay-rim), var(--clay-shadow); font: 700 var(--sign)/1.3 Fredoka, system-ui, sans-serif; color: #5A3A1C; }
+    .wx-jugnu { z-index: 5; pointer-events: none; opacity: 0; transition: opacity 0.3s; }
+    .wx-guide .wx-jugnu, .wx-with .wx-jugnu { opacity: 1; }
+    .wx-jugnu img, .wx-gift img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 14px rgba(255, 224, 102, 0.9)); }
+    .wx-gift { z-index: 6; pointer-events: none; }
     /* Big and small letters (src/cases-game.js, boxes from src/cases.js): the number activities' look. */
     .cs-letters { display: block; width: 84%; height: 84%; pointer-events: none; transition: transform 0.16s ease-in; }
     .cs-letters svg { display: block; width: 100%; height: 100%; overflow: visible; }

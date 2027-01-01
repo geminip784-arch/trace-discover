@@ -5,6 +5,8 @@ import { AGES, AGE_KEY, AGE_GAMES, AGE_NAMES, cleanAge, startLevel, openTo } fro
 import { isShared } from '../src/children.js';
 import { NUMBERS, NUMBER_GAMES } from '../src/numbers.js';
 import { DAY } from '../src/skies.js';
+import { YEAR } from '../src/seasons.js';
+import { SKY } from '../src/weather.js';
 import { TELLING } from '../src/telling.js';
 import { WEEK } from '../src/days.js';
 import { ISPY } from '../src/ispy-levels.js';
@@ -47,6 +49,8 @@ test('an older child never starts lower, and every start is a level the game has
     pattern: PATTERN_GAMES.length, detective: DETECTIVE.levels, drawing: LEVELS.length,
   };
   top.skies = DAY.levels;
+  top.seasons = YEAR.levels;
+  top.weather = SKY.levels;
   assert.deepEqual([...AGE_GAMES].sort(), Object.keys(top).sort());
   for (const g of AGE_GAMES) {
     const levels = AGES.map((a) => startLevel(g, a));

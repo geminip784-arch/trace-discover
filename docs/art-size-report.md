@@ -2,14 +2,14 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 534 files, 13.96 MB** (14293.1 KB).
+**Total: 535 files, 13.96 MB** (14296.5 KB).
 
 Over 200 KB: none.
 
 | Category | Files | Size | Display (CSS px) | File (px) | Budget each |
 |---|---:|---:|---:|---:|---:|
 | avatar | 8 | 104 KB | 160 | 320 | 22 KB |
-| object | 197 | 3069.9 KB | 200 | 400 | 30 KB |
+| object | 198 | 3073.2 KB | 200 | 400 | 30 KB |
 | variant | 32 | 354.3 KB | 200 | 400 | 30 KB |
 | home | 7 | 94.9 KB | 240 | 480 | 40 KB |
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
@@ -420,6 +420,7 @@ Over 200 KB: none.
 | jam | object | 19 KB | 391x385 | 86 | grid-flip-words-6.jpg #9 |
 | toybox-shut | object | 19.7 KB | 400x323 | 86 | grid-treasure-things.jpg #1 |
 | logo-little-lanterns | logo | 83.3 KB | 1280x610 | 86 | logo-little-lanterns.png.jpg #1 |
+| autumn-leaf | object | 3.3 KB | 162x123 | 86 | autumn-leaf.jpg #1 |
 | scene-living | scene | 73.1 KB | 1920x1080 | 86 | scene-living.png.jpg |
 | scene-kitchen | scene | 75.5 KB | 1920x1080 | 86 | scene-kitchen.png.jpg |
 | scene-study | scene | 75.3 KB | 1920x1080 | 86 | scene-study.png.jpg |

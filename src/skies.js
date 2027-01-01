@@ -83,13 +83,13 @@ export function orderLayout(w, h, { n, shape, rows = 3 }) {
   const pitch = (room.w - 2 * pad) / n;
   const free = h - top - foot - gap - 2 * pad - 2 * word.h;
   const rowH = Math.min(free * 0.47, (pitch * 0.9) / shape);
-  const cardH = Math.min(free - rowH, short ? 200 : 300);
+  const cardGap = short ? 20 : 48;
+  const cardH = Math.min(free - rowH, short ? 200 : 300, (room.w - 2 * cardGap) / 3 / shape);
   const box = (x, y, bw, bh) => ({ x, y, w: bw, h: bh });
   const mid = room.x + room.w / 2;
   const step = Math.min(pitch, Math.max(rowH * shape * 1.3, short ? 84 : 136)); // the longest word fits too
   const boxW = step - (short ? 4 : 10);
   const cardW = Math.max(cardH * shape, short ? 80 : 126);
-  const cardGap = short ? 20 : 48;
   const plank = box(mid - (n / 2) * step - pad, top, n * step + 2 * pad, rowH + word.h + 2 * pad);
   const below = plank.y + plank.h + gap;
   const cardY = below + (h - foot - below - cardH - word.h) / 2;

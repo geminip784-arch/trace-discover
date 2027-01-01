@@ -29,6 +29,8 @@ const START = {
   cases: [2, 3, 3],       // never 4: that waits until she has matched all 26 (src/cases.js)
   telling: [1, 2, 3],
   skies: [1, 2, 3],       // day and night
+  seasons: [1, 2, 3],     // the year in order, what belongs to each, a year that begins later
+  weather: [1, 2, 3],     // its name, what goes with it, a row to remember
   days: [1, 2, 3],
   quest: [1, 2, 3],
   memory: [2, 3, 4],       // never 5: the letters wait until she has done the 10 pairs

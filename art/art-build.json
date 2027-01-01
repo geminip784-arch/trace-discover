@@ -8,16 +8,16 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 534,
-  "bytes": 14636168,
+  "count": 535,
+  "bytes": 14639576,
   "byCategory": {
    "avatar": {
     "count": 8,
     "bytes": 106490
    },
    "object": {
-    "count": 197,
-    "bytes": 3143558
+    "count": 198,
+    "bytes": 3146966
    },
    "variant": {
     "count": 32,
@@ -25246,6 +25246,52 @@
     "softEdge": 6508
    },
    "key": "c47155a7dede75ad147bf8d7b83c45172c3d98a3090fe01e148d4a173a3e6f50"
+  },
+  {
+   "name": "autumn-leaf",
+   "file": "assets/art/objects/autumn-leaf.webp",
+   "category": "object",
+   "source": "autumn-leaf.jpg",
+   "sourceSha": "35252b17ce75be6e6b34f425426c0686b6065b5e1c4b361098e4cb6fc437448b",
+   "fileSha": "341108fd307a51079aa787007c4063457badb651a899c0340f836e28bdcbd157",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    184,
+    150
+   ],
+   "box": [
+    7,
+    16,
+    162,
+    123
+   ],
+   "cell": [
+    0,
+    0,
+    184,
+    150
+   ],
+   "slot": 0,
+   "width": 162,
+   "height": 123,
+   "bytes": 3408,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 200,
+   "usedIn": [
+    "The weather",
+    "The seasons"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 20,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 357
+   },
+   "key": "b752b4c38c24fbc02391b38ead0afea0725a0afe5c4feee0f42e15e588384b6d"
   },
   {
    "name": "scene-living",

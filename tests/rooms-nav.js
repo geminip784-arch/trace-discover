@@ -10,7 +10,7 @@ export const OBJECT_OF = {
 // The room's state, then the book's (extra: e.g. { ready: true } for her name).
 export function openFromHome(book, extra = {}) {
   // The everyday shelf's topics are tiles on its page.
-  if (['days', 'skies'].includes(book)) return navigate(openFromHome('everyday'), { type: 'openTopic', game: book });
+  if (['days', 'skies', 'weather', 'seasons'].includes(book)) return navigate(openFromHome('everyday'), { type: 'openTopic', game: book });
   const [room, object] = OBJECT_OF[book];
   const inRoom = navigate({ screen: 'shelf' }, { type: 'openRoom', room });
   return navigate(inRoom, { type: 'openObject', object, ...extra });

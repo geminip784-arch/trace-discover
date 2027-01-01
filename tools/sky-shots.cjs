@@ -1,7 +1,8 @@
-// sky-shots.cjs — plays day and night in the real app, from the Explore room's everyday
-// shelf and back to it, in every level. Not part of `npm test`.
+// sky-shots.cjs — plays day and night, or the seasons, in the real app, from the Explore room's
+// everyday shelf and back to it, in every level. Not part of `npm test`.
 //   node tools/sky-shots.cjs                  the tablet, a phone and the smallest phone, about a minute
 //   node tools/sky-shots.cjs --shots          also pictures into docs/screenshots/skies/ (the sheet there is made from them)
+//   node tools/sky-shots.cjs --topic seasons  the seasons (pictures into docs/screenshots/seasons/)
 //   node tools/sky-shots.cjs --only tablet --levels 1,4
 //   --out <dir>                               pictures somewhere else
 // It fails on a page error, a wrong card that is taken or gets no wiggle, a hint that lights the
@@ -17,11 +18,12 @@ const ROOT = path.join(__dirname, '..');
 const arg = (name, all) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1].split(',') : all; };
 const SCREENS = { tablet: { w: 1280, h: 800 }, phone: { w: 826, h: 324 }, small: { w: 592, h: 280 } };
 const SHOTS = process.argv.includes('--shots');
-const OUT = arg('--out', [path.join(ROOT, 'docs/screenshots/skies')])[0];
+const TOPIC = arg('--topic', ['skies'])[0];
+const OUT = arg('--out', [path.join(ROOT, 'docs/screenshots', TOPIC)])[0];
 const only = arg('--only', Object.keys(SCREENS));
 const LEVELS = arg('--levels', ['1', '2', '3', '4']).map(Number);
-const KEY = 'td.child.c1.skies';
-const TAPS = { 1: 9, 2: 9, 3: 8, 4: 8 };
+const KEY = `td.child.c1.${TOPIC}`;
+const TAPS = { skies: { 1: 9, 2: 9, 3: 8, 4: 8 }, seasons: { 1: 9, 2: 8, 3: 9, 4: 9 } }[TOPIC];
 const fails = [];
 
 async function tapOn(page, el) {
@@ -49,17 +51,17 @@ const look = (page, short) => page.evaluate((isShort) => {
     if (parseFloat(getComputedStyle(b).fontSize) < 14) problems.push(`${b.textContent} is ${getComputedStyle(b).fontSize}`);
   }
   if (cards.length > 3) problems.push(`${cards.length} cards`);
-  return { key: view.dataset.ask, ask, right: document.querySelectorAll('.sk-window')[ask].querySelector('b').textContent, cards: cards.map((c) => c.getAttribute('aria-label')), problems };
+  return { key: view.dataset.ask, ask, right: view.dataset.right, cards: cards.map((c) => c.getAttribute('aria-label')), problems };
 }, short);
 
 async function run(browser, base, name, level) {
   const at = `${name} level ${level}`;
   const size = SCREENS[name];
   const { ctx, page, errors } = await D.openApp(browser, base, { ...size, engine: 'chromium', dsf: SHOTS ? 2 : 1 }, '', undefined,
-    { [KEY]: String(level), 'td.child.c1.howto': '["skies"]' });
+    { [KEY]: String(level), 'td.child.c1.howto': JSON.stringify([TOPIC]) });
   const shot = async (id) => { if (SHOTS) await page.screenshot({ path: path.join(OUT, `${name}-${id}.jpg`), type: 'jpeg', quality: 76 }); };
   try {
-    await openFromHome(page, 'skies');
+    await openFromHome(page, TOPIC);
     if (level === LEVELS[0]) { await page.waitForTimeout(3300); await shot('day'); }
     const seen = new Set();
     for (let n = 1; n <= TAPS[level]; n++) {
@@ -98,7 +100,7 @@ async function run(browser, base, name, level) {
     }
     await page.waitForSelector('.np-done', { timeout: 15000 });
     await page.waitForTimeout(600);
-    if ((await page.locator('.sk-off').count())) fails.push(`${at}: the day is not whole at the end`);
+    if ((await page.locator('.sk-off').count())) fails.push(`${at}: the row is not whole at the end`);
     await shot(`${level}-end`);
     await page.waitForSelector('.view-everyday', { timeout: 15000 });
     const saved = await page.evaluate((k) => localStorage.getItem(k), KEY);
@@ -108,7 +110,7 @@ async function run(browser, base, name, level) {
     console.log(`ok   ${at}: played to the end`);
   } catch (e) {
     fails.push(`${at}: ${String(e.message).split('\n')[0]}`);
-    await page.screenshot({ path: `/tmp/sky-fail-${name}-${level}.png` });
+    await page.screenshot({ path: `/tmp/${TOPIC}-fail-${name}-${level}.png` });
   }
   if (errors.length) fails.push(`${at}: ${errors.join(' | ')}`);
   await ctx.close();
