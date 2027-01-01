@@ -239,10 +239,11 @@ test('Slice 5D: games -> a game -> back to its sets; home goes to the shelf', ()
   assert.deepEqual(games, { screen: 'games' });
   for (const game of GAMES) {
     const sets = navigate(games, { type: 'openKind', kind: kindOf(game) });
+    const from = sets.screen === 'play' ? games : sets; // a kind with one set (What's missing?) opens it at once
     const play = navigate(sets, { type: 'openGame', game });
     assert.deepEqual(play, { screen: 'play', game });
-    assert.deepEqual(navigate(play, { type: 'gameDone' }), sets);
-    assert.deepEqual(navigate(play, { type: 'back' }), sets);
+    assert.deepEqual(navigate(play, { type: 'gameDone' }), from);
+    assert.deepEqual(navigate(play, { type: 'back' }), from);
     assert.deepEqual(navigate(play, { type: 'home' }), SHELF);
   }
   const match = navigate(games, { type: 'openKind', kind: 'match' });
