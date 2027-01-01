@@ -30,6 +30,7 @@ function memoryStore(data = {}) {
 // Slice 5N: Memory's three levels. Count left the shelf for the school's Numbers page (Dec 28).
 // Three more ways to sort and two more odd-one-outs (Dec 28).
 const SORT_IDS = ['sort-three', 'sort-again', 'sort-rule'];
+const TURN_IDS = ['missing-5', 'missing-6']; // Missing piece's pieces to turn
 const ODD_IDS = ['odd-count', 'odd-small'];
 const NEW_IDS = ['memory-1', 'memory-2', 'memory-3'];
 const PATH_IDS = ['road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors']; // the path page's one road and river games
@@ -39,7 +40,7 @@ const ISPY_IDS = ['ispy-kitchen', 'ispy-living', 'ispy-bedroom', 'ispy-study', '
 
 test('nine kinds (PR E: I spy; Finish the pattern; the jungle adventure), in order, and every game id kept in its kind', () => {
   assert.deepEqual(GAME_KINDS, ['match', 'path', 'sort', 'odd', 'missing', 'memory', 'ispy', 'pattern', 'quest']);
-  assert.deepEqual(GAMES, [...OLD_IDS.slice(0, 7), ...PATH_IDS, ...OLD_IDS.slice(7, 9), ...SORT_IDS, ...OLD_IDS.slice(9, 11), ...ODD_IDS, ...OLD_IDS.slice(11), ...NEW_IDS, ...ISPY_IDS, ...PATTERN_IDS, ...QUEST_IDS]);
+  assert.deepEqual(GAMES, [...OLD_IDS.slice(0, 7), ...PATH_IDS, ...OLD_IDS.slice(7, 9), ...SORT_IDS, ...OLD_IDS.slice(9, 11), ...ODD_IDS, ...OLD_IDS.slice(11), ...TURN_IDS, ...NEW_IDS, ...ISPY_IDS, ...PATTERN_IDS, ...QUEST_IDS]);
   assert.deepEqual(Object.keys(NAV_KINDS), GAME_KINDS, 'src/session.js agrees with src/games.js');
   for (const kind of GAME_KINDS) assert.deepEqual(NAV_KINDS[kind], gamesOf(kind), kind);
   for (const id of OLD_IDS) assert.ok(gamesOf(kindOf(id)).includes(id), id);
@@ -50,7 +51,7 @@ test('every kind has its cubby on the games shelf (Slice H2), and every set its 
   assert.deepEqual(CUBBIES.map((c) => c.kind).sort(), [...GAME_KINDS].sort());
   // PR E (E2): every set's tile shows its clay picture (CLAY_MENU); the flat MENU stays for the older sets.
   for (const id of GAMES) assert.match(CLAY_MENU[id], /^<svg /, id);
-  for (const id of GAMES.filter((g) => ![...ISPY_IDS, ...PATTERN_IDS, ...PATH_IDS, ...QUEST_IDS, ...SORT_IDS, ...ODD_IDS].includes(g))) assert.match(MENU[id], /^<svg /, id);
+  for (const id of GAMES.filter((g) => ![...ISPY_IDS, ...PATTERN_IDS, ...PATH_IDS, ...QUEST_IDS, ...SORT_IDS, ...ODD_IDS, ...TURN_IDS].includes(g))) assert.match(MENU[id], /^<svg /, id);
 });
 
 test('step 1 -> a kind -> a set -> back to the kind -> back to step 1 -> back to the Play room', () => {
@@ -115,15 +116,16 @@ test('stars saved by the old menu still show: on their set, and counted on their
   assert.deepEqual(GAME_KINDS.map((k) => kindStars(k, [])), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
 });
 
-test('Missing piece levels 2 to 4 stay locked until earned; every other set but Memory\'s and Finish the pattern\'s is open', () => {
+test('Missing piece levels 2 to 6 stay locked until earned; every other set but Memory\'s and Finish the pattern\'s is open', () => {
   const lockedWith = (rounds) => gamesOf('missing').filter((id) => gameTile(id, [], rounds).locked);
-  assert.deepEqual(lockedWith({}), ['missing-2', 'missing-3', 'missing-4']);
+  assert.deepEqual(lockedWith({}), ['missing-2', 'missing-3', 'missing-4', ...TURN_IDS]);
   const n = MISSING.unlockAfter;
-  assert.deepEqual(lockedWith({ 1: n - 1 }), ['missing-2', 'missing-3', 'missing-4']);
-  assert.deepEqual(lockedWith({ 1: n }), ['missing-3', 'missing-4']);
-  assert.deepEqual(lockedWith({ 1: n, 2: n }), ['missing-4']);
-  assert.deepEqual(lockedWith({ 1: n, 2: n, 3: n }), []);
-  assert.deepEqual(lockedWith({ 2: n, 3: n }), ['missing-2', 'missing-3', 'missing-4'], 'in order');
+  assert.deepEqual(lockedWith({ 1: n - 1 }), ['missing-2', 'missing-3', 'missing-4', ...TURN_IDS]);
+  assert.deepEqual(lockedWith({ 1: n }), ['missing-3', 'missing-4', ...TURN_IDS]);
+  assert.deepEqual(lockedWith({ 1: n, 2: n }), ['missing-4', ...TURN_IDS]);
+  assert.deepEqual(lockedWith({ 1: n, 2: n, 3: n }), TURN_IDS);
+  assert.deepEqual(lockedWith({ 1: n, 2: n, 3: n, 4: n, 5: n }), []);
+  assert.deepEqual(lockedWith({ 2: n, 3: n }), ['missing-2', 'missing-3', 'missing-4', ...TURN_IDS], 'in order');
   for (const id of GAMES.filter((g) => !['missing', 'memory', 'pattern'].includes(kindOf(g)))) assert.equal(gameTile(id, [], {}).locked, false, id);
 });
 

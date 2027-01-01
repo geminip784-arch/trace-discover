@@ -32,7 +32,7 @@ const START = {
   quest: [1, 2, 3],
   memory: [2, 3, 3],
   match: [2, 2, 3],       // closer pairs, then mixed colors, words to read and 11 to 20 (each of its five sets)
-  missing: [2, 3, 4],
+  missing: [2, 3, 5],     // pieces cut from pictures at 4, pieces to turn from 5
   pattern: [2, 3, 4],
   detective: [1, 2, 3],   // level 2 asks for an Urdu word's first letter
   drawing: [2, 3, 3],

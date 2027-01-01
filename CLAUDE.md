@@ -28,7 +28,7 @@ Pages publishes `_site/`, built by `tools/build-site.js` in `.github/workflows/p
   - `assets/flags/` — `npm run flags` (from the exact designs in `assets/flags/design/`);
   - `_site/`, with the file list and version in its `sw.js` — `npm run build-site` (the source is `sw.js`);
   - `data/explore/files.js` — `npm run explore-files` (after adding a voice file);
-  - `data/twemoji.js` — `npm run twemoji`; `data/missing-cuts.js` — `npm run missing-cuts`.
+  - `data/twemoji.js` — `npm run twemoji`; `data/missing-cuts.js` — `npm run missing-cuts`; `data/missing-turns.js` — `npm run missing-turns`.
 - Thresholds live in `DEFAULTS.stages`. Do not change them unless I ask.
 - `src/geometry.js` is written and tested: extend it, never rewrite it. Run `npm test` after any change to it.
 - The children's real names must never be in a tracked file: `tests/privacy.test.js` checks every file against a hash of each. Use made-up names ("Sara") everywhere.

@@ -150,7 +150,7 @@ test('the level tiles: the levels up to her age are open, the next one shows its
   // How many tiles are open with no age, at 3 or 4, 5, 6, and 7 or older. One game a line, with a
   // line between, so two games can change side by side.
   const open = {
-    missing: [1, 1, 2, 3, 4],
+    missing: [1, 1, 2, 3, 5],
     //
     memory: [1, 1, 2, 3, 3],
     //

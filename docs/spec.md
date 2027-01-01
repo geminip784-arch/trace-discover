@@ -318,7 +318,7 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | Follow the path (Cross the river) | Numbers, Letters, Colors | Stepping stones, three to choose from each step. She draws a line over the right ones |
 | Sort it | By color, By kind | Six things along the top. She drags each into the right one of two baskets. 2 boards make a play |
 | Odd one out | By kind, By color | A row of four cards. She taps the one that is different. 5 rows make a play |
-| Missing piece | Levels 1 to 4 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
+| Missing piece | Levels 1 to 6 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
 | Memory (Slice 5N) | Levels 1 to 3 | Cards face down; she turns two. A pair stays face up. One board makes a play |
 
 **Help in every game (Slice 5J part 2).**
@@ -352,6 +352,8 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | 2 | Everything one color: only the outline tells them apart | 6: the right pieces and three of other outlines |
 | 3 | Like level 1, but one shape is missing two pieces (two quarters or two corners) | 8, on two rows |
 | 4 | Find-library pictures on cards tinted with their color, a quarter, half or corner cut out | 6, as level 1, with the picture in place of the color. Only cuts that hold at least a quarter picture are used (`data/missing-cuts.js`) |
+| 5 | One color, and every piece waits the wrong way round: a tap turns it a quarter | 6: the right pieces and three that fit no gap in any turn |
+| 6 | Pictures, one of them with two gaps, and every piece to turn | 8, on two rows: each gap has other pieces of its outline |
 
 Each level is its own tile with its own star (a finished play). A level opens after 3 finished rounds of the one before (`td.missing`), like the Drawing book; a locked tile is faint and wiggles.
 

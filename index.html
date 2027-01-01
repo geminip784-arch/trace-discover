@@ -921,6 +921,8 @@
     .mp-tray { fill: #FFEFD6; stroke: #F2DDB8; stroke-width: 4; }
     .mp-gap { stroke: #B9A88F; stroke-width: 3; stroke-dasharray: 8 7; stroke-linejoin: round; }
     .mp-wig, .mp-body { transform-box: fill-box; transform-origin: 50% 50%; }
+    .mp-gap.mp-look { animation: mp-look 1.7s ease; }
+    @keyframes mp-look { 0%, 100% { stroke: #B9A88F; stroke-width: 3; } 20%, 80% { stroke: #F2A900; stroke-width: 9; } }
     .mp-lift .mp-wig { filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.22)); }
     .mp-body.mp-whole { animation: mp-glow 1s ease; }
     .gm-glow .mp-body { animation: mp-glow 1.2s ease; }

@@ -22,16 +22,24 @@ const pick = (list, rand) => list[Math.floor(rand() * list.length)];
 // (levels 1, 3 and 4) that piece's twin in another color, put there on purpose;
 // at level 2 (one color) only the right piece. checkRound() is the referee:
 // rounds are drawn at random until it agrees.
+//
+// Levels 5 and 6: every piece has been turned (piece.turn: quarter turns clockwise from its place in
+// the shape). A tap turns it one more; it fits only the right way round. Outlines are then compared
+// in all four turns (sameTurned), so a gap never has two pieces that could be turned to fit it:
+//   level 5  one color, like level 2. A half triangle's rival is its mirror picture, which never fits.
+//   level 6  pictures, one of them with two gaps of one outline: she looks at which part is missing.
 
 export const MISSING = {
-  levels: [1, 2, 3, 4],
+  levels: [1, 2, 3, 4, 5, 6],
+  turned: [5, 6],       // the levels whose pieces she turns
+  double: [3, 6],       // the levels where one shape has two gaps
   roundsPerPlay: 3,     // three rounds make a play; a play earns the level's star
   unlockAfter: 3,       // finished rounds of a level that open the next one
   hintAfter: 3,         // wrong tries in a row, then the right piece wiggles
   size: 200,            // a shape's box, in units
   shapeXs: [330, 640, 950],
   shapeTop: 50,
-  tray: {               // where the pieces wait: one row of 6, or two rows of 4 (level 3)
+  tray: {               // where the pieces wait: one row of 6, or two rows of 4 (levels 3 and 6)
     one: { ys: [470], step: 165, scale: 0.7, box: [150, 140] },
     two: { ys: [400, 535], step: 190, scale: 0.62, box: [170, 130] },
     least: 100,         // a small piece (a corner) is never drawn smaller than this, nor above its own size
@@ -41,6 +49,9 @@ export const MISSING = {
 };
 export const MISSING_GAMES = MISSING.levels.map((l) => `missing-${l}`);
 export const missingLevel = (game) => Number(game.split('-')[1]);
+export const isTurned = (level) => MISSING.turned.includes(level);
+// How many pieces a round of `shapes` shapes has: two for each gap.
+export const piecesIn = (level, shapes) => 2 * (shapes + (MISSING.double.includes(level) ? 1 : 0));
 
 const circlePoly = (n = 48) => Array.from({ length: n }, (_, i) => {
   const a = (i / n) * 2 * Math.PI;
@@ -183,6 +194,42 @@ export function sameForm(a, b) {
   return sameCache.get(key);
 }
 
+// ---- levels 5 and 6: turned pieces ----
+const quarter = ([x, y]) => [-y, x]; // a quarter turn clockwise (y goes down)
+export const turnPoly = (poly, turn) => { let out = poly; for (let t = 0; t < turn % 4; t++) out = out.map(quarter); return out; };
+const turnCache = new Map();
+// Two parts whose outlines look the same once one of them is turned.
+export function sameTurned(a, b) {
+  const key = [`${a.shape}:${a.part}`, `${b.shape}:${b.part}`].sort().join('|');
+  if (!turnCache.has(key)) {
+    turnCache.set(key, [0, 1, 2, 3].some((t) => formDistance(formPoints(turnPoly(partPoly(a.shape, a.part), t)), formOf(b.shape, b.part)) < MISSING.formTol));
+  }
+  return turnCache.get(key);
+}
+// The turns in which a piece lies right in its own gap: a picture only upright, a plain half of a
+// square also upside down.
+const rightCache = new Map();
+export function rightTurns(shape, part) {
+  if (shape === 'card') return [0];
+  const key = `${shape}:${part}`;
+  if (!rightCache.has(key)) rightCache.set(key, [0, 1, 2, 3].filter((t) => formDistance(formPoints(turnPoly(partPoly(shape, part), t)), formOf(shape, part)) < 0.04));
+  return rightCache.get(key);
+}
+// Level 5's parts: not a square's quarter nor the near-squares of a rectangle, which look right, or
+// almost right, whichever way they are turned.
+const plainSquare = { shape: 'square', part: 'q-tl' };
+export const turnParts = (shape) => PARTS[shape].filter((part) => !sameTurned({ shape, part }, plainSquare));
+// Level 6: two parts of one picture that are easy to tell apart however they are turned (a leaf or a
+// face on one of them). Any other two parts of one outline never meet in a round.
+export const TOLD_APART = {
+  apple: ['q-tr q-bl', 'q-tr q-br'], orange: ['q-tl q-bl', 'q-tl q-br'], lemon: ['q-tr q-bl', 'q-tl q-br'],
+  whale: ['q-bl q-br'], fish: ['q-tl q-tr', 'q-tl q-br'], parrot: ['q-tr q-bl'], tiger: ['q-tl q-bl', 'q-tl q-br'],
+  grapes: ['q-tl q-bl', 'q-tr q-bl'], octopus: ['q-tl q-br', 'q-tr q-bl'],
+};
+const toldApart = (id, a, b) => (TOLD_APART[id] ?? []).some((pair) => pair === `${a} ${b}` || pair === `${b} ${a}`);
+// Every piece starts turned a wrong way, the decoys too: a piece that lies right would give itself away.
+const turnAway = (p, rand) => ({ ...p, turn: pick([1, 2, 3].filter((t) => !rightTurns(p.shape, p.part).includes(t)), rand) });
+
 // Two gaps in one shape (level 3): two quarters (a circle), two corners (a
 // triangle), or either (a square or a rectangle).
 function twoParts(shape, rand) {
@@ -190,12 +237,15 @@ function twoParts(shape, rand) {
   return shuffle(PARTS[shape].filter((p) => p[0] === kind), rand).slice(0, 2);
 }
 
+const MIRROR = { 'h-l': 'h-r', 'h-r': 'h-l' };
+
 // The round's pieces, in a shuffled order along the tray.
 //   right piece: one per gap (right: the gap's index)
 //   levels 1, 3, 4: a twin of each right piece in the next shape's paint
 //     (decoyOf: the gap whose outline it has), so every gap has a piece of
 //     its outline in another paint, and one of its paint with another outline
-//   level 2: one paint; three pieces of other outlines than every gap's
+//   levels 2 and 5: one paint; three pieces of other outlines than every gap's
+//   levels 5 and 6: each piece turned (turn: 1 to 3)
 function piecesFor(level, shapes, gaps, rand) {
   const right = gaps.map((g, i) => ({ shape: g.shape, part: g.part, paint: g.paint, right: i, decoyOf: -1 }));
   let decoys;
@@ -209,13 +259,26 @@ function piecesFor(level, shapes, gaps, rand) {
       decoys.push({ ...c, paint, right: -1, decoyOf: -1 });
       if (decoys.length === gaps.length) break; // one per gap (3 on the tablet)
     }
+  } else if (level === 5) {
+    // The other parts of the gaps' own shapes first (near in size, and a half triangle's mirror
+    // picture), then of any shape; never the outline of a gap, or of one another, in any turn.
+    const paint = shapes[0].paint;
+    const own = shuffle(shapes, rand).map((sh) => sh.shape);
+    const all = (names) => names.flatMap((shape) => shuffle(turnParts(shape), rand).map((part) => ({ shape, part })));
+    const first = gaps.filter((g) => MIRROR[g.part] && g.shape === 'triangle').map((g) => ({ shape: g.shape, part: MIRROR[g.part] }));
+    decoys = [];
+    for (const c of [...first, ...own.flatMap((s) => all([s]).slice(0, 2)), ...all(shuffle(MISSING.shapes, rand))]) {
+      if (decoys.length === gaps.length) break;
+      if (![...gaps, ...decoys].some((g) => sameTurned(c, g))) decoys.push({ ...c, paint, right: -1, decoyOf: -1 });
+    }
   } else {
     decoys = gaps.map((g, i) => {
       const next = shapes[(g.shapeIdx + 1) % shapes.length];
       return { shape: g.shape, part: g.part, paint: next.paint, right: -1, decoyOf: i };
     });
   }
-  return shuffle([...right, ...decoys], rand).map((p, slot) => ({ ...p, slot }));
+  const all = shuffle([...right, ...decoys], rand).map((p, slot) => ({ ...p, slot }));
+  return isTurned(level) ? all.map((p) => turnAway(p, rand)) : all;
 }
 
 // A piece fits a gap: the same part of the same shape, in the same paint.
@@ -225,6 +288,7 @@ export const fits = (piece, gap) => piece.shape === gap.shape && piece.part === 
 export function checkRound(round) {
   const problems = [];
   const { gaps, pieces, level } = round;
+  if (isTurned(level)) return checkTurned(round);
   for (const [i, g] of gaps.entries()) {
     const fitting = pieces.filter((p) => fits(p, g));
     if (fitting.length !== 1 || fitting[0].right !== i) problems.push(`gap ${i}: ${fitting.length} pieces fit`);
@@ -243,30 +307,50 @@ export function checkRound(round) {
   return problems;
 }
 
+// Levels 5 and 6: no other piece could ever be turned to fit a gap.
+function checkTurned({ gaps, pieces, level }) {
+  const problems = [];
+  for (const [i, g] of gaps.entries()) {
+    const fitting = pieces.filter((p) => fits(p, g));
+    if (fitting.length !== 1 || fitting[0].right !== i) problems.push(`gap ${i}: ${fitting.length} pieces fit`);
+    const rivals = pieces.filter((p) => p.right !== i && sameTurned(p, g));
+    if (level === 5 && rivals.length) problems.push(`gap ${i}: another piece has its outline once turned`);
+    if (level === 6) {
+      if (!rivals.length) problems.push(`gap ${i}: no other piece has its outline`);
+      for (const p of rivals) if (p.paint === g.paint && !toldApart(g.paint, p.part, g.part)) problems.push(`gap ${i}: ${p.part} looks like it`);
+    }
+  }
+  for (const p of pieces) if (rightTurns(p.shape, p.part).includes(p.turn)) problems.push(`piece ${p.slot} is not turned`);
+  return problems;
+}
+
 // One round of a level. rand: the random source; colors: the paint names
 // (data/games.js COLORS); pictures: level 4's { id: color }; cuts: level 4's
 // { id: { cuts } } (data/missing-cuts.js), the parts of each picture's card
 // that hold enough of the picture. Every level 4 piece, twins included, is one
-// of its picture's cuts.
+// of its picture's cuts. turns: level 6's { id: [parts] } (data/missing-turns.js), in place of the cuts.
 export const pieceAllowed = (p, cuts) => p.shape !== 'card' || cuts[p.paint].cuts.includes(p.part);
 // Slice 5S: `shapes`: how many shapes a round has (3; 2 on a phone, src/phone-layout.js MISSING_PHONE).
-export function missingRound(level, { rand = Math.random, colors, pictures, cuts, shapes: count = 3 } = {}) {
+export function missingRound(level, { rand = Math.random, colors, pictures, cuts, turns, shapes: count = 3 } = {}) {
+  const partsOf = (sh) => (level === 6 ? turns[sh.paint] : sh.shape === 'card' ? cuts[sh.paint].cuts : level === 5 ? turnParts(sh.shape) : PARTS[sh.shape]);
   for (let tries = 0; tries < 500; tries++) {
     let shapes;
-    if (level === 4) {
+    if (level === 4 || level === 6) {
       const byColor = {};
       for (const [id, c] of Object.entries(pictures)) (byColor[c] ??= []).push(id);
       shapes = shuffle(Object.keys(byColor), rand).slice(0, count).map((c) => ({ shape: 'card', paint: pick(byColor[c], rand) }));
     } else {
-      const paints = level === 2 ? Array(count).fill(pick(colors, rand)) : shuffle(colors, rand).slice(0, count);
+      const paints = level === 2 || level === 5 ? Array(count).fill(pick(colors, rand)) : shuffle(colors, rand).slice(0, count);
       shapes = shuffle(MISSING.shapes, rand).slice(0, count).map((shape, i) => ({ shape, paint: paints[i] }));
     }
-    const double = level === 3 ? Math.floor(rand() * count) : -1;
-    const partsOf = (sh) => (sh.shape === 'card' ? cuts[sh.paint].cuts : PARTS[sh.shape]);
-    shapes.forEach((sh, i) => { sh.parts = i === double ? twoParts(sh.shape, rand) : [pick(partsOf(sh), rand)]; });
+    const double = MISSING.double.includes(level) ? Math.floor(rand() * count) : -1;
+    if (level === 6 && !TOLD_APART[shapes[double].paint]) continue;
+    const two = (sh) => (level === 6 ? pick(TOLD_APART[sh.paint], rand).split(' ') : twoParts(sh.shape, rand));
+    shapes.forEach((sh, i) => { sh.parts = i === double ? two(sh) : [pick(partsOf(sh), rand)]; });
     const gaps = shapes.flatMap((sh, shapeIdx) => sh.parts.map((part) => ({ shape: sh.shape, part, paint: sh.paint, shapeIdx })));
     const round = { level, shapes, gaps, pieces: piecesFor(level, shapes, gaps, rand) };
     if (level === 4 && !round.pieces.every((p) => pieceAllowed(p, cuts))) continue;
+    if (level === 6 && !round.pieces.every((p) => turns[p.paint].includes(p.part))) continue;
     if (round.pieces.length === 2 * gaps.length && checkRound(round).length === 0) return round;
   }
   throw new Error('no fair round');
@@ -358,15 +442,20 @@ export function hitPiece(point, round, placed, margin = 0, G = MISSING) {
 //   hint     after MISSING.hintAfter wrong tries in a row: the slot of the
 //            right piece for the gap she last tried (it wiggles); otherwise null
 //   done     every gap is filled
-export const startMissing = () => ({ filled: [], placed: [], wrongInRow: 0 });
+// Levels 5 and 6: turns holds how each tapped piece lies now, by its slot; a piece that is not the
+// right way round is a wrong try.
+export const startMissing = () => ({ filled: [], placed: [], wrongInRow: 0, turns: {} });
+export const turnOf = (state, piece) => state.turns[piece.slot] ?? piece.turn ?? 0;
+export const turnPiece = (state, piece) => (state.placed.includes(piece.slot) ? state
+  : { ...state, turns: { ...state.turns, [piece.slot]: (turnOf(state, piece) + 1) % 4 } });
 export function dropPiece(state, round, piece, to) {
   if (state.placed.includes(piece.slot) || to === null || state.filled.includes(to)) {
     return { state, ok: false, counted: false, hint: null, done: false };
   }
-  if (fits(piece, round.gaps[to])) {
+  if (fits(piece, round.gaps[to]) && rightTurns(piece.shape, piece.part).includes(turnOf(state, piece))) {
     const filled = [...state.filled, to];
     return {
-      state: { filled, placed: [...state.placed, piece.slot], wrongInRow: 0 },
+      state: { ...state, filled, placed: [...state.placed, piece.slot], wrongInRow: 0 },
       ok: true, counted: false, hint: null, done: filled.length === round.gaps.length,
     };
   }
@@ -375,7 +464,8 @@ export function dropPiece(state, round, piece, to) {
   return { state: { ...state, wrongInRow: hint === null ? wrongInRow : 0 }, ok: false, counted: true, hint, done: false };
 }
 
-// The log's names: 'red-circle-q-tl' (paint, shape or picture, part).
+// The log's names: 'red-circle-q-tl' (paint, shape or picture, part); levels 5 and 6 add how a piece
+// lay: 'apple-card-q-tl@2' (two quarter turns).
 export const pieceLabel = (p) => `${p.paint}-${p.shape}-${p.part}`;
 
 // Missing piece: the right piece for the first gap still empty.
@@ -384,3 +474,5 @@ export function showMeMissing(round, state) {
   if (gap < 0) return null;
   return round.pieces.find((p) => p.right === gap && !state.placed.includes(p.slot)) ?? null;
 }
+// Levels 5 and 6: Jugnu shows how a piece turns, never which one is right: the first one waiting.
+export const showMeTurn = (round, state) => round.pieces.find((p) => !state.placed.includes(p.slot)) ?? null;

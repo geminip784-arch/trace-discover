@@ -200,6 +200,8 @@ const SCREENS = [
   { id: 'g-missing-2', game: ['missing', 'missing-2'] },
   { id: 'g-missing-3', game: ['missing', 'missing-3'] },
   { id: 'g-missing-4', game: ['missing', 'missing-4'] },
+  { id: 'g-missing-5', game: ['missing', 'missing-5'], howto: ['missing-turn'] },
+  { id: 'g-missing-6', game: ['missing', 'missing-6'], howto: ['missing-turn'] },
   { id: 'g-memory-1', game: ['memory', 'memory-1'] },
   { id: 'g-memory-2', game: ['memory', 'memory-2'] },
   { id: 'g-memory-3', game: ['memory', 'memory-3'] },

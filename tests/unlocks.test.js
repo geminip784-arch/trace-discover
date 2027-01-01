@@ -171,7 +171,7 @@ test('the switch opens every level in every game for the chosen child only', () 
     lockedGames: [
       'memory-2', 'memory-3',
       // Missing piece
-      'missing-2', 'missing-3', 'missing-4',
+      'missing-2', 'missing-3', 'missing-4', 'missing-5', 'missing-6',
     ],
     pips: true,
     detective: [2, 3],
