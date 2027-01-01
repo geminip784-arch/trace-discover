@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 14237658,
+ "totalBytes": 14300900,
  "assets": [
   {
    "name": "avatar-cat",
@@ -2025,6 +2025,39 @@
    "width": 351,
    "height": 480,
    "bytes": 11144
+  },
+  {
+   "name": "clock-face",
+   "file": "assets/art/ui/clock-face.webp",
+   "category": "home-art",
+   "source": "clock-kit.jpg",
+   "sourceSha": "deadcdaaac487f78c58fee2e97d9021d9809517302af3f1518c7979b678be894",
+   "fileSha": "202f386afae81ab219b33ed1598630cad1f0971bf990a5e8270588e8c9802d71",
+   "width": 800,
+   "height": 787,
+   "bytes": 39664
+  },
+  {
+   "name": "clock-hand-short",
+   "file": "assets/art/objects/clock-hand-short.webp",
+   "category": "object",
+   "source": "clock-kit.jpg",
+   "sourceSha": "deadcdaaac487f78c58fee2e97d9021d9809517302af3f1518c7979b678be894",
+   "fileSha": "bd3af3670a6d4911fa8b19cb010410353f0c51853a293707cf12a519b5176e12",
+   "width": 139,
+   "height": 400,
+   "bytes": 9982
+  },
+  {
+   "name": "clock-hand-long",
+   "file": "assets/art/objects/clock-hand-long.webp",
+   "category": "object",
+   "source": "clock-kit.jpg",
+   "sourceSha": "deadcdaaac487f78c58fee2e97d9021d9809517302af3f1518c7979b678be894",
+   "fileSha": "ca1c852619c4a7c162a830e7e8c093466b2560698a42f87b7b06c855f00e4325",
+   "width": 98,
+   "height": 400,
+   "bytes": 7740
   },
   {
    "name": "jugnu-front",
@@ -4222,15 +4255,15 @@
    "bytes": 80390
   },
   {
-   "name": "room-explore",
-   "file": "assets/art/backdrops/room-explore.webp",
+   "name": "room-explore-shelf-2",
+   "file": "assets/art/backdrops/room-explore-shelf-2.webp",
    "category": "backdrop",
-   "source": "room-explore.png.jpg",
-   "sourceSha": "78d2e3341551123b8c54b1ed79b89e92963b9125819618e2af54f439b1413210",
-   "fileSha": "3eca823fba7e9cd23774d9ecab3c5e41a6960ee8a4002ef56795dfef5b438c9d",
+   "source": "room-explore-shelf-2.jpg",
+   "sourceSha": "a19c385b52a4e2f95d9469d3813eef587ffe190082700adc77f57e22c4025a06",
+   "fileSha": "c6e453c1bbb3ef253efbb260597d66ef5d2336f93ab28b9002c997f97ceb1d14",
    "width": 1920,
    "height": 1051,
-   "bytes": 60942
+   "bytes": 66798
   },
   {
    "name": "room-play",

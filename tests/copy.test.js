@@ -243,7 +243,7 @@ test('Slice 5K: the copy round is a review on its own: one round, and practices 
   // (src/practice-pages.js startFreeWriting), and her name's rounds never copy.
   const name = readFileSync(new URL('../src/name-game.js', import.meta.url), 'utf8');
   assert.doesNotMatch(name.replace(/\/\/.*$/gm, ''), /isCopy|review/);
-  const shell = readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/writing-screens.js', import.meta.url), 'utf8');
   assert.match(shell, /startFreeWriting\(/);
 });
 

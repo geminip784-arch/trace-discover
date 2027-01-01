@@ -90,6 +90,8 @@ export const SHEETS = [
   { sheet: 'B02', layout: '5 in a row, no gutters', names: ['jugnu-wave', 'jugnu-cheer', 'jugnu-point', 'jugnu-think', 'jugnu-sleep'] },
   // PR D (D2): the games' clay pieces: the reward star, a card's back (a star on it) and a card's face.
   { sheet: 'grid-ui-kit', source: 'grid-ui-kit.jpg', layout: '3 in a row, no gutters', split: 'columns', names: ['reward-star', 'card-back', 'card-front'] },
+  // Telling the time (src/telling.js): the clock's face and its two hands, each with the hole it turns on.
+  { sheet: 'clock-kit', source: 'clock-kit.jpg', layout: '3 in a row, no gutters', split: 'columns', usedIn: ['Telling the time'], names: ['clock-face', 'clock-hand-short', 'clock-hand-long'] },
   // Jugnu's turnaround: front, side (for flying sideways) and back.
   { sheet: 'jugnu-master', layout: '3 in a row, no gutters', names: ['jugnu-front', 'jugnu-side', 'jugnu-back'] },
   // Jugnu's layers for flying. The glow is drawn in code (Slice A1 decision), so it is not exported.
@@ -170,7 +172,7 @@ const STORY_SCENES = [
 export const BACKDROPS = [
   // PR B: the new Learn room (the parrot gone, a child's desk with a name plate).
   { source: 'room-learn.jpg', usedIn: ['Learn room; its wall colour fills round the practice boards'] },
-  { source: 'room-explore.png.jpg', usedIn: ['Explore room (swap slice)'] },
+  { source: 'room-explore-shelf-2.jpg', usedIn: ['Explore room, with its everyday shelf'], high: 1051 }, // high: a pixel less than its shape gives, the height of every room picture,
   { source: 'room-play.png.jpg', usedIn: ['Play room (swap slice)'] },
   { source: 'room-mydeen.jpg', usedIn: ['My Deen room (swap slice)'] },
   { source: 'inside-learn.png.jpg', usedIn: ['inside Learn (swap slice)'] },
@@ -202,7 +204,7 @@ export const BACKDROPS = [
 // brightness lift (a gamma curve, tools/art/adjust.js liftTable): the one that
 // brings their average brightness to inside-play's, but at most `most`, so
 // the clay's shading is not washed out (a full match needs about 2.0).
-export const LIFT = { rooms: ['room-explore', 'inside-explore'], matchTo: 'inside-play', most: 1.6 };
+export const LIFT = { rooms: ['room-explore-shelf-2', 'inside-explore'], matchTo: 'inside-play', most: 1.6 };
 
 // Slice A2: the practice pages' clay boards. `seed` (shares of the picture) is
 // a point on the writing surface; tools/art/adjust.js measureBoard finds the
@@ -298,7 +300,6 @@ export const NOT_YET = {
   'grid-skies-5.jpg': 'an object sheet: the room-objects slice',
   'grid-weather.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
   'grid-seasons.jpg': 'an object sheet for the Explore topics (later): its objects are named when that slice cuts them',
-  'clock-kit.jpg': 'an object sheet: the room-objects slice',
   // PR B: the old meadow home and its pieces, the old Today button and the four
   // place tiles: the home is one painting now (home-scene), so they are no longer shipped.
   'home-background.png.jpg': 'the old meadow home: replaced by home-scene (PR B)',
@@ -326,7 +327,7 @@ export const NOT_YET = {
   // The pictures checked on Dec 28.
   ...Object.fromEntries(['scene-cave', 'scene-heart-lake', 'scene-market', 'scene-old-gate', 'scene-sky']
     .map((n) => [`${n}.jpg`, 'the treasure hunt story (later)'])),
-  'room-explore-shelf-2.jpg': 'the Explore room with its everyday shelf (later): the same room as room-explore.png.jpg, shelf added',
+  'room-explore.png.jpg': 'the Explore room before its everyday shelf: room-explore-shelf-2.jpg replaced it',
   ...Object.fromEntries(['body-boy', 'body-girl']
     .map((n) => [`${n}.jpg`, 'the body topic in Explore (later)'])),
   'grid-urdu-words.jpg': 'pictures for six Urdu letters (later)',
@@ -375,6 +376,9 @@ export const OPTIONS = {
   // The model barely sees the cloth's lower corner and the cow's white back: a fainter guess counts.
   flag: { faint: 0.03 },
   cow: { faint: 0.03 },
+  // The paper seen through the clock hands' holes: the clock's own peg shows there.
+  'clock-hand-short': { patch: { open: [[0.49, 0.825]] } },
+  'clock-hand-long': { patch: { open: [[0.49, 0.878]] } },
   // Slice A2: the lion is honey on honey floors: a soft contact shadow keeps him standing on them.
   ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`story-lion-${n}`, { contactShadow: true }])),
   // The dragon's cream wing and belly look like the paper: the cream inside him stays (no holes).
@@ -416,6 +420,7 @@ export function categoryOf(name) {
   if (name.startsWith('story-')) return 'story';
   if (name.startsWith('lesson-')) return 'lesson';
   if (['reward-star', 'card-back', 'card-front'].includes(name)) return 'kit';
+  if (name === 'clock-face') return 'home-art'; // it fills the screen's height
   if (COLOR_NAME.test(name)) return 'variant';
   return 'object';
 }
@@ -466,7 +471,7 @@ export function artAssets() {
   for (const s of SCENES) list.push({ name: s.name, source: `${s.name}.png.jpg`, sheet: null, index: 0, category: 'scene', usedIn: [s.place === 'home' ? 'home screen background' : `find scene: ${s.place}`], color: null, focal: s.focal, options: {} });
   for (const b of BACKDROPS) {
     const name = outputName(b.source);
-    list.push({ name, source: b.source, sheet: null, index: 0, category: 'backdrop', usedIn: b.usedIn, color: null, options: LIFT.rooms.includes(name) ? { lift: true } : {} });
+    list.push({ name, source: b.source, sheet: null, index: 0, category: 'backdrop', usedIn: b.usedIn, color: null, options: { ...(LIFT.rooms.includes(name) ? { lift: true } : {}), ...(b.high ? { high: b.high } : {}) } });
   }
   for (const b of BOARDS) list.push({ name: b.name, source: b.source, sheet: null, index: 0, category: 'board', usedIn: b.usedIn, color: null, options: {} });
   for (const s of SWATCHES.swatches) list.push({ name: s.name, source: SWATCHES.source, sheet: null, index: 0, category: 'swatch', usedIn: ['practice pages: button faces'], color: null, options: { box: s.box, share: SWATCHES.share } });

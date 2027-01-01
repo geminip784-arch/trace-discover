@@ -13,8 +13,8 @@ import {
   hasPencil, nameTile, glyphOf,
 } from './session.js';
 import {
-  readLastVisit, saveLastVisit, readStars, saveStar, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
-  readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, saveNameCard, readPages,
+  readLastVisit, saveLastVisit, readStars, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
+  readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, readPages,
   finishOldPractices, readChildren, chooseChild, readWelcomed,
 } from './storage.js';
 import { needsSetup, tileFontSize, LOCK_MS } from './children.js';
@@ -31,9 +31,8 @@ import { letterBoard, pieceStyle, boardFor } from './board.js';
 import { PLACES as FIND_PLACES } from '../data/finds.js';
 import { drawGamesShelf, drawKindMenu, playGame } from './games-view.js';
 import { setMusicOn, setTune, resumeMusic } from './music.js';
-import { startGame, loadChar } from './game.js';
-import { startNameGame } from './name-game.js';
-import { startPractice, startFreeWriting } from './practice-pages.js';
+import { loadChar } from './game.js';
+import { createWritingScreens } from './writing-screens.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
 import { ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
@@ -41,7 +40,7 @@ import { cornerButtons, viewClass } from './screen-parts.js';
 import { boardPageGrid, nextPageOf } from './phone-layout.js';
 import { boardPagesFor, fillBoardPage, tileCount } from './board-pages.js';
 import { startScene } from './scene.js';
-import { afterWriting, lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
+import { lastGroupKind, findArt, SHELF_SHOWS, isNameCard, isPageSticker, isNamePageSticker } from './finds.js';
 import { kindOf } from './game-list.js';
 import { setNote, nameNote, SOON_NOTE, HOME_SCREEN_NOTE, needsHomeScreenNote, isAppleTouch } from './notes.js';
 import { boardDoors } from './board-doors.js';
@@ -53,6 +52,7 @@ import { drawExplore } from './explore-screens.js';
 import { drawRoom } from './room-screen.js';
 import { LESSON_SCREENS } from './lessons.js';
 import { drawFlipMenu } from './flip-menu.js';
+import { drawShapesMenu } from './shapes-menu.js';
 import { drawLessons } from './lesson-screens.js';
 
 const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
@@ -237,6 +237,12 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     tick();
   }
 
+  // ---- writing (src/writing-screens.js) ----
+  const { startWriting, startPracticePage } = createWritingScreens(els, {
+    manifest, debugOn, stateNow: () => state, go: (event, extra) => go(navigate(state, event), extra),
+    setGame: (g) => { game = g; }, isUpright: () => upright, recordSitting,
+  });
+
   // ---- moving between screens ----
   function go(next, extra = {}) {
     if (busy || next === state) return;
@@ -306,6 +312,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     }
     else if (screen === 'find') drawFind(view, extra.newStar);
     else if (screen === 'toys') drawToys(view);
+    else if (screen === 'shapes') drawShapesMenu(view, { newGameStar: extra.newGameStar, pick });
     else if (screen === 'flip') drawFlipMenu(view, { newGameStar: extra.newGameStar, pick });
     else if (LESSON_SCREENS.includes(screen)) game = drawLessons(view, state, { pick, open: (event) => { popSound(); go(navigate(state, event)); } });
     else if (EXPLORE_SCREENS.includes(screen)) {
@@ -1023,95 +1030,6 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     shelf.style.setProperty('--row', `${Math.max(96, Math.floor((shelf.clientHeight - 3 * 40) / 3))}px`);
   }
   window.addEventListener('resize', sizeFinds);
-
-  // ---- writing ----
-  async function startWriting() {
-    const mine = state;
-    if (state.char === NAME_ID) return startNameWriting(mine);
-    const running = await startGame(els, {
-      charId: state.char,
-      manifest,
-      debugOn,
-      review: state.review === true,
-      onDone: (done) => {
-        if (state !== mine) return;
-        const { id, star } = done;
-        // A review never adds or takes a star. A practice Jugnu helped with still
-        // glows and chimes, but earns no gold star.
-        const isReview = state.review === true;
-        const newStar = !isReview && star ? id : null;
-        if (newStar) saveStar(id);
-        recordSitting(done, isReview);
-        // Then the find or count scene, when her character has one.
-        go(navigate(state, { type: afterWriting(id) }), { newStar });
-      },
-    });
-    // She may have pressed home while the character was loading.
-    if (state !== mine) running.stop();
-    else {
-      game = running;
-      if (upright) {
-        // Pausing holds every animation on the page: take the picture away for
-        // that moment, so its own animation starts again when it comes back.
-        els.turn.hidden = true;
-        game.pause?.();
-        els.turn.hidden = false;
-      }
-    }
-  }
-
-  // The practice pages (src/practice-pages.js): extra practice. They never touch
-  // stars, reviews, helper levels or the practice-more list. After page 3's star
-  // (PR A) she goes back to the board she came from, the letter marked done; back or home leave any time.
-  async function startPracticePage() {
-    const mine = state;
-    const onFinish = ({ id }) => {
-      if (state !== mine) return;
-      go(navigate(state, { type: 'back' }), { practised: id });
-    };
-    // Her name's practice pages, with the playing child's own name.
-    const running = state.char === NAME_ID
-      ? await startPractice(els, { id: NAME_ID, letters: nameOf(readProfile().name).letters, manifest, onFinish })
-      : await startPractice(els, { id: state.char, manifest, onFinish });
-    if (state !== mine) running.stop();
-    else {
-      game = running;
-      if (upright) {
-        els.turn.hidden = true;
-        game.pause?.();
-        els.turn.hidden = false;
-      }
-    }
-  }
-
-  // Her name (Slice 9C): rounds 1 and 2, the star and her name card. A review is
-  // free writing (src/practice-pages.js startFreeWriting): the writing lines and
-  // her name's model above them, no judging; she taps done, gets a star, then the next tile.
-  async function startNameWriting(mine) {
-    const n = nameOf(readProfile().name);
-    const isReview = state.review === true;
-    // As for a letter: a review never adds or takes a star. Her name card goes on her shelf of finds.
-    const onDone = (done) => {
-      if (state !== mine) return;
-      const newStar = !isReview && done.star ? NAME_ID : null;
-      if (newStar) saveStar(NAME_ID);
-      recordSitting(done, isReview);
-      saveNameCard();
-      go(navigate(state, { type: 'letterDone' }), { newStar });
-    };
-    const running = isReview
-      ? await startFreeWriting(els, { id: NAME_ID, letters: n.ok ? n.letters : [], manifest, onDone })
-      : await startNameGame(els, { letters: n.ok ? n.letters : [], manifest, debugOn, onDone });
-    if (state !== mine) running.stop();
-    else {
-      game = running;
-      if (upright) {
-        els.turn.hidden = true;
-        game.pause?.();
-        els.turn.hidden = false;
-      }
-    }
-  }
 
   // ---- landscape only ----
   // Upright: pause the game and the music, then cover the screen with Jugnu and

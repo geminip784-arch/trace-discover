@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { letterBoard, boardPieces, coverCrop, pieceStyle, BOARD_SLICES, LETTER_BOARD, letterCardBox, LETTER_CARD, placeBoard } from '../src/board.js';
+import { letterBoard, boardPieces, coverCrop, pieceStyle, BOARD_SLICES, LETTER_BOARD, letterCardBox, LETTER_CARD, placeBoard, fillBoard } from '../src/board.js';
 import { BOARD_ART } from '../data/boards.js';
 import { BOARDS, URDU, boardSpace, boardGrid, boardTileCount, BOARD_BOX, MIN_TILE } from '../src/session.js';
 import { eraseUndo, canErase, eraseLogEntry, pushUndo, EMPTY_UNDO } from '../src/undo.js';
@@ -133,6 +133,11 @@ test('the takhti page\'s card: a picture whose word starts with the letter, or t
     const c = letterCardBox(b, 136);
     assert.ok(c, dev);
     assert.ok(c.x >= 136 && c.x + c.w <= b.frame.x && c.w >= LETTER_CARD.min && c.y >= 0 && c.y + c.h <= h, dev);
+  }
+  // On a phone the takhti's frame starts above the screen: the card does not (an iPhone in Safari's tabs: 852 x 278).
+  for (const [w, h] of [[852, 278], [932, 370], [915, 412], [826, 324]]) {
+    const c = letterCardBox(fillBoard('takhti', w, h), 84);
+    assert.ok(c && c.y >= LETTER_CARD.top && c.y + c.h <= h, `${w}x${h}`);
   }
   assert.equal(letterCardBox({ frame: { x: 200, y: 0, w: 100, h: 300 } }, 136), null); // no room: no card
 });

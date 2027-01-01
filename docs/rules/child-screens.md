@@ -39,6 +39,12 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - The right card flies into the spot and the full row plays, each kind of thing with its own note, so the rule is seen and heard.
 - **A hint shows the pattern, never the answer** (Usman, Dec 28). A wrong card wiggles with no sound; then the row shows its rule: each turn lights up as one group, thing by thing with its notes, the empty spot silent (a counting row: what is new in each group glows). The groups stay lit until the row is full. "?" does the same with Jugnu hopping along; he stops at the empty spot and all three cards lift together.
 
+## Shapes to trace
+- The shape sorter in the Learn room opens a page of four tiles: a circle, a square, a triangle, and Match's shapes set. All always open: it is study.
+- A shape is traced in the letters' two rounds, with their start dots, arrows, checks and star. It stands on the bare blackboard: no writing lines, because it is no letter.
+- The sides of a square or a triangle count in any order and either way, and so does the whole shape in one go. Jugnu shows them down and across, as the letters' sticks.
+- A shape is never due for review; its star is a game's star.
+
 ## The flip books
 - The toy blocks in the Learn room (c, a, t on them) open five steps, all always open, never locked. First sound, last sound and middle sound: she sees a picture, flips that page of the book, then taps the green tick; in the last rounds of the last two, two pages flip. Read it (step 2): the book shows a word and she picks its picture from three with the same ending. Sentences: "The cat is on the box", three pages flip and a scene shows what they say. Five rounds each, new words every play where the word list allows it.
 - Flipping alone must never win: every flipping page opens empty, the tick waits until all are filled, and no page says it is the right one.
@@ -86,12 +92,27 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A country with one set of places has one region, so she goes from the countries straight to its places.
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
 
+## The days of the week (Explore's everyday shelf)
+- The shelf under the Explore room's board is for everyday things; the board and the globe are for countries only. The days are the only thing on it, so a tap on the shelf opens them at once. When a second topic comes, the shelf gets a screen of its own, one cubby a topic. Never locked, and no star shows in the room.
+- A train with seven wagons, Monday behind the engine. A play starts with the whole week rolling by, a note higher each day; then names come off, the wagon asked for glows, and she taps the day that belongs there. At most three cards, and no card shows a day that is still on the train.
+- Four levels, the child's own (`src/days.js`): three days in a row, each with its own first letter; three days from anywhere, with Tuesday and Thursday or Saturday and Sunday among them; the whole week around one day; the day before or after a given one, whose other neighbor is always a card. At most one slip in a play goes up, five go down.
+- No voice yet: she knows a day by its first letters and its place, and the line at the top says what the grown-up reads out. At the end today's wagon glows ("Today is Thursday", from the tablet's clock).
+- **A hint shows the order, never the right card.** A wrong card wiggles; then the days on the train light up in order and stop at the wagon asked for, still empty. After two wrong cards for one wagon, and from the "?", the whole week rolls by again, every day alike. The "?" counts as a slip.
+- Where the whole train's names would be too small (a phone), the picture is closer and slides to the wagon asked for (`MIN_WAGON`).
+
 ## Big and small letters (the school)
 - It opens from the ABC board's duck tile, last on both pages. The big duck has the big letter, the little duck the small one; one place is empty and three cards wait. Five pairs make a play, and a star on the tile. Never locked: it is study.
 - Letter shapes only: no letter's sound is asked for or played. The letters are drawn from her own tracing files, true to size on one line, all in one ink (a letter's own board color would give its pair away).
 - Four levels, the child's own (`src/cases.js`): the small letter looks like the big one; it looks different; all 26 with cards that are easy to mix up (b d p), asked both ways; then three-letter words in big and small letters, which wait until she has matched each of the 26 once at the first try. At most one slip in a play goes up, five go down. Missed letters come first in the next play.
 - A big I and a small l are the same stick, so the two are never in one question.
 - **A hint shows the idea, never the answer:** after a wrong card, and from the "?", every card turns over in turn, left to right, and shows its own partner. The "?" counts as a slip.
+
+## Telling the time (the school)
+- It opens from the 123 board's clock tile, after the rabbit. Whole hours only: the long hand always points at 12. Five hours make a play, and a star on the tile. Never locked: it is study.
+- Four levels, the child's own (`src/telling.js`): read the clock and tap the hour; turn the short hand to an hour, then tap the tick; the same with only 12, 3, 6 and 9 on the clock; no numbers on the clock and the time written 7:00, picking one clock of three or turning the hand. At most one slip in a play goes up, five go down. Missed hours come first in the next play.
+- The mistake to catch is reading the long hand, so 12 is often a wrong card, and an hour beside the right one always is. The right answer has no usual place.
+- The short hand goes wherever on the clock her finger is and rests at the nearest hour. The tick waits until she has turned it.
+- A wrong try wiggles, with no sound, and the hour she chose shows on the clock. **A hint shows how a clock is read, never the answer:** after two wrong tries in a row, and from the "?", the short hand moves while the long one fades, then all twelve numbers light up in order and stay for the round. The "?" counts as a slip.
 
 ## The Numbers page (the school)
 - It opens from the 123 board's rabbit tile. Six activities (`src/numbers.js`): give exactly that many, the missing number, who has more, ducks come and go, fireflies seen for a moment, fill the box to five and ten. Five rounds make a play, and a star.

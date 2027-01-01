@@ -301,7 +301,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Swapping in a landscape takhti needs no code change: the app reads the writing surface and frame only from the measurement `npm run art` makes (`data/boards.js`, the same numbers as `assets/art/manifest.json`; `tests/art-assets.test.js` and `tests/board.test.js` check this). Put the new picture in `art/incoming/`, point `board-takhti`'s `source` in `data/art-assets.js` at it, check its measuring hints there (`seed`, the colour tests, `frameSides` and the handle's `gap`, set for the portrait picture), run `npm run art`, and look at the box on `node tools/art-before-after.js boards`.
 - **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
 - **[later]** `explore-base.png.jpg` is a near copy of the empty den and is not used (`NOT_YET`); delete it from `art/incoming/` if it is not needed.
-- **[later]** Still to cut out: `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit`, `clock-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
+- **[later]** Still to cut out: `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
 - **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was, which left the old design shipped; fixed in PR #77: every manifest entry now records `sourceSha` and `fileSha`, and `tests/art-assets.test.js` fails if a shipped picture is not built from its current master).
 - **[later]** On the blackboard the guide lines are chalk white and soft yellow with only a hint of sky blue and grass green. If she relies on the line colours by name, the hints could be stronger.
 
@@ -340,7 +340,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 ## The practice pages (the boxes replaced)
 
 - ✅ (PR G) On a phone held sideways (a short screen) the practice pages' "show me" and done buttons sit at the bottom beside undo, where a large letter (some Urdu letters, long names on page 3) can reach under them. The left column has no room for a fourth button there. Her tablet is not affected (`tests/layout.test.js` checks tall screens). A later fix could make the phone layout leave room at the bottom, or move undo, show me and done into one row. Done in PR G: undo and show me stand in the left column, the check and the eraser in the right one, and everything she writes stays between them; `tests/layout.test.js` checks every character on every phone size.
-- **[soon]** On a phone in a browser tab the takhti page's small letter card (left of the takhti) starts above the screen's top edge, so the letter on it is cut (seen at 852 x 278). `letterCardBox` in `src/board.js` could keep it a few px down.
+- ✅ (Jan 2027) On a phone in a browser tab the takhti page's small letter card (left of the takhti) started above the screen's top edge, so the letter on it was cut (seen at 852 x 278). `letterCardBox` in `src/board.js` now keeps it 8 px down (`LETTER_CARD.top`).
 - **[later]** Page 2's check (`COVERAGE.share`, 0.7) was chosen by reasoning, not with her. If page 2 feels too easy or too hard on the tablet, tune that one number.
 - **[later]** Her name's review is free writing and always counts as clean, so her name moves along the 1, 3, 7, 21-day schedule without a check. If a parent wants it judged again, a gentle page-2 style coverage check could be used, never the old letter boxes.
 
@@ -367,7 +367,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - `src/finds.js` `CLAY_MISSING` lists pictures with no clay object; every find object has one today, so it only guards future finds.
 
 ## From the clay overhaul (PR E)
-- The week-train and clock-kit paintings are not used yet: no number scene is about the days of the week or the time, and `clock-kit` is still raw art (`NOT_YET` in `data/art-assets.js`, not run through `npm run art`). They fit later number games (the days of the week; what time is it), not today's counting scenes.
+- ✅ The clock-kit painting is the clock of Telling the time (Jan 1).
+- **[later]** Telling the time: half past (the short hand between two numbers), the day's times (breakfast, school, bed) beside the clock, and a voice that says the hour.
 - The number scenes now stand in the number path's meadow for every room the scene picks (the kitchen's cups, the bedroom's teddies...). The rules still pick a room for the things; a meadow per room, or room paintings for the number scenes, would tie the things to their place again.
 - I spy's shelf spot is a small framed painting and the clay glasses drawn in code on top of the games shelf, because the shelf painting has seven cubbies and all are taken. A repainted shelf with eight cubbies would make I spy a cubby like the others.
 - I spy plays a find scene for one of her starred letters whose things live in that place (any letter that fits, before she has one).
@@ -412,8 +413,9 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Found while building it, already on the live app: on the children page a child's picture covers their name (`.pic` of the rooms also catches `.kids .pic`). `.kids .pic { position: static; }` would fix it.
 
 ## From PR J (works with no internet)
-- Backup and restore: the only protection when a person clears the browser's data, deletes the app or loses the device (`src/keep-storage.js` only stops the browser from clearing it by itself).
-- On a phone held upright (412 px wide) the children page's rows are wider than the screen: the Remove button is cut off at the right edge.
+- ✅ (backup and restore) Backup and restore: the only protection when a person clears the browser's data, deletes the app or loses the device (`src/keep-storage.js` only stops the browser from clearing it by itself).
+- ✅ (backup and restore) On a phone held upright (412 px wide) the children page's rows are wider than the screen: the Remove button is cut off at the right edge.
+- Backup: a gentle reminder on the children page when the last backup is old; joining two devices' progress for one child instead of choosing one; the voice clips have their own backup on `voice.html`.
 
 ## From the family test fixes
 - Words for ث ح ذ ژ ض ظ (and ء) wait for approval; a word added to `data/finds.js` then leaves the list in `tests/picture-pages.test.js`.
@@ -423,7 +425,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.
 
 ## After Explore slice 1 (the world map and the surprise globe)
-- **[later]** An everyday shelf in the Explore room (weather, seasons, days; then day and night, animals, the body): it waits for its room picture. The board is for countries only.
+- **[later]** More on the Explore room's everyday shelf: weather and seasons (their pictures are raw art, `grid-weather.jpg` and `grid-seasons.jpg`), then day and night, animals, the body. The second topic needs a screen for the shelf, one cubby a topic; today its one topic, the days of the week, opens at once.
+- **[later]** The days of the week said aloud, as each wagon's name shows: with the voice work.
 - **[later]** Nothing on the map answers in words or sounds of its own yet: an animal could make its sound once there are recordings.
 - **[later]** With about 15 countries on one continent, a very small phone's cards are still big enough to tap, but their pictures are small: pages of cards would be kinder.
 

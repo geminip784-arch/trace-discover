@@ -70,7 +70,7 @@ test('a due name opens as a review: page 3 alone (the lines, her name above, don
   const book = { screen: 'name' };
   assert.deepEqual(navigate(book, { type: 'openName', ready: true, review: true }), { screen: 'write', char: 'name', book: 'name', review: true });
   assert.deepEqual(navigate(book, { type: 'openName', ready: true }), { screen: 'write', char: 'name', book: 'name' });
-  const shell = readFileSync(new URL('../src/screens.js', import.meta.url), 'utf8');
+  const shell = readFileSync(new URL('../src/writing-screens.js', import.meta.url), 'utf8');
   assert.match(shell, /\? await startFreeWriting\(els, \{ id: NAME_ID, letters: n\.ok \? n\.letters : \[\], manifest, onDone \}\)/);
   const page = readFileSync(new URL('../src/practice-pages.js', import.meta.url), 'utf8');
   // One page (page 3), and "next" ends the review: no copy is judged, so it never fails.

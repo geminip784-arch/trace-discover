@@ -8,10 +8,13 @@ import { flipSaved } from './flip.js';
 import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-drawings.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
+import { daysLevel } from './days.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
 import { casesSaved } from './cases.js';
+import { tellingSaved } from './telling.js';
+import { forChild } from './backup.js';
 import {
-  CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, isChildsKey,
+  CHILDREN_KEY, CURRENT_KEY, MIGRATION_KEY, WELCOMED_KEY, LEGACY_KEYS, childKey, childPrefix, isChildsKey,
   cleanChildren, childById, currentOf, addChild, updateChild, removeChild, firstChild, migratedValue,
 } from './children.js';
 
@@ -264,6 +267,69 @@ export function removeChildProfile(id, store = baseStore()) {
     return true;
   } catch {
     return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Backup and restore (src/backup.js, src/backup-view.js)
+
+// Child `id`'s own keys and their text, without the td.child.<id>. in front.
+function dataOf(id, store, keys) {
+  const start = childPrefix(id);
+  return Object.fromEntries(keys.filter((k) => k.startsWith(start)).map((k) => [k.slice(start.length), store.getItem(k)]));
+}
+
+// Every child on the device with all of their progress: [{ child, data }]. null when
+// the store cannot list its keys (test mode) or is blocked: then there is no backup.
+export function readBackupData(store = baseStore()) {
+  try {
+    const keys = keysOf(store);
+    return keys && readChildren(store).list.map((c) => ({ child: c, data: dataOf(c.id, store, keys) }));
+  } catch {
+    return null;
+  }
+}
+
+// Put children from a backup on this device. choices: [{ kid: { child, data }, into }]:
+// into null adds the child under a new id; a child's id replaces that child's progress
+// and look. Nobody else is touched, except that a child with no name and no progress (a
+// new device's first run) makes room. All or nothing: when anything fails (storage
+// full), everything is put back as it was. { ok } or { ok: false, reason: 'full' | 'missing' | 'storage' }.
+export function restoreBackup(choices, store = baseStore()) {
+  const keys = keysOf(store);
+  if (!keys) return { ok: false, reason: 'storage' };
+  const before = new Map([...keys.filter((k) => k.startsWith('td.child.')), CHILDREN_KEY, CURRENT_KEY].map((k) => [k, store.getItem(k)]));
+  const written = new Set();
+  const put = (key, value) => { written.add(key); store.setItem(key, value); };
+  try {
+    let state = readChildren(store);
+    state = { ...state, list: state.list.filter((c) => c.name || keys.some((k) => k.startsWith(childPrefix(c.id)))) };
+    const work = [];
+    for (const { kid, into } of choices) {
+      const { id: _, ...look } = kid.child;
+      const out = into ? updateChild(state, into, look, { checkNames: false }) : addChild(state, look, { checkNames: false });
+      if (!out.ok) return { ok: false, reason: out.reason };
+      state = out.state;
+      work.push([out.child.id, kid.data]);
+    }
+    // Old progress goes first, so there is room for the new.
+    for (const [id] of work) for (const k of keys) if (k.startsWith(childPrefix(id))) store.removeItem(k);
+    for (const [id, data] of work) {
+      for (const [k, v] of Object.entries(forChild(data, id))) {
+        put(childPrefix(id) + k, v);
+        if (store.getItem(childPrefix(id) + k) !== v) throw new Error('not saved');
+      }
+    }
+    put(CHILDREN_KEY, JSON.stringify(state));
+    const now = currentOf(state, before.get(CURRENT_KEY));
+    if (now) put(CURRENT_KEY, now);
+    return { ok: true };
+  } catch {
+    try {
+      for (const k of written) store.removeItem(k);
+      for (const [k, v] of before) if (v !== null) store.setItem(k, v);
+    } catch { /* it all fitted before, so it fits again */ }
+    return { ok: false, reason: 'storage' };
   }
 }
 
@@ -686,6 +752,27 @@ export function addPatternPlay(level, store = activeStore()) {
   }
 }
 
+// The days of the week: her level, per child (src/days.js nextDaysLevel says when it changes).
+
+export const DAYS_KEY = 'td.days';
+
+export function readDaysLevel(store = activeStore()) {
+  try {
+    return daysLevel(JSON.parse(store.getItem(DAYS_KEY) ?? '1'));
+  } catch {
+    return 1;
+  }
+}
+
+export function saveDaysLevel(level, store = activeStore()) {
+  try {
+    store.setItem(DAYS_KEY, JSON.stringify(daysLevel(level)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // The flip books: the step that suits her now and the days she did well at it,
 // { step, days }, per child (src/flip.js flipSaved, flipAfterPlay).
@@ -725,6 +812,27 @@ export function readCases(store = activeStore()) {
 export function saveCases(saved, store = activeStore()) {
   try {
     store.setItem(CASES_KEY, JSON.stringify(saved));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Telling the time: her level and the hours she missed last time, per child (src/telling.js tellingSaved).
+
+export const TELLING_KEY = 'td.telling';
+
+export function readTelling(store = activeStore()) {
+  try {
+    return tellingSaved(JSON.parse(store.getItem(TELLING_KEY) ?? 'null'));
+  } catch {
+    return tellingSaved(null);
+  }
+}
+
+export function saveTelling(saved, store = activeStore()) {
+  try {
+    store.setItem(TELLING_KEY, JSON.stringify(saved));
     return true;
   } catch {
     return false;

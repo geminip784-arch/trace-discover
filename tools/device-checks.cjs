@@ -114,6 +114,14 @@ async function openCases(page) {
   return tapWait(page, '.cases-tile', 1500);
 }
 
+// From the 123 board: the clock tile (on a small phone, on the board's next page).
+// level: the child's, saved before the game reads it.
+async function openTelling(page, level) {
+  await page.evaluate((l) => localStorage.setItem('td.child.c1.telling', JSON.stringify({ level: l })), level);
+  for (let t = 0; t < 4 && !(await page.$('.telling-tile')); t++) await tapWait(page, '.next-page', 900);
+  return tapWait(page, '.telling-tile', 1800);
+}
+
 const SCREENS = [
   { id: '0-door', url: '?door=1' }, // PR B: the clay front door, its tiles on the path
   { id: '1-home', url: '' },
@@ -147,6 +155,16 @@ const SCREENS = [
   { id: 'n-ducks-3', book: 'num', number: ['num-ducks', 3], act: openNumbers('num-ducks', 3600) },
   { id: 'n-look-3', book: 'num', number: ['num-look', 3], act: openNumbers('num-look', 4200) },
   { id: 'n-ten-3', book: 'num', number: ['num-ten', 3], act: openNumbers('num-ten') },
+  // Telling the time: a clock and three hours, the hand to turn, three clocks.
+  { id: 't-read', book: 'num', howto: ['telling'], act: (page) => openTelling(page, 1) },
+  { id: 't-set', book: 'num', howto: ['telling'], act: async (page) => {
+    if (!(await openTelling(page, 2))) return false;
+    await page.evaluate(() => document.querySelectorAll('.np-card')[document.querySelector('.tt').dataset.right].click());
+    await page.waitForSelector('.tt-turn', { timeout: 9000 });
+    await page.waitForTimeout(1500);
+    return true;
+  } },
+  { id: 't-pick', book: 'num', howto: ['telling'], act: (page) => openTelling(page, 4) },
   // Big and small letters: one letter, and words (the third question of level 4).
   { id: 'c-letters', book: 'abc', cases: 2, act: openCases },
   { id: 'c-words', book: 'abc', cases: 4, act: async (page) => {
@@ -200,6 +218,12 @@ const SCREENS = [
   { id: 'd-drawing-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-free', 1500); return page.evaluate(() => !document.querySelector('.dw-box').hidden); } },
   // PR I: the colouring step with its crayon box open (a tap on the crayon button).
   { id: 'd-dots-coloring-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return (await joinDots(page)) && openBox(page); } },
+  // The days of the week: the first train's cards (the whole week has rolled by), and a question about one day (level 4).
+  { id: 'w-days-1', book: 'days', howto: ['days'], wait: 6500 },
+  { id: 'w-days-4', book: 'days', howto: ['days'], wait: 6500, act: async (page) => {
+    await page.evaluate(() => localStorage.setItem('td.child.c1.days', '4'));
+    return (await tapWait(page, '#back', 900)) && tapTarget(page, 'shelf');
+  } },
   // Explore: the world map, the globe's surprise, Asia's countries, a country with one region, Australia's two sets, Peru's places (the longest names); PR K: Pakistan's regions, a region's landmarks (Sindh's names are the longest), a landmark.
   { id: 'x-map', book: 'world' },
   { id: 'x-surprise', book: 'surprise' },
@@ -220,6 +244,9 @@ const SCREENS = [
   { id: 'q-maze', book: 'games', quest: { step: 'search', friend: 'rabbit', level: 3 }, act: (page) => openMaze(page, 'quest-duck', 5000) },
   { id: 'q-home', book: 'games', quest: { game: 'quest-fish', step: 'home', friend: 'dragon', helped: true, level: 3 }, act: (page) => openMaze(page, 'quest-fish', 3000) },
   { id: 'q-menu', book: 'games', act: (page) => tapTarget(page, 'quest', 1500) },
+  // The shape sorter's page, and a shape to trace.
+  { id: 's-shapes', book: 'shapes' },
+  { id: 's-triangle', book: 'shapes', act: (page) => tapWait(page, '[data-game="shape-triangle"]', 3500) },
   // The flip books, from the toy blocks: the five steps, a book, a wrong word beside the asked one, three pictures, a sentence.
   { id: 'f-steps', book: 'flip' },
   { id: 'f-first', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-1"]', 1500) },

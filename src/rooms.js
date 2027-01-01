@@ -81,13 +81,14 @@ export function maskToCells(mask, picW, [bx, by, bw, bh], cell, share = 0.25) {
 //   flip             the flip books (src/flip.js), from the Learn room's toy blocks
 //   lessons          the little lessons' bookcase (src/bookshelf.js), from the Learn room or the Play room
 //   finds            her collection of finds    surprise a landmark the globe picks (src/explore.js)
+//   days             the days of the week (src/days.js), from the Explore room's everyday shelf
 //   soon             not built yet: Jugnu's "coming soon"
 // The order is the order she meets them (and the browser checks tap them).
 export const ROOM_IDS = ['learn', 'play', 'explore', 'deen'];
 export const ROOMS = {
   learn: { blackboard: 'abc', takhti: 'urdu', abacus: 'num', shapes: 'shapes', desk: 'name', blocks: 'flip', books: 'lessons' },
   play: { chest: 'games', easel: 'drawing', storybook: 'soon', books: 'lessons' },
-  explore: { frame: 'world', globe: 'surprise', map: 'finds' },
+  explore: { frame: 'world', globe: 'surprise', map: 'finds', shelf: 'days' },
   deen: { arch: 'soon', mat: 'soon', rehal: 'soon', lantern: 'soon' },
 };
 // The letter boards behind the Learn room's objects: their due letters make

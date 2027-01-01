@@ -125,7 +125,7 @@ test('Slice A2: every raw file is either processed or set aside with a reason; i
 
 test('Slice A2: names drop only the extra ".png"; story scenes keep their full names', () => {
   const names = new Set(list.map((a) => a.name));
-  for (const n of ['room-learn', 'room-explore', 'room-play', 'room-mydeen', 'inside-explore', 'play-table', 'story-Prophet_Nuh_A.S-flood', 'story-Prophet_Yunus_A.S-fish', 'story-Prophet_Sulayman_A.S-ants']) {
+  for (const n of ['room-learn', 'room-explore-shelf-2', 'room-play', 'room-mydeen', 'inside-explore', 'play-table', 'story-Prophet_Nuh_A.S-flood', 'story-Prophet_Yunus_A.S-fish', 'story-Prophet_Sulayman_A.S-ants']) {
     assert.ok(names.has(n), n);
   }
   assert.ok(![...names].some((n) => n.includes('.png')));
@@ -148,7 +148,7 @@ test('Slice A2: the dino is recoloured to its green, the lion has its shadow', (
     assert.equal(list.find((a) => a.name === `story-lion-${n}`).options.contactShadow, true);
   }
   const lifted = build.assets.filter((a) => a.lift);
-  assert.deepEqual(lifted.map((a) => a.name).sort(), ['inside-explore', 'room-explore']);
+  assert.deepEqual(lifted.map((a) => a.name).sort(), ['inside-explore', 'room-explore-shelf-2']);
   assert.equal(lifted[0].lift.lift, lifted[1].lift.lift, 'the same lift on both');
 });
 

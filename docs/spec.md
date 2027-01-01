@@ -47,6 +47,8 @@ It lists each child (picture, name, how the voice says it) with Change and Remov
 - **Add or change:** the name (a to z, as the name book needs; not another child's name; a line under it shows how the name book will write it, or why it cannot, or that it is too long for one line), how the voice should say it (optional, with Test voice), one of 8 animal pictures (cat, dog, rabbit, bear, owl, fox, elephant, fish) and one of 8 colors (the board tile colors; no red). A new child gets a picture and color no one has yet.
 - **Changing a name** that the name book writes differently restarts only that child's name book (rounds, helper, star, review, practice-more entry and name card). A new picture or color resets nothing.
 - **Remove** asks twice ("Remove Sara?", then "Are you sure? This cannot be undone.") and deletes only that child's keys (test-mode copies too). The last child cannot be removed. Ids are never given again, so a new child never gets old progress.
+- **Backup** (`src/backup.js`, `src/backup-view.js`): one file with every child's look and all of their own keys, saved drawings too; not the device settings or voice clips. On an iPad or iPhone it goes through the share screen (Save to Files); on Android it can be sent (Drive, mail) or saved to Downloads. The first run offers Restore too.
+- **Restore** shows each child in the file beside the same name on this device, with stars, drawings and the last day played. A child who is not here is added; one with progress here keeps it unless the parent chooses the backup's, and that asks once more. Nothing is mixed. If it cannot be finished (storage full), everything is put back as it was.
 - **Done** goes back to the front door.
 
 ### Home and the four rooms (Slice H2)
@@ -58,7 +60,7 @@ In a room the objects are the buttons. Each is cut out of the room picture itsel
 | Room | Object | Opens |
 | --- | --- | --- |
 | Learn | blackboard · takhti · abacus | the ABC · Urdu · 123 board |
-| Learn | shape sorter | Match's shapes set; back returns to the room |
+| Learn | shape sorter | its page: a circle, a square and a triangle to trace, and Match's shapes set; back returns to the page, then the room |
 | Learn | parrot | her name to write in one tap (as the badge did since Slice 5U), or her name book when it cannot be written |
 | Learn | blocks, flower pot | decor |
 | Play | toy chest | the games shelf (below) |
@@ -514,7 +516,7 @@ The full order, with goals and checks, is in `09-build-sequence.md`.
 | 10 | Urdu: dot strokes, the Urdu font, recorder support, Dot Detective |
 | 8 | Parent zone: lock, settings, progress, last attempts, weekly wrong starts, reset |
 | 7 | Install as an app: full screen, offline, pinned |
-| 11 | The Shapes book |
+| 11 | The Shapes book (built: tracing a circle, a square and a triangle, from the shape sorter) |
 | 12 | Stories and the daily rhythm: goodnight, a time limit, Jugnu's light, a warm-up |
 | Trial | Two weeks of daily use |
 

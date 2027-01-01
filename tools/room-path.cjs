@@ -11,7 +11,7 @@ const WAY = {
   games: ['play', 'chest'], drawing: ['play', 'easel'], stories: ['play', 'storybook'],
   flip: ['learn', 'blocks'],
   lessons: ['learn', 'books'], 'lessons-play': ['play', 'books'],
-  world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'],
+  world: ['explore', 'frame'], surprise: ['explore', 'globe'], finds: ['explore', 'map'], days: ['explore', 'shelf'],
 };
 const ZOOM_WAIT = 1100; // the home's zoom (ZOOM_MS) and the room's art
 const MAP_WAIT = 1700;  // a tapped continent comes close, then its screen opens (src/world-view.js)

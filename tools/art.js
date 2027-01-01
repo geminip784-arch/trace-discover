@@ -163,8 +163,8 @@ async function main() {
         const board = BOARDS.find((b) => b.name === a.name);
         const key = keyOf(a, [a.options.lift ? lift.lift : null, board ? [String(board.isSurface), String(board.isFrame), board.seed, board.frameSides, board.gap ?? 0, board.span ?? null] : null, board ? WALL : null]);
         if (fresh(a, key)) { results.set(a.name, stamped(prevBy.get(a.name))); continue; }
-        const width = a.px, height = Math.round(meta.height * a.px / meta.width);
-        let { data, info } = await sharp(bytes).resize(width, height, { kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+        const width = a.px, height = a.options.high ?? Math.round(meta.height * a.px / meta.width);
+        let { data, info } = await sharp(bytes).resize(width, height, { fit: 'fill', kernel: 'lanczos3' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
         if (a.options.lift) data = Buffer.from(applyTable(data, liftTable(lift.lift)));
         let measured = null;
         if (board) {
