@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 520 files, 13.64 MB** (13965.7 KB).
+**Total: 525 files, 13.71 MB** (14042.5 KB).
 
 Over 200 KB: none.
 
@@ -15,7 +15,7 @@ Over 200 KB: none.
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
-| kit | 3 | 41.2 KB | 240 | 480 | 30 KB |
+| kit | 8 | 118.1 KB | 240 | 480 | 30 KB |
 | home-art | 1 | 38.7 KB | 400 | 800 | 80 KB |
 | story | 81 | 1724.7 KB | 220 | 440 | 25 KB |
 | lesson | 35 | 720 KB | 220 | 440 | 25 KB |
@@ -217,6 +217,11 @@ Over 200 KB: none.
 | clock-face | home-art | 38.7 KB | 800x787 | 86 | clock-kit.jpg #1 |
 | clock-hand-short | object | 9.7 KB | 139x400 | 86 | clock-kit.jpg #2 |
 | clock-hand-long | object | 7.6 KB | 98x400 | 86 | clock-kit.jpg #3 |
+| sky-dawn | kit | 13.8 KB | 332x480 | 86 | grid-skies-5.jpg #1 |
+| sky-noon | kit | 15.2 KB | 329x480 | 86 | grid-skies-5.jpg #2 |
+| sky-afternoon | kit | 16 KB | 331x480 | 86 | grid-skies-5.jpg #3 |
+| sky-sunset | kit | 14.8 KB | 331x480 | 86 | grid-skies-5.jpg #4 |
+| sky-night | kit | 17 KB | 330x480 | 86 | grid-skies-5.jpg #5 |
 | jugnu-front | jugnu | 21.6 KB | 349x480 | 86 | jugnu-master.png.jpg #1 |
 | jugnu-side | jugnu | 20.5 KB | 318x480 | 86 | jugnu-master.png.jpg #2 |
 | jugnu-back | jugnu | 19.2 KB | 350x480 | 86 | jugnu-master.png.jpg #3 |
@@ -556,7 +561,6 @@ Over 200 KB: none.
 - board-world.jpg: the world map made for the Explore room's board, from world-table.jpg: read by npm run art:rooms only (data/room-art.js inlay)
 - explore-base.png.jpg: a near copy of the empty den: inside-explore.jpg is used instead (the brief)
 - grid-deen-objects.jpg: an object sheet: the room-objects slice
-- grid-skies-5.jpg: an object sheet: the room-objects slice
 - grid-weather.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - grid-seasons.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - home-background.png.jpg: the old meadow home: replaced by home-scene (PR B)

@@ -8,8 +8,8 @@
  },
  "pipeline": 2,
  "totals": {
-  "count": 520,
-  "bytes": 14300900,
+  "count": 525,
+  "bytes": 14379554,
   "byCategory": {
    "avatar": {
     "count": 8,
@@ -40,8 +40,8 @@
     "bytes": 215680
    },
    "kit": {
-    "count": 3,
-    "bytes": 42238
+    "count": 8,
+    "bytes": 120892
    },
    "home-art": {
     "count": 1,
@@ -3418,6 +3418,70 @@
       414,
       594,
       2177
+     ]
+    }
+   ]
+  },
+  {
+   "sheet": "grid-skies-5",
+   "source": "grid-skies-5.jpg",
+   "format": "jpeg",
+   "size": [
+    5376,
+    2944
+   ],
+   "gutters": false,
+   "layout": "5 in a row, no gutters",
+   "cells": [],
+   "objects": [
+    {
+     "slot": 0,
+     "name": "sky-dawn",
+     "box": [
+      253,
+      843,
+      915,
+      1294
+     ]
+    },
+    {
+     "slot": 1,
+     "name": "sky-noon",
+     "box": [
+      1254,
+      847,
+      919,
+      1294
+     ]
+    },
+    {
+     "slot": 2,
+     "name": "sky-afternoon",
+     "box": [
+      2254,
+      847,
+      919,
+      1294
+     ]
+    },
+    {
+     "slot": 3,
+     "name": "sky-sunset",
+     "box": [
+      3254,
+      843,
+      919,
+      1294
+     ]
+    },
+    {
+     "slot": 4,
+     "name": "sky-night",
+     "box": [
+      4258,
+      847,
+      915,
+      1290
      ]
     }
    ]
@@ -15907,6 +15971,231 @@
     "softEdge": 1342
    },
    "key": "8b7b84cf259d60a1a4e55b7f4d2bbb391dc8a3a111a68427169474d5fc6c914e"
+  },
+  {
+   "name": "sky-dawn",
+   "file": "assets/art/ui/sky-dawn.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "e877afec4b8f675cc7e6c57a6ff799f72de69ba745eff0197080838e8a30ee26",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    252,
+    842,
+    876,
+    1267
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 0,
+   "width": 332,
+   "height": 480,
+   "bytes": 14170,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "Day and night"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1066,
+    "gapsCleared": 0,
+    "gapsFilled": 120952,
+    "trappedCleared": 0,
+    "softEdge": 2186
+   },
+   "key": "a225ea7be068fef18f2b4165e786fec9713cf52ddcf758d81bdfe47c951c94bd"
+  },
+  {
+   "name": "sky-noon",
+   "file": "assets/art/ui/sky-noon.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "22e8d9a00640f184cafcaa8a4b1db9db913b68b484b5f4b8e838c9498869a505",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    1255,
+    842,
+    874,
+    1275
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 1,
+   "width": 329,
+   "height": 480,
+   "bytes": 15518,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "Day and night"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1650,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2452
+   },
+   "key": "f68add45f581ebea14dc843919004d8ea7d66d378447a8eb832cdfcd050c7f93"
+  },
+  {
+   "name": "sky-afternoon",
+   "file": "assets/art/ui/sky-afternoon.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "dae566a5098cdc201d44363214890d498d60354de70d1d55e0a974e42ccdbc23",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    2257,
+    842,
+    876,
+    1269
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 2,
+   "width": 331,
+   "height": 480,
+   "bytes": 16416,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "Day and night"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1581,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2325
+   },
+   "key": "0964937f0b100dad1cc6edb5fdbb0891d4be85378a9a5fc33d0cb647247ec670"
+  },
+  {
+   "name": "sky-sunset",
+   "file": "assets/art/ui/sky-sunset.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "0371de6479fac2d5efc527fe78b081465273dcd6be79a73ea51badec82893c8b",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    3255,
+    842,
+    874,
+    1267
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 3,
+   "width": 331,
+   "height": 480,
+   "bytes": 15118,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "Day and night"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1684,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2355
+   },
+   "key": "ca925e17c97f62c8959b1e1fc28809dc37a2334dfb9ed09f1602b2d8d201e95c"
+  },
+  {
+   "name": "sky-night",
+   "file": "assets/art/ui/sky-night.webp",
+   "category": "kit",
+   "source": "grid-skies-5.jpg",
+   "sourceSha": "fe3915d3f90fca62f8683f45089dcad306f5de76d1a6df11f48e83438398a178",
+   "fileSha": "3c377cf2d038f7fa25ce537709955541c731c64b73e92d18f2ac0f10d77f4280",
+   "sourceFormat": "jpeg",
+   "sourceSize": [
+    5376,
+    2944
+   ],
+   "box": [
+    4257,
+    840,
+    872,
+    1268
+   ],
+   "cell": [
+    0,
+    0,
+    5376,
+    2946
+   ],
+   "slot": 4,
+   "width": 330,
+   "height": 480,
+   "bytes": 17432,
+   "budgetKB": 30,
+   "quality": 86,
+   "css": 240,
+   "usedIn": [
+    "Day and night"
+   ],
+   "matte": {
+    "neighbourParts": 0,
+    "specks": 0,
+    "shadowCleared": 1512,
+    "gapsCleared": 0,
+    "gapsFilled": 0,
+    "trappedCleared": 0,
+    "softEdge": 2402
+   },
+   "key": "b86e4785660e96e4b7c145454f7c6c02adfbf252af6239626f43affcccb4dda3"
   },
   {
    "name": "jugnu-front",

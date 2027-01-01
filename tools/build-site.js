@@ -51,6 +51,7 @@ export const SITE = {
     'assets/art/backdrops/inside-explore.webp': 'the old Explore room: the rooms use room-explore-shelf-2',
     'assets/art/backdrops/inside-play.webp': 'the old Play room: the rooms use room-play (Slice H2)',
     'assets/art/backdrops/mydeen-base.webp': 'the old My Deen room: the rooms use room-mydeen (Slice H2)',
+    'assets/art/ui/sky-': 'day and night: its screen comes in the same pull request',
     'assets/art/backdrops/gallery-frames.webp': 'the old gallery behind the Explore room\'s frame: it is the world map now',
     ...Object.fromEntries(['back', 'body', 'point', 'side', 'sleep', 'wing-left', 'wing-right']
       .map((n) => [`assets/art/jugnu/jugnu-${n}.webp`, "a Jugnu pose or rig piece no screen uses (the app draws assets/jugnu.svg; home uses wave, cheer and think)"])),
