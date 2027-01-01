@@ -54,7 +54,7 @@ import {
   coverageReach, freeLines, fitPage, practiceLogEntry, PAGE_ONE_RULES,
   judgePage, guideParts, readyToCheck, afterPass, canCheck, CHECK, strokeChecked,
 } from './practice.js';
-import { logAttempt, readProfile, savePracticePage, logRescue } from './storage.js';
+import { logAttempt, readProfile, savePracticePage, logRescue, saveTry } from './storage.js';
 import { speak, unlock, hush, chime, letterChime, popSound, setProfile } from './audio.js';
 import { createJugnu, practiceRest, PRACTICE_JUGNU, jugnuUnit, SIZE } from './jugnu.js';
 import { createDemoSkip } from './demo-skip.js';
@@ -459,6 +459,11 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     pageDone();
   }
 
+  // Her writing on pages 2 (over a faint letter) and 3, for the parent's progress page (src/last-tries.js).
+  function keepTry(ok, why = null) {
+    if (state.page > 1) saveTry(id, { strokes: mine.map((s) => s.points), how: state.page === 3 ? 'free' : 'traced', ok, why });
+  }
+
   // ---- a page is finished: its star, then the next page by itself ----
 
   function pageDone() {
@@ -479,6 +484,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
       trace: state.page === 1 ? trace : null,
       review,
     }));
+    keepTry(true);
     if (state.page === 3 && !review) savePracticePage(id);
     drawLights(review ? 0 : state.page - 1);
     letterChime();
@@ -544,7 +550,9 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     const parts = guideParts(placed);
     const part = r.reason === 'missing' ? parts[r.missed[0]] : null;
     speak('tryAgain');
-    showNote(pageNote(part?.mark ? 'missing-mark' : part?.kind === 'dot' ? 'missing-dot' : r.reason));
+    const line = pageNote(part?.mark ? 'missing-mark' : part?.kind === 'dot' ? 'missing-dot' : r.reason);
+    keepTry(false, line);
+    showNote(line);
     for (const s of mine) ink.fade(s.id, CHECK.fadeMs);
     mine = [];
     undoList = EMPTY_UNDO;

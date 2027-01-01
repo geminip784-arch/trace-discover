@@ -43,13 +43,14 @@ A page for a grown-up (text is fine here): `src/setup.js`. It opens:
 - **once after the Slice 8A update** (`td.welcomed`), so a parent can add the other children; the first child already holds all the old progress;
 - from the **gear** on the front door, after its lock; and at `index.html?setup=1`.
 
-It lists each child (picture, name, how the voice says it) with Change and Settings, and Add a child (up to 6). One child's settings are open at a time (`src/child-settings.js`): Unlock all levels, the adventure maze level, Clear progress and Remove.
+It lists each child (picture, name, how the voice says it) with Progress, Change and Settings, and Add a child (up to 6). One child's settings are open at a time (`src/child-settings.js`): Unlock all levels, the adventure maze level, Clear progress and Remove.
 - **Add or change:** the name (a to z, as the name book needs; not another child's name; a line under it shows how the name book will write it, or why it cannot, or that it is too long for one line), how the voice should say it (optional, with Test voice), one of 8 animal pictures (cat, dog, rabbit, bear, owl, fox, elephant, fish) and one of 8 colors (the board tile colors; no red). A new child gets a picture and color no one has yet.
 - **Changing a name** that the name book writes differently restarts only that child's name book (rounds, helper, star, review, practice-more entry and name card). A new picture or color resets nothing.
 - **Clear progress** starts one child again from the beginning: every one of that child's own keys goes (test-mode copies too), except the settings (`CHILD_SETTINGS` in `src/storage.js`) and, unless the parent turns that off, the saved drawings. The child, the look and the other children stay. It offers to save a backup first and asks twice.
 - **Remove** asks twice ("Remove Sara?", then "Are you sure? This cannot be undone.") and deletes only that child's keys (test-mode copies too). The last child cannot be removed. Ids are never given again, so a new child never gets old progress.
 - **Backup** (`src/backup.js`, `src/backup-view.js`): one file with every child's look and all of their own keys, saved drawings too; not the device settings or voice clips. On an iPad or iPhone it goes through the share screen (Save to Files); on Android it can be sent (Drive, mail) or saved to Downloads. The first run offers Restore too.
 - **Restore** shows each child in the file beside the same name on this device, with stars, drawings and the last day played. A child who is not here is added; one with progress here keeps it unless the parent chooses the backup's, and that asks once more. Nothing is mixed. If it cannot be finished (storage full), everything is put back as it was.
+- **Progress** (`src/progress-view.js`; what it says: `src/progress-report.js`) shows one child: the last seven days, with a tick on each day played; the practice-more list as "Worth practicing again", with the reasons; every letter, number, shape and the name as not started, started, has the star or passed every check; how many strokes began away from their starting point in each of the last four weeks (a week the log no longer holds whole is left out); and how many sets of each game were finished at least once. A tap on a letter tells more and writes it again, stroke by stroke, the way the child last did (`td.tries`, `src/last-tries.js`): the newest writing and, beside a good one, the last that did not count. A tracing is kept only until there is free writing. It only reads, compares no children and calls nothing good or bad. Writing from before this page cannot be watched.
 - **Done** goes back to the front door.
 
 ### Home and the four rooms (Slice H2)
@@ -523,7 +524,7 @@ The full order, with goals and checks, is in `09-build-sequence.md`.
 
 ### Planned: parent zone (Slice 8)
 
-Behind a gate (press and hold for 3 seconds, then a simple sum): daily limit, settings, a progress grid per book, a replay of her last attempt on any character, her wrong starts per week, the practice-more list (`td.practiceMore`, kept since Slice 5I), and a reset. There is no "struggling" label anywhere.
+Behind a gate (press and hold for 3 seconds, then a simple sum): a daily limit. Built already, on the children page behind its 3-second hold: settings, a reset, and the progress page (the grid, the replay, the wrong starts, the practice-more list). There is no "struggling" label anywhere.
 
 ## UX rules for a 4-year-old
 
