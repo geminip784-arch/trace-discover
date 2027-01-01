@@ -1,12 +1,13 @@
 // ages.js — pure functions only. No DOM, no storage, no audio.
 // The level a child's games start at, from the age a grown-up picks on the children
 // page (td.age, per child). It is only a start:
-//   - a game that moves its own level (the Numbers page, Match, Sort it, Odd one out, the path page's games, big and small letters, telling the
+//   - a game that moves its own level (the Numbers page, Match, big and small letters, telling the
 //     time, I spy, the days of the week, the mazes) starts there while nothing is saved for it,
 //     then goes up or down with the child's play, as ever;
 //   - a game with a tile for each level (Memory, Missing piece, Finish the pattern, Dot
 //     Detective, the Drawing book) has the levels up to there open from the first day. The
 //     easier ones stay open too, and no progress is ever changed.
+// Sort it, Odd one out and the path page's games are of the first sort too.
 // With no age picked, every game starts at level 1, as before.
 // The flip books are left out: their steps follow how she reads, not how old she is.
 
@@ -27,15 +28,15 @@ const START = {
   'num-look': [1, 2, 3],  // up to 5 without counting, then up to 7, then up to 10
   'num-ten': [1, 2, 3],   // what makes 5, then what makes 10
   cases: [2, 3, 3],       // never 4: that waits until she has matched all 26 (src/cases.js)
+  sort: [2, 2, 3],        // closer kinds and more baskets, then no signs (each of its five sets)
+  odd: [2, 2, 3],         // the rule is hers to find, then a step further (each of its four sets)
+  path: [1, 2, 3],        // more tangled roads (each of the path page's eight games)
   telling: [1, 2, 3],
   skies: [1, 2, 3],       // day and night
   days: [1, 2, 3],
   quest: [1, 2, 3],
   memory: [2, 3, 4],       // never 5: the letters wait until she has done the 10 pairs
   match: [2, 2, 3],       // closer pairs, then mixed colors, words to read and 11 to 20 (each of its five sets)
-  sort: [2, 2, 3],        // closer kinds and more baskets, then no signs (each of its five sets)
-  odd: [2, 2, 3],         // the rule is hers to find, then a step further (each of its four sets)
-  path: [1, 2, 3],        // more tangled roads (each of the path page's eight games)
   missing: [2, 3, 5],     // pieces cut from pictures at 4, pieces to turn from 5
   pattern: [2, 3, 4],
   detective: [1, 2, 3],   // level 2 asks for an Urdu word's first letter
