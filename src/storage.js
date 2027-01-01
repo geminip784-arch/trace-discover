@@ -270,6 +270,27 @@ export function removeChildProfile(id, store = baseStore()) {
   }
 }
 
+// A parent clears one child's progress: every one of that child's own keys goes
+// (test-mode copies too), so a new game's progress goes by itself. What stays: the child,
+// what the parent set for them (CHILD_SETTINGS) and, unless keepDrawings is false, the
+// saved drawings. Nobody else is touched. false when nothing could be cleared (test mode,
+// where her real progress is never removed, or storage is blocked).
+export function clearChildProgress(id, { keepDrawings = true, store = baseStore() } = {}) {
+  try {
+    const keys = keysOf(store);
+    if (!keys || !childById(readChildren(store), id)) return false;
+    const stays = (key) => CHILD_SETTINGS.some((k) => key.endsWith(childKey(id, k)))
+      || (keepDrawings && /\.(papers|paper\.\d+)$/.test(key));
+    const start = childStore(store, id).getItem(QUEST_START_KEY);
+    for (const key of keys) if (isChildsKey(key, id) && !stays(key)) store.removeItem(key);
+    // The mazes start again from the level the parent chose, not from Easy.
+    if (start !== null) saveChildQuestStart(id, readChildQuestStart(id, store), store);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Backup and restore (src/backup.js, src/backup-view.js)
 
@@ -1114,3 +1135,8 @@ export function saveChildQuestStart(id, level, store = baseStore()) {
   try { mine.setItem(QUEST_START_KEY, String(level)); } catch { return false; }
   return saveQuest(setLevel(readQuest(mine), level), mine);
 }
+
+// What a parent sets for a child on the children page (src/child-settings.js):
+// clearing that child's progress (clearChildProgress) leaves these alone.
+// td.age: the child's age group, set by the starting level by age.
+export const CHILD_SETTINGS = [UNLOCK_ALL_KEY, QUEST_START_KEY, 'td.age'];
