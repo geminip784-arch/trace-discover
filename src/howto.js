@@ -24,7 +24,7 @@ export const HOWTO = {
   odd: 'Jugnu hops along all four cards as they show what to look at, and all four lift (never the odd one alone)',
   missing: 'Jugnu carries the right piece into its gap',
   memory: 'Jugnu turns two cards that are the same, then turns them back',
-  ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
+  ispy: 'Jugnu flies to one picture that starts with the letter, and it glows (levels 2 and 3: to the letters, and the first letter of every word lights up in turn)',
   flip: 'Jugnu flips each page that turns once and turns it back, then points at the tick (step 2: at the book, then along the pictures)',
   pattern: 'Jugnu hops along the row while each group lights up, stops at the empty spot, and all three cards lift (never the right one alone)',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',

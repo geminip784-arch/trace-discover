@@ -372,6 +372,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - The number scenes now stand in the number path's meadow for every room the scene picks (the kitchen's cups, the bedroom's teddies...). The rules still pick a room for the things; a meadow per room, or room paintings for the number scenes, would tie the things to their place again.
 - I spy's shelf spot is a small framed painting and the clay glasses drawn in code on top of the games shelf, because the shelf painting has seven cubbies and all are taken. A repainted shelf with eight cubbies would make I spy a cubby like the others.
 - I spy plays a find scene for one of her starred letters whose things live in that place (any letter that fits, before she has one).
+- I spy, a fourth level (games plan, ages 7 and up): find by a clue in pictures, such as a red splash and the letter C. It needs a checked color for every find picture; `data/sort-things.js` has one for about half of them.
 - The shadows are now made from the clay pictures (plum-grey clay). Their outlines are the clay things' outlines, not the drawn shadows'; the drawn `shadowArt` stays for the rules and their tests. Two more look-alike groups were added by eye (lion with cat and dog; the cup with the jug and kettle).
 - The tracing rounds' Jugnu still flies at the letters' scale (only the practice pages' Jugnu has the fixed size asked for).
 

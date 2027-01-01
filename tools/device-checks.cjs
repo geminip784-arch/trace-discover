@@ -217,6 +217,10 @@ const SCREENS = [
   { id: 'd-dots-puzzle', book: 'drawing', act: (page) => tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500) },
   { id: 'd-dots-coloring', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return joinDots(page); } },
   { id: 'g-ispy', game: ['ispy', 'ispy-kitchen'], seen: true, wait: 2500 },
+  // I spy's whole rooms: level 2 among shelves, level 3 (two letters) on open ground and under water.
+  { id: 'g-ispy-kitchen-2', game: ['ispy', 'ispy-kitchen'], seen: true, ispy: 2, wait: 2500 },
+  { id: 'g-ispy-zoo-3', game: ['ispy', 'ispy-zoo'], seen: true, ispy: 3, wait: 2500 },
+  { id: 'g-ispy-sea-3', game: ['ispy', 'ispy-sea'], seen: true, ispy: 3, wait: 2500 },
   { id: 'p-chalk-almost', url: '?practice=A', wait: 300, stars: ['A'], act: (page) => missOnPage2(page) },
   { id: 'b-abc-last', book: 'abc', act: (page) => lastBoardPage(page) },
   // PR I: the first time she opens free drawing: the crayon box starts open.
@@ -687,6 +691,7 @@ async function checkScreen(browser, base, { dev, s, dir, row }) {
   if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
   if (s.match) { extra['td.child.c1.howto'] = '["match"]'; extra['td.child.c1.match'] = JSON.stringify({ [s.game[1]]: s.match }); }
   if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
+  if (s.ispy) extra['td.child.c1.ispy'] = JSON.stringify({ level: s.ispy });
   if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
   if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
   if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);
