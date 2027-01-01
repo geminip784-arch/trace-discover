@@ -45,6 +45,12 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - The sides of a square or a triangle count in any order and either way, and so does the whole shape in one go. Jugnu shows them down and across, as the letters' sticks.
 - A shape is never due for review; its star is a game's star.
 
+## Words to trace
+- The sixth tile on the flip books' page (the blackboard with "sun") opens them: eight pages of six pictures, each with its word, and a tile that turns to the next page. All always open: it is study. The word with the most small letters she has a star for glows softly; it only suggests.
+- A word is written in small letters on one set of lines, letter by letter, in her name's two rounds, with the same checks, help and 45 px leeway (`name-game.js`, `id` and `card`). Then its picture comes up with the word under it, and she is back on its page.
+- Every word is three letters and a thing she can name from its picture (`WORD_PAGES` in `src/words.js`; the pictures are `data/flip-words.js`). No verbs or feelings.
+- A word is never due for review; its star is a game's star (`word-cat`). No voice yet: it works without sound.
+
 ## The flip books
 - The toy blocks in the Learn room (c, a, t on them) open five steps, all always open, never locked. First sound, last sound and middle sound: she sees a picture, flips that page of the book, then taps the green tick; in the last rounds of the last two, two pages flip. Read it (step 2): the book shows a word and she picks its picture from three with the same ending. Sentences: "The cat is on the box", three pages flip and a scene shows what they say. Five rounds each, new words every play where the word list allows it.
 - Flipping alone must never win: every flipping page opens empty, the tick waits until all are filled, and no page says it is the right one.

@@ -249,6 +249,9 @@ const SCREENS = [
   { id: 's-triangle', book: 'shapes', act: (page) => tapWait(page, '[data-game="shape-triangle"]', 3500) },
   // The flip books, from the toy blocks: the five steps, a book, a wrong word beside the asked one, three pictures, a sentence.
   { id: 'f-steps', book: 'flip' },
+  // The words to trace, from the flip books' page: a page of words, and one with letters above and below the line.
+  { id: 'w-words', book: 'flip', act: (page) => tapWait(page, '[data-game="words"]', 1200) },
+  { id: 'w-trace', book: 'flip', act: async (page) => (await tapWait(page, '[data-game="words"]', 900)) && (await tapWait(page, '[data-game="more"]', 900)) && tapWait(page, '[data-game="word-pig"]', 3500) },
   { id: 'f-first', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-1"]', 1500) },
   { id: 'f-first-wrong', book: 'flip', howto: ['flip'], act: (page) => missWord(page) },
   { id: 'f-read', book: 'flip', howto: ['flip'], act: (page) => tapWait(page, '[data-game="flip-2"]', 1500) },
