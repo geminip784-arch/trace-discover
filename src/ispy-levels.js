@@ -13,7 +13,7 @@ import { PAINTING, ISPY_ROOMS, AIR_THINGS, ANIMAL_PLACES } from '../data/ispy-ro
 import { shuffle, objectsFor, inScenes, preferPlace, withoutLookalikes, WORD_TILES } from './finds.js';
 import { sameSound } from './match-levels.js';
 import { isShort } from './render.js';
-import { shortColumn, minTarget } from './rooms.js';
+import { shortColumn } from './rooms.js';
 
 // things: how many stand in the place (fewer on a phone). letters, finds: what is asked.
 // upAfter: good plays in a row that move her up. A good play has at most upAt slips; downAt or more move
@@ -85,10 +85,11 @@ export function roomScene(place, level, { stars = [], last = [], count = ISPY.th
 // ---- where they stand (CSS px) ----
 // A thing is a box: its picture, `size` square at most, standing on its ground, and its word hanging
 // under it. All things on one screen have one size. tag: her letter's card, as above the tiles of level 1.
-// A box is never narrower than a thing she taps may be (`wide`), however small the picture.
+// A box is never narrower than `wide`, however small the picture: a thing she can tap, with room for
+// its word on one line.
 // zoomCost: the painting comes nearer only where that makes the things bigger by this much (px per 1x of zoom).
-export const ROOM_FIT = { max: 132, step: 2, gap: 8, label: 32, zooms: [1, 1.15, 1.3, 1.45, 1.6, 1.8], zoomCost: 25, pans: 16, bottom: 58 };
-export const ROOM_FIT_SHORT = { ...ROOM_FIT, max: 100, gap: 4, label: 19, bottom: 38 };
+export const ROOM_FIT = { max: 132, wide: 88, step: 2, gap: 8, label: 32, zooms: [1, 1.15, 1.3, 1.45, 1.6, 1.8], zoomCost: 25, pans: 16, bottom: 58 };
+export const ROOM_FIT_SHORT = { ...ROOM_FIT, max: 100, wide: 76, gap: 4, label: 19, bottom: 38 };
 const AIR_MOST = 3;
 
 // The screen's free part: between the button columns, under the card and over the grown-up's line.
@@ -149,7 +150,7 @@ export function roomLayout(place, w, h, n, airs = 0) {
   const room = ISPY_ROOMS[place];
   const area = roomArea(w, h);
   const { f, tag } = area;
-  const wideAt = (size) => Math.max(size, minTarget(h));
+  const wideAt = (size) => Math.max(size, f.wide);
   let best = null;
   for (const zoom of f.zooms) {
     const s = Math.max(w / PAINTING.w, h / PAINTING.h) * zoom;

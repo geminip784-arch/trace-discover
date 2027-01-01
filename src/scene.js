@@ -69,7 +69,7 @@ export function fitWord(it) {
   paint(shows.word);
   label.classList.remove('wrap');
   if (!isShort(window.innerHeight)) return;
-  const max = it.el.clientWidth - WORD_FIT.pad;
+  const max = it.el.clientWidth - (it.pad ?? WORD_FIT.pad);
   const need = label.offsetWidth;
   if (!(max > 0) || need <= max) return;
   const base = parseFloat(getComputedStyle(label).fontSize);

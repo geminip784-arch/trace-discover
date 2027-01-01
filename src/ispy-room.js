@@ -24,6 +24,7 @@ const HINT_STEP_MS = 130; // from one word to the next
 const HINT_HOLD_MS = 2200; // all first letters stay lit
 const WRONG_HINT = 2;   // wrong taps in a row that bring the hint
 const WAIT_PICTURES_MS = 2500;
+const WORD_PAD = 2;     // a word may be as wide as its thing's box: there is no card's rim to keep clear of
 const HINT_INK = '#1565C0';
 
 // onDone(slips): all found. Returns { scene, stop, pause, resume, showMe }.
@@ -67,7 +68,7 @@ export function startRoom(view, { place, level, stars = [], last = [], onDone = 
     el.setAttribute('aria-label', o.word);
     el.innerHTML = `<div class="wt-pic">${picture(o)}</div><div class="sc-word show"></div>`;
     stage.append(el);
-    const it = { ...o, el, label: el.lastElementChild, found: false, shows: { word: o.word, letter: o.letter, color: null } };
+    const it = { ...o, el, label: el.lastElementChild, found: false, pad: WORD_PAD, shows: { word: o.word, letter: o.letter, color: null } };
     el.addEventListener('click', (e) => { e.stopPropagation(); if (alive) tap(it); }, { signal: listening.signal });
     return it;
   });
@@ -173,7 +174,7 @@ export function startRoom(view, { place, level, stars = [], last = [], onDone = 
   function fitCard() {
     if (!card.classList.contains('words')) return;
     card.style.setProperty('--wc', '100px');
-    card.style.setProperty('--wc', `${cardSize(width(), height() * (scene.asks.length > 1 ? 0.66 : 1), card.offsetWidth / 100)}px`);
+    card.style.setProperty('--wc', `${cardSize(width(), height() * (scene.asks.length > 1 ? 0.62 : 1), card.offsetWidth / 100)}px`);
   }
 
   // ---- the hint ----
