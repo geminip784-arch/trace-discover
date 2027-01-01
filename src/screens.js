@@ -17,9 +17,9 @@ import {
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, readPages,
   finishOldPractices, readChildren, chooseChild, readWelcomed,
 } from './storage.js';
-import { needsSetup, tileFontSize, LOCK_MS } from './children.js';
+import { needsSetup, tileFontSize } from './children.js';
 import { drawChildrenPage } from './setup.js';
-import { createHold } from './hold.js';
+import { gearHTML, holdGear } from './gear-hold.js';
 import {
   enrolStars, pickToday, dueToday, recordPractice, recordReview, reviewLogEntry, isDay,
 } from './review.js';
@@ -34,7 +34,7 @@ import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { loadChar } from './game.js';
 import { createWritingScreens } from './writing-screens.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
-import { ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, NEXT_PAGE } from './art.js';
+import { ICONS, ANIMAL_ART, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { cornerButtons, viewClass } from './screen-parts.js';
 import { boardPageGrid, nextPageOf } from './phone-layout.js';
@@ -331,7 +331,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     view.innerHTML = `<div class="door-scene"><img class="door-pic" src="${DOOR_ART.closed}" alt="" draggable="false"><img class="door-pic door-open" src="${DOOR_ART.open}" alt="" draggable="false"></div>
       <img class="door-jugnu" src="${HOME_ART.jugnu}" alt="" draggable="false">
       <div class="kid-tiles"></div>
-      <div class="gear" role="button" aria-label="Children (press and hold)">${GEAR}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100"/></svg></div>`;
+      ${gearHTML('Children (press and hold)')}`;
     const scene = view.querySelector('.door-scene');
     const buddy = view.querySelector('.door-jugnu');
     const tiles = view.querySelector('.kid-tiles');
@@ -400,45 +400,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     // The painting is not a button: a tap anywhere else wiggles the tiles, to show where to tap.
     view.addEventListener('click', () => { if (!busy) wiggle(tiles); });
 
-    // The gear: press and hold for LOCK_MS (a ring fills round it) to open the children page.
-    const gear = view.querySelector('.gear');
-    const ring = gear.querySelector('.ring circle');
-    let holdId = null;
-    const hold = createHold({
-      ms: LOCK_MS,
-      onProgress: (f) => {
-        ring.style.strokeDashoffset = String(100 * (1 - f));
-        gear.classList.toggle('holding', f > 0 && f < 1);
-      },
-      onDone: () => { holdId = null; if (!busy) go(navigate(state, { type: 'openParents' })); },
-      onShort: () => wiggle(gear),
-    });
-    const step = (now) => {
-      if (!hold.holding()) return;
-      hold.tick(now);
-      requestAnimationFrame(step);
-    };
-    gear.addEventListener('click', (e) => e.stopPropagation()); // the hold is the gear's only answer
-    gear.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (busy || holdId !== null) return;
-      holdId = e.pointerId;
-      try { gear.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-      hold.press(performance.now());
-      requestAnimationFrame(step);
-    });
-    const letGo = (e) => {
-      if (e.pointerId !== holdId) return;
-      holdId = null;
-      hold.release(performance.now());
-    };
-    gear.addEventListener('pointerup', letGo);
-    gear.addEventListener('lostpointercapture', letGo);
-    gear.addEventListener('pointercancel', (e) => {
-      if (e.pointerId !== holdId) return;
-      holdId = null;
-      hold.cancel();
-    });
+    // The gear (src/gear-hold.js) opens the children page.
+    holdGear(view.querySelector('.gear'), { isBusy: () => busy, onDone: () => go(navigate(state, { type: 'openParents' })) });
   }
 
   // ---- the children page (Slice 8A part 2), for a grown-up ----
