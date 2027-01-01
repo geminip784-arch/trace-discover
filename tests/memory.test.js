@@ -1,12 +1,12 @@
 // Run: node --test tests/memory.test.js
 // Slice 5N: Memory. Cards face down; she turns two; a pair stays up, two that
-// do not match turn back. Three levels, each opened by 2 finished boards (Slice 5R) of the one before.
+// do not match turn back. Five levels, each opened by 2 finished boards (Slice 5R) of the one before.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   MEMORY, MEMORY_GAMES, MEMORY_PICTURES, memoryLevel, memoryBoard, memoryKey, memoryPlay, memoryLevelOpen,
-  startMemory, flipCard, hideMismatch, showMeMemory,
+  startMemory, flipCard, hideMismatch, showMeMemory, memoryHint, memoryLetter, memoryCardName, lettersClash,
   gamesOf, kindOf, boardFit, BOARD, shadowsClash, gameLogEntry, showMeLogEntry,
 } from '../src/games.js';
 import { gameTile } from '../src/game-menu.js';
@@ -40,13 +40,13 @@ const SCREENS = [[1280, 626], [1280, 800]];
 // ---- the menu ----
 
 test('Memory is the sixth kind, with one tile per level', () => {
-  assert.deepEqual(gamesOf('memory'), ['memory-1', 'memory-2', 'memory-3']);
+  assert.deepEqual(gamesOf('memory'), ['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5']);
   assert.deepEqual(MEMORY_GAMES, gamesOf('memory'));
   for (const id of MEMORY_GAMES) {
     assert.equal(kindOf(id), 'memory');
     assert.ok(isInlineSvg(MENU[id]), id);
   }
-  assert.deepEqual(MEMORY_GAMES.map(memoryLevel), [1, 2, 3]);
+  assert.deepEqual(MEMORY_GAMES.map(memoryLevel), [1, 2, 3, 4, 5]);
   const sets = navigate({ screen: 'games' }, { type: 'openKind', kind: 'memory' });
   assert.deepEqual(sets, { screen: 'games', kind: 'memory' });
   for (const game of MEMORY_GAMES) {
@@ -65,18 +65,20 @@ test('the instruction line; on a card only its word (PR F, F2), never a counter'
   const code = readFileSync(new URL('../src/memory.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
   // PR F (F2): the only text is each card's own word, under its picture, when it is face up.
   assert.deepEqual(code.match(/textContent/g), ['textContent']);
-  assert.match(code, /querySelector\('\.mm-word'\)\.textContent = itemWord\(deal\.cards\[box\.slot\]\.pic\)/);
+  assert.match(code, /querySelector\('\.mm-word'\)\.textContent = itemWord\(pic\)/);
   assert.doesNotMatch(code, /innerText|<text/, 'memory.js writes no other text');
   assert.doesNotMatch(code, /moves|tries|turns\s*\+=|counter/i, 'no move counter');
 });
 
 // ---- levels and layout ----
 
-test('the three levels: 3 pairs in 2 x 3, 6 pairs in 3 x 4, 8 pairs in 4 x 4', () => {
+test('the levels: 3 pairs in 2 x 3, 6 in 3 x 4, 8 in 4 x 4, 10 in 4 x 5, then 6 with letters', () => {
   assert.deepEqual(MEMORY.layouts, {
     1: { pairs: 3, rows: 2, cols: 3 },
     2: { pairs: 6, rows: 3, cols: 4 },
     3: { pairs: 8, rows: 4, cols: 4 },
+    4: { pairs: 10, rows: 4, cols: 5 },
+    5: { pairs: 6, rows: 3, cols: 4, letters: true },
   });
   for (const level of MEMORY.levels) {
     const { pairs, rows, cols } = MEMORY.layouts[level];
@@ -175,7 +177,7 @@ test('a play never repeats the last board\'s set of pictures', () => {
       last = [memoryKey(b)];
     }
     // Even a pool with only one other set gives a new one.
-    const pool = MEMORY_PICTURES.slice(0, MEMORY.layouts[level].pairs);
+    const pool = memoryBoard(level, seeded(2)).pics; // no two of them too close
     const key = memoryKey(memoryBoard(level, seeded(1), pool));
     assert.equal(key, [...pool].sort().join('|'));
   }
@@ -274,6 +276,62 @@ test('show me is logged as help, never as her move', () => {
   assert.doesNotMatch(showMe, /flipCard\(|gameLogEntry\(|matched/, 'show me finds nothing for her');
 });
 
+// ---- level 5: a picture and its first letter ----
+
+test('a letters board: one card of each pair is the capital its picture starts with, and only one pair fits', () => {
+  const seen = new Set();
+  for (let seed = 1; seed <= 400; seed++) {
+    const b = memoryBoard(5, seeded(seed));
+    assert.equal(new Set(b.pics.map(memoryLetter)).size, 6, 'six letters');
+    for (const pic of b.pics) {
+      seen.add(memoryLetter(pic));
+      const two = b.cards.filter((c) => c.pic === pic);
+      assert.deepEqual(two.map((c) => c.letter ?? null).sort(), [pic[0].toUpperCase(), null].sort(), pic);
+      assert.deepEqual(two.map(memoryCardName).sort(), [pic, pic[0].toUpperCase()].sort(), 'the log names the letter');
+      for (const other of b.pics) if (other !== pic) assert.ok(!lettersClash(pic, other), `${pic} and ${other}`);
+    }
+  }
+  assert.equal(seen.size, 25, 'every letter with a picture comes up (X has none)');
+  // One sound, or another word for the picture with the other's letter.
+  for (const [a, b] of [['cat', 'kite'], ['cake', 'queen'], ['goat', 'jug'], ['rabbit', 'ball'], ['ball', 'rabbit'], ['alligator', 'cat'], ['van', 'cup'], ['lamp', 'lemon']]) {
+    assert.ok(lettersClash(a, b), `${a} and ${b}`);
+  }
+  assert.ok(!lettersClash('sun', 'dog'));
+  // Levels 1 to 4 have no letters.
+  for (const level of [1, 2, 3, 4]) assert.ok(memoryBoard(level, seeded(level)).cards.every((c) => !('letter' in c)));
+});
+
+test('the "?" on levels 4 and 5: once she has a pair, never one she is still looking for', () => {
+  for (const level of MEMORY.levels) {
+    const b = memoryBoard(level, seeded(level));
+    const first = memoryHint(b, startMemory());
+    assert.equal(first.kind, 'pair');
+    assert.equal(b.cards[first.slots[0]].pic, b.cards[first.slots[1]].pic);
+    const two = pairOf(b, b.pics[0]);
+    for (const matched of [two, [...two].reverse()]) {
+      const state = { up: [], matched };
+      const hint = memoryHint(b, state);
+      if (level <= 3) assert.equal(hint.kind, 'pair');
+      else if (level === 4) assert.deepEqual(hint, { kind: 'peek', slots: showMeMemory(b, state) });
+      else {
+        assert.equal(hint.kind, 'found');
+        assert.deepEqual([...hint.slots].sort(), [...two].sort());
+        assert.ok(b.cards[hint.slots[0]].letter, 'the letter first');
+      }
+      assert.deepEqual(state, { up: [], matched }, 'the hint changes nothing');
+    }
+    assert.equal(memoryHint(b, { up: mismatch(b), matched: [] }), null);
+    assert.equal(memoryHint(b, { up: [], matched: b.cards.map((c) => c.slot) }), null);
+  }
+});
+
+test('level 5 hides a picture\'s word until its pair is found or Jugnu shows it', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /\.mm-letters \.mm-card:not\(\.matched\):not\(\.peek\) \.mm-word \{ visibility: hidden; \}/);
+  const src = readFileSync(new URL('../src/memory.js', import.meta.url), 'utf8');
+  assert.match(src, /if \(letters\.length\) board\.el\.classList\.add\('mm-letters'\)/);
+});
+
 // ---- the log ----
 
 test('one game entry per two cards turned: the two pictures, and whether they match', () => {
@@ -289,12 +347,14 @@ test('one game entry per two cards turned: the two pictures, and whether they ma
 test('a level opens after 2 finished boards of the one before, in order (Slice 5R: was 3)', () => {
   assert.equal(MEMORY.unlockAfter, 2);
   const lockedWith = (boards) => MEMORY_GAMES.filter((id) => gameTile(id, [], {}, boards).locked);
-  assert.deepEqual(lockedWith({}), ['memory-2', 'memory-3']);
-  assert.deepEqual(lockedWith({ 1: 1 }), ['memory-2', 'memory-3']);
-  assert.deepEqual(lockedWith({ 1: 2 }), ['memory-3']);
-  assert.deepEqual(lockedWith({ 1: 2, 2: 1 }), ['memory-3']);
-  assert.deepEqual(lockedWith({ 1: 2, 2: 2 }), []);
-  assert.deepEqual(lockedWith({ 2: 9 }), ['memory-2', 'memory-3'], 'level 3 needs level 2 open too');
+  assert.deepEqual(lockedWith({}), ['memory-2', 'memory-3', 'memory-4', 'memory-5']);
+  assert.deepEqual(lockedWith({ 1: 1 }), ['memory-2', 'memory-3', 'memory-4', 'memory-5']);
+  assert.deepEqual(lockedWith({ 1: 2 }), ['memory-3', 'memory-4', 'memory-5']);
+  assert.deepEqual(lockedWith({ 1: 2, 2: 1 }), ['memory-3', 'memory-4', 'memory-5']);
+  assert.deepEqual(lockedWith({ 1: 2, 2: 2 }), ['memory-4', 'memory-5']);
+  assert.deepEqual(lockedWith({ 1: 2, 2: 2, 3: 2 }), ['memory-5'], 'a child who had done level 3 finds level 4 open');
+  assert.deepEqual(lockedWith({ 1: 2, 2: 2, 3: 2, 4: 2 }), []);
+  assert.deepEqual(lockedWith({ 2: 9 }), ['memory-2', 'memory-3', 'memory-4', 'memory-5'], 'level 3 needs level 2 open too');
   assert.equal(memoryLevelOpen(1, {}), true);
   // Missing piece's rounds never open a Memory level, nor the other way round.
   assert.equal(gameTile('memory-2', [], { 1: 9 }, {}).locked, true);

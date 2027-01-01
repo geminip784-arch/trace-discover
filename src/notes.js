@@ -110,11 +110,19 @@ export const GAME_NOTES = {
 
 export const gameNote = (kind) => GAME_NOTES[kind] ?? null;
 
+const TURN_NOTE = 'Tap a piece to turn it, then drag it in';
+export const MISSING_HINT_NOTE = 'Turn a piece until it looks like the gap';
+
 // A set with its own line, in place of its kind's.
 export const SET_NOTES = {
+  // Memory's letters level.
+  'memory-5': 'Find the letter each picture starts with',
   // Slice 10F: Dot Detective (from the Urdu board), levels 1 and 2, and level 3 (its own line).
   detective: 'Pick the dots that finish the letter',
   'detective-3': 'Tap the dots onto the letter',
+  // Missing piece, the levels whose pieces she turns.
+  'missing-5': TURN_NOTE,
+  'missing-6': TURN_NOTE,
   // The flip books, before a round's own line (flipNote).
   'flip-1': 'Flip to the first sound, then tap the tick',
   'flip-2': 'Read the word, then tap its picture',
@@ -129,6 +137,7 @@ export const SET_NOTES = {
   'num-look': 'How many fireflies did you see?',
   'num-ten': 'How many more to fill the box?',
   days: 'The days of the week: read them out together', // each train has its own line: src/days.js daysNote
+  skies: 'A whole day goes by: say the names together', // each row has its own line: src/skies.js skiesNote
   cases: 'Match the big and small letters', // each round has its own line: src/cases.js casesNote
   telling: 'What time is it?', // each round has its own line: src/telling.js tellingNote
   // Sort it's newer sets; each board has its own line: sortNote.
@@ -247,3 +256,9 @@ export const needsHomeScreenNote = ({ ios, standalone, seen }) => ios === true &
 // itself a Mac, but a Mac has no touch screen.
 export const isAppleTouch = ({ userAgent = '', platform = '', maxTouchPoints = 0 } = {}) =>
   /iPad|iPhone|iPod/.test(userAgent) || (platform === 'MacIntel' && maxTouchPoints > 1);
+
+// I spy, levels 2 and 3 (level 1 has its kind's line). letters: the ones asked for.
+export function ispyNote(level, letters) {
+  if (level === 1) return GAME_NOTES.ispy;
+  return letters.length > 1 ? `Two letters: what starts with ${letters[0]}, and what with ${letters[1]}?` : `Look all around: what starts with ${letters[0]}?`;
+}

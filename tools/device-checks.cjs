@@ -45,7 +45,7 @@
 //   - home in the phone row (phoneLayout) on an installed phone size.
 // It plays a made-up child ("Mina").
 
-const { openFromHome, tapTarget, tapHome } = require('./room-path.cjs');
+const { openFromHome, tapTarget, openTopic, tapHome } = require('./room-path.cjs');
 // Playwright is loaded only when the check runs, so tests can read DEVICES without it (CI has no Playwright).
 const playwright = () => require('playwright');
 const http = require('http');
@@ -200,9 +200,14 @@ const SCREENS = [
   { id: 'g-missing-2', game: ['missing', 'missing-2'] },
   { id: 'g-missing-3', game: ['missing', 'missing-3'] },
   { id: 'g-missing-4', game: ['missing', 'missing-4'] },
+  { id: 'g-missing-5', game: ['missing', 'missing-5'], howto: ['missing-turn'] },
+  { id: 'g-missing-6', game: ['missing', 'missing-6'], howto: ['missing-turn'] },
   { id: 'g-memory-1', game: ['memory', 'memory-1'] },
   { id: 'g-memory-2', game: ['memory', 'memory-2'] },
   { id: 'g-memory-3', game: ['memory', 'memory-3'] },
+  // Levels 4 and 5 with every card face up: 20 words in their cards; the letters and the pictures.
+  { id: 'g-memory-4-up', game: ['memory', 'memory-4'], act: (page) => allFaceUp(page) },
+  { id: 'g-memory-5-up', game: ['memory', 'memory-5'], act: (page) => allFaceUp(page) },
   { id: 'b-abc', book: 'abc' },
   { id: 'b-num', book: 'num' },
   // Extra checks (not in the list asked for): the Urdu board's font, and a review's copy round.
@@ -217,6 +222,10 @@ const SCREENS = [
   { id: 'd-dots-puzzle', book: 'drawing', act: (page) => tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500) },
   { id: 'd-dots-coloring', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return joinDots(page); } },
   { id: 'g-ispy', game: ['ispy', 'ispy-kitchen'], seen: true, wait: 2500 },
+  // I spy's whole rooms: level 2 among shelves, level 3 (two letters) on open ground and under water.
+  { id: 'g-ispy-kitchen-2', game: ['ispy', 'ispy-kitchen'], seen: true, ispy: 2, wait: 2500 },
+  { id: 'g-ispy-zoo-3', game: ['ispy', 'ispy-zoo'], seen: true, ispy: 3, wait: 2500 },
+  { id: 'g-ispy-sea-3', game: ['ispy', 'ispy-sea'], seen: true, ispy: 3, wait: 2500 },
   { id: 'p-chalk-almost', url: '?practice=A', wait: 300, stars: ['A'], act: (page) => missOnPage2(page) },
   { id: 'b-abc-last', book: 'abc', act: (page) => lastBoardPage(page) },
   // PR I: the first time she opens free drawing: the crayon box starts open.
@@ -227,8 +236,11 @@ const SCREENS = [
   { id: 'w-days-1', book: 'days', howto: ['days'], wait: 6500 },
   { id: 'w-days-4', book: 'days', howto: ['days'], wait: 6500, act: async (page) => {
     await page.evaluate(() => localStorage.setItem('td.child.c1.days', '4'));
-    return (await tapWait(page, '#back', 900)) && tapTarget(page, 'shelf');
+    return (await tapWait(page, '#back', 900)) && openTopic(page, 'days');
   } },
+  // The everyday shelf's page; day and night: the first row's cards (the whole day has gone by).
+  { id: 'w-everyday', book: 'everyday' },
+  { id: 'w-skies', book: 'skies', howto: ['skies'], wait: 6200 },
   // Explore: the world map, the globe's surprise, Asia's countries, a country with one region, Australia's two sets, Peru's places (the longest names); PR K: Pakistan's regions, a region's landmarks (Sindh's names are the longest), a landmark.
   { id: 'x-map', book: 'world' },
   { id: 'x-surprise', book: 'surprise' },
@@ -690,6 +702,7 @@ async function checkScreen(browser, base, { dev, s, dir, row }) {
   if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
   if (s.match) { extra['td.child.c1.howto'] = '["match"]'; extra['td.child.c1.match'] = JSON.stringify({ [s.game[1]]: s.match }); }
   if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
+  if (s.ispy) extra['td.child.c1.ispy'] = JSON.stringify({ level: s.ispy });
   if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
   if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
   if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);

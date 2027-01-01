@@ -6,9 +6,11 @@ import { cleanReviews, cleanPracticeMore, recordPractice } from './review.js';
 import { finishedEarlier } from './progress.js';
 import { flipSaved } from './flip.js';
 import { packDrawing, unpackDrawing, cleanPapers, placeDrawing } from './my-drawings.js';
+import { skiesLevel } from './skies.js';
 import { cleanRescues, addRescue } from './rescue.js';
 import { cleanQuest, setLevel, QUEST_LEVELS } from './quest.js';
 import { daysLevel } from './days.js';
+import { ispySaved } from './ispy-levels.js';
 import { isNumberGame, NUMBERS } from './numbers.js';
 import { MATCH_GAMES } from './game-list.js';
 import { matchLevelOk } from './match-levels.js';
@@ -798,6 +800,28 @@ export function saveChildAge(id, age, store = baseStore()) {
   }
 }
 
+// I spy: her level, the same in all seven places, and her good plays in a row at it, { level, good },
+// per child (src/ispy-levels.js afterIspy says when it changes).
+export const ISPY_KEY = 'td.ispy';
+
+export function readIspy(store = activeStore()) {
+  const start = firstLevel('ispy', store);
+  try {
+    return ispySaved(JSON.parse(store.getItem(ISPY_KEY) ?? 'null'), start);
+  } catch {
+    return ispySaved(null, start);
+  }
+}
+
+export function saveIspy(saved, store = activeStore()) {
+  try {
+    store.setItem(ISPY_KEY, JSON.stringify(ispySaved(saved)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // The days of the week: her level, per child (src/days.js nextDaysLevel says when it changes).
 
 export const DAYS_KEY = 'td.days';
@@ -820,6 +844,27 @@ export function saveDaysLevel(level, store = activeStore()) {
 }
 
 // ---------------------------------------------------------------------------
+// Day and night: her level, per child (src/skies.js nextSkiesLevel says when it changes).
+
+export const SKIES_KEY = 'td.skies';
+
+export function readSkiesLevel(store = activeStore()) {
+  try {
+    return skiesLevel(JSON.parse(store.getItem(SKIES_KEY) ?? String(firstLevel('skies', store))));
+  } catch {
+    return 1;
+  }
+}
+
+export function saveSkiesLevel(level, store = activeStore()) {
+  try {
+    store.setItem(SKIES_KEY, JSON.stringify(skiesLevel(level)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // The flip books: the step that suits her now and the days she did well at it,
 // { step, days }, per child (src/flip.js flipSaved, flipAfterPlay).
 
@@ -1230,6 +1275,6 @@ export function readReport(id, store = baseStore()) {
     pages: readPages(mine),
     attempts: readAttempts(mine),
     tries: readTries(mine),
-    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine) },
+    levels: { quest: readQuest(mine).level, cases: readCases(mine).level, telling: readTelling(mine).level, days: readDaysLevel(mine), skies: readSkiesLevel(mine) },
   };
 }

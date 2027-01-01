@@ -4,7 +4,8 @@
 //   - from the front door's gear, after its 3-second press-and-hold lock;
 //   - once after the Slice 8A update, so a parent can add more children;
 //   - at index.html?setup=1.
-// Under the children: saving and restoring a backup (src/backup-view.js).
+// Under the children: saving and restoring a backup (src/backup-view.js), and the install
+// guide (src/install-guide.js), which stands at the top on the first run in a browser tab.
 // A parent can add a child (up to 6), change a child's name, how to say it,
 // picture and color. A changed name restarts only that child's name book.
 // The form also takes the child's age (optional): the level new games start at (src/ages.js).
@@ -30,6 +31,7 @@ import { askToKeep, KEEP_LINES } from './keep-storage.js';
 import { createBackup } from './backup-view.js';
 import { createChildSettings, SETTINGS_CSS } from './child-settings.js';
 import { showProgress, PROGRESS_CSS } from './progress-view.js';
+import { installPart, showInstallGuide, INSTALL_CSS } from './install-guide.js';
 
 const CSS = `
   .kids { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
@@ -90,7 +92,7 @@ const CSS = `
   .kids .rescued summary { cursor: pointer; }
   .kids .rescued ul { margin: 8px 0 0; gap: 4px; }
   .kids .rescued li { background: none; padding: 0; color: #8a90ab; }
-${SETTINGS_CSS}${PROGRESS_CSS}`;
+${SETTINGS_CSS}${PROGRESS_CSS}${INSTALL_CSS}`;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // The line under a child's name.
@@ -117,13 +119,13 @@ export function drawChildrenPage(root, { first = false, onDone = () => {}, doneL
     <p>${first
       ? 'Add each child who will play on this tablet (up to 6). Each one gets their own stars, finds and name book. Names stay on this device, and in any backup you save.'
       : 'Each child has their own stars, finds and name book. Names stay on this device, and in any backup you save.'}</p>
-    ${first ? '<section class="backup"></section>' : ''}
+    ${first ? `${installPart({ first })}<section class="backup"></section>` : ''}
     <ul></ul>
     <div class="row"><button type="button" class="add">Add a child</button><span class="full"></span></div>
     <form hidden autocomplete="off"></form>
     <p class="status" role="status"></p>
     <div class="row done"><button type="button" class="main finish">${doneLabel ?? (first ? 'Start' : 'Done')}</button><span class="why"></span></div>
-${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hidden></p>
+${first ? '' : `    <section class="backup"></section>\n    ${installPart()}\n`}    <p class="keep" hidden></p>
     <details class="rescued" hidden><summary></summary><ul></ul></details>
     <div class="row credits-link"><button type="button" class="show-credits" aria-expanded="false">Credits</button></div>
     <section class="credits" hidden><h2>Credits</h2><dl>${CREDITS.map((c) => `<dt>${esc(c.name)}</dt><dd>${esc(c.text)}</dd>`).join('')}</dl>
@@ -153,6 +155,10 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
     li.textContent = rescueLine(e);
     return li;
   }));
+
+  $('.open-guide')?.addEventListener('click', () => {
+    showInstallGuide(page, { onBack: () => $('.open-guide').focus({ preventScroll: true }) });
+  });
 
   const backup = createBackup($('.backup'), { first, onRestored }, doc);
 
@@ -221,7 +227,7 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
     return li;
   }
 
-  function openForm(id) {
+  function openForm(id, { focus = true } = {}) {
     editing = id;
     const state = readChildren();
     const old = id === 'new' ? null : childById(state, id);
@@ -312,7 +318,7 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
       closeForm();
     };
     draw();
-    name.focus();
+    if (focus) name.focus();
   }
 
   function closeForm() {
@@ -342,7 +348,8 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
   draw();
   if (first) {
     const unnamed = readChildren().list.find((c) => c.name === '');
-    openForm(unnamed ? unnamed.id : 'new');
+    // In a browser tab how to install, at the top, comes first: Safari would scroll past it to the name.
+    openForm(unnamed ? unnamed.id : 'new', { focus: !$('.install') });
   }
   return { remove: () => page.remove() };
 }

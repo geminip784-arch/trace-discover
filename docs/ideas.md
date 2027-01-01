@@ -100,7 +100,8 @@ counting thing), fairy (Jugnu is the only character).
 
 - **[later]** Odd one out: a tap is her answer there, so a plain tap is not a wiggle. If she taps cards just to see them move, a short press could be needed before a tap counts.
 - **[later]** The find-library pictures (alligator, letter pictures, shadows) have room round them in their 200 x 240 box, so they look a little smaller on a card than the games' own pictures. A per-picture crop would fill the cards better.
-- **[5H]** Missing piece: rotated pieces, which she turns to fit (a quarter that only fits once turned). Today pieces are never turned, so a quarter at another place is another outline.
+- ✅ (levels 5 and 6, Jan 1) **[5H]** Missing piece: rotated pieces, which she turns to fit (a quarter that only fits once turned). Today pieces are never turned, so a quarter at another place is another outline.
+- **[later]** Missing piece levels 1 to 4: the hint after three wrong tries and the "?" still show the right piece. Levels 5 and 6 show the idea instead; the same could be done for the first four.
 - **[later]** Missing piece level 4: a few cuts are thin (the star's top quarters, the sock's bottom-left corner). If she cannot tell them apart, raise the 25% bar in `tools/missing-cuts.js` and run `npm run missing-cuts`.
 
 ## Slice 5J: follow-ups
@@ -297,11 +298,11 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 ## Slice A2: the new clay art and the practice boards
 
 - ✅ (PR J) **[soon, Slice 7]** There is no service worker yet, so nothing is cached for offline use. When Slice 7 adds it, cache every file in `assets/art/manifest.json` (the A2 backdrops, boards, swatches and story poses included) with the app, so the practice boards work in airplane mode.
-- **[later]** The takhti is portrait, so on a landscape screen its writing surface is narrow and Urdu letters are about a third smaller than on the old white page. A landscape takhti picture from the artist would give them more room.
-- **[later]** Swapping in a landscape takhti needs no code change: the app reads the writing surface and frame only from the measurement `npm run art` makes (`data/boards.js`, the same numbers as `assets/art/manifest.json`; `tests/art-assets.test.js` and `tests/board.test.js` check this). Put the new picture in `art/incoming/`, point `board-takhti`'s `source` in `data/art-assets.js` at it, check its measuring hints there (`seed`, the colour tests, `frameSides` and the handle's `gap`, set for the portrait picture), run `npm run art`, and look at the box on `node tools/art-before-after.js boards`.
+- **[done, Jan 2027]** The takhti was portrait, so on a landscape screen its writing surface was narrow and Urdu letters were about a third smaller than on the old white page. It now lies on its side, the handle on the left (`board-takhti-wide.jpg`).
+- **[later]** The Learn room's painting still shows the takhti standing upright (she taps it to open the Urdu board). A new room picture could lay it on its side too.
 - **[later]** Matching inside-play's brightness exactly needs a lift of about 2.07, which washes the explore rooms' clay out; the pipeline uses 1.6 (`LIFT.most` in `data/art-assets.js`). Change that one number to go brighter.
 - **[later]** `explore-base.png.jpg` is a near copy of the empty den and is not used (`NOT_YET`); delete it from `art/incoming/` if it is not needed.
-- **[later]** Still to cut out: `grid-deen-objects`, `grid-skies-5`, `grid-ui-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
+- **[later]** Still to cut out: `grid-deen-objects`, `grid-ui-kit` (`NOT_YET`). The `place-*` tiles were cut in Slice H2.
 - **[later]** The cut-out model is not perfectly repeatable: a pipeline code change re-runs everything and can change a few bytes of an old cut-out (A2 kept the shipped logo as it was, which left the old design shipped; fixed in PR #77: every manifest entry now records `sourceSha` and `fileSha`, and `tests/art-assets.test.js` fails if a shipped picture is not built from its current master).
 - **[later]** On the blackboard the guide lines are chalk white and soft yellow with only a hint of sky blue and grass green. If she relies on the line colours by name, the hints could be stronger.
 
@@ -372,6 +373,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - The number scenes now stand in the number path's meadow for every room the scene picks (the kitchen's cups, the bedroom's teddies...). The rules still pick a room for the things; a meadow per room, or room paintings for the number scenes, would tie the things to their place again.
 - I spy's shelf spot is a small framed painting and the clay glasses drawn in code on top of the games shelf, because the shelf painting has seven cubbies and all are taken. A repainted shelf with eight cubbies would make I spy a cubby like the others.
 - I spy plays a find scene for one of her starred letters whose things live in that place (any letter that fits, before she has one).
+- I spy, a fourth level (games plan, ages 7 and up): find by a clue in pictures, such as a red splash and the letter C. It needs a checked color for every find picture; `data/sort-things.js` has one for about half of them.
 - The shadows are now made from the clay pictures (plum-grey clay). Their outlines are the clay things' outlines, not the drawn shadows'; the drawn `shadowArt` stays for the rules and their tests. Two more look-alike groups were added by eye (lion with cat and dog; the cup with the jug and kettle).
 - The tracing rounds' Jugnu still flies at the letters' scale (only the practice pages' Jugnu has the fixed size asked for).
 
@@ -400,7 +402,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 ## From PR I (the 7-inch tablet, the drawing book in clay)
 - ✅ (PR I) Small 7-inch tablets were never in the device check. Done in PR I: 1024 x 600 and 1024 x 530 are in it and every screen passes.
 - The 1024 x 530 browser-tab size is an estimate (as the smallest phone's is); a measurement on a real 7-inch tablet in Chrome would confirm it.
-- On the small tablet the Urdu board turns pages (32 places, then 10 letters). A second takhti page with letters at 88 px could instead be one page if the takhti's handle and rims were drawn thinner on a small screen.
+- On the small tablet the Urdu board turns pages (32 places, then 10 letters). A second takhti page with letters at 88 px could instead be one page if the takhti's handle and rims were drawn thinner on a small screen. (Jan 2027: the handle is on the left now, so the first page holds more letters; it still turns pages.)
 
 ## From the jungle adventure ("Find the lost duck")
 - A jungle painting, and a hero with a body (standing and walking), in place of the dark garden painting and the child's animal badge.
@@ -425,7 +427,7 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.
 
 ## After Explore slice 1 (the world map and the surprise globe)
-- **[later]** More on the Explore room's everyday shelf: weather and seasons (their pictures are raw art, `grid-weather.jpg` and `grid-seasons.jpg`), then day and night, animals, the body. The second topic needs a screen for the shelf, one cubby a topic; today its one topic, the days of the week, opens at once.
+- **[later]** More on the Explore room's everyday shelf: weather and seasons (their pictures are raw art, `grid-weather.jpg` and `grid-seasons.jpg`), then animals, the body. Each gets a tile on the shelf's page (`TOPICS` in `src/everyday.js`); two cubbies of the painted shelf are still empty.
 - **[later]** The days of the week said aloud, as each wagon's name shows: with the voice work.
 - **[later]** Nothing on the map answers in words or sounds of its own yet: an animal could make its sound once there are recordings.
 - **[later]** With about 15 countries on one continent, a very small phone's cards are still big enough to tap, but their pictures are small: pages of cards would be kinder.

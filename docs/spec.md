@@ -51,6 +51,7 @@ It lists each child (picture, name, how the voice says it) with Progress, Change
 - **Backup** (`src/backup.js`, `src/backup-view.js`): one file with every child's look and all of their own keys, saved drawings too; not the device settings or voice clips. On an iPad or iPhone it goes through the share screen (Save to Files); on Android it can be sent (Drive, mail) or saved to Downloads. The first run offers Restore too.
 - **Restore** shows each child in the file beside the same name on this device, with stars, drawings and the last day played. A child who is not here is added; one with progress here keeps it unless the parent chooses the backup's, and that asks once more. Nothing is mixed. If it cannot be finished (storage full), everything is put back as it was.
 - **Progress** (`src/progress-view.js`; what it says: `src/progress-report.js`) shows one child: the last seven days, with a tick on each day played; the practice-more list as "Worth practicing again", with the reasons; every letter, number, shape and the name as not started, started, has the star or passed every check; how many strokes began away from their starting point in each of the last four weeks (a week the log no longer holds whole is left out); and how many sets of each game were finished at least once. A tap on a letter tells more and writes it again, stroke by stroke, the way the child last did (`td.tries`, `src/last-tries.js`): the newest writing and, beside a good one, the last that did not count. A tracing is kept only until there is free writing. It only reads, compares no children and calls nothing good or bad. Writing from before this page cannot be watched.
+- **Install guide** (`src/install-guide.js`): how to put the app on the home screen and how to keep a child inside it (Guided Access on an iPhone or iPad, app pinning on Android). It opens on the steps for the device in hand, with the other one tap away, and says how to move progress from Safari with a backup. In a browser tab it is also offered at the top of the first run, because progress made in Safari does not move to the Home Screen app. The steps come from Apple's, Google's and Samsung's help pages (listed in the file, with the month they were read).
 - **Done** goes back to the front door.
 
 ### Home and the four rooms (Slice H2)
@@ -305,7 +306,7 @@ The rolled map in the Explore room (Slice H2; the toy box on the bookshelf befor
 A two-step menu, so the tiles stay big as more games come:
 
 1. **The games shelf (Slice H2).** The toy chest in the Play room opens a clay shelf with a cubby per kind of game: Match, Follow the path, Sort it, Odd one out, Missing piece, Memory and Count (the bears; its own cubby since Slice H2, no longer in Match). In each cubby, a tiny gold star for each of that kind's sets she has finished (no numbers).
-2. **Sets.** Tapping a cubby shows its sets (the rows below) as one row of big tiles. Each game ends after a few sets, and finishing one gives its tile a star. Missing piece levels 2 to 4, Memory levels 2 and 3 and Count level 2 are faint and wiggle until earned.
+2. **Sets.** Tapping a cubby shows its sets (the rows below) as one row of big tiles. Each game ends after a few sets, and finishing one gives its tile a star. In the games with a tile for each level, the levels after the first are faint and wiggle until earned.
 
 On top of the shelf stand I spy's painting and the jungle adventure's friends. The adventure, "Find the lost duck", has one set, so its spot opens it at once: a friend (Dragon lights more of the dark, Rabbit hops one hedge in each maze), a dark maze with a tortoise she may stop and help, the way home collecting D, U, C, K, and a happy end. Its rules: `docs/rules/child-screens.md`.
 
@@ -320,8 +321,8 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | Follow the path (Cross the river) | Numbers, Letters, Colors | Stepping stones, three to choose from each step. She draws a line over the right ones |
 | Sort it | By color, By kind | Six things along the top. She drags each into the right one of two baskets. 2 boards make a play |
 | Odd one out | By kind, By color | A row of four cards. She taps the one that is different. 5 rows make a play |
-| Missing piece | Levels 1 to 4 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
-| Memory (Slice 5N) | Levels 1 to 3 | Cards face down; she turns two. A pair stays face up. One board makes a play |
+| Missing piece | Levels 1 to 6 | Three shapes, each with a gap; she drags the piece that fits from a row below. 3 rounds make a play |
+| Memory (Slice 5N) | Levels 1 to 5 | Cards face down; she turns two. A pair stays face up. One board makes a play |
 
 **Help in every game (Slice 5J part 2).**
 
@@ -354,6 +355,8 @@ Back goes up one step: from a game to its kind's sets, from the sets to the shel
 | 2 | Everything one color: only the outline tells them apart | 6: the right pieces and three of other outlines |
 | 3 | Like level 1, but one shape is missing two pieces (two quarters or two corners) | 8, on two rows |
 | 4 | Find-library pictures on cards tinted with their color, a quarter, half or corner cut out | 6, as level 1, with the picture in place of the color. Only cuts that hold at least a quarter picture are used (`data/missing-cuts.js`) |
+| 5 | One color, and every piece waits the wrong way round: a tap turns it a quarter | 6: the right pieces and three that fit no gap in any turn |
+| 6 | Pictures, one of them with two gaps, and every piece to turn | 8, on two rows: each gap has other pieces of its outline |
 
 Each level is its own tile with its own star (a finished play). A level opens after 3 finished rounds of the one before (`td.missing`), like the Drawing book; a locked tile is faint and wiggles.
 
@@ -364,8 +367,10 @@ Each level is its own tile with its own star (a finished play). A level opens af
 | 1 | 3 | 2 x 3 | 184 px |
 | 2 | 6 | 3 x 4 | 167 px |
 | 3 | 8 | 4 x 4 | 122 px |
+| 4 | 10 | 4 x 5 | 122 px |
+| 5 | 6: a picture and its first letter | 3 x 4 | 167 px |
 
-Every card is at least 120 px (`MEMORY.minCardPx`, tested). Level 2 opens after 2 finished boards of level 1, and level 3 after 2 of level 2 (`td.memory`, per child; Slice 5R, was 3), like Missing piece.
+Every card is at least 120 px (`MEMORY.minCardPx`, tested). Each level opens after 2 finished boards of the level before (`td.memory`, per child; Slice 5R, was 3), like Missing piece. Levels 4 and 5 (Jan 1): their rules are in `docs/rules/child-screens.md`.
 
 **The Numbers page (Dec 28)** replaced the game below: six activities in the school, from the 123 board; the rules are in `docs/rules/child-screens.md`.
 

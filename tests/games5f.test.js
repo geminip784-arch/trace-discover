@@ -41,9 +41,9 @@ test('the menu: a row per kind of game, one tile per set, every id once', () => 
   assert.deepEqual(GAME_ROWS[1].games, ['path', 'path-rooms', 'road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors']);
   assert.equal(new Set(GAMES).size, GAMES.length);
   // Each kind's sets are one row of 5 or fewer (Slice H2: Count has its own kind);
-  // PR E (E5): I spy's seven places and the path page's eight games take two rows (src/games.js menuRows).
-  assert.ok(GAME_ROWS.every((r) => r.games.length <= 5 || (['ispy', 'path'].includes(r.kind) && r.games.length <= 10)), 'a row fits across the screen');
-  for (const id of GAMES.filter((g) => !/^(ispy|pattern|road|river|quest)-|^sort-(three|again|rule)$|^odd-(count|small)$/.test(g))) assert.ok(isInlineSvg(MENU[id]), `${id} has its tile picture`);
+  // PR E (E5): I spy's seven places and the path page's eight games and Missing piece's six levels take two rows (src/games.js menuRows).
+  assert.ok(GAME_ROWS.every((r) => r.games.length <= 5 || (['ispy', 'path', 'missing'].includes(r.kind) && r.games.length <= 10)), 'a row fits across the screen');
+  for (const id of GAMES.filter((g) => !/^(ispy|pattern|road|river|quest)-|^sort-(three|again|rule)$|^odd-(count|small)$|^missing-[56]$/.test(g))) assert.ok(isInlineSvg(MENU[id]), `${id} has its tile picture`);
   assert.equal(kindOf('shapes'), 'match');
   assert.equal(kindOf('path-rooms'), 'path');
   assert.equal(kindOf('chess'), null);

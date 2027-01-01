@@ -76,7 +76,7 @@ test('Memory: level 2 after 2 finished boards, level 3 after 2 more (of level 2)
 // ---- 2. Pips filling, in every leveled game ----
 
 test('Memory tiles: pips at 0, 1 and 2 finished boards', () => {
-  const at = (boards) => MEMORY_GAMES.map((id) => gameTile(id, [], {}, boards).pips);
+  const at = (boards) => MEMORY_GAMES.slice(0, 3).map((id) => gameTile(id, [], {}, boards).pips);
   assert.deepEqual(at({}), [null, { need: 2, have: 0 }, { need: 2, have: 0 }]);
   assert.deepEqual(at({ 1: 1 }), [null, { need: 2, have: 1 }, { need: 2, have: 0 }]);
   assert.deepEqual(at({ 1: 2 }), [null, null, { need: 2, have: 0 }], '2 boards: level 2 opens, its pips go');
@@ -168,7 +168,11 @@ test('the switch opens every level in every game for the chosen child only', () 
   };
   assert.deepEqual(levelsFor('c2'), { lockedGames: [], pips: false, detective: [], drawing: [] });
   assert.deepEqual(levelsFor('c1'), {
-    lockedGames: ['memory-2', 'memory-3', 'missing-2', 'missing-3', 'missing-4'],
+    lockedGames: [
+      'memory-2', 'memory-3', 'memory-4', 'memory-5',
+      // Missing piece
+      'missing-2', 'missing-3', 'missing-4', 'missing-5', 'missing-6',
+    ],
     pips: true,
     detective: [2, 3],
     drawing: [2, 3],

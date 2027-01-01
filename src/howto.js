@@ -23,12 +23,15 @@ export const HOWTO = {
   sort: 'Jugnu flies along the baskets as each shows what it takes, then lifts a thing in front of them all (never into the right one)',
   odd: 'Jugnu hops along all four cards as they show what to look at, and all four lift (never the odd one alone)',
   missing: 'Jugnu carries the right piece into its gap',
+  'missing-turn': 'Jugnu turns the first piece that waits all the way round and lifts it in front of the shapes (never into a gap)',
   memory: 'Jugnu turns two cards that are the same, then turns them back',
+  'memory-letters': 'Jugnu turns a letter and a picture that starts with it, then turns them back',
   ispy: 'Jugnu flies to one picture that starts with the letter, and it glows',
   flip: 'Jugnu flips each page that turns once and turns it back, then points at the tick (step 2: at the book, then along the pictures)',
   pattern: 'Jugnu hops along the row while each group lights up, stops at the empty spot, and all three cards lift (never the right one alone)',
   quest: 'Jugnu points at the two friends; in the maze he flies the first squares of the way',
   days: 'The whole week rolls by once more, and Jugnu flies along the wagons (no card is pointed at)',
+  skies: 'The whole day goes by once more, and Jugnu flies along the windows (no card is pointed at)',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
   cases: 'Jugnu flies along the cards as each turns over and shows its own partner (never the right one alone)',
   telling: 'The short hand moves, then Jugnu flies round the clock from 1 to 12 as each number lights up (never the right one alone)',
@@ -46,11 +49,13 @@ export const HOWTO_KINDS = Object.keys(HOWTO);
 export function howtoKind(game) {
   if (isNumberGame(game)) return game;
   if (game === 'cases' || game === 'telling') return game;
+  if (game === 'missing-5' || game === 'missing-6') return 'missing-turn'; // its pieces are turned first
   if (String(game).startsWith('detective')) return 'detective';
   if (String(game).startsWith('flip')) return 'flip';
-  if (game === 'days') return game;
+  if (game === 'days' || game === 'skies') return game;
   const family = String(game).split('-')[0]; // on the path page, two more ways to play
   if (family === 'road' || family === 'river') return family;
+  if (game === 'memory-5') return 'memory-letters'; // another rule than levels 1 to 4
   return kindOf(game);
 }
 
@@ -95,13 +100,5 @@ export function itemWord(id) {
 // The labels' type size (px): never smaller than this on any screen.
 export const LABEL_MIN_PX = 22;
 
-// Memory's demo: two cards still face down that are the same (slots), or null.
-export function memoryDemoPair(deal, state) {
-  if (state.up.length >= 2) return null;
-  const down = deal.cards.filter((c) => !state.up.includes(c.slot) && !state.matched.includes(c.slot));
-  for (const a of down) {
-    const b = down.find((c) => c !== a && c.pic === a.pic);
-    if (b) return [a.slot, b.slot];
-  }
-  return null;
-}
+// Memory's demo: src/memory-rules.js.
+export { memoryDemoPair } from './memory-rules.js';

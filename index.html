@@ -497,7 +497,8 @@
     .lb-piece { position: absolute; display: block; background-repeat: no-repeat; }
     .lb-jugnu { position: absolute; right: 4px; bottom: 4px; width: 88px; height: 88px; object-fit: contain; pointer-events: none; z-index: 3;
       filter: drop-shadow(0 0 12px rgba(255, 224, 102, 0.8)); animation: bob 2.6s ease-in-out infinite; }
-    .lb-takhti .lb-jugnu { top: 6px; bottom: auto; right: 20px; }
+    /* The takhti fills the board's room: he waits under its handle, between the buttons. */
+    .lb-takhti .lb-jugnu { top: calc(50% + 36px); bottom: auto; right: auto; left: 20px; }
     .view-board .board:not(.phone-board) { right: auto; bottom: auto; border: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; }
     .view-board .tile, .view-board .tile.bright { background: transparent; border: 0; box-shadow: none; color: #F7F4EC; isolation: isolate;
       text-shadow: 0 0 3px rgba(255, 255, 255, 0.35), 0 2px 1px rgba(0, 0, 0, 0.22); }
@@ -738,6 +739,30 @@
     .sc-card.words.one .wc-word { font-size: calc(var(--wc) * 0.2); min-width: 60%; text-align: center; box-sizing: border-box; }
     .sc-card.words .wc-word.ur { font-family: 'Noto Naskh Arabic', serif; font-weight: 700; direction: rtl; line-height: 1.75; }
     .sc-word b, .wc-word b { font-weight: inherit; }
+    /* I spy's levels 2 and 3 (src/ispy-room.js): the whole painted place, sharp, with many things
+       standing in it, each with its word on a small clay label under it; her letters' card has an
+       empty hollow for each thing still to find. */
+    .ir-view { overflow: hidden; }
+    .ir-paint { position: absolute; max-width: none; pointer-events: none; }
+    .ir-things { position: absolute; inset: 0; z-index: 1; }
+    .ir-thing .wt-pic { position: absolute; inset: 0 0 var(--label) 0; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
+    .ir-thing .wt-pic img { position: relative; object-position: 50% 100%; }
+    .ir-thing[data-on='float'] .wt-pic img, .ir-thing[data-on='air'] .wt-pic img { object-position: 50% 50%; }
+    .ir-thing .wt-pic::before { content: ''; position: absolute; left: 12%; right: 12%; bottom: -4px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(60, 40, 20, 0.34), rgba(60, 40, 20, 0)); }
+    .ir-thing[data-on='float'] .wt-pic::before, .ir-thing[data-on='air'] .wt-pic::before { content: none; }
+    .ir-thing .sc-word { top: auto; bottom: 0; margin: 0; font-size: 22px; line-height: 26px; padding: 0 10px 2px; border-radius: 14px;
+      background: #FFF8EA; color: #6E4119; box-shadow: 0 3px 5px -2px rgba(92, 60, 28, 0.4); }
+    @media (max-width: 1100px) { .ir-thing .sc-word { font-size: 19px; padding: 0 8px 2px; } } /* a small tablet: smaller things, the longest words still inside */
+    @media (max-height: 520px) { .ir-thing .sc-word { font-size: 15px; line-height: 17px; padding: 0 4px 1px; border-radius: 9px; } }
+    .ir-thing .sc-word.ir-lit { animation: ir-lit 0.5s ease-out; }
+    @keyframes ir-lit { 50% { transform: translateX(-50%) scale(1.18); } }
+    .ir-thing.gone { opacity: 0; }
+    .ir-ask { display: flex; align-items: center; gap: calc(var(--tag, 96px) * 0.14); }
+    .ir-ask + .ir-ask { margin-left: calc(var(--tag, 96px) * 0.3); }
+    .ir-hollow { border-radius: 50%; background: rgba(20, 70, 25, 0.28); box-shadow: inset 0 4px 6px rgba(20, 60, 25, 0.45), inset 0 -2px 3px rgba(255, 255, 255, 0.25); }
+    .sc-tiles .sc-card.words.rows { flex-direction: column; }
+    .wc-row { display: flex; align-items: center; gap: calc(var(--wc) * 0.05); }
+    .wc-row .sc-letter { width: calc(var(--wc) * 0.5); }
     .sc-done .buddy { animation-name: bob, glow; animation-duration: 2.6s, 1.4s; animation-iteration-count: infinite; }
     .view-find .buddy { z-index: 7; }
     .sc-veil { position: absolute; inset: 0; z-index: 5; background: rgba(255, 255, 255, 0.55); pointer-events: none; animation: view-in 0.6s ease-out both; }
@@ -921,6 +946,8 @@
     .mp-tray { fill: #FFEFD6; stroke: #F2DDB8; stroke-width: 4; }
     .mp-gap { stroke: #B9A88F; stroke-width: 3; stroke-dasharray: 8 7; stroke-linejoin: round; }
     .mp-wig, .mp-body { transform-box: fill-box; transform-origin: 50% 50%; }
+    .mp-gap.mp-look { animation: mp-look 1.7s ease; }
+    @keyframes mp-look { 0%, 100% { stroke: #B9A88F; stroke-width: 3; } 20%, 80% { stroke: #F2A900; stroke-width: 9; } }
     .mp-lift .mp-wig { filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.22)); }
     .mp-body.mp-whole { animation: mp-glow 1s ease; }
     .gm-glow .mp-body { animation: mp-glow 1.2s ease; }
@@ -1157,11 +1184,11 @@
     @keyframes fl-nudge { 50% { transform: perspective(600px) rotateX(24deg); } }
     .gm-phone.fl-board .od-dot { stroke-width: 2.5; }
     /* Its five steps: the one that suits her glows. */
-    .view-flip, .view-shapes, .view-words { touch-action: none; background: #E7C48C url(assets/art/backdrops/play-table.webp) center / cover no-repeat; }
+    .view-flip, .view-shapes, .view-words, .view-everyday { touch-action: none; background: #E7C48C url(assets/art/backdrops/play-table.webp) center / cover no-repeat; }
     .gm-tile.fl-next::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: 0 0 0 7px #FFD84D, 0 0 30px 10px rgba(255, 216, 90, 0.8); animation: fl-next 2.2s ease-in-out infinite; }
-    @media (max-height: 520px) { .view-flip .buddy, .view-shapes .buddy, .view-words .buddy { display: none; } }
-    :is(.view-shapes, .view-words) .gm-tile { flex-direction: column; }
-    :is(.view-shapes, .view-words) .gm-tile:has(.sh-word) > svg { width: auto; height: 82%; }
+    @media (max-height: 520px) { .view-flip .buddy, .view-shapes .buddy, .view-words .buddy, .view-everyday .buddy { display: none; } }
+    :is(.view-shapes, .view-words, .view-everyday) .gm-tile { flex-direction: column; }
+    :is(.view-shapes, .view-words, .view-everyday) .gm-tile:has(.sh-word) > svg { width: auto; height: 82%; }
     .sh-word { font-family: Fredoka, system-ui, sans-serif; font-weight: 600; font-size: max(16px, calc(var(--t) * 0.13)); line-height: 1; color: #6B4423; pointer-events: none; }
     /* The words to trace (src/words-menu.js): the tile that turns the page, and the picture card after a word. */
     .wt-more .wt-pips { position: absolute; left: 0; right: 0; bottom: 9%; display: flex; justify-content: center; gap: 4%; pointer-events: none; }
@@ -1449,6 +1476,36 @@
     .np .od-card.dy-card.dy-fly { z-index: 7; pointer-events: none; transition: left 0.5s ease, top 0.5s ease, width 0.5s ease, height 0.5s ease, font-size 0.5s ease; }
     .dy-jugnu { z-index: 8; pointer-events: none; transition: left 0.45s ease, top 0.45s ease; }
     .dy-jugnu img { width: 100%; height: 100%; object-fit: contain; }
+    /* The everyday shelf's page (src/everyday-menu.js): a few big tiles, their names on one line. */
+    .view-everyday .gm-menu .gm-tile { --t: min(300px, calc((100vw - 200px - (var(--n) - 1) * 28px) / var(--n)), calc(100dvh - 100px)); }
+    .view-everyday .gm-tile:has(.sh-word) > svg { width: 100%; height: 78%; }
+    .view-everyday .sh-word { font-size: max(14px, calc(var(--t) * 0.095)); white-space: nowrap; }
+    /* Day and night (src/skies-game.js, boxes from src/skies.js): five windows on a plank, and three cards.
+       --wall is the time that goes by; a hole and its glowing ring have a window's own shape. */
+    .view.view-play.sk { background: var(--wall, #CBDABF) url(assets/art/swatches/swatch-cream.webp) center / cover; background-blend-mode: multiply; transition: background-color 0.5s ease; }
+    .sk-plank { z-index: 2; border-radius: clamp(20px, 5dvh, 40px); background: #C98A45 url(assets/art/swatches/swatch-honey.webp) center / cover; box-shadow: var(--clay-rim), var(--clay-shadow); }
+    .sk-window, .sk-card { z-index: 3; }
+    .sk-card { z-index: 6; cursor: pointer; touch-action: manipulation; transition: opacity 0.35s, transform 0.35s; }
+    .sk-sky { position: absolute; inset: 0; transition: opacity 0.3s; }
+    .sk-window img, .sk-card img { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--word)); object-fit: contain; pointer-events: none; filter: drop-shadow(0 4px 3px rgba(60, 40, 20, 0.35)); }
+    .sk-window b, .sk-card b { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); padding: 0 0.3em; border-radius: 1em; background: var(--clay-disc); box-shadow: var(--clay-rim);
+      font: 600 var(--word-size)/1.25 Fredoka, system-ui, sans-serif; color: #5A3A1C; white-space: nowrap; pointer-events: none; }
+    .sk-hole, .sk-ring { position: absolute; left: 0; top: 0; width: 100%; height: calc(100% - var(--word)); opacity: 0; transition: opacity 0.3s;
+      -webkit-mask: url(assets/art/ui/sky-dawn.webp) center / contain no-repeat; mask: url(assets/art/ui/sky-dawn.webp) center / contain no-repeat; }
+    .sk-hole { background: linear-gradient(#8A5A26, #A8723A); }
+    .sk-ring { background: #FFD43B; transform: scale(1.1, 1.07); }
+    .sk-off .sk-hole { opacity: 1; }
+    .sk-off .sk-sky { opacity: 0; }
+    .sk-ask .sk-ring { opacity: 1; animation: sk-ask 1.5s ease-in-out infinite; }
+    @keyframes sk-ask { 50% { transform: scale(1.17, 1.12); background: #FFE58A; } }
+    .sk-lit { animation: sk-lit 0.56s ease; }
+    .sk-lit .sk-ring { animation: sk-ring 0.56s ease; }
+    @keyframes sk-lit { 40% { transform: scale(1.08); } }
+    @keyframes sk-ring { 30%, 70% { opacity: 1; } }
+    .np .sk-card.sk-fly { z-index: 7; pointer-events: none; transition: left 0.5s ease, top 0.5s ease, width 0.5s ease, height 0.5s ease; }
+    .np-done .sk-window { animation: np-hop 0.6s ease; }
+    .sk-jugnu { z-index: 8; pointer-events: none; transition: left 0.45s ease, top 0.45s ease; }
+    .sk-jugnu img { width: 100%; height: 100%; object-fit: contain; }
     /* Big and small letters (src/cases-game.js, boxes from src/cases.js): the number activities' look. */
     .cs-letters { display: block; width: 84%; height: 84%; pointer-events: none; transition: transform 0.16s ease-in; }
     .cs-letters svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -1641,8 +1698,12 @@
     .mm-face { border-radius: 0; box-shadow: none; padding: calc(var(--ch, 480px) * 0.148) calc(50% - var(--ch, 480px) * 0.2516);
       border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch;
       filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.3)); }
-    .mm-card.matched .mm-face { box-shadow: none;
+    .mm-card.matched .mm-face { box-shadow: none; /* the border above would drop the clay edge: here it is again */
+      border-image: url(assets/art/ui/card-front.webp) 72 fill / calc(var(--ch, 480px) * 72 / 480) stretch;
       filter: drop-shadow(0 0 4px #FFD43B) drop-shadow(0 0 16px rgba(255, 212, 59, 0.9)); }
+    /* Level 5: a picture's word would give its letter away, so it shows once the pair is found (or Jugnu shows it). */
+    .mm-letters .mm-card:not(.matched):not(.peek) .mm-word { visibility: hidden; }
+    .mm-letter .mm-face { padding: calc(var(--ch, 480px) * 0.2) 12%; }
     /* Missing piece's shelf and the paths' roads: clay colors and a soft shadow, on the table. */
     .mp-tray { fill: #F3E2C4; stroke: #CFA874; filter: drop-shadow(0 5px 4px rgba(70, 45, 20, 0.22)); }
     .mp-body, .mp-wig { filter: drop-shadow(0 4px 3px rgba(70, 45, 20, 0.22)); }

@@ -6,7 +6,7 @@
 //   --out <dir>                               pictures somewhere else
 // It fails on a page error, a wrong card that is taken or gets no wiggle, a hint that lights the
 // wrong wagons, a card under 88 px (64 on a short screen), a card or the wagon asked for off the screen
-// or covered, a name that does not fit, or a play that does not end back in the room with its level saved.
+// or covered, a name that does not fit, or a play that does not end back on the shelf's page with its level saved.
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -101,11 +101,11 @@ async function run(browser, base, name, level) {
     await page.waitForTimeout(600);
     if ((await page.locator('.dy-off').count())) fails.push(`${at}: the week is not whole at the end`);
     await shot(`${level}-end`);
-    await page.waitForSelector('.view-room-explore', { timeout: 15000 });
+    await page.waitForSelector('.view-everyday', { timeout: 15000 });
     const saved = await page.evaluate((k) => localStorage.getItem(k), KEY);
     const want = level === 2 ? 2 : Math.min(4, level + 1); // one slip: up; at level 2 the "?" was a second one
     if (Number(saved) !== want) fails.push(`${at}: saved level ${saved}, not ${want}`);
-    if (level === LEVELS[0]) { await page.waitForTimeout(700); await shot('room'); }
+    if (level === LEVELS[0]) { await page.waitForTimeout(700); await shot('shelf'); }
     console.log(`ok   ${at}: played to the end`);
   } catch (e) {
     fails.push(`${at}: ${String(e.message).split('\n')[0]}`);

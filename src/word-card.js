@@ -42,23 +42,28 @@ export function wordInto(el, word, letter, color) {
   el.replaceChildren(before, b, after);
 }
 
-// Turn the scene's tag into the card: her letter, and each picture with its word
-// below it. items: the pictures she found; picture(o): its HTML.
-export function cardInto(card, { char, items, color, picture }) {
+const letterEl = (char) => {
   const letter = document.createElement('div');
   letter.className = 'sc-letter';
   letter.textContent = glyphOf(char);
-  const cells = items.map((o) => {
-    const cell = document.createElement('div');
-    cell.className = 'sc-cell';
-    cell.innerHTML = `<div class="sc-slot got">${picture(o)}</div>`;
-    const word = document.createElement('div');
-    word.className = `wc-word${isUrduLetter(o.letter) ? ' ur' : ''}`;
-    word.dataset.clip = clipOf(o);
-    wordInto(word, o.word, char, color);
-    cell.append(word);
-    return cell;
-  });
+  return letter;
+};
+const cellsOf = ({ char, items, color, picture }) => items.map((o) => {
+  const cell = document.createElement('div');
+  cell.className = 'sc-cell';
+  cell.innerHTML = `<div class="sc-slot got">${picture(o)}</div>`;
+  const word = document.createElement('div');
+  word.className = `wc-word${isUrduLetter(o.letter) ? ' ur' : ''}`;
+  word.dataset.clip = clipOf(o);
+  wordInto(word, o.word, char, color);
+  cell.append(word);
+  return cell;
+});
+// Turn the scene's tag into the card: her letter, and each picture with its word
+// below it. items: the pictures she found; picture(o): its HTML.
+export function cardInto(card, { char, items, color, picture }) {
+  const letter = letterEl(char);
+  const cells = cellsOf({ char, items, color, picture });
   card.classList.add('words');
   card.classList.toggle('one', items.length === 1);
   if (items.length === 1) {
@@ -68,6 +73,18 @@ export function cardInto(card, { char, items, color, picture }) {
     top.append(letter, cells[0].firstElementChild);
     card.replaceChildren(top, cells[0].lastElementChild);
   } else card.replaceChildren(letter, ...cells);
+}
+
+// Two letters at once (I spy's level 3): a row for each, its letter and its pictures.
+// groups: [{ char, items, color, picture }].
+export function cardRowsInto(card, groups) {
+  card.classList.add('words', 'rows');
+  card.replaceChildren(...groups.map((g) => {
+    const row = document.createElement('div');
+    row.className = 'wc-row';
+    row.append(letterEl(g.char), ...cellsOf(g));
+    return row;
+  }));
 }
 
 // The card's size (--wc, px) on a w x h screen: as large as fits between the

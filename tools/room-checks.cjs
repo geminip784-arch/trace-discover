@@ -96,7 +96,7 @@ const EXPECT = {
   flip: { screen: 'flip', sel: '.gm-tile[data-game="flip-2"]' }, // the flip books
   lessons: { screen: 'lessons', sel: '.pic [data-target="wolf-pup"] .ls-book' }, // the little lessons' bookcase
   surprise: { screen: 'landmark', sel: '.ex-again' }, // the globe
-  days: { screen: 'play', sel: '.view-play-days' }, // the everyday shelf
+  everyday: { screen: 'everyday', sel: '.gm-tile[data-game="skies"]' }, // the everyday shelf's page
 };
 
 async function main() {

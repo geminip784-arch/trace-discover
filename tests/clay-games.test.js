@@ -117,7 +117,7 @@ test('Count and the numbers game: every Twemoji in a group becomes its clay pict
 });
 
 test('the Memory menu tiles show the clay cards; the stars are the clay reward star', () => {
-  for (const id of ['memory-1', 'memory-2', 'memory-3']) {
+  for (const id of ['memory-1', 'memory-2', 'memory-3', 'memory-4', 'memory-5']) {
     assert.match(MENU[id], /ui\/card-back\.webp/, id);
     assert.match(MENU[id], /ui\/card-front\.webp/, id);
   }

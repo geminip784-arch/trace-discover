@@ -117,7 +117,7 @@ const digitSize = (c, set) => Math.floor(Math.min(104, (c.y1 - c.y0) * 0.85, (c.
 
 // The letters of a play, for the letter cards (data/chars/<id>.json: the
 // same files she traces).
-async function loadLetters(ids) {
+export async function loadLetters(ids) {
   const out = {};
   await Promise.all(ids.map(async (id) => {
     const res = await fetch(`data/chars/${encodeURIComponent(charFile(id))}.json`);

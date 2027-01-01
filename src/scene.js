@@ -31,10 +31,10 @@ const JUGNU_IMG = '<img class="buddy at-left" src="assets/jugnu.svg" alt="" drag
 
 // PR D (D1): a picture word's picture: its clay object (assets/art/objects/),
 // or its drawing where there is no clay one yet (src/finds.js CLAY_MISSING).
-const picture = (o) => (hasClay(o.id) ? `<img class="clay" src="${objectPicture(o.id)}" alt="" draggable="false">` : o.art);
+export const picture = (o) => (hasClay(o.id) ? `<img class="clay" src="${objectPicture(o.id)}" alt="" draggable="false">` : o.art);
 
 // Restart a one-shot CSS animation class.
-function replay(el, cls) {
+export function replay(el, cls) {
   el.classList.remove(cls);
   void el.offsetWidth;
   el.classList.add(cls);
@@ -48,6 +48,7 @@ function replay(el, cls) {
 const NUMBER_PAINTING = 'assets/art/backdrops/number-path.webp';
 
 // words (PR F, F2: I spy): every picture's word shows under it from the start.
+// onSlip (I spy's levels): a wrong picture, or the demo from the "?".
 // PR G: on a short screen (a phone held sideways) a word is never wider than its
 // tile: its text shrinks to fit (WORD_FIT.pad px of the tile kept free). PR H:
 // never under WORD_MIN px (src/word-fit.js); a word that still does not fit goes
@@ -56,11 +57,11 @@ export const WORD_FIT = { pad: 12, min: WORD_MIN };
 const WAIT_PICTURES_MS = 2500;
 // A label's word is kept apart from what it shows, so fitting it again (a tap, a
 // resize) never loses the word or the color of her letter in it.
-function setWord(it, letter, color) {
+export function setWord(it, letter, color) {
   it.shows = { word: it.word, letter, color };
   fitWord(it);
 }
-function fitWord(it) {
+export function fitWord(it) {
   const { label, shows } = it;
   if (!shows) return;
   label.style.fontSize = '';
@@ -68,7 +69,7 @@ function fitWord(it) {
   paint(shows.word);
   label.classList.remove('wrap');
   if (!isShort(window.innerHeight)) return;
-  const max = it.el.clientWidth - WORD_FIT.pad;
+  const max = it.el.clientWidth - (it.pad ?? WORD_FIT.pad);
   const need = label.offsetWidth;
   if (!(max > 0) || need <= max) return;
   const base = parseFloat(getComputedStyle(label).fontSize);
@@ -89,7 +90,7 @@ function fitWord(it) {
     paint(fit.lines.join('\n'));
   }
 }
-export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null, words = false }) {
+export function startScene(view, { char, color, lastKind = null, onDone = () => {}, rand = Math.random, place = null, backdrop = null, words = false, onSlip = () => {} }) {
   const isNumber = /^\d+$/.test(char); // 1 to 9, and 10 to 20 (Slice 9B part 3)
   // PR D (D1): a letter's picture words are six clay tiles (TILE_FINDS); place: I spy's (src/games-view.js).
   const scene = isNumber ? numberScene(Number(char), { lastKind, rand }) : letterScene(char, rand, undefined, place, TILE_FINDS);
@@ -220,6 +221,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       if (it.found || found >= goal) return;
       log({ step: 'find', word: it.word, ok: it.right });
       if (!it.right) {
+        onSlip();
         // Wiggle and say its own name (on screen) for a moment. No sound.
         replay(it.el, 'wig');
         setWord(it, char, null);
@@ -293,6 +295,7 @@ export function startScene(view, { char, color, lastKind = null, onDone = () => 
       const it = items.find((o) => o.right && !o.found);
       if (!it || showing || found >= goal) return false;
       showing = true;
+      onSlip();
       replay(it.el, 'wig');
       setWord(it, char, color);
       it.label.classList.add('show');

@@ -37,7 +37,7 @@ import {
   START_DOT_RADIUS, trackLook, markPath, drawModelCard, drawCopyHelper, isUpright,
   setLook, TAIL_LINE, URDU_EXTENT, START_GREEN, PAGE3_FAINT, AHEAD_FADE, leftRoom, rightRoom, penOf,
 } from './render.js';
-import { boardFor, pageOnBoard, virtualScreen, fitBoard, letterCardBox, boardRoom, writingRoom } from './board.js';
+import { boardFor, pageOnBoard, virtualScreen, fitBoard, boardRoom, writingRoom } from './board.js';
 import { mountBoard, placeNote } from './board-view.js';
 import { createMarkZoom, zoomFor, zoomPart, zoomLayout, zoomBoard, zoomEdges, besideMark, sizeUnit } from './mark-zoom.js';
 import { teeParts } from './mark-shape.js';
@@ -116,7 +116,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
   // the soft Learn room (src/board-view.js), or full screen on a small one.
   const boardView = mountBoard(els.area, kind);
   const boardArt = boardView.img;
-  // PR C (C6): on the takhti, a small cream clay card on the left with the letter
+  // PR C (C6): on the takhti, a small cream clay card at its left end with the letter
   // and one picture of a word that starts with it (the letter alone if none fits).
   // Under her ink, like the board: it never takes a touch.
   let card = null;
@@ -306,7 +306,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
 
   // The page's own layout, for a w x h screen: on the board's writing surface (Slice A2).
   function pageLayout(w, h) {
-    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, ...writingRoom(h), room: boardRoom(w, h) });
+    return pageOnBoard(kind, w, h, rawLayout, { letters: letterBox, ys: lineYs, ...writingRoom(h), room: boardRoom(w, h), card: urdu });
   }
   // The page as laid out before Slice A2, for a w x h screen.
   function rawLayout(w, h) {
@@ -341,7 +341,7 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
       layout = zoomLayout(layout, penOf(layout), z, w, h);
       boardView.place(zoomBoard(b, z), !!boardRoom(base.w, base.h));
     } else boardView.place(b, !!boardRoom(base.w, base.h));
-    placeCard(b, w);
+    placeCard(b.card);
     card?.classList.toggle('away', !!full);
     jugnu.closeUp(full ? besideMark(near, layout, penOf(layout)) : null);
     // For the browser checks (tools/practice-checks.cjs): where the page is now. Never read by the app.
@@ -354,10 +354,9 @@ async function run(els, { id, letters, manifest, review, onDone = () => {}, onFi
     if (star) placeStar();
   }
 
-  // The takhti page's letter card, left of the takhti (src/board.js letterCardBox).
-  function placeCard(b, w) {
+  // The takhti page's letter card, at the takhti's left end (src/board.js letterCardBox).
+  function placeCard(box) {
     if (!card) return;
-    const box = letterCardBox(b, leftRoom(base.h) * Math.min(1, w / base.w));
     card.hidden = !box;
     if (!box) return;
     Object.assign(card.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });

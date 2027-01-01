@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { boardFor, placeBoard, surfaceAspect, pageBox, onSurface, fitRect, fitBoard, WALL, BOARD_MARGIN } from '../src/board.js';
+import { boardFor, placeBoard, surfaceAspect, pageBox, onSurface, fitRect, fitBoard, WALL, BOARD_MARGIN, TAKHTI_ROOM } from '../src/board.js';
 import { BOARD_ART } from '../data/boards.js';
 import { fitPage } from '../src/practice.js';
 import { LOOKS, setLook, currentLook, lineColor, LINES, URDU_LINES, INK, computeLayout, letterOffset } from '../src/render.js';
@@ -23,11 +23,13 @@ test('a board is never stretched, its whole frame is on screen, and the surface 
     const art = BOARD_ART[kind];
     for (const [w, h] of SCREENS) {
       const b = placeBoard(kind, w, h);
+      // The takhti's handle reaches behind the buttons, and its right rim stops short of the stars.
+      const e = kind === 'takhti' ? TAKHTI_ROOM : { left: BOARD_MARGIN, right: BOARD_MARGIN };
       assert.ok(near(b.image.w / b.image.h, art.width / art.height, 1e-9), `${kind} ${w}x${h}: one scale both ways`);
-      assert.ok(b.frame.x >= BOARD_MARGIN - 1e-6 && b.frame.y >= BOARD_MARGIN - 1e-6, `${kind} ${w}x${h}`);
-      assert.ok(b.frame.x + b.frame.w <= w - BOARD_MARGIN + 1e-6 && b.frame.y + b.frame.h <= h - BOARD_MARGIN + 1e-6, `${kind} ${w}x${h}`);
+      assert.ok(b.frame.x >= e.left - 1e-6 && b.frame.y >= BOARD_MARGIN - 1e-6, `${kind} ${w}x${h}`);
+      assert.ok(b.frame.x + b.frame.w <= w - e.right + 1e-6 && b.frame.y + b.frame.h <= h - BOARD_MARGIN + 1e-6, `${kind} ${w}x${h}`);
       // As large as fits: one side of the frame touches the margin.
-      assert.ok(near(b.frame.w, w - 2 * BOARD_MARGIN, 0.5) || near(b.frame.h, h - 2 * BOARD_MARGIN, 0.5), `${kind} ${w}x${h}: as large as fits`);
+      assert.ok(near(b.frame.w, w - e.left - e.right, 0.5) || near(b.frame.h, h - 2 * BOARD_MARGIN, 0.5), `${kind} ${w}x${h}: as large as fits`);
       const s = b.surface, f = b.frame;
       assert.ok(s.x > f.x && s.y > f.y && s.x + s.w < f.x + f.w && s.y + s.h <= f.y + f.h, `${kind} ${w}x${h}: surface inside frame`);
       assert.ok(near(s.w / s.h, surfaceAspect(kind), 1e-9));

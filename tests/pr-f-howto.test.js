@@ -92,7 +92,7 @@ test('every game puts the words under its pictures', () => {
   assert.match(read('src/memory.js'), /mm-word/);
   assert.match(read('src/missing.js'), /svg-word/);
   assert.match(read('src/detective-game.js'), /dataset\.word = pictureOf\(id\)\.word/);
-  assert.match(read('src/games-view.js'), /words: true, \/\/ PR F \(F2\)/); // I spy
+  assert.match(read('src/ispy.js'), /words: true, \/\/ PR F \(F2\)/); // I spy
 });
 
 test('all game text is at least 22 px on screen, whatever the board\'s scale', () => {

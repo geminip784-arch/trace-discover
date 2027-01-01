@@ -42,7 +42,7 @@ test('the first-move helpers are gone from games.js', () => {
 });
 
 test('no game file mentions a first move', () => {
-  for (const file of ['games', 'match', 'path', 'sort', 'odd', 'missing', 'memory', 'numbers-game']) {
+  for (const file of ['games', 'missing-rules', 'match', 'path', 'sort', 'odd', 'missing', 'memory', 'numbers-game']) {
     assert.doesNotMatch(src(file), /firstMove|showsFirstMove|FIRST_MOVE/, file);
   }
 });

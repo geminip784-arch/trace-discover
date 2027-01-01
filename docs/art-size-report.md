@@ -2,7 +2,7 @@
 
 Written by `npm run art` (Slice A1). Sizes of the app-ready files in `assets/art/`.
 
-**Total: 520 files, 13.64 MB** (13965.7 KB).
+**Total: 525 files, 13.77 MB** (14099.2 KB).
 
 Over 200 KB: none.
 
@@ -15,14 +15,14 @@ Over 200 KB: none.
 | furniture | 3 | 56.3 KB | 240 | 480 | 40 KB |
 | prop | 2 | 53.5 KB | 240 | 480 | 40 KB |
 | jugnu | 11 | 210.6 KB | 240 | 480 | 40 KB |
-| kit | 3 | 41.2 KB | 240 | 480 | 30 KB |
+| kit | 8 | 118.1 KB | 240 | 480 | 30 KB |
 | home-art | 1 | 38.7 KB | 400 | 800 | 80 KB |
 | story | 81 | 1724.7 KB | 220 | 440 | 25 KB |
 | lesson | 35 | 720 KB | 220 | 440 | 25 KB |
 | logo | 1 | 83.3 KB | 640 | 1280 | 100 KB |
 | scene | 7 | 459.3 KB | 1280 | 1920 | 250 KB |
 | backdrop | 44 | 3819.3 KB | 1280 | 1920 | 150 KB |
-| board | 3 | 120.9 KB | 1280 | 1920 | 150 KB |
+| board | 3 | 177.5 KB | 1280 | 1920 | 150 KB |
 | swatch | 6 | 6.8 KB | 128 | 256 | 14 KB |
 | landmark | 84 | 3088.4 KB | 400 | 800 | 60 KB |
 
@@ -217,6 +217,11 @@ Over 200 KB: none.
 | clock-face | home-art | 38.7 KB | 800x787 | 86 | clock-kit.jpg #1 |
 | clock-hand-short | object | 9.7 KB | 139x400 | 86 | clock-kit.jpg #2 |
 | clock-hand-long | object | 7.6 KB | 98x400 | 86 | clock-kit.jpg #3 |
+| sky-dawn | kit | 13.8 KB | 332x480 | 86 | grid-skies-5.jpg #1 |
+| sky-noon | kit | 15.2 KB | 329x480 | 86 | grid-skies-5.jpg #2 |
+| sky-afternoon | kit | 16 KB | 331x480 | 86 | grid-skies-5.jpg #3 |
+| sky-sunset | kit | 14.8 KB | 331x480 | 86 | grid-skies-5.jpg #4 |
+| sky-night | kit | 17 KB | 330x480 | 86 | grid-skies-5.jpg #5 |
 | jugnu-front | jugnu | 21.6 KB | 349x480 | 86 | jugnu-master.png.jpg #1 |
 | jugnu-side | jugnu | 20.5 KB | 318x480 | 86 | jugnu-master.png.jpg #2 |
 | jugnu-back | jugnu | 19.2 KB | 350x480 | 86 | jugnu-master.png.jpg #3 |
@@ -459,7 +464,7 @@ Over 200 KB: none.
 | story-Prophet_Muhammad_SAW-hijrah-madinah | backdrop | 149.7 KB | 1920x1051 | 86 | story-Prophet_Muhammad_SAW-hijrah-madinah.jpg |
 | board-chalk | board | 46.5 KB | 1920x1051 | 86 | board-chalk.png.jpg |
 | board-paper | board | 44.6 KB | 1920x1051 | 86 | board-paper.png.jpg |
-| board-takhti | board | 29.7 KB | 1920x1051 | 86 | board-takhti.png.jpg |
+| board-takhti | board | 86.4 KB | 1920x1080 | 86 | board-takhti-wide.jpg |
 | swatch-cream | swatch | 0.7 KB | 256x256 | 86 | clay-swatches.jpg |
 | swatch-honey | swatch | 1.5 KB | 256x256 | 86 | clay-swatches.jpg |
 | swatch-blue | swatch | 1.1 KB | 256x256 | 86 | clay-swatches.jpg |
@@ -556,7 +561,6 @@ Over 200 KB: none.
 - board-world.jpg: the world map made for the Explore room's board, from world-table.jpg: read by npm run art:rooms only (data/room-art.js inlay)
 - explore-base.png.jpg: a near copy of the empty den: inside-explore.jpg is used instead (the brief)
 - grid-deen-objects.jpg: an object sheet: the room-objects slice
-- grid-skies-5.jpg: an object sheet: the room-objects slice
 - grid-weather.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - grid-seasons.jpg: an object sheet for the Explore topics (later): its objects are named when that slice cuts them
 - home-background.png.jpg: the old meadow home: replaced by home-scene (PR B)
@@ -599,7 +603,7 @@ Over 200 KB: none.
 - body-boy.jpg: the body topic in Explore (later)
 - body-girl.jpg: the body topic in Explore (later)
 - grid-urdu-words.jpg: pictures for six Urdu letters (later)
-- board-takhti-wide.jpg: the takhti on its side, for bigger Urdu letters (later)
+- board-takhti.png.jpg: the upright takhti: board-takhti-wide.jpg (on its side) replaced it
 - grid-flip-words-7.jpg: flip book words with sh, ch, ck and ng (later): shop, chop, chip, rock, lock, kick, sack, wing, king
 - deen-pray-bow-boy.jpg: My Deen (later): waiting for the scholar
 - deen-pray-bow-girl.jpg: My Deen (later): waiting for the scholar

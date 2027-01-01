@@ -479,6 +479,7 @@ async function buttons(browser, base, screen) {
 // surface (from src/board.js), the wall colour and the guide lines.
 const boardState = (page) => page.evaluate(async () => {
   const B = await import('/src/board.js');
+  const R = await import('/src/render.js');
   const area = document.getElementById('area');
   const img = document.getElementById('board-art');
   const p = area.practicePage;
@@ -491,7 +492,7 @@ const boardState = (page) => page.evaluate(async () => {
     natural: img.naturalWidth / img.naturalHeight,
     shown: r.width / r.height,
     frame: place.frame,
-    surface: place.surface,
+    surface: R.isShort(area.clientHeight) ? B.fillBoard(kind, area.clientWidth, area.clientHeight).surface : place.surface, // PR G: a phone's board fills its height
     screen: [area.clientWidth, area.clientHeight],
     background: getComputedStyle(area).backgroundColor,
   };

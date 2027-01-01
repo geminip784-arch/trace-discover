@@ -2,7 +2,7 @@
 // src/screens.js). screens.js decides where she is; this file draws the three
 // screens and starts the right game.
 
-import { gamesOf, kindOf, ispyPlace } from './game-list.js';
+import { gamesOf, kindOf } from './game-list.js';
 import { openTo } from './ages.js';
 import { MISSING, MEMORY } from './games.js';
 import { PATTERN } from './pattern.js';
@@ -13,14 +13,12 @@ import { REWARD_STAR, pipsArt } from './art.js';
 import { ISPY_SHELF_ART, PATTERN_SHELF_ART, MENU, CLAY_MENU } from '../data/games.js';
 import { QUEST_SHELF_ART } from './quest-art.js';
 import {
-  readGameStars, saveGameStar, readHowto, saveHowto, readStars, readFinds,
+  readGameStars, saveGameStar, readHowto, saveHowto,
   readMissingRounds, readMemoryBoards, readPatternPlays, readUnlockAll, firstLevel,
 } from './storage.js';
 import { howtoKind, firstTime, markSeen, HOWTO_DELAY_MS } from './howto.js';
 import { setNote } from './notes.js';
-import { startScene } from './scene.js';
-import { galleryLetter, lastGroupKind } from './finds.js';
-import { tileColorOf } from './session.js';
+import { playIspy } from './ispy.js';
 import { isDetective } from './detective.js';
 import { playDetective } from './detective-game.js';
 import { playMatch, JUGNU_IMG } from './match.js';
@@ -32,6 +30,7 @@ import { playOdd } from './odd.js';
 import { playMissing } from './missing.js';
 import { playMemory } from './memory.js';
 import { playDays } from './days-game.js';
+import { playSkies } from './skies-game.js';
 import { isNumberGame } from './numbers.js';
 import { playNumbers } from './numbers-game.js';
 import { playCases } from './cases-game.js';
@@ -52,8 +51,9 @@ const GAME_COLORS = {
   'sort-three': '#00897B', 'sort-again': '#1E88E5', 'sort-rule': '#8E24AA',
   'pattern-1': '#E8590C', 'pattern-2': '#1E88E5', 'pattern-3': '#8E24AA', 'pattern-4': '#2E7D32',
   'odd-kinds': '#C2185B', 'odd-colors': '#5E35B1', 'odd-count': '#00897B', 'odd-small': '#E8590C',
-  'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B',
-  'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F',
+  'missing-1': '#D81B60', 'missing-2': '#1E88E5', 'missing-3': '#F9A825', 'missing-4': '#00897B', 'missing-5': '#8E24AA', 'missing-6': '#E8590C',
+  // Memory's levels.
+  'memory-1': '#3949AB', 'memory-2': '#7B1FA2', 'memory-3': '#00838F', 'memory-4': '#E8590C', 'memory-5': '#2E7D32',
   // PR E (E5): I spy's places.
   'ispy-kitchen': '#E8590C', 'ispy-living': '#6D4C41', 'ispy-bedroom': '#7B1FA2', 'ispy-study': '#3949AB',
   'ispy-garden': '#43A047', 'ispy-zoo': '#F9A825', 'ispy-sea': '#1E88E5',
@@ -150,6 +150,7 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     : RIVER_GAMES.includes(id) ? playRiver // the stepping stones
     : isFlip(id) ? playFlip // from the Learn room's toy blocks
     : id === 'days' ? playDays // from the Explore room's everyday shelf
+    : id === 'skies' ? playSkies // and day and night
     : isDetective(id) ? playDetective // Slice 10F: from the Urdu board
       : { path: playPath, sort: playSort, odd: playOdd, match: playMatch, missing: playMissing, memory: playMemory, ispy: playIspy, pattern: playPattern, quest: playQuest }[kindOf(id)];
   // onNote: a line per row for Odd one out (Slice 5M) and Finish the pattern, per board for Sort it, and per round for the Numbers page; Dot Detective's reason, then its own line again (noteLine).
@@ -169,24 +170,4 @@ export function playGame(view, { id, note, onNote, here, isUpright, setGame, onD
     Promise.resolve(game.showMe?.()).then((shown) => (shown === false ? again() : saveHowto(markSeen(readHowto(), kind))));
   };
   setTimeout(() => tryDemo(8), HOWTO_DELAY_MS);
-}
-
-// ---- I spy (PR E, E5): the find-the-things scene of one place, as a game ----
-// The same play as the find scene (a letter's things among six, her finds
-// kept), for one of her starred letters whose things live in that place (any
-// letter that fits, before she has one: src/finds.js galleryLetter), with the
-// place's own painting soft behind the tiles. Done: the set's star, back to its menu.
-function playIspy(view, { game: id, onDone, note }) {
-  const place = ispyPlace(id);
-  const char = galleryLetter(place, readStars());
-  const scene = char && startScene(view, {
-    char, place, onDone,
-    color: tileColorOf(char),
-    lastKind: lastGroupKind(readFinds()),
-    backdrop: `assets/art/scenes/scene-${place}.webp`,
-    words: true, // PR F (F2): every picture's word under it
-  });
-  if (!scene) { setTimeout(onDone, 0); return { stop() {}, pause() {}, resume() {} }; }
-  note?.classList.add('low');
-  return { ...scene, stop() { note?.classList.remove('low'); scene.stop(); } };
 }
