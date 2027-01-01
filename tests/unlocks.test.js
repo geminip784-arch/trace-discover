@@ -185,8 +185,8 @@ test('her progress keeps counting under the switch: turned off, she is back wher
 });
 
 test('the children page: a switch per child, saved per child, with a short parent-facing label', () => {
-  const src = read('src/setup.js');
+  const src = read('src/child-settings.js');
   assert.match(src, /role="switch" id="unlock-\$\{c\.id\}" aria-checked="\$\{readChildUnlockAll\(c\.id\)\}"/);
-  assert.match(src, /saveChildUnlockAll\(c\.id, on\)/);
+  assert.match(src, /saveChildUnlockAll\(c\.id, flip\(unlockAll\)\)/);
   assert.match(src, /Unlock all levels/);
 });

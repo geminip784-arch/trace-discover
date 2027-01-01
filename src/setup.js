@@ -6,16 +6,13 @@
 //   - at index.html?setup=1.
 // Under the children: saving and restoring a backup (src/backup-view.js).
 // A parent can add a child (up to 6), change a child's name, how to say it,
-// picture and color, or remove a child (asked twice; only that child's
-// progress is deleted). A changed name restarts only that child's name book.
-// Slice 5R: each child's row has an "Unlock all levels" switch (for an older
-// cousin), off by default and saved in that child's own storage (td.unlockAll):
-// when on, every level of every game is open for that child only.
+// picture and color. A changed name restarts only that child's name book.
+// Each child's row has a Settings button: unlocking all levels, the maze level,
+// clearing the progress and removing the child (src/child-settings.js).
 // Names are never written in the code: they live only in localStorage (td.children).
 
 import {
-  openProfiles, readChildren, addChildProfile, updateChildProfile, removeChildProfile, saveWelcomed, readRescues,
-  readChildUnlockAll, saveChildUnlockAll, readChildQuestStart, saveChildQuestStart,
+  openProfiles, readChildren, addChildProfile, updateChildProfile, saveWelcomed, readRescues,
 } from './storage.js';
 import { rescueCountLine, rescueLine } from './rescue.js';
 import { speak, setProfile, unlock, SPEECH_ON } from './audio.js';
@@ -28,10 +25,7 @@ import {
 import { ANIMAL_ART } from './art.js';
 import { askToKeep, KEEP_LINES } from './keep-storage.js';
 import { createBackup } from './backup-view.js';
-
-import { QUEST_LEVELS } from './quest.js';
-
-const QUEST_LEVEL_NAMES = ['Easy', 'Medium', 'Hard'];
+import { createChildSettings, SETTINGS_CSS } from './child-settings.js';
 
 const CSS = `
   .kids { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
@@ -56,22 +50,6 @@ const CSS = `
   .kids .who span { color: #b8bdd6; font-size: 17px; }
   .kids .pic { position: static; width: 72px; height: 72px; flex: none; border-radius: 16px; padding: 6px; box-sizing: border-box; }
   .kids .pic svg { width: 100%; height: 100%; display: block; }
-  /* Slice 5R: the "Unlock all levels" switch, under a child's row. */
-  .kids .unlock { display: flex; align-items: center; gap: 14px; margin-top: 10px; padding-left: 84px; }
-  .kids .unlock button[role=switch] { position: relative; width: 72px; min-height: 0; height: 40px; padding: 0; flex: none;
-    border-radius: 20px; background: #5a6088; transition: background 0.15s; }
-  .kids .unlock button[role=switch]::after { content: ''; position: absolute; top: 4px; left: 4px; width: 32px; height: 32px;
-    border-radius: 50%; background: #fff; transition: left 0.15s; }
-  .kids .unlock button[role=switch][aria-checked=true] { background: #FFD43B; }
-  .kids .unlock button[role=switch][aria-checked=true]::after { left: 36px; }
-  .kids .start { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; margin-top: 14px; padding-left: 84px; }
-  .kids .start small { display: block; color: #b8bdd6; font-size: 15px; }
-  .kids .start > span { flex: 1 1 280px; }
-  .kids .start [role=group] { display: flex; gap: 8px; }
-  .kids .start button { min-height: 48px; padding: 0 16px; }
-  .kids .start button[aria-pressed=true] { background: #FFD43B; color: #1B1F3B; }
-  .kids .unlock label { margin: 0; cursor: pointer; }
-  .kids .unlock small { display: block; color: #b8bdd6; font-size: 15px; }
   .kids .confirm { margin-top: 12px; padding: 12px; border-radius: 8px; background: #3a2f5c; }
   .kids .confirm p { color: #fff; }
   .kids form { background: #2a2f52; border-radius: 12px; padding: 20px; margin: 24px 0; }
@@ -92,12 +70,11 @@ const CSS = `
   .kids .backup li p { margin: 0 0 4px; font-size: 17px; }
   .kids .backup li .row { margin-bottom: 8px; }
   .kids .backup button[aria-pressed=true] { background: #FFD43B; }
-  /* A phone held upright: a child's buttons go under the name, and the settings use the whole width. */
+  /* A phone held upright: a child's buttons go under the name, and the row wraps. */
   @media (max-width: 560px) {
     .kids main { padding: 24px 16px 48px; }
     .kids li .row { flex-wrap: wrap; }
     .kids .who { flex: 1 1 calc(100% - 84px); }
-    .kids .unlock, .kids .start { padding-left: 0; }
   }
   .kids .status { min-height: 1.4em; color: #fff; }
   .kids .done { margin-top: 32px; }
@@ -107,7 +84,7 @@ const CSS = `
   .kids .rescued summary { cursor: pointer; }
   .kids .rescued ul { margin: 8px 0 0; gap: 4px; }
   .kids .rescued li { background: none; padding: 0; color: #8a90ab; }
-`;
+${SETTINGS_CSS}`;
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const named = (c) => c.name || 'A child with no name yet';
@@ -147,6 +124,7 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
   const form = $('form');
   const status = $('.status');
   let editing = null; // null: the form is closed; 'new'; or a child's id
+  let opened = null; // the id of the child whose settings are open: one at a time
 
   // Whether the browser keeps the saved progress (not on the first run: nothing is saved yet).
   if (!first) askToKeep().then((answer) => {
@@ -193,49 +171,36 @@ ${first ? '' : '    <section class="backup"></section>\n'}    <p class="keep" hi
   function childRow(c, count) {
     const li = doc.createElement('li');
     li.dataset.id = c.id;
+    const open = opened === c.id && editing === null;
     li.innerHTML = `<div class="row">
       <div class="pic" style="background:${c.color}">${ANIMAL_ART[c.animal]}</div>
       <div class="who"><b>${esc(named(c))}</b>${c.sayAs ? `<span>Said: ${esc(c.sayAs)}</span>` : ''}</div>
       <button type="button" class="edit">Change</button>
-      <button type="button" class="danger remove"${count <= 1 ? ' disabled title="At least one child is needed"' : ''}>Remove</button>
+      <button type="button" class="more" aria-expanded="${open}" aria-controls="settings-${c.id}">Settings</button>
     </div>
-    <div class="unlock"><button type="button" role="switch" id="unlock-${c.id}" aria-checked="${readChildUnlockAll(c.id)}"></button>
-      <label for="unlock-${c.id}">Unlock all levels<small>For an older child: every game level is open, for this child only.</small></label></div>
-    <div class="start"><span id="start-${c.id}">Adventure maze level<small>Where the maze games start for this child. It then gets harder or easier by itself.</small></span>
-      <div role="group" aria-labelledby="start-${c.id}">${QUEST_LEVELS.map((n) => `<button type="button" data-level="${n}" aria-pressed="${readChildQuestStart(c.id) === n}">${QUEST_LEVEL_NAMES[n - 1]}</button>`).join('')}</div></div>
-    <div class="confirm" hidden></div>`;
-    for (const b of li.querySelectorAll('[data-level]')) b.addEventListener('click', () => {
-      if (!saveChildQuestStart(c.id, Number(b.dataset.level))) return;
-      for (const o of li.querySelectorAll('[data-level]')) o.setAttribute('aria-pressed', String(o === b));
-    });
-    const sw = li.querySelector('[role=switch]');
-    sw.addEventListener('click', () => {
-      const on = sw.getAttribute('aria-checked') !== 'true';
-      if (saveChildUnlockAll(c.id, on)) sw.setAttribute('aria-checked', String(on));
-    });
+    <section class="settings" id="settings-${c.id}"${open ? '' : ' hidden'}></section>`;
+    if (open) {
+      createChildSettings(li.querySelector('.settings'), c, {
+        name: esc(named(c)),
+        only: count <= 1,
+        backup,
+        onDone(text) {
+          status.textContent = text;
+          openProfiles(); // the playing child may have changed
+          draw();
+          status.scrollIntoView?.({ block: 'nearest' });
+        },
+      });
+    }
     li.querySelector('.edit').addEventListener('click', () => openForm(c.id));
-    li.querySelector('.remove').addEventListener('click', () => askRemove(li, c, 1));
+    li.querySelector('.more').addEventListener('click', () => {
+      opened = open ? null : c.id;
+      status.textContent = '';
+      draw();
+      list.querySelector(`[data-id="${c.id}"] .more`)?.focus();
+    });
     if (editing !== null) for (const b of li.querySelectorAll('button')) b.disabled = true;
     return li;
-  }
-
-  // Removing asks twice. Only that child's own progress is deleted.
-  function askRemove(li, c, step) {
-    const box = li.querySelector('.confirm');
-    const who = esc(named(c));
-    box.hidden = false;
-    box.innerHTML = step === 1
-      ? `<p>Remove ${who}? ${who}'s stars, finds, name book and all their progress on this tablet will be deleted. The other children's progress stays.</p>
-         <div class="row"><button type="button" class="danger yes">Yes, remove</button><button type="button" class="no">Keep ${who}</button></div>`
-      : `<p>Are you sure? This cannot be undone.</p>
-         <div class="row"><button type="button" class="danger yes">Remove ${who} for good</button><button type="button" class="no">Keep ${who}</button></div>`;
-    box.querySelector('.no').addEventListener('click', () => { box.hidden = true; box.replaceChildren(); });
-    box.querySelector('.yes').addEventListener('click', () => {
-      if (step === 1) return askRemove(li, c, 2);
-      status.textContent = removeChildProfile(c.id) ? `${named(c)} was removed.` : 'Could not remove: storage is full or blocked.';
-      openProfiles(); // the playing child may have changed
-      draw();
-    });
   }
 
   function openForm(id) {
