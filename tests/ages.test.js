@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AGES, AGE_KEY, AGE_GAMES, AGE_NAMES, cleanAge, startLevel, openTo } from '../src/ages.js';
 import { isShared } from '../src/children.js';
+import { GAME_LEVELS, LEVEL_KINDS } from '../src/game-levels.js';
 import { NUMBERS, NUMBER_GAMES } from '../src/numbers.js';
 import { DAY } from '../src/skies.js';
 import { TELLING } from '../src/telling.js';
@@ -11,7 +12,6 @@ import { ISPY } from '../src/ispy-levels.js';
 import { QUEST_LEVELS } from '../src/quest.js';
 import { MEMORY, MEMORY_GAMES, MISSING, MISSING_GAMES } from '../src/games.js';
 import { MATCH } from '../src/match-levels.js';
-import { GAME_LEVELS, LEVEL_KINDS } from '../src/game-levels.js';
 import { PATTERN, PATTERN_GAMES } from '../src/pattern.js';
 import { DETECTIVE, detectiveLock } from '../src/detective.js';
 import { LEVELS, levelLockOf, levelGlow } from '../src/drawing.js';
@@ -43,12 +43,12 @@ test('no age, a broken one, and 3 or 4: every game starts at level 1', () => {
 
 test('an older child never starts lower, and every start is a level the game has', () => {
   const top = {
+    ...Object.fromEntries(LEVEL_KINDS.map((kind) => [kind, GAME_LEVELS])),
     ...Object.fromEntries(NUMBER_GAMES.map((g) => [g, NUMBERS.levels])), cases: 3, telling: TELLING.levels, days: WEEK.levels, ispy: ISPY.levels,
     quest: QUEST_LEVELS.length, match: MATCH.levels, memory: MEMORY.levels.length, missing: MISSING.levels.length,
     pattern: PATTERN_GAMES.length, detective: DETECTIVE.levels, drawing: LEVELS.length,
   };
   top.skies = DAY.levels;
-  for (const kind of LEVEL_KINDS) top[kind] = GAME_LEVELS;
   assert.deepEqual([...AGE_GAMES].sort(), Object.keys(top).sort());
   for (const g of AGE_GAMES) {
     const levels = AGES.map((a) => startLevel(g, a));
