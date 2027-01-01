@@ -2,7 +2,7 @@
 // The level a child's games start at, from the age a grown-up picks on the children
 // page (td.age, per child). It is only a start:
 //   - a game that moves its own level (the Numbers page, big and small letters, telling the
-//     time, the days of the week, day and night, the mazes) starts there while nothing is saved for it,
+//     time, the days of the week, the mazes) starts there while nothing is saved for it,
 //     then goes up or down with the child's play, as ever;
 //   - a game with a tile for each level (Memory, Missing piece, Finish the pattern, Dot
 //     Detective, the Drawing book) has the levels up to there open from the first day. The
@@ -28,8 +28,8 @@ const START = {
   'num-ten': [1, 2, 3],   // what makes 5, then what makes 10
   cases: [2, 3, 3],       // never 4: that waits until she has matched all 26 (src/cases.js)
   telling: [1, 2, 3],
+  skies: [1, 2, 3],       // day and night
   days: [1, 2, 3],
-  skies: [1, 2, 3],
   quest: [1, 2, 3],
   memory: [2, 3, 3],
   missing: [2, 3, 4],
