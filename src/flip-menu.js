@@ -1,11 +1,13 @@
 // flip-menu.js — the flip books' five steps (src/flip.js), from the Learn room's toy blocks. All are always
-// open: the step that suits her glows softly, and a grown-up can tap any other.
+// open: the step that suits her glows softly, and a grown-up can tap any other. After them, the words to
+// trace (src/words.js).
 //   pick(el, event): the tapped tile pops, then its event is played.
 
 import { FLIP_LEVELS, flipSuggested, flipWord } from './flip.js';
 import { readFlip, readGameStars } from './storage.js';
 import { REWARD_STAR } from './art.js';
 import { JUGNU_IMG } from './match.js';
+import { START_GREEN } from './render.js';
 import { sceneSvg } from '../data/flip-scenes.js';
 
 const page = (x, w, text, color) => `<rect x="${x}" y="20" width="${w}" height="50" rx="7" fill="#F8EDD6" stroke="#D9C2A0" stroke-width="2"/>`
@@ -33,10 +35,15 @@ const TILES = {
 };
 const COLORS = { 'flip-1': '#E8590C', 'flip-2': '#1E88E5', 'flip-3': '#2E9E5B', 'flip-4': '#8E5BD0', 'flip-5': '#E0A100' };
 
+// The words to trace: a picture, and its word in chalk on a little blackboard, a green dot where to start.
+const TRACE_TILE = svg(`${pic('sun', 27, 0, 46)}<rect x="2" y="54" width="96" height="62" rx="11" fill="#C98B4B"/><rect x="9" y="61" width="82" height="48" rx="6" fill="#3F6B57"/>`
+  + `<text x="50" y="96" font-family="Fredoka, sans-serif" font-weight="600" font-size="38" text-anchor="middle" fill="#fff" fill-opacity="0.75">sun</text>`
+  + `<circle cx="34" cy="77" r="4.5" fill="${START_GREEN.color}" stroke="${START_GREEN.ring}" stroke-width="2"/>`);
+
 export function drawFlipMenu(view, { newGameStar, pick }) {
   view.innerHTML = `${JUGNU_IMG}<div class="gm-menu"></div>`;
   const menu = view.querySelector('.gm-menu');
-  menu.style.setProperty('--n', FLIP_LEVELS.length);
+  menu.style.setProperty('--n', FLIP_LEVELS.length + 1);
   const stars = readGameStars();
   const next = flipSuggested(readFlip());
   for (const id of FLIP_LEVELS) {
@@ -50,4 +57,13 @@ export function drawFlipMenu(view, { newGameStar, pick }) {
     el.addEventListener('click', () => pick(el, { type: 'openFlip', game: id }));
     menu.appendChild(el);
   }
+  const trace = document.createElement('div');
+  trace.className = 'gm-tile';
+  trace.dataset.game = 'words';
+  trace.style.setProperty('--c', '#00838F');
+  trace.setAttribute('role', 'button');
+  trace.setAttribute('aria-label', 'trace words');
+  trace.innerHTML = TRACE_TILE;
+  trace.addEventListener('click', () => pick(trace, { type: 'openWords' }));
+  menu.appendChild(trace);
 }

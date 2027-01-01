@@ -211,10 +211,11 @@ export function placeLetters(chars) {
 // The attempt log: one 'name' entry per finished tracing round (Slice 9C), with
 // each letter's result. letters: [{ letter, ok, helped, misses, wrongStarts, reversed }]
 //   ok: she drew every stroke herself; helped: Jugnu drew a stroke of it;
+//   id: her name's, or a word's own (src/words.js), whose entry says 'word' and which one;
 //   misses: strokes that did not count; wrongStarts; reversed: strokes traced the other way.
-export function nameLogEntry({ round, stage, letters, now = new Date() }) {
+export function nameLogEntry({ id = NAME_ID, round, stage, letters, now = new Date() }) {
   return {
-    type: 'name',
+    ...(id === NAME_ID ? { type: 'name' } : { type: 'word', char: id }),
     time: now.toISOString(),
     round,
     stage,

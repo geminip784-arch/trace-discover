@@ -62,7 +62,8 @@ In a room the objects are the buttons. Each is cut out of the room picture itsel
 | Learn | blackboard · takhti · abacus | the ABC · Urdu · 123 board |
 | Learn | shape sorter | its page: a circle, a square and a triangle to trace, and Match's shapes set; back returns to the page, then the room |
 | Learn | parrot | her name to write in one tap (as the badge did since Slice 5U), or her name book when it cannot be written |
-| Learn | blocks, flower pot | decor |
+| Learn | toy blocks | the flip books' page: five steps, and the words to trace (48 short words, each with its picture) |
+| Learn | flower pot | decor |
 | Play | toy chest | the games shelf (below) |
 | Play | easel | the Drawing book |
 | Play | storybook | coming soon |

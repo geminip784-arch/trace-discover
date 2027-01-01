@@ -1,5 +1,5 @@
 // writing-screens.js — the writing screens (moved out of src/screens.js): a character's
-// rounds or review, its practice pages, and her name.
+// rounds or review, its practice pages, her name, and a short word.
 
 import { startGame } from './game.js';
 import { startNameGame } from './name-game.js';
@@ -7,15 +7,25 @@ import { startPractice, startFreeWriting } from './practice-pages.js';
 import { NAME_ID, nameOf } from './name.js';
 import { afterWriting } from './finds.js';
 import { isShape } from './shapes.js';
+import { isWord, wordOf, lettersOf } from './words.js';
+import { wordCard } from './words-menu.js';
 import { saveStar, saveGameStar, readGameStars, readProfile, saveNameCard } from './storage.js';
 
 // stateNow(): the shell's screen state now. go(event, extra): the shell moves on.
 // setGame(game): the shell keeps the running game. isUpright(): the tablet is upright.
 // recordSitting(done, isReview): moves the letter along its schedule.
 export function createWritingScreens(els, { manifest, debugOn, stateNow, go, setGame, isUpright, recordSitting }) {
+  // A shape or a word is done: its star is a game's star, and it is never due for review.
+  function doneWithGameStar({ id, star }) {
+    const fresh = star && !readGameStars().includes(id);
+    if (star) saveGameStar(id);
+    go({ type: 'letterDone' }, { newGameStar: fresh ? id : null });
+  }
+
   async function startWriting() {
     const mine = stateNow();
     if (mine.char === NAME_ID) return startNameWriting(mine);
+    if (isWord(mine.char)) return startWordWriting(mine);
     const running = await startGame(els, {
       charId: mine.char,
       manifest,
@@ -24,12 +34,7 @@ export function createWritingScreens(els, { manifest, debugOn, stateNow, go, set
       onDone: (done) => {
         if (stateNow() !== mine) return;
         const { id, star } = done;
-        // A shape: its star is a game's star, and it is never due for review.
-        if (isShape(id)) {
-          const fresh = star && !readGameStars().includes(id);
-          if (star) saveGameStar(id);
-          return go({ type: 'letterDone' }, { newGameStar: fresh ? id : null });
-        }
+        if (isShape(id)) return doneWithGameStar(done);
         // A review never adds or takes a star. A practice Jugnu helped with still
         // glows and chimes, but earns no gold star.
         const isReview = mine.review === true;
@@ -96,6 +101,24 @@ export function createWritingScreens(els, { manifest, debugOn, stateNow, go, set
     const running = isReview
       ? await startFreeWriting(els, { id: NAME_ID, letters: n.ok ? n.letters : [], manifest, onDone })
       : await startNameGame(els, { letters: n.ok ? n.letters : [], manifest, debugOn, onDone });
+    if (stateNow() !== mine) running.stop();
+    else {
+      setGame(running);
+      if (isUpright()) {
+        els.turn.hidden = true;
+        running.pause?.();
+        els.turn.hidden = false;
+      }
+    }
+  }
+
+  // A short word (src/words.js): her name's two rounds, letter by letter, then its picture.
+  async function startWordWriting(mine) {
+    const id = mine.char;
+    const running = await startNameGame(els, {
+      id, letters: lettersOf(id), card: () => wordCard(wordOf(id)), manifest, debugOn,
+      onDone: (done) => { if (stateNow() === mine) doneWithGameStar(done); },
+    });
     if (stateNow() !== mine) running.stop();
     else {
       setGame(running);

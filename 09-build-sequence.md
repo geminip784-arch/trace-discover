@@ -310,7 +310,7 @@ Her name (from the setup page, written "Sara": a capital, then lowercase) on the
 Short words made of letters she has starred (moved from 9C). They can join her name in the name book.
 
 **Done when:**
-- [ ] She can trace a three-letter word letter by letter, then see its picture
+- [x] She can trace a three-letter word letter by letter, then see its picture (48 words, from the flip books' page)
 
 ### 10 — Urdu
 The 39 letters of the Urdu board, isolated (stand-alone) form only, in a plain Naskh print as in a qaida. Joined forms are out of scope. Six pull requests, each approved before the next starts:
