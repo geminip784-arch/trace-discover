@@ -72,7 +72,7 @@ export function colorsSet(rand = Math.random, n = PAIRS) {
 }
 
 // Both columns shuffled: rows.left[r] / rows.right[r] is the pair shown in row r.
-function withOrder(pairs, rand) {
+export function withOrder(pairs, rand) {
   const left = shuffle([...pairs.keys()], rand);
   return { pairs, rows: { left, right: shuffledApart(pairs.length, left, rand) } };
 }

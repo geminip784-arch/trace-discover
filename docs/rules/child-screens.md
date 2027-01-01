@@ -32,6 +32,14 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A different number needs counting: the things differ in size from card to card and the groups stand differently, so neither the fullest nor the emptiest card is the answer often enough to be worth guessing. The number shows on every card only once she has found the odd one.
 - **A hint shows the idea, never the answer.** A wrong basket gives the thing back; after two in a row every basket lights in turn and shows what it takes. A wrong card wiggles; then the rule's picture shows and all four cards do the same thing (counted cards hop their things one by one). "?" does the same with Jugnu, who visits every card or basket alike. `tests/sort.test.js` and `tests/odd.test.js` play the tricks.
 
+## Match
+- Five sets of cards (numbers, colors, letters, shadows, shapes), three levels each (`src/match-levels.js`). The level is the child's own, one for each set (`td.match`); she sees no level. The number of cards never changes: the cards get closer, then ask for one more step.
+- Level 1 is the plain game. Level 2: near numbers of one thing; light and dark of a color; small letters that look alike; shadows that are close; circle and oval, square and rectangle or diamond. Level 3: 11 to 20 in ten-frames; two paints and what they make; a written word and its picture; turned shadows; two shapes and the thing they make.
+- A play with at most two slips goes up one, six or more go down one. A slip is a line to a wrong card or a tap on the "?"; letting go beside every card is none.
+- Two cards with the same answer never share a set: horse and zebra, bus and van (one outline), C, K and Q, G and J (one sound). In the words, two start with the same letter, and no picture has its word under it.
+- **On levels 2 and 3 a hint shows the idea, never her answer:** after three wrong lines, and from the "?", Jugnu draws the line of a pair she has already joined, or of another pair when there is none yet. Level 1 still wiggles the partner.
+- Big and small letters are not here: they are a game of their own in the school.
+
 ## Finish the pattern
 - A row of clay things on a plank, one or two spots empty, and three cards; she taps the one that belongs. Four levels, two kinds of pattern each (`PATTERN.types` in `src/pattern.js`): two-and-one and one-and-two; three in turn and a gap in the middle; turns of four with the gap anywhere and two empty spots (filled left to right); groups that grow and counting in twos. Five rows make a play; two finished plays open the next level (`td.pattern`, per child).
 - Every row is fair: `checkPattern` is the referee, and exactly one way to fill it carries the rule on. One whole turn of the rule always stands in the row with nothing missing. Things in one row never share a color, unless color or size is what changes.

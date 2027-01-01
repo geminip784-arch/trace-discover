@@ -147,6 +147,11 @@ const SCREENS = [
   // Slice 5S: every game (one set of each kind and every level) and every board.
   { id: 'g-match-colors', game: ['match', 'colors'] },
   { id: 'g-match-shapes', game: ['match', 'shapes'] },
+  // Match's levels with the most on a card: ten-frames, the words, two shapes in one card, light and dark.
+  { id: 'g-match-numbers-3', game: ['match', 'numbers'], match: 3 },
+  { id: 'g-match-letters-3', game: ['match', 'letters'], match: 3 },
+  { id: 'g-match-shapes-3', game: ['match', 'shapes'], match: 3 },
+  { id: 'g-match-colors-2', game: ['match', 'colors'], match: 2 },
   // The school's Numbers page and its six activities, each at the level with the most on screen.
   { id: 'n-page', book: 'num', act: openNumbers() },
   { id: 'n-feed-3', book: 'num', number: ['num-feed', 3], act: openNumbers('num-feed') },
@@ -680,6 +685,7 @@ async function checkScreen(browser, base, { dev, s, dir, row }) {
   const extra = {};
   if (s.stars) extra['td.child.c1.stars'] = JSON.stringify(s.stars);
   if (s.number) { extra['td.child.c1.howto'] = JSON.stringify([s.number[0]]); extra['td.child.c1.numbers'] = JSON.stringify({ [s.number[0]]: s.number[1] }); }
+  if (s.match) { extra['td.child.c1.howto'] = '["match"]'; extra['td.child.c1.match'] = JSON.stringify({ [s.game[1]]: s.match }); }
   if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
   if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
   if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
