@@ -21,7 +21,8 @@ import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { pathLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { labelItem } from './howto-view.js';
-import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
+import { nextGameLevel } from './game-levels.js';
+import { logAttempt, readLastPlay, saveLastPlay, readGameLevel, saveGameLevel } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
 const ANIMAL_SIZE = 120;  // units
@@ -54,7 +55,8 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
   const tolerance = L ? L.tolerance : PATH.width; // how far from the road's middle her trace may go, times 2
   const things = pathPlay(game, readLastPlay(game), rand);
   saveLastPlay(game, [pathKey(things)]);
-  const { roads } = pathBoard(rand, undefined, things, P);
+  const level = readGameLevel(game); // her own in this set (src/game-levels.js)
+  const { roads } = pathBoard(rand, undefined, things, P, level);
   const rooms = game === 'path-rooms';
   const artOf = (t) => clayArt(t, 120, { shadow: true }) ?? (rooms ? FURNITURE[t].art : ANIMALS[t].art); // PR D: clay
   const homeOf = (t) => (rooms ? clayRoomArt(FURNITURE[t].home) /* PR E (E2): a crop of the room painting */ : clayArt(ANIMALS[t].home, 140, { shadow: true }) ?? HOMES[ANIMALS[t].home]);
@@ -65,6 +67,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
   let trace = null;     // { road, state, pts }
   let demoing = false;  // Jugnu is flying a road (a hint or show me): touches wait
   let misses = startMisses();
+  let slips = 0;        // times off a road, and taps on the "?"
   const home = [];      // animals that are home
   const timers = new Set();
   const later = (fn, ms) => {
@@ -153,6 +156,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
 
   function leftRoad(r) {
     log(r.animal, false);
+    slips += 1;
     fadeTrace();
     replay(r.el, 'wig');
     const m = missRoad(misses, r.animal);
@@ -205,6 +209,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     r.el.classList.add('gm-home-in');
     r.homeEl.classList.add('gm-lit');
     if (boardDone(home, things)) {
+      saveGameLevel(game, nextGameLevel(game, level, slips, things.length));
       board.el.classList.add('gm-glow');
       letterChime();
       later(onDone, DONE_MS);
@@ -254,6 +259,7 @@ export function playPath(view, { game = 'path', onDone = () => {}, rand = Math.r
     if (paused || demoing || trace) return false;
     const r = showMePath(roads, home);
     if (!r) return false;
+    slips += 1;
     logAttempt(showMeLogEntry({ game, ms: performance.now() - opened }));
     return demo(r);
   }

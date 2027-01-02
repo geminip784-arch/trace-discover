@@ -153,6 +153,7 @@ export const ODD_COUNT = {
   lines: {
     1: [[1]], 2: [[2], [1, 1]], 3: [[3], [1, 2], [2, 1]], 4: [[2, 2], [1, 3], [3, 1], [1, 2, 1]],
     5: [[2, 3], [3, 2], [1, 3, 1], [2, 1, 2]], 6: [[3, 3], [2, 2, 2], [1, 2, 3], [3, 2, 1]], 7: [[2, 3, 2], [3, 1, 3], [3, 2, 2], [2, 2, 3]],
+    8: [[3, 2, 3], [3, 3, 2], [2, 3, 3]], 9: [[3, 3, 3]], // levels 2 and 3
   },
   sizes: [25, 28, 31, 33], // a thing's size on its card (100 x 100), one card each, in any order
 };
@@ -257,12 +258,13 @@ export function tapOdd(state, row, index) {
 // ODD_NOTES) and its rule picture (data/games.js oddRuleArt): 'color' for a
 // color row, else the kind the three alike share (fruit, toy, animal, clothes).
 export const oddRule = (row) => {
+  if (row.rule) return row.rule; // levels 2 and 3 (src/odd-levels.js) name their own
   if (row.by === 'count' || row.by === 'color') return row.by;
   if (row.by === 'small') return row.type === 'ways' ? 'way' : row.type;
   return row.items.find((_, i) => i !== row.odd).kind;
 };
-// In the two newer sets the rule is hers to find: its picture comes only with a hint, or once she has the card.
-export const oddRuleHidden = (row) => row.by === 'count' || row.by === 'small';
+// In the two newer sets, and from level 2 on, the rule is hers to find: its picture comes only with a hint, or once she has the card.
+export const oddRuleHidden = (row) => ['count', 'small', 'close'].includes(row.by);
 // The color a color row's rule picture is painted (the three alike's), else null.
 export const oddRuleColor = (row) => (row.by === 'color' ? row.items.find((_, i) => i !== row.odd).color : null);
 // Every rule a row of the first two sets can have, and of the newer two.

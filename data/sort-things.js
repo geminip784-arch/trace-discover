@@ -65,3 +65,21 @@ export const SORT_RULES = {
 // The things made in four colors (assets/art/variants/<thing>-<color>.webp).
 export const SORT_PAINTED = ['ball', 'balloon', 'cap', 'car', 'crayon', 'cup', 'sock', 'tshirt'];
 export const SORT_COLORS = ['red', 'blue', 'yellow', 'green'];
+
+// ---- levels 2 and 3 (src/sort-levels.js, src/odd-levels.js) ----
+// Things whose clay is plainly one color (looked at on a sheet of them all): no stripes, no second
+// color that is as big, and nothing between two colors, such as the lion or the mango.
+export const PLAIN_COLORS = {
+  red: ['apple', 'strawberry', 'yoyo', 'balloon', 'scarf', 'kettle', 'crayon', 'bird'],
+  orange: ['orange', 'carrot', 'fish'],
+  yellow: ['banana', 'lemon', 'chick', 'tshirt'],
+  pink: ['pig', 'worm', 'jellyfish', 'frock', 'eraser'],
+  purple: ['grapes', 'octopus', 'button'],
+};
+// Two colors that are near each other: the three's, then the odd one's.
+export const NEAR_COLORS = [['red', 'pink'], ['pink', 'red'], ['red', 'orange'], ['orange', 'red'], ['orange', 'yellow'], ['yellow', 'orange'], ['pink', 'purple'], ['purple', 'pink']];
+// What goes in a basket that shows two paints (data/match-levels.js MIXES); green also takes the painted things.
+export const MIXED_THINGS = { orange: [...PLAIN_COLORS.orange, 'scissors'], purple: PLAIN_COLORS.purple, pink: PLAIN_COLORS.pink, green: ['pear', 'parrot', 'socks'] };
+// Kinds that live close together. Never toys beside school things (SORT_APART).
+export const CLOSE_TWO = [['kitchen', 'school'], ['clothes', 'kitchen'], ['clothes', 'school'], ['toys', 'clothes'], ['toys', 'kitchen']];
+export const CLOSE_THREE = [['fruit', 'food', 'kitchen'], ['clothes', 'kitchen', 'school'], ['toys', 'clothes', 'kitchen']];

@@ -19,15 +19,17 @@
 
 import { isPlainTap, marginUnits, gameLogEntry, showMeLogEntry } from './games.js';
 import {
-  sortPlay, sortKey, sortTable, thingHome, hitBasket, hitThing, basketSlot, startSort, dropThing, showMeSort,
+  SORT, sortKey, sortTable, thingHome, hitBasket, hitThing, basketSlot, startSort, dropThing, showMeSort,
 } from './sort-rules.js';
+import { sortLevelPlay } from './sort-levels.js';
+import { nextGameLevel } from './game-levels.js';
 import { sortArt, sortBasketArt } from './sort-art.js';
 import { mountBoard, replay, JUGNU_IMG } from './match.js';
 import { sortLayout, sortRowLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { labelItem } from './howto-view.js';
 import { sortNote } from './notes.js';
-import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
+import { logAttempt, readLastPlay, saveLastPlay, readGameLevel, saveGameLevel } from './storage.js';
 import { chime, letterChime, countTone } from './audio.js';
 
 const DROP_MS = 320;      // a thing settles into its basket
@@ -54,20 +56,22 @@ export function playSort(view, { game, onDone = () => {}, onNote = () => {}, ran
   const buddy = view.querySelector('.buddy');
   const board = mountBoard(view, { phone: true });
   // Slice 5S: on a phone, sized for its screen (src/phone-layout.js): the things in one row, or on the narrowest in 2.
-  const rowOf = (b) => (board.phone ? sortRowLayout(board.phone, b.baskets.length, !b.seeded) : null);
+  const rowOf = (b) => (board.phone ? sortRowLayout(board.phone, b.baskets.length, !(b.seeded || b.mixed || b.free)) : null);
   const placesOf = (b) => (board.phone ? rowOf(b) ?? sortLayout(board.phone, b.baskets.length) : sortTable(b));
   let G = null;           // where this board's things and baskets are
   const jugnuSize = () => (board.phone ? G.jugnu : JUGNU_SIZE);
   board.el.classList.add('st-board');
 
   // Every board, made now so they can be saved: the next play avoids them.
-  const plan = sortPlay(game, readLastPlay(game), rand);
+  const level = readGameLevel(game); // her own in this set (src/game-levels.js)
+  const plan = sortLevelPlay(game, level, readLastPlay(game), rand);
   saveLastPlay(game, plan.map(sortKey));
 
   const opened = performance.now();
   let alive = true;
   let paused = false;
   let boardNo = 0;
+  let slips = 0;          // wrong baskets, and taps on the "?"
   let sb = null;          // this board: { baskets, things, by, again }
   let state = null;
   let basketEls = [];
@@ -121,7 +125,7 @@ export function playSort(view, { game, onDone = () => {}, onNote = () => {}, ran
       const el = document.createElement('div');
       el.className = 'st-basket';
       el.innerHTML = sortBasketArt(b);
-      if (!b.seeds) labelItem(el, b.id); // PR F (F2): what it takes: red, blue, fruit, toys
+      if (!sb.free && !sb.mixed && !b.seeds) labelItem(el, b.id); // PR F (F2): what it takes: red, blue, fruit, toys
       const bs = typeof G.basket === 'number' ? { w: G.basket, h: G.basket } : G.basket;
       place(el, [G.baskets[i].x, G.baskets[i].y], bs.w, bs.h);
       board.el.appendChild(el);
@@ -168,7 +172,10 @@ export function playSort(view, { game, onDone = () => {}, onNote = () => {}, ran
     busy = true;
     later(() => { board.el.classList.add('gm-glow'); letterChime(); }, 250);
     later(() => {
-      if (boardNo >= plan.length) return onDone();
+      if (boardNo >= plan.length) {
+        saveGameLevel(game, nextGameLevel(game, level, slips, plan.length * SORT.things));
+        return onDone();
+      }
       return plan[boardNo].again ? comeBackOut() : newBoard();
     }, BOARD_GLOW_MS);
   }
@@ -248,6 +255,7 @@ export function playSort(view, { game, onDone = () => {}, onNote = () => {}, ran
     const t = showMeSort(sb, state);
     if (!t) return false;
     busy = true;
+    slips += 1;
     logAttempt(showMeLogEntry({ game, set: boardNo, ms: performance.now() - opened }));
     const ok = await demo(t);
     if (ok) busy = false;
@@ -274,6 +282,7 @@ export function playSort(view, { game, onDone = () => {}, onNote = () => {}, ran
     if (r.ok) return intoBasket(t, r);
     t.el.classList.remove('st-lift');
     if (!r.counted) return glide(t, thingHome(t, G), FLOAT_MS, easeInOut);
+    slips += 1;
     // A wrong basket: bounce gently back to its place, no sound.
     glide(t, thingHome(t, G), BOUNCE_MS, easeOutBack);
     if (r.hint) hint();

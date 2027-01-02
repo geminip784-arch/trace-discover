@@ -13,6 +13,7 @@ import {
   oddCards, hitOdd, oddRule, oddRuleColor, ODD_RULES, oddRuleBox, oddBand, oddAlike,
 } from '../src/odd-rules.js';
 import { ODD_COUNT, ODD_SMALL, ODD_SMALL_TYPES, ODD_LOOK_RULES, aloneIn, countRow, smallRow, oddRuleHidden } from '../src/odd-rules.js';
+import { ODD_LEVEL_RULES } from '../src/odd-levels.js';
 import { oddCardArt, oddRulePicture, countBoxes } from '../src/odd-art.js';
 import { family, biggestColor, hsl } from './art-colors.js';
 
@@ -384,7 +385,7 @@ test('the newer sets: every picture is there, groups stay on their cards, the ru
   }
   for (const file of [...seen].filter((f) => f.startsWith('assets/'))) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
   assert.deepEqual([...seen].filter((f) => !f.startsWith('assets/')).sort(), [...ODD_LOOK_RULES].sort());
-  assert.deepEqual(Object.keys(ODD_LOOKS).sort(), [...ODD_LOOK_RULES].sort());
+  assert.deepEqual(Object.keys(ODD_LOOKS).sort(), [...ODD_LOOK_RULES, ...ODD_LEVEL_RULES].sort());
   for (const rule of ODD_LOOK_RULES) assert.match(oddRulePicture(rule), /^<svg/);
   for (const lines of Object.values(ODD_COUNT.lines).flat()) {
     for (const size of ODD_COUNT.sizes) for (const b of countBoxes({ lines, size })) assert.ok(b.x >= 0 && b.y >= 0 && b.x + size <= 100 && b.y + size <= 100, `${lines} at ${size}`);

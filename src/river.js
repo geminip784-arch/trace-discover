@@ -18,15 +18,39 @@ export const RIVER_COLORS = ['red', 'yellow', 'blue', 'green'];
 export const RIVER_CROSSERS = { dog: 'kennel', rabbit: 'hutch', cow: 'barn', cat: 'sofa', horse: 'barn', goat: 'tree', bear: 'honey', frog: 'pond' };
 // The color patterns of each board; the letters stand for colors drawn anew each time.
 export const RIVER_PATTERNS = [['AB'], ['AAB', 'ABB', 'ABC'], ['ABC', 'AABB', 'ABCD']];
+// Levels 2 and 3 (level 1 is the rows above, and `from` in rule() below).
+//   numbers  2: higher numbers, and always one board back; 3: in twos, back from 20, in tens
+//   letters  2: from the middle of the alphabet on; 3: later still, and the wrong stones are its nearest letters
+//   colors   2: longer turns, where a color comes twice; 3: turns whose first color comes back in the middle
+export const RIVER_LEVELS = {
+  2: {
+    numbers: [{ type: 'on', from: [4, 9] }, { type: 'back', from: [10, 14] }, { type: 'on', from: [9, 13] }],
+    letters: { from: [[4, 9], [7, 12], [10, 17]], near: 3 },
+    patterns: [['AAB', 'ABB', 'ABC'], ['AABB', 'ABCD'], ['AABC', 'ABBC', 'ABCC']],
+  },
+  3: {
+    numbers: [{ type: 'twos', from: [2, 8] }, { type: 'back', from: [14, 20] }, { type: 'tens', from: [10, 20] }],
+    letters: { from: [[8, 14], [10, 18], [12, 18]], near: 2 },
+    patterns: [['AABB', 'ABCD'], ['AABC', 'ABBC', 'ABCC'], ['ABAC', 'ABCB']],
+  },
+};
+// How each way of counting goes on, where it may start, and what a wrong stone may show.
+const COUNTING = {
+  on: { by: 1, top: 20, off: [-3, -2, -1, 1, 2, 3] },
+  back: { by: -1, top: 20, off: [-3, -2, -1, 1, 2, 3] },
+  twos: { by: 2, top: 20, off: [-3, -2, -1, 1, 2] },
+  tens: { by: 10, top: 95, off: [-20, -10, -5, 5, 10] },
+};
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
 const between = (lo, hi, rand) => lo + Math.floor(rand() * (hi - lo + 1));
 
 // The whole row of right stones, and what a wrong stone may show.
-function rule(game, i, rand) {
+function rule(game, i, rand, level) {
+  const now = RIVER_LEVELS[level];
   if (game === 'river-colors') {
-    const type = pick(RIVER_PATTERNS[i], rand);
+    const type = pick((now?.patterns ?? RIVER_PATTERNS)[i], rand);
     const colors = shuffle(RIVER_COLORS, rand);
     const turn = [...type].map((c) => colors['ABCD'.indexOf(c)]);
     const given = type.length + 1; // one whole turn, and the start of the next
@@ -35,10 +59,21 @@ function rule(game, i, rand) {
   }
   const n = 2 + RIVER_STEPS[i];
   if (game === 'river-letters') {
-    const from = [between(0, 2, rand), between(0, 6, rand), between(4, 12, rand)][i];
+    const from = between(...(now?.letters.from ?? [[0, 2], [0, 6], [4, 12]])[i], rand);
+    const near = now?.letters.near ?? 4;
     return {
       type: 'on', given: 2, right: LETTERS.slice(from, from + n),
-      wrongFor: (l) => LETTERS.filter((x) => Math.abs(LETTERS.indexOf(x) - LETTERS.indexOf(l)) <= 4),
+      wrongFor: (l) => LETTERS.filter((x) => Math.abs(LETTERS.indexOf(x) - LETTERS.indexOf(l)) <= near),
+    };
+  }
+  if (now) {
+    const { type, from: [lo, hi] } = now.numbers[i];
+    const { by, top, off } = COUNTING[type];
+    const starts = Array.from({ length: hi - lo + 1 }, (_, k) => lo + k).filter((v) => v % by === 0);
+    const first = pick(starts, rand);
+    return {
+      type, given: 2, right: Array.from({ length: n }, (_, k) => first + k * by),
+      wrongFor: (v) => off.map((d) => v + d).filter((x) => x >= 1 && x <= top),
     };
   }
   const back = i === 2 && rand() < 0.5;
@@ -50,9 +85,9 @@ function rule(game, i, rand) {
 }
 
 // One play: its boards, { who, type, given: [stones], steps: [{ stones: [3], right }] }.
-export function riverPlay(game, last = [], rand = Math.random) {
+export function riverPlay(game, last = [], rand = Math.random, level = 1) {
   return freshPlay((i) => {
-    const r = rule(game, i, rand);
+    const r = rule(game, i, rand, level);
     return {
       who: pick(Object.keys(RIVER_CROSSERS), rand),
       type: r.type,

@@ -14,7 +14,8 @@ import { svgEl, replay } from './match.js';
 import { roadNote } from './notes.js';
 import { labelItem } from './howto-view.js';
 import { trackSinglePointer } from './input.js';
-import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
+import { nextGameLevel } from './game-levels.js';
+import { logAttempt, readLastPlay, saveLastPlay, readGameLevel, saveGameLevel } from './storage.js';
 import { chime, letterChime } from './audio.js';
 
 const HOP_MS = 550;
@@ -32,7 +33,8 @@ export function playRoads(view, { game, onDone = () => {}, onNote = () => {}, ra
   const { board, tween, place, add, line, fly } = stage;
   const L = roadLayout(game, { phone: board.phone, s: board.s });
   const rules = { tolerance: L.tolerance, homeReach: 0.5 * L.animal };
-  const boards = roadPlay(game, readLastPlay(game), rand);
+  const level = readGameLevel(game); // her own in this set (src/game-levels.js)
+  const boards = roadPlay(game, readLastPlay(game), rand, level);
   saveLastPlay(game, boards.map(roadKey));
 
   const opened = performance.now();
@@ -42,7 +44,8 @@ export function playRoads(view, { game, onDone = () => {}, onNote = () => {}, ra
   let state = null;
   let finger = null;    // where her finger was, while she traces
   let joined = false;   // ... and it has reached the road since it came down
-  let slips = 0;
+  let slips = 0;        // on this board, up to the next hint
+  let allSlips = 0;     // in the play, with taps on the "?": they move her level
   let busy = true;      // something moves by itself: touches wait
   let who = null;
   let homes = [];
@@ -72,7 +75,7 @@ export function playRoads(view, { game, onDone = () => {}, onNote = () => {}, ra
     });
     who = labelItem(add('gm-animal', state.point, L.animal, pictureOf(now.who)), now.who);
     who.setAttribute('role', 'button');
-    onNote(roadNote(game, now.who));
+    onNote(roadNote(game, now.who, now.eater));
     busy = false;
   }
 
@@ -90,6 +93,7 @@ export function playRoads(view, { game, onDone = () => {}, onNote = () => {}, ra
     log(false);
     replay(who, 'wig');
     slips += 1;
+    allSlips += 1;
     if (slips < ROAD_HINT_AFTER || now.ends.length > 1) return;
     slips = 0;
     busy = true;
@@ -101,6 +105,7 @@ export function playRoads(view, { game, onDone = () => {}, onNote = () => {}, ra
     busy = true;
     finger = null;
     log(false, now.ends[i]);
+    allSlips += 1;
     replay(who, 'wig');
     replay(homes[i], 'wig');
     if (!(await tween(600))) return;
@@ -127,6 +132,7 @@ export function playRoads(view, { game, onDone = () => {}, onNote = () => {}, ra
     stage.dots[no - 1].classList.add('on');
     if (!(await tween(NEXT_MS))) return;
     if (no < ROAD_BOARDS) { now.g.remove(); return nextBoard(); }
+    saveGameLevel(game, nextGameLevel(game, level, allSlips, ROAD_BOARDS));
     letterChime();
     stage.finish(DONE_MS);
   }
@@ -158,6 +164,7 @@ export function playRoads(view, { game, onDone = () => {}, onNote = () => {}, ra
   async function showMe() {
     if (busy || finger || !stage.ready()) return false;
     busy = true;
+    allSlips += 1;
     logAttempt(showMeLogEntry({ game, set: no, ms: performance.now() - opened }));
     const ok = await demo();
     if (ok) busy = false;

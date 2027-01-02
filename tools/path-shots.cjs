@@ -1,8 +1,9 @@
-// path-shots.cjs — plays the path page's one-road games and Cross the river in the
+// path-shots.cjs — plays the path page's crossing roads, one-road games and Cross the river in the
 // real app, from the games shelf to the star. Not part of `npm test`.
 //   node tools/path-shots.cjs                 the tablet, the small tablet, a phone and the smallest phone
 //   node tools/path-shots.cjs --shots         also pictures into docs/screenshots/path-games/
 //   node tools/path-shots.cjs --only tablet   --games road-hops,river-colors
+//   node tools/path-shots.cjs --levels 2,3    at those levels (src/game-levels.js; pictures into docs/screenshots/game-levels/)
 // It fails on a page error, a trace that is not taken, a slip that takes back what
 // she traced, a wrong stone that lights, or a play that does not end with its star.
 const fs = require('fs');
@@ -12,11 +13,12 @@ const D = require('./device-checks.cjs');
 const { openFromHome, tapTarget } = require('./room-path.cjs');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'docs/screenshots/path-games');
+const OUT = path.join(ROOT, process.argv.includes('--levels') ? 'docs/screenshots/game-levels' : 'docs/screenshots/path-games');
 const SCREENS = { tablet: { w: 1280, h: 800 }, 'small-tablet': { w: 1024, h: 530 }, phone: { w: 915, h: 412 }, small: { w: 592, h: 280 } };
-const GAMES = ['road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors'];
+const GAMES = ['path', 'path-rooms', 'road-food', 'road-hops', 'road-loops', 'river-numbers', 'river-letters', 'river-colors'];
 const SHOTS = process.argv.includes('--shots');
 const arg = (name, all) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1].split(',') : all; };
+const LEVELS = arg('--levels', ['1']);
 const fails = [];
 
 // The middle line of road `i`, as points on the screen, from its start.
@@ -65,6 +67,18 @@ async function playRoad(page, name, game, board, shot) {
   fails.push(`${name} ${game} ${board}: no end was reached`);
 }
 
+// The crossing roads: each traced down its middle, from its traveller to its home.
+async function playCrossing(page, name, game, shot) {
+  await shot(game);
+  for (let i = 0; i < 3; i++) {
+    await drag(page, await roadOnScreen(page, i));
+    await page.mouse.up();
+    await page.waitForTimeout(1000);
+    const home = await page.evaluate(() => document.querySelectorAll('.gm-home.gm-lit').length);
+    if (home !== i + 1) fails.push(`${name} ${game}: road ${i + 1} did not bring its traveller home`);
+  }
+}
+
 async function playRiver(page, name, game, board, shot) {
   const at = () => page.evaluate(() => [...document.querySelectorAll('.rv-stone.rv-next')].map((e) => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }));
   const lit = () => page.evaluate(() => document.querySelectorAll('.rv-stone.rv-on').length);
@@ -83,16 +97,18 @@ async function playRiver(page, name, game, board, shot) {
   }
 }
 
-async function run(browser, base, name, game) {
-  const { ctx, page, errors } = await D.openApp(browser, base, { ...SCREENS[name], engine: 'chromium', dsf: SHOTS ? 2 : 1 }, '', undefined, { 'td.child.c1.howto': '["road","river"]' });
-  const shot = async (id) => { if (SHOTS) await page.screenshot({ path: path.join(OUT, `${name}-${id}.jpg`), type: 'jpeg', quality: 72 }); };
+async function run(browser, base, name, game, level) {
+  const { ctx, page, errors } = await D.openApp(browser, base, { ...SCREENS[name], engine: 'chromium', dsf: SHOTS ? 2 : 1 }, '', undefined, { 'td.child.c1.howto': '["road","river","path"]', 'td.child.c1.levels': JSON.stringify({ [game]: Number(level) }) });
+  const shot = async (id) => { if (SHOTS) await page.screenshot({ path: path.join(OUT, `${name}-${id}${LEVELS.length > 1 || level > 1 ? `-level-${level}` : ''}.jpg`), type: 'jpeg', quality: 72 }); };
   await openFromHome(page, 'games');
   await tapTarget(page, 'path', 800);
   if (game === GAMES[0]) await shot('page');
   await page.click(`[data-game="${game}"]`);
-  await page.waitForSelector('.rd-board');
+  const crossing = game.startsWith('path');
+  await page.waitForSelector(crossing ? '.gm-board' : '.rd-board');
   await page.waitForTimeout(700);
-  for (let board = 1; board <= 3; board++) {
+  if (crossing) await playCrossing(page, name, game, shot);
+  else for (let board = 1; board <= 3; board++) {
     await (game.startsWith('road') ? playRoad : playRiver)(page, name, game, board, shot);
     await page.waitForFunction((b) => document.querySelectorAll('.rd-dot.on').length >= b || !document.querySelector('.rd-board'), board, { timeout: 15000 });
     if (board < 3) await page.waitForTimeout(1500);
@@ -100,8 +116,10 @@ async function run(browser, base, name, game) {
   await page.waitForFunction(() => document.querySelectorAll('.gm-tile').length === 8, null, { timeout: 15000 });
   const stars = await page.evaluate(() => localStorage.getItem('td.child.c1.games'));
   if (!String(stars).includes(game)) fails.push(`${name}: no star for ${game}`);
+  const now = await page.evaluate((g) => JSON.parse(localStorage.getItem('td.child.c1.levels'))[g], game);
+  if (!(Math.abs(now - level) <= 1)) fails.push(`${name} ${game}: the level became ${now}`);
   for (const e of errors) fails.push(`${name} ${game}: page error ${e}`);
-  console.log(`ok   ${name} ${game}: played to its star`);
+  console.log(`ok   ${name} ${game} level ${level} (now ${now}): played to its star`);
   await ctx.close();
 }
 
@@ -110,7 +128,7 @@ async function run(browser, base, name, game) {
   const server = await D.serve(ROOT);
   const browser = await chromium.launch();
   const base = `http://127.0.0.1:${server.address().port}/`;
-  const jobs = arg('--only', Object.keys(SCREENS)).flatMap((name) => arg('--games', GAMES).map((game) => [name, game]));
+  const jobs = arg('--only', Object.keys(SCREENS)).flatMap((name) => arg('--games', GAMES).flatMap((game) => LEVELS.map((level) => [name, game, level])));
   await Promise.all([1, 2, 3].map(async () => {
     for (let j = jobs.shift(); j; j = jobs.shift()) await run(browser, base, ...j).catch((e) => fails.push(`${j.join(' ')}: ${String(e.message).split('\n')[0]}`));
   }));

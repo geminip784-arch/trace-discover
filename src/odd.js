@@ -26,16 +26,18 @@
 
 import { marginUnits, gameLogEntry, showMeLogEntry } from './games.js';
 import {
-  ODD, oddPlay, oddKey, oddCards, hitOdd, startOdd, tapOdd, ODD_SHOW, oddBeats,
+  ODD, oddKey, oddCards, hitOdd, startOdd, tapOdd, ODD_SHOW, oddBeats,
   oddRule, oddRuleColor, oddRuleHidden, oddRuleBox, oddBand,
 } from './odd-rules.js';
+import { oddLevelPlay } from './odd-levels.js';
+import { nextGameLevel } from './game-levels.js';
 import { oddCardArt, oddRulePicture } from './odd-art.js';
 import { oddNote, oddLook, setNote } from './notes.js';
 import { mountBoard, svgEl, replay, JUGNU_IMG } from './match.js';
 import { oddLayout } from './phone-layout.js';
 import { trackSinglePointer } from './input.js';
 import { labelItem } from './howto-view.js';
-import { logAttempt, readLastPlay, saveLastPlay } from './storage.js';
+import { logAttempt, readLastPlay, saveLastPlay, readGameLevel, saveGameLevel } from './storage.js';
 import { chime, letterChime, countTone } from './audio.js';
 
 const NEXT_MS = 2000;     // a right answer glows and the band shows why, then the next row
@@ -56,7 +58,8 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
   const O = board.phone ? { ...ODD, ...oddLayout(board.phone) } : ODD;
   const jugnuSize = board.phone ? O.jugnu : JUGNU_SIZE;
   board.el.classList.add('od-board');
-  const rows = oddPlay(game, rand, readLastPlay(game));
+  const level = readGameLevel(game); // her own in this set (src/game-levels.js)
+  const rows = oddLevelPlay(game, level, readLastPlay(game), rand);
   saveLastPlay(game, rows.map(oddKey));
 
   // The progress dots: one per row, filled when it is done.
@@ -74,6 +77,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
   let alive = true;
   let paused = false;
   let rowNo = 0;
+  let slips = 0;     // wrong cards, and taps on the "?"
   let row = null;
   let state = null;
   let cardEls = [];
@@ -147,6 +151,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
     chime();
     busy = true;
     if (rowNo >= ODD.rows) {
+      saveGameLevel(game, nextGameLevel(game, level, slips, ODD.rows));
       later(() => { board.el.classList.add('gm-glow'); letterChime(); }, 400);
       later(onDone, DONE_MS);
     } else {
@@ -219,6 +224,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
   async function showMe() {
     if (busy || paused || state.found) return false;
     busy = true;
+    slips += 1;
     logAttempt(showMeLogEntry({ game, set: rowNo, ms: performance.now() - opened }));
     const ok = await demo();
     if (ok) busy = false;
@@ -230,6 +236,7 @@ export function playOdd(view, { game, onDone = () => {}, onNote = () => {}, rand
     state = r.state;
     logAttempt(gameLogEntry({ game, set: rowNo, from: row.items[place].id, ok: r.ok, ms: performance.now() - opened }));
     if (r.ok) return found();
+    slips += 1;
     replay(cardEls[place], 'wig');
     if (r.hint) hint();
   }

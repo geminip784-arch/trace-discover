@@ -7,6 +7,7 @@
 //   - a game with a tile for each level (Memory, Missing piece, Finish the pattern, Dot
 //     Detective, the Drawing book) has the levels up to there open from the first day. The
 //     easier ones stay open too, and no progress is ever changed.
+// Sort it, Odd one out and the path page's games are of the first sort too.
 // With no age picked, every game starts at level 1, as before.
 // The flip books are left out: their steps follow how she reads, not how old she is.
 
@@ -27,6 +28,9 @@ const START = {
   'num-look': [1, 2, 3],  // up to 5 without counting, then up to 7, then up to 10
   'num-ten': [1, 2, 3],   // what makes 5, then what makes 10
   cases: [2, 3, 3],       // never 4: that waits until she has matched all 26 (src/cases.js)
+  sort: [2, 2, 3],        // closer kinds and more baskets, then no signs (each of its five sets)
+  odd: [2, 2, 3],         // the rule is hers to find, then a step further (each of its four sets)
+  path: [1, 2, 3],        // more tangled roads (each of the path page's eight games)
   telling: [1, 2, 3],
   skies: [1, 2, 3],       // day and night
   days: [1, 2, 3],

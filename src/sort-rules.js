@@ -34,14 +34,16 @@ export const SORT = {
 // The tablet's board for a set's baskets: two, three, or two bigger ones with things on their front.
 export const SORT_THREE = { ...SORT, baskets: [300, 700, 1100].map((x) => ({ x, y: 470 })) };
 export const SORT_SEEDS = { ...SORT, row: { ...SORT.row, y: 124 }, baskets: [440, 900].map((x) => ({ x, y: 446 })), basket: 350, slot: { dx: 66, dy: -77 }, inSize: 98 };
-export const sortTable = (board) => (board.seeded ? SORT_SEEDS : board.baskets.length === 3 ? SORT_THREE : SORT);
+// Three baskets with things on their front (levels 2 and 3, src/sort-levels.js).
+export const SORT_SEEDS_THREE = { ...SORT_SEEDS, baskets: [250, 640, 1030].map((x) => ({ x, y: 446 })) };
+export const sortTable = (board) => (board.baskets.length === 3 ? (board.seeded ? SORT_SEEDS_THREE : SORT_THREE) : board.seeded ? SORT_SEEDS : SORT);
 
 const pick = (list, rand) => list[Math.floor(rand() * list.length)];
-const object = (id) => ({ id, art: `objects/${id}`, ...SORT_THINGS[id] });
-const paint = (thing, color) => ({ id: `${thing}-${color}`, art: `variants/${thing}-${color}`, thing, color });
+export const object = (id) => ({ id, art: `objects/${id}`, ...SORT_THINGS[id] });
+export const paint = (thing, color) => ({ id: `${thing}-${color}`, art: `variants/${thing}-${color}`, thing, color });
 
 // The six things in a shuffled order along the row, each with its basket.
-const inRow = (groups, rand) => shuffle(groups.flatMap((g, basket) => g.map((t) => ({ ...t, basket }))), rand).map((t, spot) => ({ ...t, spot }));
+export const inRow = (groups, rand) => shuffle(groups.flatMap((g, basket) => g.map((t) => ({ ...t, basket }))), rand).map((t, spot) => ({ ...t, spot }));
 
 // Two baskets: things for each from its pool. thing: { id, basket (0 left, 1
 // right), spot (0..5 along the row) }. The samples are never among them.
@@ -72,19 +74,27 @@ function draw(make, what) {
 }
 const having = (by, value) => Object.keys(SORT_THINGS).filter((id) => SORT_THINGS[id][by] === value);
 
-// Three baskets, one for each of `values` of the field `by` ('kind' or 'home').
-export function threeBoard(by, values, rand = Math.random) {
+// A basket for each of `values` (two or three) of the field `by` ('kind' or 'home'), each with a sample
+// on its front; or, with `seeds`, no sign: that many things, and she works out the rule.
+export function threeBoard(by, values, rand = Math.random, { game = 'sort-three', seeds: n = 0 } = {}) {
   return draw(() => {
-    const split = pick(SORT.splits[3], rand);
+    const split = pick(SORT.splits[values.length], rand);
     const pools = values.map((v) => shuffle(having(by, v), rand).map(object));
+    if (pools.some((p, i) => p.length < split[i] + Math.max(1, n))) return null;
+    if (n) {
+      const seeds = pools.map((p) => p.splice(0, n));
+      const things = inRow(pools.map((p, i) => p.slice(0, split[i])), rand);
+      const board = { game, by, seeded: true, baskets: values.map((id, i) => ({ id, seeds: seeds[i] })), things };
+      return otherRule(board) || !colorIsNoHelp(seeds, things) ? null : board;
+    }
     const samples = pools.map((p) => p.pop());
     const things = inRow(pools.map((p, i) => p.slice(0, split[i])), rand);
     if (!colorIsNoHelp(samples.map((s) => [s]), things)) return null;
-    return { game: 'sort-three', by, baskets: values.map((id, i) => ({ id, sample: samples[i].id, art: samples[i].art })), things };
-  }, 'three baskets');
+    return { game, by, baskets: values.map((id, i) => ({ id, sample: samples[i].id, art: samples[i].art })), things };
+  }, `baskets for ${values}`);
 }
 // Its three boards: three kinds, three more, then sky, water and land.
-function threeKinds(rand) {
+export function threeKinds(rand) {
   return draw(() => {
     const kinds = shuffle(SORT_KINDS, rand);
     const halves = [kinds.slice(0, 3), kinds.slice(3)];
@@ -117,15 +127,16 @@ export function againBoard({ things, paints, spare, six }, by, again = false) {
 }
 
 // ---- find the rule ----
-// The referee: no other rule may tell the two fronts apart and then sort a thing
+// The referee: no other rule may tell the fronts apart and then sort a thing
 // differently. A field tells them apart when all of one front share a value that
-// none of the other has.
+// none of the others has.
 const FIELDS = ['color', 'kind', 'size', 'home', 'shape', 'eat', 'thing'];
 export function otherRule(board) {
   for (const by of FIELDS) {
     if (by === board.by) continue;
-    for (const i of [0, 1]) {
-      const [own, other] = [board.baskets[i].seeds, board.baskets[1 - i].seeds];
+    for (const i of board.baskets.keys()) {
+      const own = board.baskets[i].seeds;
+      const other = board.baskets.filter((_, k) => k !== i).flatMap((b) => b.seeds);
       const v = own[0][by];
       if (v === undefined || v === null || !own.every((s) => s[by] === v) || other.some((s) => s[by] === v)) continue;
       if (board.things.some((t) => (t[by] === v) !== (t.basket === i))) return by;
