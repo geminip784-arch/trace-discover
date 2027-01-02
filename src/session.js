@@ -2,6 +2,7 @@
 // What is on each board, which characters are bright, the first visit of the
 // day, and how she moves from screen to screen. screens.js wires it to the page.
 
+import { GOODNIGHT, counts } from './play-limit.js';
 import { isNumberGame } from './numbers.js';
 import { EVERYDAY, everydayNavigate } from './everyday.js';
 import { isShort, musicBox } from './render.js';
@@ -428,11 +429,16 @@ export function navigate(state, event) {
   if (words) return words;
   switch (event?.type) {
     case 'home':
-      return screen === 'shelf' || screen === 'children' ? state : SHELF;
+      return screen === 'shelf' || screen === 'children' || screen === GOODNIGHT ? state : SHELF;
     case 'openDoor':
       return screen === 'door' ? SHELF : state;
     case 'switchChild':
-      return screen === 'shelf' ? { screen: 'door' } : state;
+      return screen === 'shelf' || screen === GOODNIGHT ? { screen: 'door' } : state;
+    // The play time limit (src/play-limit.js): the day ends with Jugnu's goodnight, until there is time again.
+    case 'timeUp':
+      return counts(state) ? { screen: GOODNIGHT } : state;
+    case 'timeAgain':
+      return screen === GOODNIGHT ? SHELF : state;
     case 'openParents':
       return screen === 'door' ? { screen: 'children' } : state;
     case 'closeParents':

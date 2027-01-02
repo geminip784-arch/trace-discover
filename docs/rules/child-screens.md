@@ -59,6 +59,13 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - On the letters level a picture's word is hidden until its pair is found, as it would give the letter away; then it shows. Two pictures never share a board when their letters can make one sound (C, K and Q; G and J), or when a child may call one by a word with the other's letter (a rabbit is a bunny: no B card then): `data/memory-letters.js`. A new picture that has another common name goes in that list.
 - **The "?" on levels 4 and 5 never shows a pair she is looking for, once she has found one:** level 4's cards peek for a moment, and on level 5 Jugnu points at a found pair again, letter then picture. Before the first pair he turns one pair over and back, to show how to play.
 
+## The play time limit
+- Off until a parent sets it on the children page: 15 to 90 minutes a day for one child (`src/play-limit.js`). It counts all of the app, study too, while the app is on screen and touched in the last two minutes.
+- The day ends with Jugnu's goodnight (`src/goodnight.js`): the home hills at night, Jugnu asleep. Never a clock, a countdown, a buzzer or a sad face, and no warning beforehand.
+- It never closes something halfway: a menu closes at once, but a letter with its pictures, a game, a drawing or a lesson may be finished first, for at most five minutes. A new screen she can be in the middle of goes in `MIDWAY`.
+- It stays closed until tomorrow. For a grown-up: the gear (hold 3 seconds), a sum, then 15 more minutes or no limit today. The button top left leads to the door, for another child.
+- It is not the practice-before-games lock: nothing she does earns or costs time.
+
 ## Shapes to trace
 - The shape sorter in the Learn room opens a page of four tiles: a circle, a square, a triangle, and Match's shapes set. All always open: it is study.
 - A shape is traced in the letters' two rounds, with their start dots, arrows, checks and star. It stands on the bare blackboard: no writing lines, because it is no letter.

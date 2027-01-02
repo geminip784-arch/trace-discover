@@ -363,6 +363,27 @@
     .gear .ring { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; overflow: visible; }
     .gear .ring circle { fill: none; stroke: #FFD43B; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
     .gear.wiggle { animation: wiggle 0.6s ease; }
+    /* The play time limit's goodnight (src/goodnight.js): the home hills at night, Jugnu asleep
+       under the moon; the gear for a grown-up, and the card it opens. */
+    .view-goodnight { background: #1D2450; overflow: hidden; touch-action: none; }
+    .gn-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; filter: blur(3px) saturate(0.7) brightness(0.5); transform: scale(1.02); }
+    .gn-sky { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(22, 28, 78, 0.86), rgba(40, 46, 110, 0.5) 60%, rgba(30, 36, 84, 0.45)); }
+    .gn-moon { position: absolute; right: 14%; top: 15%; width: min(17vw, 26dvh); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+      background: #F3E7D0 url(assets/art/swatches/swatch-cream.webp) center / 260%;
+      box-shadow: inset -10px -12px 20px rgba(150, 110, 60, 0.45), inset 8px 8px 14px rgba(255, 255, 255, 0.6), 0 0 70px 24px rgba(255, 240, 190, 0.35); }
+    .gn-jugnu { position: absolute; left: 50%; top: 56%; width: min(46vw, 56dvh); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+    .gn-jugnu .home-glow { inset: -12%; animation-duration: 5s; opacity: 0.6; }
+    .gn-jugnu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; transform-origin: 50% 90%; animation: gn-breathe 4.5s ease-in-out infinite; }
+    @keyframes gn-breathe { 50% { transform: scale(1.025, 1.04); } }
+    .gn-sheet { position: absolute; z-index: 5; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: min(620px, calc(100vw - 32px)); padding: 24px; border-radius: 30px; text-align: center;
+      background: var(--clay-disc); box-shadow: var(--clay-rim), 0 18px 40px rgba(10, 12, 40, 0.5); color: #5A3515; font-size: 24px; font-weight: 600; }
+    .gn-sheet[hidden] { display: none; }
+    .gn-sheet p { margin: 0 0 18px; }
+    .gn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+    .gn-row button { font: inherit; color: inherit; min-width: 80px; min-height: 64px; padding: 8px 20px; border: 0; border-radius: 20px; cursor: pointer;
+      background: #FFF6E2; box-shadow: var(--clay-rim), var(--clay-shadow); }
+    .gn-row button:active { transform: translateY(3px); box-shadow: var(--clay-rim), var(--clay-shadow-down); }
+    @media (max-height: 520px) { .gn-sheet { padding: 14px 18px; font-size: 20px; } .gn-sheet p { margin-bottom: 12px; } .gn-row { gap: 10px; } .gn-row button { padding: 8px 14px; min-width: 72px; } }
     /* Home's switch-child button (Slice H1), top left: with two or more children,
        their clay animals, small and overlapping ("us"), on cream; with one child,
        a small front door (the way to the door and its gear). */

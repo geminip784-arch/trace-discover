@@ -43,7 +43,7 @@ A page for a grown-up (text is fine here): `src/setup.js`. It opens:
 - **once after the Slice 8A update** (`td.welcomed`), so a parent can add the other children; the first child already holds all the old progress;
 - from the **gear** on the front door, after its lock; and at `index.html?setup=1`.
 
-It lists each child (picture, name, how the voice says it) with Progress, Change and Settings, and Add a child (up to 6). One child's settings are open at a time (`src/child-settings.js`): Unlock all levels, the adventure maze level, Clear progress and Remove.
+It lists each child (picture, name, how the voice says it) with Progress, Change and Settings, and Add a child (up to 6). One child's settings are open at a time (`src/child-settings.js`): Unlock all levels, the adventure maze level, the play time limit, Clear progress and Remove.
 - **Add or change:** the name (a to z, as the name book needs; not another child's name; a line under it shows how the name book will write it, or why it cannot, or that it is too long for one line), how the voice should say it (optional, with Test voice), one of 8 animal pictures (cat, dog, rabbit, bear, owl, fox, elephant, fish) and one of 8 colors (the board tile colors; no red). A new child gets a picture and color no one has yet.
 - **Changing a name** that the name book writes differently restarts only that child's name book (rounds, helper, star, review, practice-more entry and name card). A new picture or color resets nothing.
 - **Clear progress** starts one child again from the beginning: every one of that child's own keys goes (test-mode copies too), except the settings (`CHILD_SETTINGS` in `src/storage.js`) and, unless the parent turns that off, the saved drawings. The child, the look and the other children stay. It offers to save a backup first and asks twice.
@@ -530,7 +530,7 @@ The full order, with goals and checks, is in `09-build-sequence.md`.
 
 ### Planned: parent zone (Slice 8)
 
-Behind a gate (press and hold for 3 seconds, then a simple sum): a daily limit. Built already, on the children page behind its 3-second hold: settings, a reset, and the progress page (the grid, the replay, the wrong starts, the practice-more list). There is no "struggling" label anywhere.
+Behind a gate (press and hold for 3 seconds, then a simple sum): more time once the daily limit is reached. On the children page behind its 3-second hold: the daily limit, settings, a reset, and the progress page (the grid, the replay, the wrong starts, the practice-more list). There is no "struggling" label anywhere.
 
 ## UX rules for a 4-year-old
 
@@ -550,7 +550,7 @@ Behind a gate (press and hold for 3 seconds, then a simple sum): a daily limit. 
 
 | Area | Rule | Why |
 | --- | --- | --- |
-| Screen time | A parent-set daily limit with Jugnu's goodnight (Slice 12). Until then, a parent watches the time | WHO guidance for ages 3 to 4: sedentary screen time no more than 1 hour a day, less is better |
+| Screen time | A parent-set daily limit with Jugnu's goodnight (`src/play-limit.js`), off until a parent sets it | WHO guidance for ages 3 to 4: sedentary screen time no more than 1 hour a day, less is better |
 | Privacy | Offline. All data stays on the tablet. No account, no adverts, no analytics, no third-party scripts, no network calls once installed | Nothing about her leaves the device |
 | No AI | No AI feature and no API keys anywhere in the project | Keeps it private, offline and testable |
 | Wellbeing | No streak penalties, no lost progress, no comparisons, no diagnostic words | Pressure and labels at 4 cause anxiety, not progress |

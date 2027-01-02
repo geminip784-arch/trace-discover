@@ -15,11 +15,11 @@ import {
 import {
   readLastVisit, saveLastVisit, readStars, readMusic, saveMusic, readHomeNoteSeen, saveHomeNoteSeen, readFinds,
   readReviews, saveReviews, readPracticeMore, savePracticeMore, logAttempt, useStore, testStore, openProfiles, readProfile, readPages,
-  finishOldPractices, readChildren, chooseChild, readWelcomed,
+  finishOldPractices, readChildren, chooseChild, readWelcomed, readPlayLimit, readPlayed, savePlayed,
 } from './storage.js';
-import { needsSetup, tileFontSize, LOCK_MS } from './children.js';
+import { needsSetup, tileFontSize } from './children.js';
 import { drawChildrenPage } from './setup.js';
-import { createHold } from './hold.js';
+import { gearHTML, holdGear } from './gear-hold.js';
 import {
   enrolStars, pickToday, dueToday, recordPractice, recordReview, reviewLogEntry, isDay,
 } from './review.js';
@@ -34,7 +34,7 @@ import { setMusicOn, setTune, resumeMusic } from './music.js';
 import { loadChar } from './game.js';
 import { createWritingScreens } from './writing-screens.js';
 import { NAME_ID, nameOf, spacedNameWidth, nameFits } from './name.js';
-import { ICONS, ANIMAL_ART, GEAR, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, NEXT_PAGE } from './art.js';
+import { ICONS, ANIMAL_ART, STAR, TURN, DUE_MARK, PAGE_CURL, NAME_LINES, SPARKLE, nameCardArt, PENCIL_TILE, PENCIL_BADGE, pageStickerArt, namePageStickerArt, NEXT_PAGE } from './art.js';
 import { isUpright } from './render.js';
 import { cornerButtons, viewClass } from './screen-parts.js';
 import { boardPageGrid, nextPageOf } from './phone-layout.js';
@@ -53,6 +53,9 @@ import { drawRoom } from './room-screen.js';
 import { LESSON_SCREENS } from './lessons.js';
 import { LEARN_MENUS, drawLearnMenu } from './learn-menus.js';
 import { drawLessons } from './lesson-screens.js';
+import { createPlayClock } from './play-clock.js';
+import { drawGoodnight } from './goodnight.js';
+import { mayGoOn, withMore, withNoLimit, GOODNIGHT, GOODNIGHT_NOTE } from './play-limit.js';
 
 const DOOR_OPEN_MS = 300;  // PR B: the painting crossfades to the open door
 const DOOR_ZOOM_MS = 700;  // then a gentle zoom into the doorway, then home
@@ -242,9 +245,34 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     setGame: (g) => { game = g; }, isUpright: () => upright, recordSitting,
   });
 
+  // ---- the play time limit (src/play-limit.js; off until a parent sets it) ----
+  const clock = createPlayClock({
+    today: todayNow, stateNow: () => state, isPaused: () => upright,
+    onClose: () => go(navigate(state, { type: 'timeUp' })),
+    onOpen: () => go(navigate(state, { type: 'timeAgain' })),
+  });
+  function drawNight(view) {
+    const give = (change) => {
+      savePlayed(change(readPlayed(todayNow())));
+      popSound();
+      go(navigate(state, { type: 'timeAgain' }));
+    };
+    drawGoodnight(view, {
+      isBusy: () => busy,
+      onMore: () => give((played) => withMore(readPlayLimit(), played)),
+      onFree: () => give(withNoLimit),
+    });
+    twinkleSound();
+  }
+
   // ---- moving between screens ----
   function go(next, extra = {}) {
     if (busy || next === state) return;
+    // The play time limit: what she was doing is finished, so the day ends here, kindly.
+    if (!mayGoOn(state, next) && clock.isUp()) {
+      if (state.screen === GOODNIGHT) return;
+      next = navigate(next, { type: 'timeUp' });
+    }
     if (game) {
       game.stop();
       game = null;
@@ -277,7 +305,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
       els.showme.innerHTML = screen === 'play' ? ICONS.help : ICONS.showMe;
       els.showme.setAttribute('aria-label', screen === 'play' ? 'How to play' : 'Show me');
     }
-    showGameNote(screen === 'play' ? setNote(state.game, kindOf(state.game)) : null); // Slice 5N: a set may have its own line
+    showGameNote(screen === 'play' ? setNote(state.game, kindOf(state.game)) : screen === GOODNIGHT ? GOODNIGHT_NOTE : null); // Slice 5N: a set may have its own line
     setTune(tuneFor(screen, state.game));
 
     const writing = screen === 'write' || screen === 'practice';
@@ -294,6 +322,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     if (screen === 'door') drawDoor(view);
     else if (screen === 'children') drawChildren(view);
     else if (screen === 'shelf') drawHome(view);
+    else if (screen === GOODNIGHT) drawNight(view);
     else if (screen === 'room') drawRoom(view, state.room, { manifest, due: dueNow(), isBusy: () => busy, pick, sparkle, soon: comingSoon });
     else if (screen === 'board') drawBoard(view, extra.newStar, extra.practised, extra.newGameStar);
     else if (screen === NAME_BOOK) drawNameBook(view, extra.newStar ?? extra.practised);
@@ -331,7 +360,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     view.innerHTML = `<div class="door-scene"><img class="door-pic" src="${DOOR_ART.closed}" alt="" draggable="false"><img class="door-pic door-open" src="${DOOR_ART.open}" alt="" draggable="false"></div>
       <img class="door-jugnu" src="${HOME_ART.jugnu}" alt="" draggable="false">
       <div class="kid-tiles"></div>
-      <div class="gear" role="button" aria-label="Children (press and hold)">${GEAR}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100"/></svg></div>`;
+      ${gearHTML('Children (press and hold)')}`;
     const scene = view.querySelector('.door-scene');
     const buddy = view.querySelector('.door-jugnu');
     const tiles = view.querySelector('.kid-tiles');
@@ -400,45 +429,8 @@ export function startShell(els, { manifest, params, now = new Date() }) {
     // The painting is not a button: a tap anywhere else wiggles the tiles, to show where to tap.
     view.addEventListener('click', () => { if (!busy) wiggle(tiles); });
 
-    // The gear: press and hold for LOCK_MS (a ring fills round it) to open the children page.
-    const gear = view.querySelector('.gear');
-    const ring = gear.querySelector('.ring circle');
-    let holdId = null;
-    const hold = createHold({
-      ms: LOCK_MS,
-      onProgress: (f) => {
-        ring.style.strokeDashoffset = String(100 * (1 - f));
-        gear.classList.toggle('holding', f > 0 && f < 1);
-      },
-      onDone: () => { holdId = null; if (!busy) go(navigate(state, { type: 'openParents' })); },
-      onShort: () => wiggle(gear),
-    });
-    const step = (now) => {
-      if (!hold.holding()) return;
-      hold.tick(now);
-      requestAnimationFrame(step);
-    };
-    gear.addEventListener('click', (e) => e.stopPropagation()); // the hold is the gear's only answer
-    gear.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      if (busy || holdId !== null) return;
-      holdId = e.pointerId;
-      try { gear.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
-      hold.press(performance.now());
-      requestAnimationFrame(step);
-    });
-    const letGo = (e) => {
-      if (e.pointerId !== holdId) return;
-      holdId = null;
-      hold.release(performance.now());
-    };
-    gear.addEventListener('pointerup', letGo);
-    gear.addEventListener('lostpointercapture', letGo);
-    gear.addEventListener('pointercancel', (e) => {
-      if (e.pointerId !== holdId) return;
-      holdId = null;
-      hold.cancel();
-    });
+    // The gear (src/gear-hold.js) opens the children page.
+    holdGear(view.querySelector('.gear'), { isBusy: () => busy, onDone: () => go(navigate(state, { type: 'openParents' })) });
   }
 
   // ---- the children page (Slice 8A part 2), for a grown-up ----
@@ -1068,6 +1060,7 @@ export function startShell(els, { manifest, params, now = new Date() }) {
   }
 
   checkTurn();
+  if (clock.isUp()) state = navigate(state, { type: 'timeUp' }); // opened again after the goodnight
   render();
   homeScreenNote();
 }

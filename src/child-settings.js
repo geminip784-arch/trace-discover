@@ -1,6 +1,7 @@
 // child-settings.js — one child's settings on the children page (src/setup.js), for a
 // parent. Opened by the Settings button on the child's row:
 //   - "Unlock all levels" (Slice 5R) and where the maze games start;
+//   - the play time limit, in minutes a day (src/play-limit.js);
 //   - Clear progress: this child starts again from the beginning. It offers a backup
 //     first and asks twice. The child, these settings and the other children stay;
 //     the saved drawings stay too unless the parent turns that off;
@@ -11,9 +12,12 @@
 import {
   readChildUnlockAll, saveChildUnlockAll, readChildQuestStart, saveChildQuestStart,
   readBackupData, clearChildProgress, removeChildProfile,
+  readChildPlayLimit, saveChildPlayLimit, readChildPlayed,
 } from './storage.js';
 import { progressLine, progressOf } from './backup.js';
 import { QUEST_LEVELS } from './quest.js';
+import { LIMITS, playedLine } from './play-limit.js';
+import { localDay } from './session.js';
 
 const QUEST_LEVEL_NAMES = ['Easy', 'Medium', 'Hard'];
 
@@ -23,7 +27,8 @@ export const SETTINGS_CSS = `
   .kids .set { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 14px; }
   .kids .set > span { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
   .kids .set small, .kids .switch small { display: block; color: #b8bdd6; font-size: 15px; }
-  .kids .set [role=group] { display: flex; gap: 8px; }
+  .kids .set [role=group] { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kids .set.wide > span { flex-basis: 100%; }
   .kids .set [role=group] button { padding: 0 16px; }
   .kids .set button[aria-pressed=true] { background: #FFD43B; color: #1B1F3B; }
   .kids .switch { display: flex; align-items: center; gap: 14px; }
@@ -47,6 +52,8 @@ export function createChildSettings(root, c, { name, only = false, backup, onDon
       <label for="unlock-${c.id}">Unlock all levels<small>For an older child: every game level is open, for this child only.</small></label></div>
     <div class="set"><span id="start-${c.id}">Adventure maze level<small>Where the maze games start for this child. It then gets harder or easier by itself.</small></span>
       <div role="group" aria-labelledby="start-${c.id}">${QUEST_LEVELS.map((n) => `<button type="button" data-level="${n}" aria-pressed="${readChildQuestStart(c.id) === n}">${QUEST_LEVEL_NAMES[n - 1]}</button>`).join('')}</div></div>
+    <div class="set wide"><span id="limit-${c.id}">Play time limit<small>Minutes a day, for everything in the app. Then Jugnu goes to sleep until tomorrow; a game or a letter may be finished first. The World Health Organization advises at most an hour of screen time a day at ages 3 and 4.</small><small class="played"></small></span>
+      <div role="group" aria-labelledby="limit-${c.id}">${[null, ...LIMITS].map((n) => `<button type="button" data-limit="${n ?? 'off'}" aria-pressed="${readChildPlayLimit(c.id) === n}">${n ?? 'Off'}</button>`).join('')}</div></div>
     <div class="set"><span>Progress<small class="so-far"></small></span><button type="button" class="danger clear">Clear progress</button></div>
     <div class="set"><span>Remove ${name}<small>${only ? 'At least one child is needed, so the only one cannot be removed.' : 'Takes this child off the device, with everything saved for them.'}</small></span>
       <button type="button" class="danger remove"${only ? ' disabled' : ''}>Remove</button></div>
@@ -61,6 +68,14 @@ export function createChildSettings(root, c, { name, only = false, backup, onDon
   for (const b of levels) b.addEventListener('click', () => {
     if (!saveChildQuestStart(c.id, Number(b.dataset.level))) return;
     for (const o of levels) o.setAttribute('aria-pressed', String(o === b));
+  });
+  const limits = root.querySelectorAll('[data-limit]');
+  const showPlayed = () => { $('.played').textContent = readChildPlayLimit(c.id) === null ? '' : playedLine(readChildPlayed(c.id, localDay(new Date()))); };
+  showPlayed();
+  for (const b of limits) b.addEventListener('click', () => {
+    if (!saveChildPlayLimit(c.id, Number(b.dataset.limit))) return; // 'off' is no number: no limit
+    for (const o of limits) o.setAttribute('aria-pressed', String(o === b));
+    showPlayed();
   });
   const flip = (sw) => {
     const on = sw.getAttribute('aria-checked') !== 'true';
