@@ -196,6 +196,9 @@ const SCREENS = [
   { id: 'g-pattern-1', game: ['pattern', 'pattern-1'], seen: true },
   { id: 'g-pattern-3', game: ['pattern', 'pattern-3'], seen: true },
   { id: 'g-pattern-4', game: ['pattern', 'pattern-4'], seen: true },
+  // What's missing?, once the cloth is up: five things and an empty place; seven less two, and no empty place.
+  { id: 'g-gone-2', game: ['gone', 'gone'], seen: true, gone: 2 },
+  { id: 'g-gone-4', game: ['gone', 'gone'], seen: true, gone: 4 },
   { id: 'g-missing-1', game: ['missing', 'missing-1'] },
   { id: 'g-missing-2', game: ['missing', 'missing-2'] },
   { id: 'g-missing-3', game: ['missing', 'missing-3'] },
@@ -481,8 +484,9 @@ async function openMaze(page, game, wait) {
 async function openGame(page, [kind, game]) {
   if (!(await openFromHome(page, 'games'))) return false;
   if (!(await tapTarget(page, kind))) return false;
-  if (!(await tap(page, `[data-game="${game}"]`))) return false;
-  await page.waitForTimeout(2500);
+  if (kind !== game && !(await tap(page, `[data-game="${game}"]`))) return false; // a kind with one set opens at once
+  if (kind === 'gone') await page.waitForSelector('.gn-board:not(.gn-busy)', { timeout: 30000 }); // the row has gone under the cloth
+  await page.waitForTimeout(kind === 'gone' ? 500 : 2500);
   return true;
 }
 
@@ -703,6 +707,7 @@ async function checkScreen(browser, base, { dev, s, dir, row }) {
   if (s.match) { extra['td.child.c1.howto'] = '["match"]'; extra['td.child.c1.match'] = JSON.stringify({ [s.game[1]]: s.match }); }
   if (s.cases) { extra['td.child.c1.howto'] = '["cases"]'; extra['td.child.c1.cases'] = JSON.stringify({ level: s.cases }); }
   if (s.ispy) extra['td.child.c1.ispy'] = JSON.stringify({ level: s.ispy });
+  if (s.gone) extra['td.child.c1.gone'] = String(s.gone);
   if (s.seen) extra['td.child.c1.howto'] = JSON.stringify([s.game[0], s.game[1].split('-')[0]]);
   if (s.howto) extra['td.child.c1.howto'] = JSON.stringify(s.howto);
   if (s.quest) extra['td.child.c1.quest'] = JSON.stringify(s.quest);

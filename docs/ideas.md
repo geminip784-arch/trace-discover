@@ -436,6 +436,10 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - **[later]** Patterns she makes herself: a free row she fills with things, and the row plays her pattern back with its notes.
 - **[later]** Counting back, in fives and in tens, for the older children, if level 4 becomes easy.
 
+## After What's missing?
+- **[later]** Spot the change (two pictures, something differs) can be a second set of the bears' cubby: with two ids in the `gone` row (`src/game-list.js`, `src/session.js`) the cubby opens a page of two tiles, so it needs no place of its own on the shelf.
+- **[later]** Things that differ only in color (a red cap, a blue cap), if level 4 becomes easy.
+
 ## After the flip books
 - **[later]** Words that start or end with two letters (ship, moth, sock), once she knows sh, th and ck (`grid-flip-words-7.jpg` is in `art/incoming`, not cut yet: shop, chop, chip, rock, lock, kick, sack, wing, king).
 - **[later]** New pages clip into a book as she learns their letters, in her school's order once it is known.

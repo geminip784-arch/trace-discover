@@ -1593,6 +1593,19 @@
     .gm-board.gm-phone .od-card.pt-card.has-word > svg { height: 100%; }
     .gm-glow .pt-thing { animation: gm-glow 1.2s ease; }
 
+    /* What's missing? (src/gone-game.js): Finish the pattern's plank, things and cards, and a clay cloth that comes down over the row. */
+    .gn-thing { transition: left 0.5s ease, opacity 0.25s; }
+    .gn-thing.pt-fly { transition: none; }
+    .gn-thing.gn-away { opacity: 0; transition: none; }
+    .gn-cloth { position: absolute; z-index: 5; box-sizing: border-box; border-radius: 22px 22px 34px 34px; pointer-events: none; transform-origin: top; transform: scaleY(0); opacity: 0;
+      background: radial-gradient(circle, rgba(255, 236, 170, 0.95) 0 16%, transparent 19%) center / 74px 74px, repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.13) 0 26px, rgba(40, 20, 90, 0.13) 74px 100px, rgba(255, 255, 255, 0.13) 148px), linear-gradient(rgba(118, 92, 190, 0.62), rgba(98, 72, 172, 0.7)), url(assets/art/swatches/swatch-blue.webp) center / 300px;
+      box-shadow: var(--clay-rim), var(--clay-shadow); transition: transform 0.5s ease-in-out, opacity 0.1s 0.42s; }
+    .gn-cloth.gn-down { transform: none; opacity: 1; transition: transform 0.5s ease-in-out, opacity 0.08s; }
+    .gn-cloth.gn-down.gn-stir { animation: gn-stir 0.4s ease-in-out 2; }
+    @keyframes gn-stir { 30% { transform: rotate(0.7deg) translateY(-2px); } 70% { transform: rotate(-0.7deg) translateY(2px); } }
+    .gm-phone .gn-cloth { border-radius: 12px 12px 18px 18px; background-size: 44px 44px, auto, auto, 300px; }
+    .gn-board .pt-card.gn-wait { opacity: 0; transform: translateY(40px); pointer-events: none; }
+
     /* The path page's one-road games (src/roads-game.js) and Cross the river (src/river-game.js). */
     .gm-phone.rd-board .gm-trace:not(.rv-way) { stroke-width: 18; }
     .gm-phone.rd-board .gm-road-mid { stroke-width: 3; stroke-dasharray: 8 10; }

@@ -54,6 +54,13 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - The right card flies into the spot and the full row plays, each kind of thing with its own note, so the rule is seen and heard.
 - **A hint shows the pattern, never the answer** (Usman, Dec 28). A wrong card wiggles with no sound; then the row shows its rule: each turn lights up as one group, thing by thing with its notes, the empty spot silent (a counting row: what is new in each group glows). The groups stay lit until the row is full. "?" does the same with Jugnu hopping along; he stops at the empty spot and all three cards lift together.
 
+## What's missing?
+- The bears' cubby on the games shelf opens it at once: one set, one star. Things stand on a plank, she looks, a clay cloth comes down, and when it goes up one is gone. She taps what went away, out of three cards. Five rounds make a play.
+- Four levels, the child's own (`src/gone.js`, `td.gone`); she sees no level. Level 1: three things, and the cards are nothing alike. Level 2: five things, and the cards are of one kind (three animals). Level 3: six things, and the others change places, so no empty place helps. Level 4: seven things and two go. At most one slip in a play goes up, five go down.
+- **Only remembering wins.** A wrong card shows a thing that was never in the row: one that still stands there could be crossed out by looking. Which of the three cards was in the row is drawn by chance, so its place, kind or color tells nothing. Nothing comes twice in a play. `tests/gone.test.js` plays the tricks.
+- **A hint is another look, never the answer.** A wrong card wiggles; then, and from the "?", the cards go and the whole row comes back for a moment. The "?" counts as a slip.
+- What she finds flies back to its own place; things that had moved go back to theirs first.
+
 ## Memory
 - Five levels, a tile each (`src/memory-rules.js`): 3, 6, 8 and 10 pairs of pictures (on a phone 3, 6, 7 and 8), then 6 pairs of a picture and the capital letter it starts with. A level opens after 2 finished boards of the one before (`td.memory`).
 - On the letters level a picture's word is hidden until its pair is found, as it would give the letter away; then it shows. Two pictures never share a board when their letters can make one sound (C, K and Q; G and J), or when a child may call one by a word with the other's letter (a rabbit is a bunny: no B card then): `data/memory-letters.js`. A new picture that has another common name goes in that list.

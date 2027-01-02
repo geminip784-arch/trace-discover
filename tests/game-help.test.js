@@ -57,6 +57,7 @@ test('every kind of game has its one short instruction line', () => {
     ispy: 'Find what starts with the letter', // PR E (E5)
     pattern: 'Tap what comes next', // Finish the pattern
     quest: 'Find who is lost in the maze', // the maze adventures
+    gone: 'What went away?', // What's missing?
   });
   for (const k of GAME_KINDS) assert.equal(typeof gameNote(k), 'string', k);
   for (const id of GAMES) assert.ok(gameNote(kindOf(id)), id); // every set's tile has its kind's line
