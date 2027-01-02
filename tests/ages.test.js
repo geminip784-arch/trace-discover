@@ -7,6 +7,8 @@ import { GAME_LEVELS, LEVEL_KINDS } from '../src/game-levels.js';
 import { NUMBERS, NUMBER_GAMES } from '../src/numbers.js';
 import { GONE } from '../src/gone.js';
 import { DAY } from '../src/skies.js';
+import { YEAR } from '../src/seasons.js';
+import { SKY } from '../src/weather.js';
 import { TELLING } from '../src/telling.js';
 import { WEEK } from '../src/days.js';
 import { ISPY } from '../src/ispy-levels.js';
@@ -46,6 +48,7 @@ test('an older child never starts lower, and every start is a level the game has
   const top = {
     ...Object.fromEntries(LEVEL_KINDS.map((kind) => [kind, GAME_LEVELS])),
     ...Object.fromEntries(NUMBER_GAMES.map((g) => [g, NUMBERS.levels])), cases: 3, telling: TELLING.levels, days: WEEK.levels, ispy: ISPY.levels,
+    seasons: YEAR.levels, weather: SKY.levels,
     quest: QUEST_LEVELS.length, match: MATCH.levels, memory: MEMORY.levels.length, missing: MISSING.levels.length,
     pattern: PATTERN_GAMES.length, detective: DETECTIVE.levels, drawing: LEVELS.length,
   };

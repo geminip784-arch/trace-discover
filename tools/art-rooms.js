@@ -147,9 +147,9 @@ async function layInlay(rgba, [ox, oy, ow, oh], { file, from, box: [x, y, w, h],
     for (let c = 0; c < 3; c++) rgba[q + c] = Math.round(rgba[q + c] * (1 - a) + data[p + c] * shade * a);
   }
 }
-// Stands a shipped cut-out (`art`: its name in assets/art/ui) in an object's cut-out, with a soft shadow at its left and under it.
-async function layThing(rgba, [ox, oy, ow, oh], { art, box: [x, y, w, h] }) {
-  const { data } = await sharp(path.join(ROOT, `assets/art/ui/${art}.webp`)).resize(w, h, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+// Stands a shipped cut-out (`art`: its name; `dir`: its folder in assets/art, ui unless given) in an object's cut-out, with a soft shadow at its left and under it.
+async function layThing(rgba, [ox, oy, ow, oh], { art, dir = 'ui', box: [x, y, w, h] }) {
+  const { data } = await sharp(path.join(ROOT, `assets/art/${dir}/${art}.webp`)).resize(w, h, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const alpha = Float32Array.from({ length: w * h }, (_, i) => data[i * 4 + 3] / 255);
   const shadow = boxBlur1(alpha, w, h, 3);
   const over = (i, j, a, color) => {

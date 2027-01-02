@@ -139,6 +139,8 @@ export const SET_NOTES = {
   'num-ten': 'How many more to fill the box?',
   days: 'The days of the week: read them out together', // each train has its own line: src/days.js daysNote
   skies: 'A whole day goes by: say the names together', // each row has its own line: src/skies.js skiesNote
+  seasons: 'A whole year goes by: say the names together', // src/seasons.js seasonsNote
+  weather: 'All kinds of weather: say the names together', // src/weather.js weatherNote
   cases: 'Match the big and small letters', // each round has its own line: src/cases.js casesNote
   telling: 'What time is it?', // each round has its own line: src/telling.js tellingNote
   // Sort it's newer sets; each board has its own line: sortNote.

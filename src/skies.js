@@ -68,26 +68,29 @@ export const skiesNote = ({ level }) => (level === 4 ? 'What comes next? After t
   : level === 3 ? 'Build the whole day, from morning to night' : 'Put the missing skies back, from morning to night');
 
 // ---- where things stand, in CSS px ----
-// A box holds a window with its word under it (`word`: that strip's height, the letters' size).
+// A box holds a picture with its word under it (`word`: that strip's height, the letters' size).
 export const SKY_SHAPE = 332 / 480; // a window's width for its height
-export function skiesLayout(w, h, rows = 3) {
+export const skiesLayout = (w, h, rows = 3) => orderLayout(w, h, { n: SKIES.length, shape: SKY_SHAPE, rows });
+
+// A row of n pictures on a plank, and three cards under it (src/order-game.js). The seasons use it too.
+export function orderLayout(w, h, { n, shape, rows = 3 }) {
   const { short, room } = numbersFrame(w, h);
   const word = short ? { h: 20, size: 14 } : { h: 34, size: 22 };
   const pad = short ? 5 : 16;       // from the plank's edge to the windows
   const top = short ? 54 : 126;
   const foot = short ? 6 : 24;
   const gap = short ? 10 : 30;      // from the plank to the cards
-  const pitch = (room.w - 2 * pad) / 5;
+  const pitch = (room.w - 2 * pad) / n;
   const free = h - top - foot - gap - 2 * pad - 2 * word.h;
-  const rowH = Math.min(free * 0.47, (pitch * 0.9) / SKY_SHAPE);
-  const cardH = Math.min(free - rowH, short ? 200 : 300);
+  const rowH = Math.min(free * 0.47, (pitch * 0.9) / shape);
+  const cardGap = short ? 20 : 48;
+  const cardH = Math.min(free - rowH, short ? 200 : 300, (room.w - 2 * cardGap) / 3 / shape);
   const box = (x, y, bw, bh) => ({ x, y, w: bw, h: bh });
   const mid = room.x + room.w / 2;
-  const step = Math.min(pitch, Math.max(rowH * SKY_SHAPE * 1.3, short ? 84 : 136)); // the longest word fits too
+  const step = Math.min(pitch, Math.max(rowH * shape * 1.3, short ? 84 : 136)); // the longest word fits too
   const boxW = step - (short ? 4 : 10);
-  const cardW = Math.max(cardH * SKY_SHAPE, short ? 80 : 126);
-  const cardGap = short ? 20 : 48;
-  const plank = box(mid - 2.5 * step - pad, top, 5 * step + 2 * pad, rowH + word.h + 2 * pad);
+  const cardW = Math.max(cardH * shape, short ? 80 : 126);
+  const plank = box(mid - (n / 2) * step - pad, top, n * step + 2 * pad, rowH + word.h + 2 * pad);
   const below = plank.y + plank.h + gap;
   const cardY = below + (h - foot - below - cardH - word.h) / 2;
   const r = short ? 6 : 11;
@@ -95,7 +98,7 @@ export function skiesLayout(w, h, rows = 3) {
   const topY = short ? 43 : 102;
   return {
     short, word, plank,
-    windows: ALL.map((i) => box(mid + (i - 2) * step - boxW / 2, top + pad, boxW, rowH + word.h)),
+    windows: Array.from({ length: n }, (_, i) => box(mid + (i - (n - 1) / 2) * step - boxW / 2, top + pad, boxW, rowH + word.h)),
     cards: [-1, 0, 1].map((k) => box(mid + k * (cardW + cardGap) - cardW / 2, cardY, cardW, cardH + word.h)),
     dots: Array.from({ length: rows }, (_, i) => box(mid + (i - (rows - 1) / 2) * dot - r, topY - r, 2 * r, 2 * r)),
     jugnu: short ? 44 : 84,

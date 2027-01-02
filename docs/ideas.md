@@ -427,7 +427,8 @@ Notes only (Slice 5O part 1). Neither is planned or built yet; both are to be pl
 - Word recordings: `clipOf` in `src/word-card.js` names each word's file; the card would play it when it opens, then the letter's sound.
 
 ## After Explore slice 1 (the world map and the surprise globe)
-- **[later]** More on the Explore room's everyday shelf: weather and seasons (their pictures are raw art, `grid-weather.jpg` and `grid-seasons.jpg`), then animals, the body. Each gets a tile on the shelf's page (`TOPICS` in `src/everyday.js`); two cubbies of the painted shelf are still empty.
+- **[later]** More on the Explore room's everyday shelf: animals, the body (`body-boy.jpg` and `body-girl.jpg` are raw art). Each gets a tile on the shelf's page (`TOPICS` in `src/everyday.js`). Four tiles fill a small phone's row (77 px each at 592 px wide), and the painted shelf has no empty cubby: a fifth topic needs a second row of tiles and a place in the room.
+- **[later]** The app's art is at 13.96 MB of the 14 MB its test allows: My Deen's pictures need older art made smaller, or a higher limit.
 - **[later]** The days of the week said aloud, as each wagon's name shows: with the voice work.
 - **[later]** Nothing on the map answers in words or sounds of its own yet: an animal could make its sound once there are recordings.
 - **[later]** With about 15 countries on one continent, a very small phone's cards are still big enough to tap, but their pictures are small: pages of cards would be kinder.

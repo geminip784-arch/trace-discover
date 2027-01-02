@@ -92,7 +92,7 @@ export const ROOM_ART = {
       { id: 'map', box: [0.795, 0.48, 0.895, 0.8], via: 'model' },
       // The everyday shelf under the board, as brown as the floor it stands on: traced. The
       // week's train runs through its top row, a third in each cubby; three skies stand in the
-      // first cubby under it. The last two wait for the weather and the seasons.
+      // first cubby under it, the weather in the next and two seasons' trees in the last.
       { id: 'shelf', via: 'poly', parts: [{ poly: [[568, 654], [594, 630], [1325, 630], [1351, 654], [1351, 996], [1343, 1003], [576, 1003], [568, 996]] }], inlay: [
         { file: 'week-train.jpg', from: [60, 478, 554, 289], box: [602, 686, 219, 114], r: 16 },
         { file: 'week-train.jpg', from: [690, 478, 554, 289], box: [851, 686, 219, 114], r: 16 },
@@ -100,6 +100,10 @@ export const ROOM_ART = {
         { art: 'sky-noon', box: [613, 850, 64, 93] },
         { art: 'sky-sunset', box: [680, 850, 64, 93] },
         { art: 'sky-night', box: [747, 850, 64, 93] },
+        { art: 'sun', dir: 'objects', box: [962, 850, 88, 88] },
+        { art: 'weather-rain', dir: 'objects', box: [870, 850, 86, 94] },
+        { art: 'season-spring', box: [1123, 846, 82, 99] },
+        { art: 'season-autumn', box: [1217, 846, 82, 99] },
       ] },
     ],
     decor: [

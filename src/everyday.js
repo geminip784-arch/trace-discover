@@ -8,6 +8,8 @@ export const EVERYDAY = 'everyday';
 export const TOPICS = [
   { game: 'days', name: 'Days of the week' },
   { game: 'skies', name: 'Day and night' },
+  { game: 'weather', name: 'The weather' },
+  { game: 'seasons', name: 'The seasons' },
 ];
 export const isTopic = (game) => TOPICS.some((t) => t.game === game);
 

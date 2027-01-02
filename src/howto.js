@@ -33,6 +33,8 @@ export const HOWTO = {
   gone: 'Jugnu flies along the whole row before the cloth comes down; from the "?" the row comes back and he does it again (no card is pointed at)',
   days: 'The whole week rolls by once more, and Jugnu flies along the wagons (no card is pointed at)',
   skies: 'The whole day goes by once more, and Jugnu flies along the windows (no card is pointed at)',
+  seasons: 'The whole year goes by once more, and Jugnu flies along the trees (no card is pointed at)',
+  weather: 'The weather comes once more, stronger, or the whole row of it goes by again, and Jugnu watches (no card is pointed at)',
   detective: 'Jugnu points at the tile whose dots finish the letter (level 3: the right dots glow)',
   cases: 'Jugnu flies along the cards as each turns over and shows its own partner (never the right one alone)',
   telling: 'The short hand moves, then Jugnu flies round the clock from 1 to 12 as each number lights up (never the right one alone)',
@@ -53,7 +55,7 @@ export function howtoKind(game) {
   if (game === 'missing-5' || game === 'missing-6') return 'missing-turn'; // its pieces are turned first
   if (String(game).startsWith('detective')) return 'detective';
   if (String(game).startsWith('flip')) return 'flip';
-  if (game === 'days' || game === 'skies') return game;
+  if (['days', 'skies', 'seasons', 'weather'].includes(game)) return game;
   const family = String(game).split('-')[0]; // on the path page, two more ways to play
   if (family === 'road' || family === 'river') return family;
   if (game === 'memory-5') return 'memory-letters'; // another rule than levels 1 to 4

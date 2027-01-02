@@ -122,6 +122,11 @@ async function openTelling(page, level) {
   return tapWait(page, '.telling-tile', 1800);
 }
 
+// A topic of the everyday shelf again, at another level.
+async function topicAt(page, topic, level) {
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [`td.child.c1.${topic}`, String(level)]);
+  return (await tapWait(page, '#back', 900)) && openTopic(page, topic);
+}
 const SCREENS = [
   { id: '0-door', url: '?door=1' }, // PR B: the clay front door, its tiles on the path
   { id: '1-home', url: '' },
@@ -237,13 +242,15 @@ const SCREENS = [
   { id: 'd-dots-coloring-box', book: 'drawing', act: async (page) => { await tapWait(page, '.dw-level:not(.locked) .dw-tile', 1500); return (await joinDots(page)) && openBox(page); } },
   // The days of the week: the first train's cards (the whole week has rolled by), and a question about one day (level 4).
   { id: 'w-days-1', book: 'days', howto: ['days'], wait: 6500 },
-  { id: 'w-days-4', book: 'days', howto: ['days'], wait: 6500, act: async (page) => {
-    await page.evaluate(() => localStorage.setItem('td.child.c1.days', '4'));
-    return (await tapWait(page, '#back', 900)) && openTopic(page, 'days');
-  } },
+  { id: 'w-days-4', book: 'days', howto: ['days'], wait: 6500, act: (page) => topicAt(page, 'days', 4) },
   // The everyday shelf's page; day and night: the first row's cards (the whole day has gone by).
   { id: 'w-everyday', book: 'everyday' },
   { id: 'w-skies', book: 'skies', howto: ['skies'], wait: 6200 },
+  // The seasons: the first row's cards, and what belongs to each (level 2); the weather: what goes with it (level 2), and a row to remember (level 4).
+  { id: 'w-seasons', book: 'seasons', howto: ['seasons'], wait: 5600 },
+  { id: 'w-seasons-2', book: 'seasons', howto: ['seasons'], wait: 5600, act: (page) => topicAt(page, 'seasons', 2) },
+  { id: 'w-weather-2', book: 'weather', howto: ['weather'], wait: 8200, act: (page) => topicAt(page, 'weather', 2) },
+  { id: 'w-weather-4', book: 'weather', howto: ['weather'], wait: 16500, act: (page) => topicAt(page, 'weather', 4) },
   // Explore: the world map, the globe's surprise, Asia's countries, a country with one region, Australia's two sets, Peru's places (the longest names); PR K: Pakistan's regions, a region's landmarks (Sindh's names are the longest), a landmark.
   { id: 'x-map', book: 'world' },
   { id: 'x-surprise', book: 'surprise' },
@@ -303,17 +310,22 @@ function saveDrawings(page) {
     return readPapers().length === 20;
   });
 }
-// A flip book: every page and the tick, until a wrong word stands beside the asked one.
+// A flip book: every page, then the tick, so that a wrong word stands beside the asked one. The deal decides
+// which word comes up first: if it is the asked one, a page flips once more, so the check never needs luck.
 async function missWord(page, step = 1) {
   if (!(await tapWait(page, `[data-game="flip-${step}"]`, 1500))) return false;
-  for (let i = 0; i < 6 && !(await page.$('.fl-made')); i++) {
-    if (await page.$('.fl-right')) { await page.waitForTimeout(4200); continue; }
-    for (const el of [...await page.$$('.fl-page.turns'), await page.$('.fl-tick')]) {
-      const b = await el.boundingBox();
-      await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-      await page.waitForTimeout(100);
-    }
-  }
+  const tap = async (el) => {
+    const b = await el.boundingBox();
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    await page.waitForTimeout(100);
+  };
+  for (const el of await page.$$('.fl-page.turns')) await tap(el);
+  const right = await page.evaluate(() => {
+    const shown = [...document.querySelectorAll('.fl-page')].map((p) => p.querySelector('.fl-leaf:not(.fl-over) span')?.textContent);
+    return shown.join('') === document.querySelector('.fl-asked').dataset.word.replaceAll('-', '');
+  });
+  if (right) await tap(await page.$('.fl-page.turns'));
+  await tap(await page.$('.fl-tick'));
   return !!(await page.$('.fl-made'));
 }
 // A dot-to-dot puzzle: her finger goes through every dot, part by part, until the crayons come.

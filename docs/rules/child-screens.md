@@ -144,7 +144,7 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - A landmark with no picture is hidden. One with approved facts whose picture is not settled is named in `LANDMARK_HIDDEN` (`data/art-assets.js`), with the reason; to show it, move its name from there into its grid and run `npm run art`.
 
 ## The days of the week (Explore's everyday shelf)
-- The shelf under the Explore room's board is for everyday things; the board and the globe are for countries only. A tap on it opens its own page (`src/everyday.js`), one big tile a topic: the days of the week, day and night. Each topic also stands in the painted shelf; two cubbies wait for the weather and the seasons. Never locked; a finished topic's star is on its tile, and no star shows in the room.
+- The shelf under the Explore room's board is for everyday things; the board and the globe are for countries only. A tap on it opens its own page (`src/everyday.js`), one big tile a topic: the days of the week, day and night, the weather, the seasons. Each topic also stands in the painted shelf, which is full now. Never locked; a finished topic's star is on its tile, and no star shows in the room.
 - A train with seven wagons, Monday behind the engine. A play starts with the whole week rolling by, a note higher each day; then names come off, the wagon asked for glows, and she taps the day that belongs there. At most three cards, and no card shows a day that is still on the train.
 - Four levels, the child's own (`src/days.js`): three days in a row, each with its own first letter; three days from anywhere, with Tuesday and Thursday or Saturday and Sunday among them; the whole week around one day; the day before or after a given one, whose other neighbor is always a card. At most one slip in a play goes up, five go down.
 - No voice yet: she knows a day by its first letters and its place, and the line at the top says what the grown-up reads out. At the end today's wagon glows ("Today is Thursday", from the tablet's clock).
@@ -157,6 +157,19 @@ Read before you touch any screen she sees: `index.html`, `src/screens.js`, the g
 - Four levels, the child's own (`src/skies.js`): three skies with no two alike; three with two that are easy to mix up (morning and evening, or midday and afternoon); the whole day around one sky; a row that starts later in the day, so the morning comes again after the night. At most one slip in a play goes up, five go down.
 - **A hint shows the order, never the right card.** A wrong card wiggles; then the row lights up from its first window and stops at the one asked for, still empty. After two wrong cards for one window, and from the "?", the whole day goes by again. The "?" counts as a slip.
 - While she chooses, the wall keeps one plain color: it must not hint at a time of day.
+
+## The seasons (Explore's everyday shelf)
+- One tree through the year, each season on a clay tile: spring, summer, autumn, winter. It plays like day and night (the same `src/order-game.js`): the whole year goes by first, the place asked for glows, at most three cards, and a hint shows the order, never the right card.
+- Four levels, the child's own (`src/seasons.js`): a year from spring with one season left; what belongs to each season (the trees all stand there; a flower, an ice cream, leaves, a snowman); a year that begins later, so spring comes again after winter; one season left further along, so she also thinks backwards.
+- At level 2 a hint goes along the trees only: it never shows a thing that is still missing.
+- No line says when a season comes or how warm it is: that is not the same in every country, and such a fact needs a source and the parent's approval first.
+
+## The weather (Explore's everyday shelf)
+- A clay field where the sun shines, clouds come, it rains, leaves blow or it snows. A play starts with all five, each with its name; then questions, at most three cards each.
+- Four levels, the child's own (`src/weather.js`): what is the weather now; what goes with it, for Jugnu (an umbrella, a kite, a scarf, a sun hat, a snowman); three weathers go by, then the field is calm and she puts them in order; the same with four.
+- A thing that a child could rightly argue for (an umbrella in the snow, a kite on a sunny day) is never among the wrong cards (`NEEDS`, tested).
+- **A hint is the weather again, never the right card.** After a wrong card, and from the "?", the weather comes stronger (levels 1 and 2) or the row goes by again (3 and 4). The "?" counts as a slip.
+- The app has no internet, so it cannot know today's weather: the last line asks the two of them to look outside.
 
 ## Big and small letters (the school)
 - It opens from the ABC board's duck tile, last on both pages. The big duck has the big letter, the little duck the small one; one place is empty and three cards wait. Five pairs make a play, and a star on the tile. Never locked: it is study.

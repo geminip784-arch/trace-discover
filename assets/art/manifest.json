@@ -1,6 +1,6 @@
 {
  "note": "App-ready art (Slices A1 and A2). Written by `npm run art` from data/art-assets.js; do not edit by hand.",
- "totalBytes": 14437534,
+ "totalBytes": 14639576,
  "assets": [
   {
    "name": "avatar-cat",
@@ -2115,6 +2115,105 @@
    "bytes": 17432
   },
   {
+   "name": "season-spring",
+   "file": "assets/art/ui/season-spring.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "c774296bfd096588f5a3517a8801b47140bd7fad83d072f07c146c6dce19b9aa",
+   "width": 399,
+   "height": 480,
+   "bytes": 29592
+  },
+  {
+   "name": "season-summer",
+   "file": "assets/art/ui/season-summer.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "5026c690ec8b8215bc75e7505a93b277f1012c7c182610c70a23ffdcd467ab7e",
+   "width": 400,
+   "height": 480,
+   "bytes": 28996
+  },
+  {
+   "name": "season-autumn",
+   "file": "assets/art/ui/season-autumn.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "4ccf2f2bab229810979487af1ff64e618d8a969e6380da520e17698f1efbb9b5",
+   "width": 396,
+   "height": 480,
+   "bytes": 28848
+  },
+  {
+   "name": "season-winter",
+   "file": "assets/art/ui/season-winter.webp",
+   "category": "kit",
+   "source": "grid-seasons.jpg",
+   "sourceSha": "a9080b200210fb08f800e0f87e7ee2a39539426ac4c2ac5cedc005b45fde007f",
+   "fileSha": "0dbc2f4d670db1e2aef0a734339f288f87daabd241fb2a678e78af8fafd7c949",
+   "width": 437,
+   "height": 480,
+   "bytes": 28972
+  },
+  {
+   "name": "weather-cloud",
+   "file": "assets/art/objects/weather-cloud.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "c1179492f2dec0bf9915e50b756183383636a4217d893ae524a97549b5f9c9c5",
+   "width": 400,
+   "height": 254,
+   "bytes": 9406
+  },
+  {
+   "name": "weather-rain",
+   "file": "assets/art/objects/weather-rain.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "f2cb1514941cf5b019d475d80a16e404161b4a71133b9ee52e5470e4c441a074",
+   "width": 365,
+   "height": 400,
+   "bytes": 16680
+  },
+  {
+   "name": "weather-snow",
+   "file": "assets/art/objects/weather-snow.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "cce5f6ff551b3934e34774e41e058f68a161a5307b0d15fcfc14a54915217b7b",
+   "width": 365,
+   "height": 400,
+   "bytes": 22484
+  },
+  {
+   "name": "snowman",
+   "file": "assets/art/objects/snowman.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "ddcd83a9f436daccf56703d6b399b4a5de2c3367bc2bcd99f9523b8e70545ada",
+   "width": 203,
+   "height": 400,
+   "bytes": 11584
+  },
+  {
+   "name": "weather-wind",
+   "file": "assets/art/objects/weather-wind.webp",
+   "category": "object",
+   "source": "grid-weather.jpg",
+   "sourceSha": "07d1266bcc4d084bcfdac40c87405fe47e6ba82f21ffaf78989045213978d459",
+   "fileSha": "a2cd424db47480d9e68062328adbfe9a95fc57ad52d359b525bc57d2d7ac2b7b",
+   "width": 400,
+   "height": 307,
+   "bytes": 22072
+  },
+  {
    "name": "jugnu-front",
    "file": "assets/art/jugnu/jugnu-front.webp",
    "category": "jugnu",
@@ -4192,6 +4291,17 @@
    "width": 1280,
    "height": 610,
    "bytes": 85324
+  },
+  {
+   "name": "autumn-leaf",
+   "file": "assets/art/objects/autumn-leaf.webp",
+   "category": "object",
+   "source": "autumn-leaf.jpg",
+   "sourceSha": "35252b17ce75be6e6b34f425426c0686b6065b5e1c4b361098e4cb6fc437448b",
+   "fileSha": "341108fd307a51079aa787007c4063457badb651a899c0340f836e28bdcbd157",
+   "width": 162,
+   "height": 123,
+   "bytes": 3408
   },
   {
    "name": "scene-living",

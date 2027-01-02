@@ -33,6 +33,8 @@ const START = {
   path: [1, 2, 3],        // more tangled roads (each of the path page's eight games)
   telling: [1, 2, 3],
   skies: [1, 2, 3],       // day and night
+  seasons: [1, 2, 3],     // the year in order, what belongs to each, a year that begins later
+  weather: [1, 2, 3],     // its name, what goes with it, a row to remember
   days: [1, 2, 3],
   quest: [1, 2, 3],
   gone: [2, 2, 3],        // five things to remember, then six that change places
